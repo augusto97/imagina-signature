@@ -1,4 +1,4 @@
-import { apiCall } from '@/bridge/apiClient';
+import { apiCall, ApiError } from '@/bridge/apiClient';
 
 /**
  * The user's uploaded assets (REST `GET /assets`, `DELETE /assets/:id`
@@ -96,9 +96,33 @@ export async function fetchAssetPage(page: number, perPage = ASSET_PAGE_SIZE): P
   return { items, rawCount: list.length, hasMore: list.length >= perPage };
 }
 
-/** Deletes an asset (row + stored file). */
-export async function deleteAsset(id: number): Promise<void> {
-  await apiCall(`/assets/${Math.floor(id)}`, { method: 'DELETE' });
+/** Something still shows the image (409 `imgsig_asset_in_use`, 1.4.0). */
+export class AssetInUseError extends Error {
+  constructor(
+    message: string,
+    /** Whether the user may delete it anyway. */
+    readonly canForce: boolean,
+  ) {
+    super(message);
+    this.name = 'AssetInUseError';
+  }
+}
+
+/**
+ * Deletes an asset (row + stored file).
+ *
+ * @throws AssetInUseError when it is still used and `force` wasn't given.
+ */
+export async function deleteAsset(id: number, force = false): Promise<void> {
+  try {
+    await apiCall(`/assets/${Math.floor(id)}${force ? '?force=1' : ''}`, { method: 'DELETE' });
+  } catch (e) {
+    if (e instanceof ApiError && e.code === 'imgsig_asset_in_use') {
+      const data = (e.data ?? {}) as { can_force?: unknown };
+      throw new AssetInUseError(e.message, data.can_force === true);
+    }
+    throw e;
+  }
 }
 
 /**

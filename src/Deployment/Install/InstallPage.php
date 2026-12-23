@@ -137,6 +137,9 @@ final class InstallPage {
 
 		try {
 			$signature = $this->service->primary( $user_id );
+			if ( null !== $signature && ! $signature->is_ready() && get_current_user_id() === $user_id ) {
+				return $this->response( 200, $nonce, $this->message_page( $kit, __( 'Your signature is still a draft', 'imagina-signatures' ), __( 'Open it in the editor and change its status from Draft to Ready. Then this page will show you how to install it.', 'imagina-signatures' ), $locale ) );
+			}
 			if ( null === $signature || ! InstallService::is_deployable( $signature ) ) {
 				return $this->response( 200, $nonce, $this->message_page( $kit, __( 'Your signature is being prepared', 'imagina-signatures' ), __( 'Your administrator is still finishing your email signature. Come back to this link in a little while — it will be ready here.', 'imagina-signatures' ), $locale ) );
 			}

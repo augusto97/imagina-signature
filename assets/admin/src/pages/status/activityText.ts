@@ -42,6 +42,7 @@ const REASONS: Record<string, () => string> = {
   has_problems: () => __('the signature has something to fix'),
   needs_recompile: () => __('the latest version isn’t generated yet'),
   no_signature: () => __('no signature'),
+  draft: () => __('the signature is still a draft'),
   no_email: () => __('no valid email address'),
   no_access: () => __('no longer has access'),
   no_user: () => __('the user no longer exists'),

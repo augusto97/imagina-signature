@@ -134,7 +134,6 @@ class ReadinessReport {
 				'address_held' => DeployAddress::is_held( $user_id ),
 				'signature'    => null === $signature ? null : [
 					'status' => $signature->status,
-					'linked' => Signature::LINK_LINKED === $signature->link_mode,
 					'html'   => $signature->html_cache,
 					'stale'  => $signature->is_html_stale(),
 					'schema' => (array) json_decode( $signature->json_content, true ),

@@ -103,6 +103,7 @@ final class OutlookControllerTest extends TestCase {
 				[
 					'id'          => 3,
 					'user_id'     => 7,
+					'status'      => 'ready',
 					'html_cache'  => self::HTML,
 					'html_hash'   => 'h1',
 					'compiled_at' => '2026-01-01 10:00:00',
@@ -208,6 +209,7 @@ final class OutlookControllerTest extends TestCase {
 		// Outdated HTML is still the best thing to insert.
 		$stale = Signature::from_row(
 			[
+				'status'      => 'ready',
 				'id'          => 3,
 				'user_id'     => 7,
 				'html_cache'  => self::HTML,
@@ -222,24 +224,38 @@ final class OutlookControllerTest extends TestCase {
 		$this->assert_error( $controller->signature( $this->signature_request( 'ana@acme.example' ) ), 'imgsig_outlook_not_found', 404 );
 	}
 
-	public function test_requests_are_rate_limited_per_ip(): void {
-		$this->limits['outlook_signature_ip'] = 2;
-		$controller                           = $this->controller();
+	public function test_limits_follow_the_mailbox_not_the_office_ip(): void {
+		$this->limits['outlook_signature_mailbox'] = 2;
+		$controller                                = $this->controller();
 
 		$this->assertSame( 200, $controller->signature( $this->signature_request( 'ana@acme.example' ) )->get_status() );
-		$this->assertSame( 200, $controller->signature( $this->signature_request( 'ana@acme.example' ) )->get_status() );
+		$this->assertSame( 200, $controller->signature( $this->signature_request( 'Ana@acme.example' ) )->get_status() );
 
-		$limited = $controller->signature( $this->signature_request( 'ana@acme.example' ) );
+		// The same mailbox is limited wherever it asks from…
+		$_SERVER['REMOTE_ADDR'] = '198.51.100.20';
+		$limited                = $controller->signature( $this->signature_request( 'ana@acme.example' ) );
 		$this->assert_error( $limited, 'imgsig_rate_limited', 429 );
 		$this->assertGreaterThan( 0, $limited->get_error_data()['retry_after'] );
 
-		// Another IP has its own window; raw IPs never reach the bucket key.
-		$_SERVER['REMOTE_ADDR'] = '198.51.100.20';
-		$this->assertSame( 200, $controller->signature( $this->signature_request( 'ana@acme.example' ) )->get_status() );
+		// …and colleagues behind the same address are not affected.
+		$this->assert_error( $controller->signature( $this->signature_request( 'luis@acme.example' ) ), 'imgsig_outlook_not_found', 404 );
 		foreach ( array_keys( $this->db->rows ) as $bucket ) {
-			$this->assertStringNotContainsString( '203.0.113.7', $bucket );
+			$this->assertStringNotContainsString( 'acme.example', $bucket );
 			$this->assertStringNotContainsString( self::KEY, $bucket );
 		}
+	}
+
+	public function test_a_draft_is_never_served(): void {
+		$draft = Signature::from_row(
+			[
+				'id'         => 3,
+				'user_id'    => 7,
+				'status'     => 'draft',
+				'html_cache' => self::HTML,
+				'html_hash'  => 'h1',
+			]
+		);
+		$this->assert_error( $this->controller( $draft )->signature( $this->signature_request( 'ana@acme.example' ) ), 'imgsig_outlook_not_found', 404 );
 	}
 
 	public function test_requests_are_rate_limited_per_key(): void {

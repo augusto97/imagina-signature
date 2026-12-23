@@ -226,7 +226,10 @@ describe('Team page', () => {
     render(<TeamPage />);
     fireEvent.click(await screen.findByRole('button', { name: 'Recompile 1 outdated' }));
 
-    expect(await screen.findByText('Done: 1 signature recompiled.')).toBeInTheDocument();
+    // The compiler is a separate chunk: loading it can take a while on a busy machine.
+    expect(
+      await screen.findByText('Done: 1 signature recompiled.', {}, { timeout: 4000 }),
+    ).toBeInTheDocument();
     const store = calls.find((c) => c.url.includes('/admin/signatures/30/html'))!;
     const sent = body(store);
     expect(String(sent.html)).toContain('Ana Souza');

@@ -45,6 +45,8 @@ final class TemplatePropagatorTest extends TestCase {
 		$this->scheduled = [];
 		$this->writes    = [];
 		$this->detached  = [];
+		$this->rows      = [];
+		$this->race      = [];
 
 		Functions\when( 'wp_json_encode' )->alias( 'json_encode' );
 		Functions\when( 'get_option' )->alias(
@@ -75,16 +77,31 @@ final class TemplatePropagatorTest extends TestCase {
 		parent::tearDown();
 	}
 
+	/** @var array<int, Signature> Stored rows by id. */
+	private array $rows = [];
+
+	/** @var Template Stored template. */
+	private Template $template;
+
+	/** Signature ids whose rows changed between read and write (once each). */
+	private array $race = [];
+
 	/**
-	 * Repository holding `$count` signatures linked to template 4, ids 1..N.
-	 * Every `$unchanged_every`-th one already matches the template.
+	 * `$count` signatures following template 4 (revision 2), built from
+	 * revision 1. Every `$unchanged_every`-th one already has its design.
 	 */
 	private function propagator( int $count, int $unchanged_every = 0 ): TemplatePropagator {
-		$template = TemplateLinkTest::template();
-		$rows     = [];
+		$schema         = TemplateLinkTest::template();
+		$this->template = Template::from_row(
+			[
+				'id'           => 4,
+				'revision'     => 2,
+				'json_content' => (string) json_encode( $schema ),
+			]
+		);
 		for ( $id = 1; $id <= $count; $id++ ) {
-			$schema = $unchanged_every > 0 && 0 === $id % $unchanged_every
-				? TemplateLink::refresh( $template, [ 'variables' => [ 'n' => (string) $id ] ] )
+			$design = $unchanged_every > 0 && 0 === $id % $unchanged_every
+				? TemplateLink::refresh( $schema, [ 'variables' => [ 'n' => (string) $id ] ] )
 				: [
 					'schema_version' => '1.1',
 					'meta'           => [ 'created_at' => 'c' ],
@@ -93,34 +110,69 @@ final class TemplatePropagatorTest extends TestCase {
 					'variables'      => [ 'n' => (string) $id ],
 					'overrides'      => [ 'bio' => [ 'content' => '<p>Bio ' . $id . '</p>' ] ],
 				];
-			$rows[ $id ] = Signature::from_row(
+			$this->rows[ $id ] = Signature::from_row(
 				[
-					'id'           => $id,
-					'user_id'      => 100 + $id,
-					'template_id'  => 4,
-					'link_mode'    => 'linked',
-					'json_content' => (string) json_encode( $schema ),
+					'id'                => $id,
+					'user_id'           => 100 + $id,
+					'template_id'       => 4,
+					'link_mode'         => 'linked',
+					'revision'          => 1,
+					'template_revision' => 1,
+					'json_content'      => (string) json_encode( $design ),
 				]
 			);
 		}
 
-		$signatures = $this->createMock( SignatureRepository::class );
-		$signatures->method( 'count_linked_to_template' )->willReturn( $count );
-		$signatures->method( 'find_linked_to_template' )->willReturnCallback(
-			static function ( int $template_id, int $after_id, int $limit ) use ( $rows ): array {
-				$out = [];
-				foreach ( $rows as $id => $row ) {
-					if ( $id > $after_id && count( $out ) < $limit ) {
-						$out[] = $row;
-					}
+		$behind     = function ( int $revision ): array {
+			return array_filter(
+				$this->rows,
+				static function ( Signature $s ) use ( $revision ): bool {
+					return $s->is_linked() && $s->template_revision < $revision;
 				}
-				return $out;
+			);
+		};
+		$signatures = $this->createMock( SignatureRepository::class );
+		$signatures->method( 'count_behind_template' )->willReturnCallback(
+			static function ( int $template_id, int $revision ) use ( $behind ): int {
+				return count( $behind( $revision ) );
+			}
+		);
+		$signatures->method( 'find_behind_template' )->willReturnCallback(
+			static function ( int $template_id, int $revision, int $after_id, int $limit ) use ( $behind ): array {
+				return array_map(
+					static function ( Signature $s ): Signature {
+						return clone $s;
+					},
+					array_slice( array_values( $behind( $revision ) ), 0, $limit )
+				);
+			}
+		);
+		$signatures->method( 'find' )->willReturnCallback(
+			function ( int $id ): ?Signature {
+				return isset( $this->rows[ $id ] ) ? clone $this->rows[ $id ] : null;
+			}
+		);
+		$signatures->method( 'set_template_revision' )->willReturnCallback(
+			function ( int $id, int $revision ): void {
+				$this->rows[ $id ]->template_revision = $revision;
 			}
 		);
 		$signatures->method( 'update' )->willReturnCallback(
-			function ( int $id, array $data ) use ( $rows ): Signature {
-				$this->writes[ $id ] = $data;
-				return $rows[ $id ];
+			function ( int $id, array $data, ?int $expected = null ): ?Signature {
+				if ( isset( $this->race[ $id ] ) ) {
+					// The owner saves a new bio right before our write.
+					$this->rows[ $id ]->json_content = str_replace( 'Bio ' . $id, 'New bio', $this->rows[ $id ]->json_content );
+					++$this->rows[ $id ]->revision;
+					unset( $this->race[ $id ] );
+				}
+				if ( null !== $expected && $expected !== $this->rows[ $id ]->revision ) {
+					return null;
+				}
+				$this->writes[ $id ]                    = $data;
+				$this->rows[ $id ]->json_content       = $data['json_content'];
+				$this->rows[ $id ]->template_revision = $data['template_revision'];
+				++$this->rows[ $id ]->revision;
+				return clone $this->rows[ $id ];
 			}
 		);
 		$signatures->method( 'detach_all_from_template' )->willReturnCallback(
@@ -131,13 +183,10 @@ final class TemplatePropagatorTest extends TestCase {
 		);
 
 		$templates = $this->createMock( TemplateRepository::class );
-		$templates->method( 'find' )->willReturn(
-			Template::from_row(
-				[
-					'id'           => 4,
-					'json_content' => (string) json_encode( $template ),
-				]
-			)
+		$templates->method( 'find' )->willReturnCallback(
+			function (): Template {
+				return clone $this->template;
+			}
 		);
 
 		return new TemplatePropagator( $signatures, $templates );
@@ -158,12 +207,13 @@ final class TemplatePropagatorTest extends TestCase {
 		$this->assertSame( '2', $schema['variables']['n'], 'Variables survive.' );
 		$this->assertSame( 600, $schema['canvas']['width'] );
 		// Only the design is written: compiled_at untouched → the row is stale.
-		$this->assertSame( [ 'json_content', 'schema_version' ], array_keys( $this->writes[2] ) );
+		$this->assertSame( [ 'json_content', 'schema_version', 'template_revision' ], array_keys( $this->writes[2] ) );
 	}
 
 	public function test_rows_already_matching_the_template_are_left_alone(): void {
 		$progress = $this->propagator( 4, 2 )->propagate( 4 );
 
+		$this->assertSame( 'done', $progress['status'] );
 		$this->assertSame( 4, $progress['processed'] );
 		$this->assertSame( 2, $progress['updated'] );
 		$this->assertSame( [ 1, 3 ], array_keys( $this->writes ) );
@@ -179,37 +229,66 @@ final class TemplatePropagatorTest extends TestCase {
 		$this->assertCount( 1, $this->scheduled );
 		$this->assertSame( TemplatePropagator::CRON_HOOK, $this->scheduled[0]['hook'] );
 		$this->assertSame( [ 4 ], $this->scheduled[0]['args'] );
+		$this->assertSame( [ 4 => 250 ], $propagator->pending() );
 
 		$first = $propagator->run_batch( 4 );
 		$this->assertSame( 'running', $first['status'] );
 		$this->assertSame( 100, $first['processed'] );
-		$this->assertSame( 100, $first['last_id'] );
 		$this->assertCount( 2, $this->scheduled );
 
 		$propagator->run_batch( '4' );
 		$last = $propagator->run_batch( 4 );
 		$this->assertSame( 'done', $last['status'] );
 		$this->assertSame( 250, $last['processed'] );
+		$this->assertSame( 250, $last['updated'] );
 		$this->assertCount( 250, $this->writes );
 		$this->assertCount( 3, $this->scheduled, 'No batch is scheduled after the last one.' );
 		$this->assertSame( $last, $propagator->progress( 4 ) );
+		$this->assertSame( [], $propagator->pending() );
 	}
 
-	public function test_a_new_update_restarts_the_run(): void {
+	public function test_a_run_never_says_done_while_signatures_are_behind(): void {
 		$propagator = $this->propagator( 150 );
 		$propagator->propagate( 4 );
 		$propagator->run_batch( 4 );
 
-		$restarted = $propagator->propagate( 4 );
+		// The template changes again halfway through: everyone is behind.
+		$this->template->revision = 3;
+		$this->assertSame( 'queued', $propagator->progress( 4 )['status'] );
 
-		$this->assertSame( 0, $restarted['last_id'] );
-		$this->assertSame( 0, $propagator->progress( 4 )['processed'] );
+		$propagator->propagate( 4 );
+		$propagator->run_batch( 4 );
+		$last = $propagator->run_batch( 4 );
+		$this->assertSame( 'done', $last['status'] );
+		foreach ( $this->rows as $row ) {
+			$this->assertSame( 3, $row->template_revision );
+		}
+	}
+
+	public function test_a_save_during_the_run_is_not_undone(): void {
+		$propagator = $this->propagator( 2 );
+		$this->race = [ 2 => true ];
+
+		$propagator->propagate( 4 );
+
+		$index = TemplateLink::index_blocks( json_decode( $this->rows[2]->json_content, true )['blocks'] );
+		$this->assertSame( '<p>New bio</p>', $index['bio']['block']['content'] );
+		$this->assertArrayNotHasKey( 'old', $index );
+	}
+
+	public function test_a_batch_that_gets_nowhere_is_not_rescheduled(): void {
+		$propagator                       = $this->propagator( 150 );
+		$this->template->json_content = 'broken';
+
+		$propagator->run_batch( 4 );
+
+		$this->assertSame( [], $this->scheduled );
 	}
 
 	public function test_deleting_the_template_detaches_its_signatures(): void {
 		Functions\expect( 'wp_clear_scheduled_hook' )->once()->with( TemplatePropagator::CRON_HOOK, [ 4 ] );
 		$propagator                                         = $this->propagator( 0 );
-		$this->options[ TemplatePropagator::PROGRESS_OPTION ] = [ 4 => [ 'template_id' => 4 ] ];
+		$this->options[ TemplatePropagator::PROGRESS_OPTION ] = [ 4 => [ 'total' => 3 ] ];
 
 		$propagator->on_template_deleted( 4 );
 

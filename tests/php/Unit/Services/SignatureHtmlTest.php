@@ -134,15 +134,22 @@ final class SignatureHtmlTest extends TestCase {
 		$this->assertSame( 9, $this->service( $repo )->primary_id_for_user( 3 ) );
 	}
 
-	public function test_primary_falls_back_to_latest_ready_then_latest(): void {
+	public function test_an_archived_signature_is_never_primary(): void {
+		Functions\when( 'get_user_meta' )->justReturn( '9' );
+		$repo = $this->createMock( SignatureRepository::class );
+		$repo->method( 'find_owned_by' )->willReturn( Signature::from_row( [ 'id' => 9, 'user_id' => 3, 'status' => 'archived' ] ) );
+		$repo->method( 'find_by_user' )->willReturn( [] );
+
+		$this->assertSame( 0, $this->service( $repo )->primary_id_for_user( 3 ) );
+	}
+
+	public function test_primary_falls_back_to_latest_ready_then_latest_draft(): void {
 		Functions\when( 'get_user_meta' )->justReturn( '' );
 		$repo = $this->createMock( SignatureRepository::class );
 		$repo->method( 'find_by_user' )->willReturnCallback(
 			static function ( int $user_id, array $args ): array {
-				if ( isset( $args['status'] ) ) {
-					return [];
-				}
-				return [ Signature::from_row( [ 'id' => 4, 'user_id' => $user_id ] ) ];
+				// Only drafts: usable as "the" signature, never deployed.
+				return 'draft' === $args['status'] ? [ Signature::from_row( [ 'id' => 4, 'user_id' => $user_id ] ) ] : [];
 			}
 		);
 

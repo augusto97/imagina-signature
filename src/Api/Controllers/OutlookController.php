@@ -36,8 +36,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * Both answer 404 while the integration is disabled, 401 for a missing
  * or wrong key (compared with `hash_equals`), and are rate limited per
- * client IP and per key (429 + `Retry-After`). Repeated wrong keys from
- * one IP are limited separately and much more tightly. CORS: see
+ * mailbox and per key (429 + `Retry-After`). Only wrong keys are limited
+ * per client IP, which a whole office may share. CORS: see
  * {@see OutlookCors}.
  *
  * Admin (`imgsig_manage_team`):
@@ -50,17 +50,17 @@ defined( 'ABSPATH' ) || exit;
  */
 final class OutlookController extends BaseController {
 
-	/** Per-IP window for the signature endpoint (requests / window). */
-	public const SIGNATURE_IP_MAX    = 600;
-	public const SIGNATURE_IP_WINDOW = 600;
+	/** Per-mailbox window for the signature endpoint (requests / window). */
+	public const SIGNATURE_MAILBOX_MAX    = 60;
+	public const SIGNATURE_MAILBOX_WINDOW = 600;
 
-	/** Per-key window for the signature endpoint (whole tenant). */
-	public const SIGNATURE_KEY_MAX    = 10000;
+	/** Per-key window for the signature endpoint (whole company). */
+	public const SIGNATURE_KEY_MAX    = 60000;
 	public const SIGNATURE_KEY_WINDOW = 3600;
 
-	/** Per-IP window for the manifest. */
-	public const MANIFEST_IP_MAX    = 30;
-	public const MANIFEST_IP_WINDOW = 600;
+	/** Per-key window for the manifest. */
+	public const MANIFEST_KEY_MAX    = 120;
+	public const MANIFEST_KEY_WINDOW = 600;
 
 	/** Wrong / missing keys tolerated per IP before answering 429. */
 	public const AUTH_FAIL_MAX    = 20;
@@ -186,21 +186,19 @@ final class OutlookController extends BaseController {
 			return self::not_available();
 		}
 
-		$ip = $this->client_ip();
-		try {
-			$this->rate_limiter->check_subject( 'outlook_manifest_ip', $ip, self::MANIFEST_IP_MAX, self::MANIFEST_IP_WINDOW );
-		} catch ( RateLimitException $e ) {
-			return $this->exception_to_wp_error( $e );
-		}
-
 		$key = $request->get_param( 'key' );
 		$key = is_string( $key ) ? $key : '';
 		if ( '' === $key ) {
 			$key = $this->header_key( $request );
 		}
-		$denied = $this->deny_unless_key( $key, $settings, $ip );
+		$denied = $this->deny_unless_key( $key, $settings );
 		if ( null !== $denied ) {
 			return $denied;
+		}
+		try {
+			$this->rate_limiter->check_subject( 'outlook_manifest_key', $key, self::MANIFEST_KEY_MAX, self::MANIFEST_KEY_WINDOW );
+		} catch ( RateLimitException $e ) {
+			return $this->exception_to_wp_error( $e );
 		}
 
 		$response = new \WP_REST_Response( OutlookManifest::for_site( $settings )->to_xml(), 200 );
@@ -227,20 +225,17 @@ final class OutlookController extends BaseController {
 			return self::not_available();
 		}
 
-		$ip = $this->client_ip();
-		try {
-			$this->rate_limiter->check_subject( 'outlook_signature_ip', $ip, self::SIGNATURE_IP_MAX, self::SIGNATURE_IP_WINDOW );
-		} catch ( RateLimitException $e ) {
-			return $this->exception_to_wp_error( $e );
-		}
-
 		$key    = $this->header_key( $request );
-		$denied = $this->deny_unless_key( $key, $settings, $ip );
+		$denied = $this->deny_unless_key( $key, $settings );
 		if ( null !== $denied ) {
 			return $denied;
 		}
 
+		// With the key checked, limits follow the mailbox and the company,
+		// never the address: a whole office often shares one IP (1.4.0).
+		$email = $request->get_param( 'email' );
 		try {
+			$this->rate_limiter->check_subject( 'outlook_signature_mailbox', $key . '|' . strtolower( is_string( $email ) ? trim( $email ) : '' ), self::SIGNATURE_MAILBOX_MAX, self::SIGNATURE_MAILBOX_WINDOW );
 			$this->rate_limiter->check_subject( 'outlook_signature_key', $key, self::SIGNATURE_KEY_MAX, self::SIGNATURE_KEY_WINDOW );
 		} catch ( RateLimitException $e ) {
 			return $this->exception_to_wp_error( $e );
@@ -248,7 +243,6 @@ final class OutlookController extends BaseController {
 
 		OutlookSignatureService::record_fetch();
 
-		$email    = $request->get_param( 'email' );
 		$resolved = is_string( $email ) ? $this->service->resolve( $email ) : null;
 		if ( null === $resolved ) {
 			return self::not_available();
@@ -384,16 +378,15 @@ final class OutlookController extends BaseController {
 	 *
 	 * @param string               $key      Presented key.
 	 * @param array<string, mixed> $settings Settings.
-	 * @param string               $ip       Client IP.
 	 *
 	 * @return \WP_Error|null
 	 */
-	private function deny_unless_key( string $key, array $settings, string $ip ): ?\WP_Error {
+	private function deny_unless_key( string $key, array $settings ): ?\WP_Error {
 		if ( OutlookSettings::verify_key( $key, $settings ) ) {
 			return null;
 		}
 		try {
-			$this->rate_limiter->check_subject( 'outlook_auth_fail', $ip, self::AUTH_FAIL_MAX, self::AUTH_FAIL_WINDOW );
+			$this->rate_limiter->check_subject( 'outlook_auth_fail', $this->client_ip(), self::AUTH_FAIL_MAX, self::AUTH_FAIL_WINDOW );
 		} catch ( RateLimitException $e ) {
 			return $this->exception_to_wp_error( $e );
 		}

@@ -246,6 +246,19 @@ final class Signature extends BaseModel {
 	}
 
 	/**
+	 * Whether the signature may reach a mailbox. "Draft" and "Archived"
+	 * mean what they say since 1.4.0: only "Ready" ones are sent, served
+	 * or offered for installation.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return bool
+	 */
+	public function is_ready(): bool {
+		return self::STATUS_READY === $this->status;
+	}
+
+	/**
 	 * True when there is no compiled HTML, or it predates the last edit.
 	 *
 	 * @since 1.3.0

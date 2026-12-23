@@ -115,8 +115,8 @@ class InstallService {
 	}
 
 	/**
-	 * True when the signature has server-compiled HTML the install link
-	 * can hand out.
+	 * True when the signature is ready (not a draft) and has stored HTML
+	 * the install link can hand out.
 	 *
 	 * Outdated HTML (the design, the owner's profile or a site-wide input
 	 * changed after it was compiled) still counts: the last compiled copy
@@ -133,6 +133,7 @@ class InstallService {
 	 */
 	public static function is_deployable( ?Signature $signature ): bool {
 		return null !== $signature
+			&& $signature->is_ready()
 			&& null !== $signature->html_cache
 			&& '' !== trim( $signature->html_cache );
 	}

@@ -67,7 +67,7 @@ final class Readiness {
 	 *  - `display_name`, `login`, `email` (string): who it is; an empty email = none valid.
 	 *  - `address_held` (bool): the address waits for approval.
 	 *  - `domain_ok` (bool, default true): false when Google Workspace doesn't manage the address.
-	 *  - `signature` (array|null): `status`, `linked` (bool), `html` (string|null), `stale` (bool),
+	 *  - `signature` (array|null): `status`, `html` (string|null), `stale` (bool),
 	 *    `schema` (array). Null = this person has none.
 	 *  - `variables` (array): the owner's system variables.
 	 *  - `profile` (array): profile field key => label.
@@ -104,9 +104,9 @@ final class Readiness {
 		self::check_html( $issues, $signature, $gmail, (int) ( $input['max_html'] ?? 0 ) );
 
 		if ( 'archived' === ( $signature['status'] ?? '' ) ) {
-			self::add( $issues, 'archived', self::LEVEL_WARNING, __( 'The signature is archived.', 'imagina-signatures' ), 'signature' );
-		} elseif ( 'draft' === ( $signature['status'] ?? '' ) && empty( $signature['linked'] ) ) {
-			self::add( $issues, 'draft', self::LEVEL_WARNING, __( 'The signature is still marked as a draft.', 'imagina-signatures' ), 'signature' );
+			self::add( $issues, 'archived', self::LEVEL_ERROR, __( 'The signature is archived.', 'imagina-signatures' ), 'signature' );
+		} elseif ( 'draft' === ( $signature['status'] ?? '' ) ) {
+			self::add( $issues, 'draft', self::LEVEL_ERROR, __( 'The signature is still a draft. Mark it as ready to send it.', 'imagina-signatures' ), 'signature' );
 		}
 
 		$schema = is_array( $signature['schema'] ?? null ) ? $signature['schema'] : [];

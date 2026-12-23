@@ -149,6 +149,7 @@ const PUSH_STATUS: Record<string, () => string> = {
   pushed: () => __('Pushed'),
   up_to_date: () => __('Already up to date'),
   no_signature: () => __('No signature'),
+  draft: () => __('Still a draft'),
   needs_recompile: () => __('Needs recompile'),
   not_ready: () => __('Left out: something to fix'),
   address_held: () => __('Address to approve'),

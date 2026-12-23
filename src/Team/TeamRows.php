@@ -77,13 +77,13 @@ final class TeamRows {
 	/**
 	 * Gmail skips that are not an error but explain why nothing was pushed.
 	 */
-	private const GMAIL_SKIPS = [ 'needs_recompile', 'not_ready', 'domain_not_allowed', 'no_email', 'no_signature', 'user_not_found', 'address_held', 'no_access' ];
+	private const GMAIL_SKIPS = [ 'needs_recompile', 'not_ready', 'domain_not_allowed', 'no_email', 'no_signature', 'user_not_found', 'address_held', 'no_access', 'draft' ];
 
 	/**
 	 * The signature a user deploys — same rule as
 	 * {@see \ImaginaSignatures\Services\SignatureService::primary_for_user()}:
-	 * the marked one if it still exists, else the most recently updated
-	 * "ready" one, else the most recently updated one.
+	 * the marked one, else the most recently updated "ready" one, else the
+	 * most recent draft; never an archived one.
 	 *
 	 * @since 1.3.0
 	 *
@@ -95,17 +95,19 @@ final class TeamRows {
 	public static function primary_of( array $signatures, int $marked ): ?Signature {
 		if ( $marked > 0 ) {
 			foreach ( $signatures as $signature ) {
-				if ( $signature->id === $marked ) {
+				if ( $signature->id === $marked && Signature::STATUS_ARCHIVED !== $signature->status ) {
 					return $signature;
 				}
 			}
 		}
-		foreach ( $signatures as $signature ) {
-			if ( Signature::STATUS_READY === $signature->status ) {
-				return $signature;
+		foreach ( [ Signature::STATUS_READY, Signature::STATUS_DRAFT ] as $status ) {
+			foreach ( $signatures as $signature ) {
+				if ( $status === $signature->status ) {
+					return $signature;
+				}
 			}
 		}
-		return $signatures[0] ?? null;
+		return null;
 	}
 
 	/**

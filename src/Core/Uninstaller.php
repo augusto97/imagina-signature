@@ -215,7 +215,7 @@ final class Uninstaller {
 			$last_id = 0;
 			do {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE id > %d ORDER BY id ASC LIMIT %d", $last_id, self::BATCH ), ARRAY_A );
+				$rows       = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE id > %d ORDER BY id ASC LIMIT %d", $last_id, self::BATCH ), ARRAY_A );
 				$rows       = is_array( $rows ) ? $rows : [];
 				$batch_size = count( $rows );
 

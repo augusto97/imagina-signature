@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { persistence } from '@/services/persistence';
 import { useSchemaStore } from '@/stores/schemaStore';
 import { usePersistenceStore } from '@/stores/persistenceStore';
+import { useLinkStore } from '@/stores/linkStore';
+import { useToastStore } from '@/stores/toastStore';
 import { createEmptySchema } from '@/core/schema/signature';
 import type { TextBlock } from '@/core/schema/blocks';
 
@@ -213,5 +215,71 @@ describe('persistence.saveNow (1.0.26 explicit-save model)', () => {
     } finally {
       config.inputsHash = previous;
     }
+  });
+});
+
+describe('signatures that follow a template (1.4.0)', () => {
+  const respond = (body: Record<string, unknown>): void => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ id: 7, name: 'Mine', status: 'ready', ...body }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+      ),
+    );
+  };
+
+  beforeEach(() => {
+    reset();
+    persistenceInternal.signatureId = 7;
+    useLinkStore.setState({ mode: 'linked', templateId: 4, employeeMode: 'free' });
+    useSchemaStore.setState((s) => ({
+      schema: { ...s.schema, blocks: [textBlock], overrides: { b1: { content: 'Hello' } } },
+      hasUserEdited: true,
+    }));
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    useLinkStore.getState().reset();
+  });
+
+  it('explains when a redesign turned the signature into an own copy', async () => {
+    const { overrides: _dropped, ...stored } = useSchemaStore.getState().schema;
+    respond({ link_mode: 'detached', json_content: stored });
+    const show = vi.spyOn(useToastStore.getState(), 'show');
+
+    await persistence.saveNow({ silent: true });
+
+    expect(useLinkStore.getState().mode).toBe('detached');
+    expect(useSchemaStore.getState().schema.overrides).toBeUndefined();
+    expect(show.mock.calls.map((c) => c[0]).join(' ')).toContain('now your own copy');
+  });
+
+  it('stays quiet when only the stored text overrides differ', async () => {
+    const { schema } = useSchemaStore.getState();
+    respond({ link_mode: 'linked', json_content: { ...schema, overrides: { b1: { content: 'Hello', content_html: '' } } } });
+    const show = vi.spyOn(useToastStore.getState(), 'show');
+
+    await persistence.saveNow({ silent: true });
+
+    expect(useLinkStore.getState().mode).toBe('linked');
+    expect(show).not.toHaveBeenCalled();
+  });
+});
+
+describe('status of a new signature (1.4.0)', () => {
+  beforeEach(reset);
+
+  it('is ready when it starts from a template, but never changes a saved one', () => {
+    usePersistenceStore.getState().markNewSignatureReady();
+    expect(usePersistenceStore.getState().signatureStatus).toBe('ready');
+
+    usePersistenceStore.setState({ signatureStatus: 'draft', lastSavedAt: '2026-12-01T00:00:00Z' });
+    usePersistenceStore.getState().markNewSignatureReady();
+    expect(usePersistenceStore.getState().signatureStatus).toBe('draft');
   });
 });

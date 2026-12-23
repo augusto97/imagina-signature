@@ -398,9 +398,9 @@ const SignatureNameInput: FC = () => {
 };
 
 /**
- * Status picker. Three states: Draft (default for new rows), Ready
- * (the user finished editing and considers it shippable), Archived
- * (hidden from the default listing but not deleted).
+ * Status picker. Draft (blank new signatures): work in progress, never
+ * sent anywhere. Ready: may be installed and deployed. Archived: kept,
+ * but out of the way and never sent.
  *
  * Same write-through pattern as the name input: updates the store
  * and asks the persistence engine to schedule a save.
@@ -431,7 +431,7 @@ const SignatureStatusSelect: FC = () => {
         tone,
       )}
       aria-label={__('Signature status')}
-      title={__('Status — controls how the row is grouped on the listing.')}
+      title={__('Only signatures marked Ready are sent to Gmail, Outlook and install links.')}
     >
       <option value="draft">{__('Draft')}</option>
       <option value="ready">{__('Ready')}</option>

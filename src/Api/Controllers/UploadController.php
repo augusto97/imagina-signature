@@ -15,6 +15,7 @@ use ImaginaSignatures\Api\Middleware\RateLimiter;
 use ImaginaSignatures\Exceptions\ImaginaSignaturesException;
 use ImaginaSignatures\Exceptions\StorageException;
 use ImaginaSignatures\Repositories\AssetRepository;
+use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 use ImaginaSignatures\Storage\Contracts\ObjectInspectorInterface;
 use ImaginaSignatures\Storage\Contracts\StorageDriverInterface;
@@ -104,16 +105,23 @@ final class UploadController extends BaseController {
 	private PendingUploads $pending;
 
 	/**
-	 * @param StorageManager      $storage      Storage manager.
-	 * @param AssetRepository     $assets       Asset repository.
-	 * @param RateLimiter         $rate_limiter Rate limiter.
-	 * @param PendingUploads|null $pending      Presigned-upload records (defaults to a fresh store).
+	 * @var SignatureRepository|null
 	 */
-	public function __construct( StorageManager $storage, AssetRepository $assets, RateLimiter $rate_limiter, ?PendingUploads $pending = null ) {
+	private ?SignatureRepository $signatures;
+
+	/**
+	 * @param StorageManager           $storage      Storage manager.
+	 * @param AssetRepository          $assets       Asset repository.
+	 * @param RateLimiter              $rate_limiter Rate limiter.
+	 * @param PendingUploads|null      $pending      Presigned-upload records (defaults to a fresh store).
+	 * @param SignatureRepository|null $signatures   Finds the owner when a manager edits someone's signature.
+	 */
+	public function __construct( StorageManager $storage, AssetRepository $assets, RateLimiter $rate_limiter, ?PendingUploads $pending = null, ?SignatureRepository $signatures = null ) {
 		$this->storage      = $storage;
 		$this->assets       = $assets;
 		$this->rate_limiter = $rate_limiter;
 		$this->pending      = $pending ?? new PendingUploads();
+		$this->signatures   = $signatures;
 	}
 
 	/**
@@ -145,6 +153,7 @@ final class UploadController extends BaseController {
 							'minimum'  => 1,
 						],
 						'hash_sha256' => [ 'type' => 'string' ],
+						'signature_id' => [ 'type' => 'integer' ],
 					],
 				],
 			]
@@ -190,6 +199,7 @@ final class UploadController extends BaseController {
 						],
 						'width'       => [ 'type' => 'integer' ],
 						'height'      => [ 'type' => 'integer' ],
+						'signature_id' => [ 'type' => 'integer' ],
 					],
 				],
 			]
@@ -206,7 +216,7 @@ final class UploadController extends BaseController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function init( \WP_REST_Request $request ) {
-		$user_id = get_current_user_id();
+		$user_id = $this->owner_for( $request );
 
 		// URL-only mode short-circuit (before burning a rate-limit slot).
 		if ( UrlOnlyDriver::ID === $this->storage->active_driver_id() ) {
@@ -217,7 +227,7 @@ final class UploadController extends BaseController {
 			);
 		}
 
-		$rate_limited = $this->check_rate_limit( $user_id );
+		$rate_limited = $this->check_rate_limit( get_current_user_id() );
 		if ( null !== $rate_limited ) {
 			return $rate_limited;
 		}
@@ -303,7 +313,7 @@ final class UploadController extends BaseController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function direct( \WP_REST_Request $request ) {
-		$user_id = get_current_user_id();
+		$user_id = $this->owner_for( $request );
 
 		if ( UrlOnlyDriver::ID === $this->storage->active_driver_id() ) {
 			return new \WP_Error(
@@ -313,7 +323,7 @@ final class UploadController extends BaseController {
 			);
 		}
 
-		$rate_limited = $this->check_rate_limit( $user_id );
+		$rate_limited = $this->check_rate_limit( get_current_user_id() );
 		if ( null !== $rate_limited ) {
 			return $rate_limited;
 		}
@@ -415,7 +425,7 @@ final class UploadController extends BaseController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function finalize( \WP_REST_Request $request ) {
-		$user_id = get_current_user_id();
+		$user_id = $this->owner_for( $request );
 
 		if ( UrlOnlyDriver::ID === $this->storage->active_driver_id() ) {
 			return new \WP_Error(
@@ -425,7 +435,7 @@ final class UploadController extends BaseController {
 			);
 		}
 
-		$rate_limited = $this->check_rate_limit( $user_id );
+		$rate_limited = $this->check_rate_limit( get_current_user_id() );
 		if ( null !== $rate_limited ) {
 			return $rate_limited;
 		}
@@ -573,6 +583,26 @@ final class UploadController extends BaseController {
 		$type  = is_array( $check ) && ! empty( $check['type'] ) ? (string) $check['type'] : '';
 
 		return UploadPolicy::is_image( $type ) ? UploadPolicy::canonical_mime( $type ) : '';
+	}
+
+	/**
+	 * Whose library a file goes into: the caller's, or — when a team
+	 * manager edits a colleague's signature and names it with
+	 * `signature_id` — its owner's, so it isn't lost with the manager's
+	 * account (1.4.0).
+	 *
+	 * @param \WP_REST_Request $request Inbound.
+	 *
+	 * @return int User id.
+	 */
+	private function owner_for( \WP_REST_Request $request ): int {
+		$user_id      = get_current_user_id();
+		$signature_id = (int) $request->get_param( 'signature_id' );
+		if ( $signature_id <= 0 || null === $this->signatures || ! current_user_can( CapabilitiesInstaller::CAP_MANAGE_TEAM ) ) {
+			return $user_id;
+		}
+		$signature = $this->signatures->find( $signature_id );
+		return null !== $signature && $signature->user_id > 0 ? $signature->user_id : $user_id;
 	}
 
 	/**

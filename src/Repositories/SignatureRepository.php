@@ -123,7 +123,10 @@ class SignatureRepository extends BaseRepository {
 	}
 
 	/**
-	 * Moves every signature of `$from_user_id` to `$to_user_id`.
+	 * Hands every signature of a user who is being deleted to someone
+	 * else, into their trash: a signature carries its owner's name, so it
+	 * must never become the new owner's active one, but nothing is lost
+	 * until the trash is emptied (1.4.0).
 	 *
 	 * @since 1.0.40
 	 *
@@ -136,9 +139,12 @@ class SignatureRepository extends BaseRepository {
 		$this->owned_cache = [];
 		$rows              = $this->wpdb->update(
 			$this->table(),
-			[ 'user_id' => $to_user_id ],
+			[
+				'user_id'    => $to_user_id,
+				'deleted_at' => gmdate( 'Y-m-d H:i:s' ),
+			],
 			[ 'user_id' => $from_user_id ],
-			[ '%d' ],
+			[ '%d', '%s' ],
 			[ '%d' ]
 		);
 		return is_int( $rows ) ? $rows : 0;
@@ -299,6 +305,98 @@ class SignatureRepository extends BaseRepository {
 			return [];
 		}
 		return array_map( [ Signature::class, 'from_row' ], $rows );
+	}
+
+	/**
+	 * Signatures linked to a template whose design was built from an
+	 * older revision of it.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $template_id Template.
+	 * @param int $revision    The template's current revision.
+	 * @param int $after_id    Only ids above this one.
+	 * @param int $limit       Maximum rows.
+	 *
+	 * @return Signature[]
+	 */
+	public function find_behind_template( int $template_id, int $revision, int $after_id, int $limit ): array {
+		$rows = $this->wpdb->get_results(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+			$this->wpdb->prepare(
+				"SELECT * FROM {$this->table()} WHERE template_id = %d AND link_mode = %s AND template_revision < %d AND id > %d ORDER BY id ASC LIMIT %d",
+				$template_id,
+				Signature::LINK_LINKED,
+				$revision,
+				$after_id,
+				max( 1, $limit )
+			),
+			ARRAY_A
+		);
+		return is_array( $rows ) ? array_map( [ Signature::class, 'from_row' ], $rows ) : [];
+	}
+
+	/**
+	 * How many signatures {@see find_behind_template()} would return.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $template_id Template.
+	 * @param int $revision    The template's current revision.
+	 *
+	 * @return int
+	 */
+	public function count_behind_template( int $template_id, int $revision ): int {
+		return (int) $this->wpdb->get_var(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+			$this->wpdb->prepare(
+				"SELECT COUNT(*) FROM {$this->table()} WHERE template_id = %d AND link_mode = %s AND template_revision < %d",
+				$template_id,
+				Signature::LINK_LINKED,
+				$revision
+			)
+		);
+	}
+
+	/**
+	 * Marks a signature as ready. Not a design change: the stored HTML
+	 * stays valid, so `updated_at` is left alone.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $id Signature.
+	 *
+	 * @return void
+	 */
+	public function mark_ready( int $id ): void {
+		$this->forget( $id );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$this->wpdb->update( $this->table(), [ 'status' => Signature::STATUS_READY ], [ 'id' => $id ], [ '%s' ], [ '%d' ] );
+	}
+
+	/**
+	 * Notes which template revision a signature's design matches, and
+	 * optionally that it stops following the template. Neither changes the
+	 * design, so `revision`, `updated_at` and the stored HTML stay valid.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int  $id       Signature.
+	 * @param int  $revision Template revision.
+	 * @param bool $detach   Turn it into the owner's own copy.
+	 *
+	 * @return void
+	 */
+	public function set_template_revision( int $id, int $revision, bool $detach = false ): void {
+		$this->forget( $id );
+		$data    = [ 'template_revision' => $revision ];
+		$formats = [ '%d' ];
+		if ( $detach ) {
+			$data['link_mode'] = Signature::LINK_DETACHED;
+			$formats[]         = '%s';
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$this->wpdb->update( $this->table(), $data, [ 'id' => $id ], $formats, [ '%d' ] );
 	}
 
 	/**
@@ -653,33 +751,34 @@ class SignatureRepository extends BaseRepository {
 		$now = $this->now();
 
 		$row = [
-			'user_id'        => (int) ( $data['user_id'] ?? 0 ),
-			'name'           => (string) ( $data['name'] ?? '' ),
-			'json_content'   => (string) ( $data['json_content'] ?? '' ),
-			'html_cache'     => $data['html_cache'] ?? null,
-			'preview_url'    => $data['preview_url'] ?? null,
-			'template_id'    => isset( $data['template_id'] ) ? (int) $data['template_id'] : null,
-			'status'         => (string) ( $data['status'] ?? Signature::STATUS_DRAFT ),
-			'schema_version' => (string) ( $data['schema_version'] ?? '1.0' ),
-			'created_at'     => $now,
-			'updated_at'     => $now,
-			'html_text'      => $data['html_text'] ?? null,
-			'html_hash'      => $data['html_hash'] ?? null,
+			'user_id'           => (int) ( $data['user_id'] ?? 0 ),
+			'name'              => (string) ( $data['name'] ?? '' ),
+			'json_content'      => (string) ( $data['json_content'] ?? '' ),
+			'html_cache'        => $data['html_cache'] ?? null,
+			'preview_url'       => $data['preview_url'] ?? null,
+			'template_id'       => isset( $data['template_id'] ) ? (int) $data['template_id'] : null,
+			'status'            => (string) ( $data['status'] ?? Signature::STATUS_DRAFT ),
+			'schema_version'    => (string) ( $data['schema_version'] ?? '1.0' ),
+			'created_at'        => $now,
+			'updated_at'        => $now,
+			'html_text'         => $data['html_text'] ?? null,
+			'html_hash'         => $data['html_hash'] ?? null,
 			// A compile sent with the create belongs to this exact row
 			// state, so it is stamped with the same instant as updated_at —
 			// unless it was compiled from inputs that changed since
 			// (`html_outdated`, 1.3.0): then it stays outdated.
-			'compiled_at'    => isset( $data['html_cache'] ) && empty( $data['html_outdated'] ) ? $now : null,
+			'compiled_at'       => isset( $data['html_cache'] ) && empty( $data['html_outdated'] ) ? $now : null,
 			// 1.3.0: only a row with a template can follow it.
-			'link_mode'      => Signature::LINK_LINKED === ( $data['link_mode'] ?? '' ) && isset( $data['template_id'] )
+			'link_mode'         => Signature::LINK_LINKED === ( $data['link_mode'] ?? '' ) && isset( $data['template_id'] )
 				? Signature::LINK_LINKED
 				: Signature::LINK_DETACHED,
+			'template_revision' => (int) ( $data['template_revision'] ?? 0 ),
 		];
 
 		$inserted = $this->wpdb->insert(
 			$this->table(),
 			$row,
-			[ '%d', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ]
+			[ '%d', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d' ]
 		);
 
 		// `$wpdb->insert` returns false on actual SQL failure (vs zero

@@ -192,6 +192,20 @@ class AssetRepository extends BaseRepository {
 	}
 
 	/**
+	 * Turns an asset into a company file: it stays when its uploader goes
+	 * (owner 0, so nobody's library or quota counts it).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $id Asset.
+	 *
+	 * @return void
+	 */
+	public function release( int $id ): void {
+		$this->wpdb->update( $this->table(), [ 'user_id' => 0 ], [ 'id' => $id ], [ '%d' ], [ '%d' ] );
+	}
+
+	/**
 	 * Total bytes stored by the user (for the storage quota).
 	 *
 	 * @since 1.0.40

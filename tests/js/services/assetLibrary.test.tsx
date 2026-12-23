@@ -9,6 +9,7 @@ vi.mock('@/services/imageDecode', () => ({
 
 import {
   assetFilename,
+  AssetInUseError,
   deleteAsset,
   fetchAssetPage,
   filterAssets,
@@ -27,6 +28,7 @@ type Call = { url: string; method: string };
 let calls: Call[] = [];
 let rows: Array<Record<string, unknown>> = [];
 let failDelete = false;
+let inUse: { can_force: boolean } | null = null;
 
 function row(id: number, extra: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -55,6 +57,7 @@ function json(body: unknown, status = 200): Response {
 beforeEach(() => {
   calls = [];
   failDelete = false;
+  inUse = null;
   rows = [row(1), row(2), row(3, { mime_type: 'text/vcard', public_url: 'https://site.example/c.vcf' })];
   vi.stubGlobal(
     'fetch',
@@ -73,9 +76,12 @@ beforeEach(() => {
         const name = ((init.body as FormData).get('file') as File).name;
         return json({ id: 100 + calls.length, public_url: `https://site.example/u/${name}` }, 201);
       }
-      const del = /\/assets\/(\d+)$/.exec(url);
+      const del = /\/assets\/(\d+)(\?force=1)?$/.exec(url);
       if (del && method === 'DELETE') {
         if (failDelete) return json({ code: 'imgsig_not_found', message: 'Asset not found.' }, 404);
+        if (inUse && !(inUse.can_force && del[2])) {
+          return json({ code: 'imgsig_asset_in_use', message: 'Still used.', data: { status: 409, ...inUse } }, 409);
+        }
         rows = rows.filter((r) => r.id !== Number(del[1]));
         return json({ deleted: true });
       }
@@ -90,6 +96,18 @@ afterEach(() => {
 });
 
 describe('asset service', () => {
+  it('asks before deleting an image that is still used', async () => {
+    inUse = { can_force: true };
+    const refused = await deleteAsset(2).catch((e: unknown) => e);
+    expect(refused).toBeInstanceOf(AssetInUseError);
+    expect((refused as AssetInUseError).canForce).toBe(true);
+    await expect(deleteAsset(2, true)).resolves.toBeUndefined();
+
+    inUse = { can_force: false };
+    const company = await deleteAsset(1, true).catch((e: unknown) => e);
+    expect((company as AssetInUseError).canForce).toBe(false);
+  });
+
   it('normalises REST rows and derives the filename from the URL', () => {
     const asset = toLibraryAsset(row(4, { public_url: 'https://cdn.example/a/b/My%20Logo.png?v=2' }));
     expect(asset).toMatchObject({

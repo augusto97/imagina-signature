@@ -3,6 +3,7 @@ import { ArrowLeft, Plus, Sparkles } from 'lucide-react';
 import type { SignatureSchema } from '@/core/schema/signature';
 import { systemVariables } from '@/core/compiler/variables';
 import { useEditorStore } from '@/stores/editorStore';
+import { usePersistenceStore } from '@/stores/persistenceStore';
 import { useSchemaStore } from '@/stores/schemaStore';
 import { useSelectionStore } from '@/stores/selectionStore';
 import { useToastStore } from '@/stores/toastStore';
@@ -195,6 +196,7 @@ const DetailsStep: FC<DetailsStepProps> = ({ template, onBack, onDone }) => {
     // What the user just confirmed in the form wins over older values.
     next.variables = { ...next.variables, ...variables };
     replaceSchema(next, { undoable: true });
+    usePersistenceStore.getState().markNewSignatureReady();
     clearSelection();
     onDone();
     showToast(__('Your signature is ready. Click any block to fine-tune it.'), 'success');

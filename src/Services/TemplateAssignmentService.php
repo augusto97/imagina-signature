@@ -283,6 +283,7 @@ class TemplateAssignmentService {
 						'json_content' => TemplateLink::refresh( $schema, [], $now ),
 						'template_id'  => $template->id,
 						'link_mode'    => Signature::LINK_LINKED,
+						'status'       => Signature::STATUS_READY,
 					],
 					true
 				);
@@ -296,6 +297,7 @@ class TemplateAssignmentService {
 					'json_content' => TemplateLink::copy_of( $schema ),
 					'template_id'  => $template->id,
 					'link_mode'    => Signature::LINK_DETACHED,
+					'status'       => Signature::STATUS_READY,
 				],
 				true
 			);
