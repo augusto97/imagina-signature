@@ -59,7 +59,7 @@ final class SchemaMigrator {
 	/**
 	 * The option key that stores the currently-applied schema version.
 	 */
-	private const VERSION_OPTION = 'imgsig_schema_version';
+	public const VERSION_OPTION = 'imgsig_schema_version';
 
 	/**
 	 * Runs every pending migration in order.

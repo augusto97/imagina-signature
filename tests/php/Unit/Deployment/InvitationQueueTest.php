@@ -21,6 +21,8 @@ use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/DeploymentStubs.php';
 
+require_once dirname( __DIR__, 2 ) . '/fixtures/lock-wpdb.php';
+
 /**
  * @covers \ImaginaSignatures\Deployment\Install\InvitationQueue
  */
@@ -46,6 +48,7 @@ final class InvitationQueueTest extends TestCase {
 		parent::setUp();
 		Monkey\setUp();
 		$this->stub_wordpress();
+		$GLOBALS['wpdb'] = new \Imgsig_Lock_Wpdb();
 		$this->scheduled = [];
 		$this->sent      = [];
 		$this->primaries = [];
@@ -69,6 +72,7 @@ final class InvitationQueueTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		unset( $GLOBALS['wpdb'] );
 		Monkey\tearDown();
 		parent::tearDown();
 	}
@@ -307,14 +311,15 @@ final class InvitationQueueTest extends TestCase {
 		$queue->run_batch( 'j-some-old-job' );
 		$this->assertSame( [], $this->sent );
 
-		$this->options[ InvitationQueue::LOCK_OPTION ] = $this->now - 30;
+		$db        = $GLOBALS['wpdb'];
+		$db->table = [ 'imgsig_lock_invitations' => ( time() + 60 ) . ':other' ];
 		$queue->run_batch( $this->options[ InvitationQueue::OPTION ]['id'] );
 		$this->assertSame( [], $this->sent, 'another runner holds the lock' );
 
-		$this->options[ InvitationQueue::LOCK_OPTION ] = $this->now - 3600;
+		$db->table = [ 'imgsig_lock_invitations' => ( time() - 1 ) . ':dead' ];
 		$queue->run_batch( $this->options[ InvitationQueue::OPTION ]['id'] );
 		$this->assertCount( 3, $this->sent, 'an abandoned lock is taken over' );
-		$this->assertArrayNotHasKey( InvitationQueue::LOCK_OPTION, $this->options, 'the lock is released' );
+		$this->assertSame( [], $db->table, 'the lock is released' );
 	}
 
 	public function test_ensure_scheduled_rearms_a_broken_chain(): void {

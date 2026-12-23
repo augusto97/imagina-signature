@@ -99,7 +99,8 @@ final class Uninstaller {
 		BackgroundWork::FAILURES_OPTION,
 		SystemStatus::REMOTE_OPTION,
 		'imgsig_delete_data_on_uninstall',
-		'imgsig_upgrade_lock',
+		'imgsig_upgrade_lock', // Until 1.3.3.
+		'imgsig_install_invitations_lock', // Until 1.3.3.
 		'imgsig_template_hashes',
 		'imgsig_template_previous',
 	];

@@ -20,8 +20,9 @@ defined( 'ABSPATH' ) || exit;
  * database schema is behind the code — including a missing version, which
  * is what every subsite of a network activation has.
  *
- *  - A lock lets a single request run the install; one older than
- *    {@see LOCK_TTL} (a killed process) is taken over.
+ *  - A lock lets a single request run the install; the others wait a few
+ *    seconds for it. One older than {@see LOCK_TTL} (a killed process) is
+ *    taken over.
  *  - A failure never escapes: it is stored in {@see ERROR_OPTION}, shown
  *    to the people who can fix it (admin notice, Status page, Site
  *    Health) and retried at most every {@see RETRY_SECONDS}.
@@ -37,9 +38,14 @@ final class Upgrader {
 	public const ERROR_OPTION = 'imgsig_migration_error';
 
 	/**
-	 * Mutex while an install runs.
+	 * Lock while an install runs ({@see WorkLock}).
 	 */
-	public const LOCK_OPTION = 'imgsig_upgrade_lock';
+	public const LOCK = 'upgrade';
+
+	/**
+	 * How long a request waits for the one that is upgrading (seconds).
+	 */
+	private const WAIT = 5;
 
 	/**
 	 * A lock older than this is considered abandoned (seconds).
@@ -87,14 +93,17 @@ final class Upgrader {
 			return false;
 		}
 
-		if ( ! add_option( self::LOCK_OPTION, time(), '', false ) ) {
-			if ( (int) get_option( self::LOCK_OPTION, 0 ) > time() - self::LOCK_TTL ) {
-				return false; // Another request is upgrading right now.
-			}
-			update_option( self::LOCK_OPTION, time(), false );
+		$token = WorkLock::acquire( self::LOCK, self::LOCK_TTL );
+		if ( '' === $token ) {
+			return self::wait_for_the_other();
 		}
 
 		try {
+			self::forget_cached_state();
+			if ( ! self::is_pending() ) {
+				return true; // Done by another request a moment ago.
+			}
+
 			( new Installer() )->install();
 
 			// New / renamed public routes need their rewrite rules
@@ -108,7 +117,33 @@ final class Upgrader {
 			self::store_error( $e, null === $error );
 			return false;
 		} finally {
-			delete_option( self::LOCK_OPTION );
+			WorkLock::release( self::LOCK, $token );
+		}
+	}
+
+	/**
+	 * Waits until the request that is upgrading finishes: going on
+	 * meanwhile would mean querying tables that are changing.
+	 *
+	 * @return bool True when nothing is pending afterwards.
+	 */
+	private static function wait_for_the_other(): bool {
+		$until = microtime( true ) + self::WAIT;
+		while ( microtime( true ) < $until && WorkLock::is_held( self::LOCK ) ) {
+			usleep( 100000 );
+		}
+		self::forget_cached_state();
+		return ! self::is_pending();
+	}
+
+	/**
+	 * Another request may have changed the options this one has cached.
+	 *
+	 * @return void
+	 */
+	private static function forget_cached_state(): void {
+		foreach ( [ 'alloptions', 'notoptions', 'imgsig_version', SchemaMigrator::VERSION_OPTION ] as $key ) {
+			wp_cache_delete( $key, 'options' );
 		}
 	}
 

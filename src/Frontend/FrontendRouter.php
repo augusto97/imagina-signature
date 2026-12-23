@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Frontend;
 
+use ImaginaSignatures\Core\Upgrader;
 use ImaginaSignatures\Deployment\Install\InstallPage;
 
 defined( 'ABSPATH' ) || exit;
@@ -247,6 +248,7 @@ final class FrontendRouter {
 		// whether or not the editor route is enabled.
 		$install = (string) get_query_var( self::QV_INSTALL );
 		if ( '' !== $install ) {
+			Upgrader::run(); // Nobody may have opened wp-admin since the update.
 			InstallPage::serve( $install );
 			exit;
 		}
@@ -267,6 +269,8 @@ final class FrontendRouter {
 			}
 			return;
 		}
+
+		Upgrader::run();
 
 		$id = (int) get_query_var( self::QV_ID );
 

@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace ImaginaSignatures\Deployment\Install;
 
 use ImaginaSignatures\Core\BackgroundWork;
+use ImaginaSignatures\Core\WorkLock;
 use ImaginaSignatures\Deployment\DeployAddress;
 use ImaginaSignatures\Deployment\Readiness;
 use ImaginaSignatures\Deployment\ReadinessReport;
@@ -29,9 +30,8 @@ defined( 'ABSPATH' ) || exit;
  * schedules the next single event — a chain, one batch per cron run.
  *
  * Safety:
- *  - a lock option (atomic `add_option`) keeps two cron runners from
- *    emailing the same batch; a lock older than {@see LOCK_TTL} is
- *    considered abandoned;
+ *  - a lock ({@see WorkLock}) keeps two cron runners from emailing the
+ *    same batch; one older than {@see LOCK_TTL} is considered abandoned;
  *  - the job is re-read from the database before every email, so a
  *    cancel from the admin stops the run within one email, and progress
  *    is saved after every email;
@@ -55,7 +55,7 @@ defined( 'ABSPATH' ) || exit;
 class InvitationQueue {
 
 	public const OPTION      = 'imgsig_install_invitations';
-	public const LOCK_OPTION = 'imgsig_install_invitations_lock';
+	public const LOCK = 'invitations';
 	public const BATCH_HOOK  = 'imgsig_install_invitations_batch';
 	public const BATCH_SIZE  = 50;
 
@@ -251,7 +251,7 @@ class InvitationQueue {
 		if ( null === $job || self::STATUS_RUNNING !== $job['status'] ) {
 			return;
 		}
-		if ( false === wp_next_scheduled( self::BATCH_HOOK, [ $job['id'] ] ) && ! $this->lock_is_held() ) {
+		if ( false === wp_next_scheduled( self::BATCH_HOOK, [ $job['id'] ] ) && ! WorkLock::is_held( self::LOCK ) ) {
 			$this->schedule( $job['id'] );
 		}
 	}
@@ -267,7 +267,8 @@ class InvitationQueue {
 	 */
 	public function run_batch( $job_id = '' ): void {
 		$job_id = is_string( $job_id ) ? $job_id : '';
-		if ( ! $this->acquire_lock() ) {
+		$lock   = WorkLock::acquire( self::LOCK, self::LOCK_TTL );
+		if ( '' === $lock ) {
 			return;
 		}
 
@@ -321,7 +322,7 @@ class InvitationQueue {
 			$this->save( $job );
 			$this->schedule( $job['id'] );
 		} finally {
-			$this->release_lock();
+			WorkLock::release( self::LOCK, $lock );
 		}
 	}
 
@@ -538,39 +539,5 @@ class InvitationQueue {
 	 */
 	public static function unschedule(): void {
 		wp_unschedule_hook( self::BATCH_HOOK );
-	}
-
-	/**
-	 * Takes the batch lock (atomic on the unique option name).
-	 *
-	 * @return bool
-	 */
-	private function acquire_lock(): bool {
-		if ( add_option( self::LOCK_OPTION, $this->now(), '', false ) ) {
-			return true;
-		}
-		if ( $this->lock_is_held() ) {
-			return false;
-		}
-		update_option( self::LOCK_OPTION, $this->now(), false );
-		return true;
-	}
-
-	/**
-	 * True when another runner holds a lock younger than {@see LOCK_TTL}.
-	 *
-	 * @return bool
-	 */
-	private function lock_is_held(): bool {
-		wp_cache_delete( self::LOCK_OPTION, 'options' );
-		$locked_at = (int) get_option( self::LOCK_OPTION, 0 );
-		return $locked_at > 0 && $locked_at > $this->now() - self::LOCK_TTL;
-	}
-
-	/**
-	 * @return void
-	 */
-	private function release_lock(): void {
-		delete_option( self::LOCK_OPTION );
 	}
 }

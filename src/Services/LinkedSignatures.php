@@ -132,7 +132,9 @@ class LinkedSignatures {
 	 */
 	public static function is_customised( array $template, array $design ): bool {
 		$expected = TemplateLink::with_text_changes( $template, $design );
-		return ! TemplateLink::equivalent( self::design_of( $expected ), self::design_of( $design ) );
+		// Both in the current format: column widths that don't add up, older
+		// containers… are written differently there, not redesigned.
+		return ! TemplateLink::equivalent( self::design_of( $expected ), self::design_of( SchemaMigration::to_current( $design ) ) );
 	}
 
 	/**

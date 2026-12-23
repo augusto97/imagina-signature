@@ -154,11 +154,15 @@ final class Plugin {
 		// never on the subsites of a network activation. So we compare
 		// the stored `imgsig_version` against `IMGSIG_VERSION` and re-run
 		// the (idempotent) `Installer::install()` when it's behind.
-		// Only on admin requests and authenticated REST requests (never
-		// for anonymous front-end traffic), under a lock, with a pause
+		// On every request that is about to use the plugin's data — wp-admin,
+		// REST, cron, WP-CLI and our public pages (see FrontendRouter), not
+		// the rest of the site — because WordPress may have updated the
+		// plugin by itself: Outlook, installation pages and Gmail mustn't
+		// wait for an administrator to come by. Under a lock, with a pause
 		// after a failure — see Upgrader.
 		add_action( 'admin_init', [ $this, 'maybe_upgrade' ] );
-		add_action( 'rest_api_init', [ $this, 'maybe_upgrade_for_rest' ], 1 );
+		add_action( 'rest_api_init', [ $this, 'maybe_upgrade' ], 1 );
+		add_action( 'init', [ $this, 'maybe_upgrade_in_background' ], 99 );
 
 		// REST API: register every controller's routes on rest_api_init.
 		$this->boot_rest();
@@ -233,15 +237,15 @@ final class Plugin {
 	}
 
 	/**
-	 * `rest_api_init` wrapper: only authenticated REST requests may
-	 * trigger the upgrade.
+	 * `init` wrapper: scheduled tasks and WP-CLI run before anything of
+	 * ours does; any other request waits until it needs the plugin.
 	 *
-	 * @since 1.0.40
+	 * @since 1.4.0
 	 *
 	 * @return void
 	 */
-	public function maybe_upgrade_for_rest(): void {
-		if ( is_user_logged_in() ) {
+	public function maybe_upgrade_in_background(): void {
+		if ( wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 			$this->maybe_upgrade();
 		}
 	}

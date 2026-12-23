@@ -206,6 +206,14 @@ final class LinkedSignaturesTest extends TestCase {
 		$this->assertTrue( LinkedSignatures::is_customised( $template, $design ) );
 	}
 
+	public function test_column_widths_that_do_not_add_up_are_not_a_redesign(): void {
+		$template = TemplateLinkTest::template( 'free' );
+		$template['blocks'][1]['columns'][0]['width'] = 70;
+		$template['blocks'][1]['columns'][1]          = [ 'id' => 'side', 'width' => 36, 'children' => [] ];
+
+		$this->assertFalse( LinkedSignatures::is_customised( $template, $template ) );
+	}
+
 	/**
 	 * @dataProvider modes
 	 */
