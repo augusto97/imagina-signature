@@ -45,6 +45,8 @@ Varias secciones de este documento describen el diseño original del MVP. Donde 
 - **Trabajo pendiente sin WP-Cron (1.4.0).** `Core/Cron` deja un latido cada hora (`imgsig_cron_heartbeat`); con más de 3 h de retraso se considera parado. `Core/BackgroundWork` ejecuta los eventos atrasados (Gmail, invitaciones, plantillas) por `POST /admin/work/run` mientras alguien con `imgsig_manage_team` tiene abierta una página nuestra. Todo lote nuevo debe tomar su `Core/WorkLock` y pasar por `BackgroundWork::guard()`, que recuerda el fallo (`imgsig_work_failures`) y avisa con `imgsig/background/failed`.
 - **Actualizaciones de base de datos fallidas (1.4.0).** `Core/Upgrader` captura el error, lo guarda en `imgsig_migration_error`, reintenta cada 10 min (o con el botón) y avisa a quien puede arreglarlo. Corre en la primera petición que lo necesita (wp-admin, REST, ruta pública, página de instalación, cron), una sola a la vez: las demás esperan unos segundos. Nunca llames a `SchemaMigrator::migrate()` directamente en una petición. Los candados se toman con `Core/WorkLock` (INSERT IGNORE); `add_option()` **no** es exclusivo.
 - **Revisión antes de desplegar (1.4.0).** `Deployment/Readiness::check()` es una función pura sobre arrays; `ReadinessReport` la alimenta en lote. Un `error` deja a la persona fuera de Gmail (`PushResult::NOT_READY`) y de las invitaciones (`has_problems`), también en los envíos automáticos; `include_problems` lo salta a mano, salvo lo que nunca se envía (borrador, archivada, dirección retenida, sin HTML…). Los avisos no bloquean.
+- **App de administración para teléfono y teclado (1.5.0).** `assets/admin/` cumple WCAG 2.2 AA y cabe desde 360 px, en wp-admin y en `/signatures/`: por debajo de 900 px (`WIDE` en `hooks/useMediaQuery.ts`, `min-[900px]:` en Tailwind) el menú es un cajón y las tablas son tarjetas. Toda pantalla nueva usa `components/Page` (un solo `<main>`, un `h1`), los campos de ajustes `Field` / `Toggle` de `pages/settings/_shared.tsx` (etiqueta, ayuda y error unidos al control), los menús `ActionMenu`, las preguntas `ConfirmDialog` (nunca `window.confirm` / `alert`), y lo que cambia sin mover el foco se dice con `announce()` (`utils/announce.ts`). Clases lógicas (`ps-`, `ms-`, `start-`) por los idiomas RTL.
+- **Acciones sobre todos los resultados (1.5.0).** En Equipo cada persona tiene un solo `status` (`TeamRows`) y se puede actuar sobre todo lo filtrado: `POST /admin/team/selection` resuelve el filtro en el servidor y guarda la lista (`Team/TeamSelection`, transient de 6 h, solo para quien la creó); las rutas por lotes aceptan esa referencia en `selection`, así la lista no cambia mientras se trabaja. Nunca se envían miles de ids reunidos página a página. En el navegador, `utils/batch.ts` (`runBatches`) + `hooks/useBatch.ts` + `components/BatchProgress.tsx` piden un lote tras otro, repiten el que falla, se pueden detener y continuar, y ofrecen reintentar solo a quienes fallaron: todo lote nuevo debe poder repetirse sin efecto.
 
 ### 0.2. Alcance (actualizado con la hoja de ruta de noviembre 2026)
 
@@ -1971,12 +1973,19 @@ GET    /templates/:id/revisions         [admin] Historial (1.4.0; `/:rid` y `/:r
 
 === Plantillas vinculadas / consola de equipo (1.3.0) ===
 
-POST   /admin/templates/:id/assign            [manage_team] {user_ids?, group_ids?, role?, all?, mode: linked|copy, make_primary, offset?}
-                                              → {processed, created, updated, skipped, failed, total, next_offset|null} (≤ 50 usuarios)
+POST   /admin/templates/:id/assign            [manage_team] {user_ids?, group_ids?, role?, all?, selection?, mode: linked|copy, make_primary, offset?}
+                                              → {processed, created, updated, skipped, failed, failures[{user_id, name, message}], total,
+                                              next_offset|null, selection?} (≤ 50 usuarios; con más, el primer lote devuelve la `selection`
+                                              con la que pedir los siguientes, 1.5.0)
 GET    /admin/templates/:id/propagation       [manage_templates] Progreso de la propagación (opción imgsig_template_propagation)
 GET    /admin/team                            [manage_team] ?search&group&state&page&per_page(≤100) → {items, total, page, per_page, total_pages,
                                               summary, channels} (+ X-WP-Total). state: all|no_signature|gmail_failed|not_installed|install_outdated|address_held
-POST   /admin/team/approve-address            [manage_team] {user_ids[]} → {approved}: confirma direcciones retenidas (1.3.2)
+                                              y, desde 1.5.0, attention|draft|outdated|waiting|not_in_use|up_to_date; cada fila lleva `status`
+POST   /admin/team/selection                  [manage_team] {search, group, state, exclude[]} → {selection, total, with_signature, address_held}:
+                                              fija las personas del filtro durante 6 h (1.5.0; 409 imgsig_empty_selection). La aceptan como
+                                              `selection` assign, approve-address, readiness, gmail/push e invitations (410 imgsig_selection_expired)
+POST   /admin/team/approve-address            [manage_team] {user_ids[] | selection, offset} → {approved, processed, total, next_offset|null}: confirma
+                                              direcciones retenidas, 100 por petición (1.3.2; por lotes desde 1.5.0)
 
 === Assets / Upload (user-scoped) ===
 
@@ -2019,7 +2028,7 @@ POST   /admin/status/retry-upgrade      [manage_storage] Reintenta la actualizac
 GET    /status/echo                     [pública] Solo dice si llegó la cabecera `X-Imgsig-Deploy-Key` (la que necesita Outlook); la usa la comprobación REST
 GET    /admin/work                      [manage_team] Trabajo en cola: pendiente, desde cuándo, atrasado
 POST   /admin/work/run                  [manage_team] Un lote de lo atrasado (≤ ~10 s); `busy: true` si otra pestaña o cron ya trabaja
-POST   /admin/readiness                 [manage_team] {user_ids[] | group_id | all, channel: gmail|install, offset}
+POST   /admin/readiness                 [manage_team] {user_ids[] | group_id | all | selection, channel: gmail|install, offset}
                                         → {ready, warnings, errors, total, next_offset|null, people[]}
 ```
 
