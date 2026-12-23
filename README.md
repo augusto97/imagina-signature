@@ -7,7 +7,7 @@ This branch hosts the installable plugin ZIPs. The `main` development branch and
 | Version | URL |
 | ------- | --- |
 | **Latest** | [imagina-signatures-latest.zip](imagina-signatures-latest.zip) |
-| 1.3.3 | [imagina-signatures-1.3.3.zip](imagina-signatures-1.3.3.zip) |
+| 1.4.0 | [imagina-signatures-1.4.0.zip](imagina-signatures-1.4.0.zip) |
 
 Only the current release is kept on this branch; an older build can be rebuilt from the matching release commit on `main` (see below).
 
@@ -15,39 +15,7 @@ Direct raw URLs (suitable for `wget` / WP-CLI / pasting into WP's Plugins → Up
 
 ```
 https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-latest.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.33.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.32.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.31.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.30.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.29.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.28.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.27.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.26.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.25.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.23.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.22.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.21.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.20.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.19.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.18.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.17.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.16.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.15.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.14.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.13.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.12.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.11.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.10.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.9.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.8.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.7.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.6.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.5.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.4.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.3.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.2.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.1.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.0.0.zip
+https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.4.0.zip
 ```
 
 ## Install
@@ -85,6 +53,9 @@ bash scripts/build-zip.sh
 ## Changelog
 
 See [CHANGELOG.md](https://github.com/augusto97/imagina-signature/blob/main/CHANGELOG.md) on the development branch for the full per-release history.
+
+### 1.4.0
+Robustness release; upgrade from any version. The server draws every signature itself, so changes in a profile, a group, the brand kit, the footer, a campaign or a template reach Gmail, Outlook and the installation pages at once ("Recompile" is gone). Conflicts between two people or windows are detected; signatures and templates have a version history and a 30-day trash. New "Activity & status" page, review of everyone's signature before sending, and support for hostings where scheduled tasks don't run. Only signatures marked Ready are sent (the ones in use are marked by the upgrade).
 
 ### 1.3.3
 Upgrading keeps the designs people changed: only signatures nobody touched get the improved templates. Includes everything in 1.3.2, which was withdrawn within the hour because its upgrade replaced those designs.
