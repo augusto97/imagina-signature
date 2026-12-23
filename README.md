@@ -7,7 +7,7 @@ This branch hosts the installable plugin ZIPs. The `main` development branch and
 | Version | URL |
 | ------- | --- |
 | **Latest** | [imagina-signatures-latest.zip](imagina-signatures-latest.zip) |
-| 1.4.1 | [imagina-signatures-1.4.1.zip](imagina-signatures-1.4.1.zip) |
+| 1.5.0 | [imagina-signatures-1.5.0.zip](imagina-signatures-1.5.0.zip) |
 
 Only the current release is kept on this branch; an older build can be rebuilt from the matching release commit on `main` (see below).
 
@@ -15,7 +15,7 @@ Direct raw URLs (suitable for `wget` / WP-CLI / pasting into WP's Plugins → Up
 
 ```
 https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-latest.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.4.1.zip
+https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.5.0.zip
 ```
 
 ## Install
@@ -53,6 +53,9 @@ bash scripts/build-zip.sh
 ## Changelog
 
 See [CHANGELOG.md](https://github.com/augusto97/imagina-signature/blob/main/CHANGELOG.md) on the development branch for the full per-release history.
+
+### 1.5.0
+The editor and the admin work on a phone, by keyboard and with a screen reader. The editor starts after downloading 212 KB instead of 379. Help guides with screenshots inside the plugin, in English and Spanish. Team shows one status per person and acts on every result of a filter. A group's template is given to whoever joins the group. A review before sending from Settings, and a setting to erase everything when the plugin is deleted. Fixes the empty editor after reloading a new signature on `/signatures/`.
 
 ### 1.4.1
 Fix: on https sites whose scheduled tasks run with PHP from the command line, 1.4.0 could draw signatures with `http://` image addresses and send them to Gmail again and again. They are corrected by themselves after updating.
