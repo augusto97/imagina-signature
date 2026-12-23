@@ -69,4 +69,51 @@ describe('plain text of v2 social / contact blocks', () => {
       ]),
     ).toBe('X: https://x.com/jane\nEmail: jane@acme.example');
   });
+
+  it('fills in the variables before deciding what there is to say', () => {
+    const variables = { phone: '', mobile: '+34 655 210 480', email: 'ana@x.es', company_x: '' };
+    expect(
+      text(
+        [
+          {
+            id: 'c',
+            type: 'contact_row',
+            label_mode: 'custom',
+            items: [
+              { id: '1', type: 'phone', value: '{{phone}}', label: 'Office' },
+              { id: '2', type: 'mobile', value: '{{mobile}} ({{phone}})' },
+              { id: '3', type: 'email', value: '{{email}}', label: 'mail:' },
+              { id: '4', type: 'calendar', value: 'Book a call', href: '{{phone}}' },
+            ],
+            style: { font_size: 13, font_weight: 400, color: '#111111' },
+          },
+          {
+            id: 's',
+            type: 'social_icons',
+            items: [{ id: '1', network: 'x', url: '{{company_x}}' }],
+          },
+          {
+            id: 't',
+            type: 'text',
+            content: '<p>Tel. {{phone}} | <a href="mailto:{{email}}">{{email}}</a></p>',
+            style: { font_family: 'Arial', font_size: 14, font_weight: 400, color: '#000000' },
+          },
+        ],
+        variables,
+      ),
+    ).toBe('Mobile: +34 655 210 480\nmail: ana@x.es\nana@x.es');
+  });
+
+  it('does not repeat the digits a printed number dials', () => {
+    expect(
+      text([
+        {
+          id: 't',
+          type: 'text',
+          content: '<p><a href="tel:+442079460018">+44 (0)20 7946 0018 ext. 3</a></p>',
+          style: { font_family: 'Arial', font_size: 14, font_weight: 400, color: '#000000' },
+        },
+      ]),
+    ).toBe('+44 (0)20 7946 0018 ext. 3');
+  });
 });

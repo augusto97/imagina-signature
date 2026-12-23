@@ -69,7 +69,7 @@ final class SignatureLinkConfig {
 			}
 			// May stop following it: see LinkedSignatures (1.4.0).
 			$signature = $container->make( LinkedSignatures::class )->ensure_current( $signature );
-			$template  = $container->make( TemplateRepository::class )->find( (int) $signature->template_id );
+			$template  = $container->make( TemplateRepository::class )->find( (int) $signature->template_id, true );
 		} catch ( \Throwable $e ) {
 			return $detached;
 		}

@@ -42,6 +42,25 @@ describe('mergeTemplateIntoSchema', () => {
     expect(merged.meta.created_at).toBe('2025-05-05T00:00:00.000Z');
   });
 
+  it('leaves the template’s example profile values behind', () => {
+    const tpl = templateSchema();
+    tpl.variables = {
+      ...tpl.variables,
+      job_title: 'Directora de Marketing',
+      phone: '+34 910 555 210',
+      photo_url: '{{imgsig_assets_url}}/templates/avatar-1.png',
+    };
+    const user = userSchema();
+    // Copied by an earlier version from the same example: dropped too.
+    user.variables = { ...user.variables, job_title: 'Directora de Marketing', pronouns: '' };
+    expect(mergeTemplateIntoSchema(user, tpl).variables).toEqual({
+      name: 'Carlos',
+      title: 'CEO',
+      phone: '+57 300',
+      pronouns: '',
+    });
+  });
+
   it('does not mutate its inputs', () => {
     const tpl = templateSchema();
     const before = JSON.stringify(tpl);

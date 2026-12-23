@@ -6,60 +6,46 @@
  * employee mode isn't `free`, unless the user manages templates).
  */
 
-import { apiCall, ApiError } from '@/bridge/apiClient';
+import { apiCall } from '@/bridge/apiClient';
 import { detachedSchema } from '@/core/schema/locks';
-import type { SignatureSchema } from '@/core/schema/signature';
-import { useLinkStore } from '@/stores/linkStore';
 import { usePersistenceStore } from '@/stores/persistenceStore';
 import { useSchemaStore } from '@/stores/schemaStore';
 import { useToastStore } from '@/stores/toastStore';
-import { compileForServer, persistence } from '@/services/persistence';
+import {
+  compileForServer,
+  conflictingRow,
+  errorMessage,
+  persistence,
+  type SignatureRow,
+} from '@/services/persistence';
 import { __ } from '@/i18n/helpers';
-
-interface DetachResponse {
-  id: number;
-  link_mode?: 'linked' | 'detached';
-  json_content?: unknown;
-}
-
-function isSchema(value: unknown): value is SignatureSchema {
-  return (
-    value !== null &&
-    typeof value === 'object' &&
-    !Array.isArray(value) &&
-    Array.isArray((value as { blocks?: unknown }).blocks)
-  );
-}
 
 /** Detaches the signature being edited. Resolves to true on success. */
 export async function detachFromTemplate(): Promise<boolean> {
   const toast = useToastStore.getState().show;
 
-  // Flush pending edits first so nothing is lost — and so the PATCH
-  // below is the last word on this row.
-  if (persistence.hasPending() || usePersistenceStore.getState().isDirty) {
-    await persistence.saveNow({ silent: true });
-  }
+  // Store pending edits first so nothing is lost — and so the PATCH
+  // below is the last word on this row. With a conflict on screen the
+  // user has to choose a version before anything else.
+  if (!(await persistence.flush())) return false;
   const id = persistence.currentId();
   if (id <= 0) return false;
 
   const schema = detachedSchema(useSchemaStore.getState().schema);
   const compiled = compileForServer(schema);
-  const meta = usePersistenceStore.getState();
+  const revision = persistence.currentRevision();
 
   try {
-    const row = await apiCall<DetachResponse>(`/signatures/${id}`, {
+    const row = await apiCall<SignatureRow>(`/signatures/${id}`, {
       method: 'PATCH',
       body: {
-        name: meta.signatureName.trim() || __('Untitled'),
-        status: meta.signatureStatus,
         link_mode: 'detached',
         json_content: schema,
+        ...(revision > 0 ? { expected_revision: revision } : {}),
         ...(compiled ? { html: compiled.html, text: compiled.text } : {}),
       },
     });
-    useLinkStore.getState().setLink({ mode: 'detached' });
-    useSchemaStore.getState().setSchema(isSchema(row.json_content) ? row.json_content : schema);
+    persistence.open({ json_content: schema, link_mode: 'detached', ...row });
     usePersistenceStore.getState().markSaved();
     toast(
       __('Detached. This signature is now your own copy and no longer follows the template.'),
@@ -67,8 +53,14 @@ export async function detachFromTemplate(): Promise<boolean> {
     );
     return true;
   } catch (e) {
-    const message = e instanceof ApiError ? e.message : (e as Error).message;
-    toast(__('Could not detach the signature: %s', message), 'error');
+    if (conflictingRow(e)) {
+      // Changed since it was loaded (the template was just updated…):
+      // show that version first, so the user knows what they detach.
+      await persistence.saveNow({ silent: true });
+      toast(__('The signature was updated just now. Check it, then detach it again.'), 'info');
+      return false;
+    }
+    toast(__('Could not detach the signature: %s', errorMessage(e)), 'error');
     return false;
   }
 }

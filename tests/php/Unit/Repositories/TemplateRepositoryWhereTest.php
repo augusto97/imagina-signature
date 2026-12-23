@@ -55,7 +55,7 @@ final class TemplateRepositoryWhereTest extends TestCase {
 
 		$this->assertStringNotContainsString( 'FIND_IN_SET', $sql );
 		$this->assertSame(
-			"WHERE ((visible_to_roles IS NULL OR visible_to_roles = %s) OR INSTR(CONCAT(',', visible_to_roles, ','), %s) > 0 OR INSTR(CONCAT(',', visible_to_roles, ','), %s) > 0)",
+			"WHERE deleted_at IS NULL AND ((visible_to_roles IS NULL OR visible_to_roles = %s) OR INSTR(CONCAT(',', visible_to_roles, ','), %s) > 0 OR INSTR(CONCAT(',', visible_to_roles, ','), %s) > 0)",
 			$sql
 		);
 		// Comma-delimited needles: "scriber" never matches "subscriber".
@@ -63,6 +63,10 @@ final class TemplateRepositoryWhereTest extends TestCase {
 	}
 
 	public function test_no_role_filter_without_roles(): void {
-		$this->assertSame( [ '', [] ], $this->where( [] ) );
+		$this->assertSame( [ 'WHERE deleted_at IS NULL', [] ], $this->where( [] ) );
+	}
+
+	public function test_trash_lists_only_what_is_in_it(): void {
+		$this->assertSame( [ 'WHERE deleted_at IS NOT NULL', [] ], $this->where( [ 'trash' => true ] ) );
 	}
 }

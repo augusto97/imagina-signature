@@ -88,8 +88,8 @@ describe('social icons compile', () => {
     const { doc } = compile(social({ size: 400, spacing: 99 }));
     const cells = Array.from(doc.querySelectorAll('img')).map((i) => i.closest('td')!);
     expect(doc.querySelector('img')!.getAttribute('width')).toBe('40');
-    expect(cells[0]!.getAttribute('style')).toContain('padding:0 24px 0 0');
-    expect(cells[2]!.getAttribute('style')).toContain('padding:0;');
+    expect(cells[0]!.getAttribute('style')).toContain('padding-right:24px');
+    expect(cells[2]!.getAttribute('style')).not.toContain('padding');
   });
 
   it('aligns with the table align attribute inside a full-width wrapper', () => {

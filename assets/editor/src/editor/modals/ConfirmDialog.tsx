@@ -1,5 +1,6 @@
-import { useEffect, type FC, type ReactNode } from 'react';
+import { useId, type FC, type ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
+import { useDialogFocus } from '@shared/useDialogFocus';
 import { __ } from '@/i18n/helpers';
 import { cn } from '@/utils/cn';
 
@@ -20,10 +21,8 @@ interface ConfirmDialogProps {
  * blocking, unstyled and suppressed by some browsers).
  *
  * Renders as its own fixed layer above any open {@link Modal}. Escape
- * cancels THIS dialog only: the key handler runs in the capture phase
- * on `window` and stops propagation, so the underlying modal's own
- * Escape listener (and the editor's global shortcuts) never see it.
- * The confirm button is focused on open so Enter confirms.
+ * cancels THIS dialog only ({@link useDialogFocus}). The confirm button
+ * is focused on open so Enter confirms.
  */
 export const ConfirmDialog: FC<ConfirmDialogProps> = ({
   open,
@@ -35,17 +34,8 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({
   onConfirm,
   onCancel,
 }) => {
-  useEffect(() => {
-    if (!open) return;
-    const handler = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      event.stopPropagation();
-      onCancel();
-    };
-    window.addEventListener('keydown', handler, true);
-    return () => window.removeEventListener('keydown', handler, true);
-  }, [open, onCancel]);
+  const panel = useDialogFocus(open, onCancel);
+  const titleId = useId();
 
   if (!open) return null;
 
@@ -55,10 +45,12 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({
       onClick={onCancel}
     >
       <div
+        ref={panel}
         role="alertdialog"
         aria-modal="true"
-        aria-labelledby="imgsig-confirm-title"
-        className="w-full max-w-sm rounded-lg bg-[var(--bg-panel)] p-4 shadow-xl"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="w-full max-w-sm rounded-lg bg-[var(--bg-panel)] p-4 shadow-xl outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start gap-3">
@@ -71,7 +63,7 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({
             <AlertTriangle size={16} />
           </span>
           <div className="flex min-w-0 flex-col gap-1">
-            <h3 id="imgsig-confirm-title" className="text-[13px] font-semibold text-[var(--text-primary)]">
+            <h3 id={titleId} className="text-[13px] font-semibold text-[var(--text-primary)]">
               {title}
             </h3>
             <div className="text-[12px] leading-relaxed text-[var(--text-secondary)]">{children}</div>

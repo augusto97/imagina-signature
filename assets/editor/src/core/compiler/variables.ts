@@ -115,9 +115,10 @@ export function profileVariableKeys(): string[] {
  * signature's own.
  *
  *  - Profile keys ({@link profileVariableKeys}): a NON-EMPTY profile
- *    value wins — templates ship example values (`job_title: 'Directora
- *    comercial'`) that must give way to the employee's real data — and
- *    the signature's value is only the fallback for an empty profile.
+ *    value wins and the signature's value is only the fallback for an
+ *    empty profile. A profile key nobody filled in is defined as '' —
+ *    a blank field ({@link cleanBlankFields}), never a literal
+ *    `{{job_title}}` in somebody's email.
  *  - Every other key: the signature's own variable wins, so the user
  *    can override any auto-merged value (`wp_*`, `company_*`).
  *
@@ -143,6 +144,7 @@ export function resolvedVariables(
   for (const key of profileKeys) {
     const value = system[key];
     if (typeof value === 'string' && value !== '') merged[key] = value;
+    else if (typeof merged[key] !== 'string') merged[key] = '';
   }
   return merged;
 }

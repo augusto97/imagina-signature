@@ -6,6 +6,7 @@ import { useSelectionStore } from '@/stores/selectionStore';
 import { isUploadEnabled } from '@/bridge/apiClient';
 import { qrContentHash, uploadQrImage } from '@/core/blocks/qr-code/definition';
 import {
+  resolveVCardFields,
   uploadVCardFile,
   vcardContentHash,
   vcardHasDetails,
@@ -88,7 +89,7 @@ function collectPending(blocks: Block[], selectedId: string | null): PendingAsse
     } else if (block.type === 'vcard') {
       const card = block as VCardBlock;
       const hash = vcardContentHash(card);
-      if (vcardHasDetails(card) && !(card.vcf_url && card.vcf_hash === hash)) {
+      if (vcardHasDetails(resolveVCardFields(card)) && !(card.vcf_url && card.vcf_hash === hash)) {
         out.push({
           id: card.id,
           hash,

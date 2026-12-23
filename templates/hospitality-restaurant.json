@@ -116,7 +116,7 @@
                       "separator": "  |  ",
                       "show_icons": true,
                       "icon_shape": "plain",
-                      "icon_tone": "dark",
+                      "icon_tone": "gray",
                       "icon_size": 13,
                       "label_mode": "none",
                       "row_gap": 3,

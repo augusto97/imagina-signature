@@ -200,6 +200,7 @@
         }
       ],
       "gap": 8,
+      "stack_on_mobile": true,
       "box": {
         "padding": {
           "top": 12,

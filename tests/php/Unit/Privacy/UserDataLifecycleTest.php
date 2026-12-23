@@ -16,6 +16,7 @@ use ImaginaSignatures\Models\Asset;
 use ImaginaSignatures\Models\Signature;
 use ImaginaSignatures\Privacy\UserDataManager;
 use ImaginaSignatures\Repositories\AssetRepository;
+use ImaginaSignatures\Repositories\RevisionRepository;
 use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Services\AssetUsage;
 use ImaginaSignatures\Storage\StorageManager;
@@ -114,6 +115,18 @@ final class UserDataLifecycleTest extends TestCase {
 		$this->manager( $signatures, $assets )->on_delete_user( 7, 1 );
 
 		$this->assertSame( [], $this->deleted_attachments );
+	}
+
+	public function test_deleting_a_user_also_deletes_the_history_of_their_signatures(): void {
+		$signatures = $this->createMock( SignatureRepository::class );
+		$signatures->method( 'ids_by_user' )->with( 7 )->willReturn( [ 11, 12 ] );
+		$signatures->expects( $this->once() )->method( 'delete_by_user' )->with( 7 );
+		$revisions = $this->createMock( RevisionRepository::class );
+		$revisions->expects( $this->once() )->method( 'delete_for_many' )->with( 'signature', [ 11, 12 ] );
+		$assets = $this->createMock( AssetRepository::class );
+		$assets->method( 'find_batch_by_user' )->willReturn( [] );
+
+		( new UserDataManager( $signatures, $assets, $this->createMock( StorageManager::class ), null, $revisions ) )->on_delete_user( 7, null );
 	}
 
 	public function test_delete_user_without_reassign_purges_rows_and_files(): void {

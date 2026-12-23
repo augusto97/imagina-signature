@@ -26,8 +26,9 @@ import { ConfirmDialog } from './ConfirmDialog';
  *     which pushes the current schema to history — a single Ctrl+Z
  *     restores the previous design.
  *   - Variables are merged via {@link mergeTemplateIntoSchema}: the
- *     user's existing values win for keys the template also uses, and
- *     the user's other variables are kept.
+ *     user's existing values win for keys the template also uses, the
+ *     user's other variables are kept, and the template's example
+ *     profile values (job title, phone, photo…) stay behind.
  *
  * Each card shows a live thumbnail compiled with the regular export
  * pipeline from the user's own variable values (blank brand-kit fields

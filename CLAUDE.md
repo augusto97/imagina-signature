@@ -38,6 +38,7 @@ Varias secciones de este documento describen el diseño original del MVP. Donde 
 - **Dirección aprobada para desplegar (1.3.2).** Gmail y Outlook encuentran el buzón por el correo de la cuenta de WordPress, que cada usuario puede cambiar (la REST de WordPress ni siquiera pide confirmación). `src/Deployment/DeployAddress.php` retiene (`imgsig_address_hold`) toda dirección que alguien se pone a sí mismo — o con la que se registra — hasta que un `imgsig_manage_team` la aprueba en Equipo (`POST /admin/team/approve-address`). Los cambios hechos por administradores, WP-CLI o cron, y los confirmados con el enlace que WordPress envía al buzón nuevo, no se retienen. Todo canal nuevo de despliegue debe consultar `DeployAddress::is_held()` y `user_can( …, CAP_USE )`.
 - **Firma gestionada por la empresa (1.3.2).** `SignatureService::is_company_managed()`: vinculada a una plantilla con `employee_mode` distinto de `free` y dueño sin privilegios. El HTML que envía el empleado se descarta, y no puede borrarla, cambiar su estado ni elegir otra principal (`set_primary( …, $trusted = true )` solo desde código de administración). El listado la marca con `company_managed`.
 - **Páginas a pantalla completa sin recursos ajenos (1.3.2).** `src/Admin/CleanScreen.php` retira de nuestras páginas de wp-admin todo script o estilo que no empiece por `imgsig-` (WordPress ≥ 6.9 carga ahí el editor de bloques entero). Excepciones con `imgsig/admin/keep_assets`.
+- **Nadie pierde trabajo (1.4.0).** Cada guardado del editor lleva `expected_revision`; si el diseño guardado ya es otro, `SignatureService` / `TemplateService` lanzan `ConflictException` → 409 `imgsig_conflict` con `current` (fila actual + `changed_by`, `changed_at`). `revision` solo sube cuando cambia el diseño (se compara el contenido, no los bytes ni `meta`), así que nombre, estado y HTML nunca chocan. En el editor (`services/persistence.ts` + `services/reconcile.ts`) un 409 se resuelve solo cuando no hay nada que elegir (mismo diseño, o la plantilla de la empresa se actualizó y las ediciones propias se pueden volver a aplicar); si no, `ConflictDialog` ofrece "mantener mi versión" (`overwrite`) o "usar la otra" (la mía queda en el historial). **Historial:** `Services/VersionHistory` + `Repositories/RevisionRepository` guardan la versión que cada guardado reemplaza (20 por objeto; una por sesión de edición de la misma persona, siempre al restaurar o sobrescribir; `revision` 0 = trabajo que no se llegó a guardar). Restaurar pasa por `SignatureService::update()` con las reglas del dueño: en una firma gestionada solo vuelven sus datos sobre el diseño actual de la plantilla. **Papelera:** `deleted_at`; toda consulta nueva sobre `imgsig_signatures` / `imgsig_templates` debe filtrar `deleted_at IS NULL` (los repositorios lo hacen salvo que se pida). Se vacía a los 30 días en `Cron::run_daily()`. Una plantilla en la papelera libera su slug, y sus firmas vinculadas siguen igual y con sus bloqueos hasta el borrado definitivo.
 - **Actividad y estado (1.4.0).** Página "Activity & status" (`imagina-signatures-status`, app `status`, `imgsig_manage_team`; lo técnico y los comandos solo con `imgsig_manage_storage`). `Services/ActivityRecorder` escucha las acciones del plugin y escribe en `imgsig_activity` con `Services/ActivityLog` (`record_merged()` agrupa lo repetido en 10 min). **Nunca** se guarda contenido de firmas, credenciales, tokens ni valores de ajustes: solo qué cambió y cuántos. `Admin/SystemStatus` produce las comprobaciones (también en Salud del sitio con `Admin/SiteHealth`); las lentas (bucle REST, storage) solo corren con el botón y se guardan en `imgsig_status_checks`.
 - **Trabajo pendiente sin WP-Cron (1.4.0).** `Core/Cron` deja un latido cada hora (`imgsig_cron_heartbeat`); con más de 3 h de retraso se considera parado. `Core/BackgroundWork` ejecuta los eventos atrasados (Gmail, invitaciones, plantillas) por `POST /admin/work/run` mientras alguien con `imgsig_manage_team` tiene abierta una página nuestra. Todo lote nuevo debe tomar su `Core/WorkLock` y pasar por `BackgroundWork::guard()`, que recuerda el fallo (`imgsig_work_failures`) y avisa con `imgsig/background/failed`.
 - **Actualizaciones de base de datos fallidas (1.4.0).** `Core/Upgrader` captura el error, lo guarda en `imgsig_migration_error`, reintenta cada 10 min (o con el botón) y avisa a quien puede arreglarlo. Nunca llames a `SchemaMigrator::migrate()` directamente en una petición.
@@ -1943,21 +1944,30 @@ Los assets siguen la misma regla. Las plantillas son globales (cualquiera con `i
 ```
 === Signatures (user-scoped) ===
 
-GET    /signatures                      Lista firmas del usuario actual
+GET    /signatures                      Lista firmas del usuario actual (`?trash=1`: las de la papelera, 1.4.0)
 POST   /signatures                      Crear nueva firma
 GET    /signatures/:id                  Obtener (valida ownership; 1.3.0: también [manage_team] en nombre del dueño → `on_behalf: true`)
-PATCH  /signatures/:id                  Actualizar (ídem; `html` + `inputs_hash` del bootstrap: si las entradas del dueño cambiaron, el HTML queda desactualizado)
-DELETE /signatures/:id                  Borrar
+PATCH  /signatures/:id                  Actualizar (ídem; `html` + `inputs_hash` del bootstrap: si las entradas del dueño cambiaron, el HTML queda desactualizado).
+                                        1.4.0: `expected_revision` → 409 `imgsig_conflict` {current} si el diseño guardado es otro; `overwrite` guarda la reemplazada en el historial
+DELETE /signatures/:id                  A la papelera (1.4.0); `?force=true` borra definitivamente → {deleted, trashed}
+POST   /signatures/:id/restore          Sacar de la papelera (1.4.0)
+GET    /signatures/:id/revisions        Historial, lo más nuevo primero (1.4.0; mismo acceso que GET /signatures/:id)
+                                        → [{id, author: {id, name, is_you}|null, name, revision, unsaved, created_at}] (autor y fecha de quien la reemplazó)
+POST   /signatures/:id/revisions        {json_content, name?} Guarda en el historial un trabajo que no se pudo guardar (1.4.0)
+GET    /signatures/:id/revisions/:rid   Una versión con `json_content` (lo que restauraría) y `partial` (solo los datos del dueño) (1.4.0)
+POST   /signatures/:id/revisions/:rid/restore  Restaurar esa versión → la firma guardada (1.4.0)
 POST   /signatures/:id/duplicate        Duplicar
 GET    /signatures/:id/export           HTML compilado
 
 === Templates (read open, write admin) ===
 
-GET    /templates                       Lista plantillas
+GET    /templates                       Lista plantillas (`?trash=1`: papelera, solo quien las gestiona, 1.4.0)
 GET    /templates/:id                   Obtener
 POST   /templates                       [admin] Crear
-PATCH  /templates/:id                   [admin] Editar (json_content nuevo → propaga a las firmas vinculadas)
-DELETE /templates/:id                   [admin] Borrar (sus firmas vinculadas pasan a `detached`)
+PATCH  /templates/:id                   [admin] Editar (json_content nuevo → propaga a las firmas vinculadas; 1.4.0: `expected_revision` → 409 `imgsig_conflict`)
+DELETE /templates/:id                   [admin] A la papelera (1.4.0); `?force=true` borra definitivamente (sus firmas vinculadas pasan a `detached`)
+POST   /templates/:id/restore           [admin] Sacar de la papelera (1.4.0)
+GET    /templates/:id/revisions         [admin] Historial (1.4.0; `/:rid` y `/:rid/restore` como en las firmas; restaurar también propaga)
 
 === Plantillas vinculadas / consola de equipo (1.3.0) ===
 
@@ -2608,7 +2618,9 @@ do_action( 'imgsig/signature/created', Signature $signature );
 do_action( 'imgsig/signature/before_update', Signature $old, array $changes );
 do_action( 'imgsig/signature/updated', Signature $signature );
 do_action( 'imgsig/signature/before_delete', Signature $signature );
-do_action( 'imgsig/signature/deleted', int $signature_id );
+do_action( 'imgsig/signature/trashed', Signature $signature, int $actor_id );                           // 1.4.0
+do_action( 'imgsig/signature/restored', Signature $signature, int $actor_id );                          // 1.4.0
+do_action( 'imgsig/signature/deleted', int $signature_id, Signature $signature, int $actor_id );        // solo borrado definitivo; 1.4.0: + firma y autor (0 = cron)
 do_action( 'imgsig/signature/edited_on_behalf', Signature $signature, int $editor_id, string[] $fields ); // 1.3.0
 do_action( 'imgsig/signature/html_outdated', ?int[] $user_ids, string $reason, int $rows );            // 1.3.0
 do_action( 'imgsig/deploy/address_held', int $user_id, string $from, string $to );                     // 1.3.2
@@ -2622,7 +2634,9 @@ do_action( 'imgsig/background/failed', string $task, string $message );         
 
 do_action( 'imgsig/template/created', Template $template );
 do_action( 'imgsig/template/updated', Template $updated, Template $previous );                          // 1.4.0
-do_action( 'imgsig/template/deleted', int $template_id, ?Template $template );                         // 2.º argumento: 1.4.0
+do_action( 'imgsig/template/trashed', Template $template, int $actor_id );                              // 1.4.0
+do_action( 'imgsig/template/restored', Template $template, int $actor_id );                             // 1.4.0
+do_action( 'imgsig/template/deleted', int $template_id, Template $template, int $actor_id );            // solo borrado definitivo; 1.4.0: + plantilla y autor
 do_action( 'imgsig/template/assigned', int $template_id, array $user_ids, string $mode, array $result );
 
 do_action( 'imgsig/asset/uploaded', Asset $asset );

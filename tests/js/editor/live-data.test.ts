@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { produce } from 'immer';
 import type {
+  AvatarBlock,
   ButtonCtaBlock,
   ContactRowBlock,
   ContainerBlock,
@@ -10,7 +11,9 @@ import type {
   TextBlock,
 } from '@/core/schema/blocks';
 import { findBlock, walkBlocks } from '@/core/schema/tree';
-import { resolveBlockVariables } from '@/editor/canvas/liveData';
+import { createEmptySchema } from '@/core/schema/signature';
+import { isLeftOut, resolveBlockVariables } from '@/editor/canvas/liveData';
+import '@/core/blocks';
 import {
   hasVariableTokens,
   replaceVariables,
@@ -54,8 +57,10 @@ describe('variables: shared substitution core', () => {
 
   it('resolvedVariables lets the signature override system values', () => {
     expect(
-      resolvedVariables({ company_name: 'Mine' }, { company_name: 'Acme', wp_url: 'u' }),
+      resolvedVariables({ company_name: 'Mine' }, { company_name: 'Acme', wp_url: 'u' }, []),
     ).toEqual({ company_name: 'Mine', wp_url: 'u' });
+    // A profile field nobody filled in is blank, not an unknown token.
+    expect(resolvedVariables({}, {}, ['job_title'])).toEqual({ job_title: '' });
   });
 });
 
@@ -206,5 +211,61 @@ describe('resolveBlockVariables', () => {
   it('leaves tokens alone when no variable matches', () => {
     const out = resolveBlockVariables(heading('{{unknown}} and {{ also.unknown }}'), {});
     expect(out.content).toBe('{{unknown}} and {{ also.unknown }}');
+  });
+
+  it('cleans blank fields by the export’s rule, in rich and plain text', () => {
+    const vars = { job_title: '', department: 'Sales', phone: '' };
+    const rich: HeadingBlock = {
+      ...heading('{{job_title}} · {{department}}'),
+      content_html: '<p><strong>{{job_title}}</strong> · <em>{{department}}</em></p>',
+    };
+    const out = resolveBlockVariables(rich, vars);
+    expect(out.content_html).toBe('<p><em>Sales</em></p>');
+    expect(out.content).toBe('Sales');
+    expect(resolveBlockVariables(text('t', '<p>Tel. {{phone}} | Hi</p>'), vars).content).toBe(
+      '<p>Hi</p>',
+    );
+  });
+
+  it('leaves out contact items that would not ship and sample portraits', () => {
+    const contact: ContactRowBlock = {
+      id: 'c',
+      type: 'contact_row',
+      items: [
+        { id: '1', type: 'phone', value: '{{phone}}' },
+        { id: '2', type: 'calendar', value: 'Book a call', href: '{{calendar_url}}' },
+        { id: '3', type: 'email', value: 'ana@x.es' },
+        { id: '4', type: 'website', value: '' },
+      ],
+      style: { font_size: 13, font_weight: 400, color: '#333333' },
+    };
+    const vars = {
+      phone: '',
+      calendar_url: '',
+      photo_url: 'https://x.es/wp-content/plugins/i/assets/templates/avatar-2.png',
+    };
+    // The empty item is still being typed: it stays.
+    expect(resolveBlockVariables(contact, vars).items?.map((i) => i.id)).toEqual(['3', '4']);
+
+    const avatar: AvatarBlock = {
+      id: 'a',
+      type: 'avatar',
+      src: '{{photo_url}}',
+      alt: 'Me',
+      size: 80,
+    };
+    expect(resolveBlockVariables(avatar, vars).src).toBe('');
+    expect(resolveBlockVariables(avatar, { photo_url: 'https://x.es/me.jpg' }).src).toBe(
+      'https://x.es/me.jpg',
+    );
+  });
+
+  it('isLeftOut() answers for blocks whose fields are blank', () => {
+    const canvas = createEmptySchema().canvas;
+    const vars = { job_title: '', department: 'Sales' };
+    expect(isLeftOut(heading('{{job_title}}'), vars, canvas)).toBe(true);
+    expect(isLeftOut(heading('{{job_title}} · {{department}}'), vars, canvas)).toBe(false);
+    // Nothing to do with a blank field: the block keeps its normal look.
+    expect(isLeftOut(heading(''), vars, canvas)).toBe(false);
   });
 });

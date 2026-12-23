@@ -175,6 +175,76 @@ final class Actions {
 	public const SIGNATURE_EDITED_ON_BEHALF = 'imgsig/signature/edited_on_behalf';
 
 	/**
+	 * Fires after a signature was moved to the trash
+	 * ({@see \ImaginaSignatures\Services\SignatureService::trash()}). It
+	 * stops being listed, edited and deployed, but can still be restored.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param \ImaginaSignatures\Models\Signature $signature The trashed signature (`deleted_at` set).
+	 * @param int                                $actor_id  Who did it.
+	 */
+	public const SIGNATURE_TRASHED = 'imgsig/signature/trashed';
+
+	/**
+	 * Fires after a signature was taken out of the trash.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param \ImaginaSignatures\Models\Signature $signature The restored signature.
+	 * @param int                                $actor_id  Who did it.
+	 */
+	public const SIGNATURE_RESTORED = 'imgsig/signature/restored';
+
+	/**
+	 * Fires after a signature was deleted for good, by its owner or by the
+	 * daily clean-up of the trash.
+	 *
+	 * @since 1.0.0
+	 * @since 1.4.0 `$signature` and `$actor_id`; not fired when it only goes to the trash.
+	 *
+	 * @param int                                $signature_id Its id.
+	 * @param \ImaginaSignatures\Models\Signature $signature    The row as it was (without its content when the clean-up deletes it).
+	 * @param int                                $actor_id     Who did it (0 = the daily clean-up).
+	 */
+	public const SIGNATURE_DELETED = 'imgsig/signature/deleted';
+
+	/**
+	 * Fires after a template was moved to the trash
+	 * ({@see \ImaginaSignatures\Services\TemplateService::trash()}).
+	 * Signatures that follow it keep their design and its rules.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param \ImaginaSignatures\Models\Template $template The trashed template (`deleted_at` set).
+	 * @param int                               $actor_id Who did it.
+	 */
+	public const TEMPLATE_TRASHED = 'imgsig/template/trashed';
+
+	/**
+	 * Fires after a template was taken out of the trash.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param \ImaginaSignatures\Models\Template $template The restored template.
+	 * @param int                               $actor_id Who did it.
+	 */
+	public const TEMPLATE_RESTORED = 'imgsig/template/restored';
+
+	/**
+	 * Fires after a template was deleted for good. The signatures that
+	 * followed it become ordinary, unlinked ones.
+	 *
+	 * @since 1.0.0
+	 * @since 1.4.0 `$template` and `$actor_id`; not fired when it only goes to the trash.
+	 *
+	 * @param int                               $template_id Its id.
+	 * @param \ImaginaSignatures\Models\Template $template    The row as it was.
+	 * @param int                               $actor_id    Who did it (0 = the daily clean-up).
+	 */
+	public const TEMPLATE_DELETED = 'imgsig/template/deleted';
+
+	/**
 	 * Fires after stored signature HTML was marked outdated because an
 	 * input outside the signature changed (profile, WP user fields,
 	 * groups, field mapping, compliance footer, campaigns, brand kit

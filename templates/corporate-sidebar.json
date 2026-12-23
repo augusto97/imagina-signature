@@ -198,7 +198,8 @@
           }
         }
       ],
-      "gap": 20
+      "gap": 20,
+      "stack_on_mobile": true
     }
   ]
 }

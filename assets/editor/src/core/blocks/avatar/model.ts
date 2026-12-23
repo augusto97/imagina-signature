@@ -1,5 +1,6 @@
 import type { AvatarBlock } from '@/core/schema/blocks';
 import { intPx, safeColor } from '@/core/compiler/css';
+import { replaceVariables } from '@/core/compiler/variables';
 import { ROUNDED_RADIUS_RATIO } from '@/services/imageOptimize';
 import { resolveAlign, type ImageAlign } from '../image/model';
 
@@ -26,6 +27,33 @@ export const DEFAULT_RING_COLOR = '#ffffff';
  * leaving room to grow the avatar or re-crop without re-uploading.
  */
 export const AVATAR_SOURCE_DISPLAY = 300;
+
+/** The stock portraits shipped with the templates (`assets/templates/avatar-N.png`). */
+const SAMPLE_PHOTO = /\/templates\/avatar-[0-9]+\.png(?:\?.*)?$/i;
+
+/**
+ * Whether `src` is one of the plugin's sample portraits. They make a
+ * template look alive in the gallery; nobody may send one as their own
+ * picture, so the export treats an avatar that shows one as "no photo".
+ */
+export function isSamplePhoto(src: string): boolean {
+  return SAMPLE_PHOTO.test(src.trim());
+}
+
+/**
+ * Whether the avatar has a real photo once `variables` are filled in:
+ * not blank and not a sample portrait — also not a sample the editor
+ * cropped (`src` is then the uploaded crop, `source_url` the sample).
+ */
+export function hasPhoto(
+  avatar: Pick<ResolvedAvatar, 'src' | 'sourceUrl' | 'processed'>,
+  variables: Record<string, string>,
+): boolean {
+  const src = replaceVariables(avatar.src, variables).text.trim();
+  if (src === '' || isSamplePhoto(src)) return false;
+  const source = avatar.processed?.source_url ?? '';
+  return !isSamplePhoto(replaceVariables(source, variables).text);
+}
 
 export interface ResolvedAvatar {
   src: string;

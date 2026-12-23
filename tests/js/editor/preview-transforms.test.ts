@@ -93,7 +93,7 @@ describe('Outlook for Windows view', () => {
     expect(OUTLOOK_DESKTOP_CSS).toContain('max-width:none !important');
     expect(OUTLOOK_DESKTOP_CSS).toContain('background-image:none !important');
     expect(OUTLOOK_DESKTOP_CSS).toMatch(
-      /div\[style\*="inline-block"\]\{display:block !important\}/,
+      /div\[style\*="inline-block"\]\{display:block !important;padding:0 !important\}/,
     );
     const out = toOutlookDesktopView('<html><head></head><body>x</body></html>');
     expect(out).toContain(

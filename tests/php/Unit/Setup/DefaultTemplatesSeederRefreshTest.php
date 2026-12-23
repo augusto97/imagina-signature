@@ -195,8 +195,9 @@ final class DefaultTemplatesSeederRefreshTest extends TestCase {
 			)
 		);
 
-		( new DefaultTemplatesSeeder( $repo, $this->dir ) )->seed();
+		$refreshed = ( new DefaultTemplatesSeeder( $repo, $this->dir ) )->seed();
 
+		$this->assertSame( [ 42 ], $refreshed, 'The installer propagates these to linked signatures.' );
 		$this->assertCount( 1, $this->option_writes );
 		$this->assertSame(
 			DefaultTemplatesSeeder::hash_json( (string) json_encode( $this->schema( 'v2' ) ) ),
@@ -214,7 +215,7 @@ final class DefaultTemplatesSeederRefreshTest extends TestCase {
 		$repo->expects( $this->never() )->method( 'update' );
 		$repo->expects( $this->never() )->method( 'insert' );
 
-		( new DefaultTemplatesSeeder( $repo, $this->dir ) )->seed();
+		$this->assertSame( [], ( new DefaultTemplatesSeeder( $repo, $this->dir ) )->seed() );
 
 		$this->assertSame( [], $this->option_writes, 'the seeded hash stays the one the admin started from' );
 	}
@@ -236,6 +237,48 @@ final class DefaultTemplatesSeederRefreshTest extends TestCase {
 		);
 
 		( new DefaultTemplatesSeeder( $repo, $this->dir ) )->seed();
+	}
+
+	/**
+	 * @dataProvider provide_shipped_1_3_2
+	 *
+	 * @param string $slug Template slug.
+	 */
+	public function test_recognises_a_1_3_2_row_whatever_the_recorded_hash_says( string $slug ): void {
+		// The option can be missing or describe another version (a restored
+		// table, a site copied without its options).
+		$this->hashes = [ $slug => str_repeat( '0', 64 ) ];
+		$shipped      = (string) file_get_contents( dirname( __DIR__, 2 ) . "/fixtures/templates-1.3.2/{$slug}.json" );
+		$stored       = (string) json_encode( json_decode( $shipped, true ) );
+		$this->ship( $slug, $this->schema( 'v2' ) );
+
+		$repo = $this->repo( [ $slug => $this->row( $slug, $stored ) ] );
+		$repo->expects( $this->once() )->method( 'update' );
+
+		$this->assertSame( [ 42 ], ( new DefaultTemplatesSeeder( $repo, $this->dir ) )->seed() );
+	}
+
+	/**
+	 * @return array<string, array{0: string}>
+	 */
+	public static function provide_shipped_1_3_2(): array {
+		return [
+			'one earlier version'  => [ 'corporate-sidebar' ],
+			'two earlier versions' => [ 'minimal-modern' ],
+		];
+	}
+
+	public function test_the_current_files_are_not_listed_as_earlier_versions(): void {
+		$listed = ( new \ReflectionClassConstant( DefaultTemplatesSeeder::class, 'SHIPPED_HASHES' ) )->getValue();
+		$this->assertSame( [], array_diff( array_keys( DefaultTemplatesSeeder::source_meta() ), array_keys( $listed ) ) );
+
+		$changed = 0;
+		foreach ( $listed as $slug => $hashes ) {
+			$current = DefaultTemplatesSeeder::hash_json( (string) file_get_contents( dirname( __DIR__, 4 ) . "/templates/{$slug}.json" ) );
+			$this->assertSame( array_values( array_unique( $hashes ) ), $hashes );
+			$changed += in_array( $current, $hashes, true ) ? 0 : 1;
+		}
+		$this->assertGreaterThan( 20, $changed, 'Files changed since 1.3.2 are refreshed.' );
 	}
 
 	public function test_keeps_an_edited_row_from_before_hashes_were_recorded(): void {

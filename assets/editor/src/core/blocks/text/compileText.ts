@@ -1,8 +1,17 @@
 import type { TextBlock } from '@/core/schema/blocks';
 import type { CompileContext } from '@/core/blocks/registry';
+import { __ } from '@/i18n/helpers';
+import { cleanBlankFields } from '@/core/compiler/blank-fields';
+import { isolateLtrVariables } from '@/core/compiler/direction';
 import { sanitizeEmailHtml } from '@/core/compiler/sanitize';
 import { inlineStyle, paddingCss, safeColor } from '@/core/compiler/css';
-import { checkContrast, markerAttr, type BlockRef } from '@/core/compiler/issues';
+import {
+  blockLabel,
+  checkContrast,
+  markerAttr,
+  report,
+  type BlockRef,
+} from '@/core/compiler/issues';
 import { scaleSpanLineHeights } from './richText';
 import {
   TEXT_TYPOGRAPHY,
@@ -44,6 +53,10 @@ export function compileText(block: TextBlock, ctx: CompileContext): string {
  * their ~1em default spacing the canvas never showed. With an explicit
  * line height the cell carries it in px (+ mso-line-height-rule) and
  * resized spans get a matching px line height.
+ *
+ * Blank variables take their separators, labels and lines with them
+ * (`core/compiler/blank-fields.ts`); a block that only held blank
+ * variables compiles to '' — its padding goes too.
  */
 export function compileRichTextCell(
   block: BlockRef,
@@ -60,10 +73,20 @@ export function compileRichTextCell(
     padding: paddingCss(padding),
   });
 
-  let safeContent = sanitizeEmailHtml(html, { linkColor: ctx.canvas.link_color }).replace(
-    /<a(?=[\s>])/g,
-    `<a${markerAttr(block)}`,
-  );
+  const sanitized = sanitizeEmailHtml(html, { linkColor: ctx.canvas.link_color });
+  const clean = cleanBlankFields(sanitized, ctx.variables, 'html');
+  if (clean.deadLinks > 0) {
+    report(
+      ctx,
+      'warning',
+      __('%s: a link has no URL.', blockLabel(block.type)),
+      block,
+      'empty-link',
+    );
+  }
+  if (sanitized !== '' && clean.text === '') return '';
+  let safeContent = clean.text.replace(/<a(?=[\s>])/g, `<a${markerAttr(block)}`);
+  if (ctx.dir === 'rtl') safeContent = isolateLtrVariables(safeContent, ctx.variables);
   if (t.lineHeightPx !== null) safeContent = scaleSpanLineHeights(safeContent, t.lineHeight);
 
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;width:100%;"><tr><td style="${cellStyle}">${safeContent}</td></tr></table>`;

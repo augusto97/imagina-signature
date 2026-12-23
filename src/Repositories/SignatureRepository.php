@@ -23,6 +23,10 @@ defined( 'ABSPATH' ) || exit;
  * Sorting is hard-coded to a small allow-list to keep injection
  * surfaces minimal; clients pick from {@see ALLOWED_ORDER_BY}.
  *
+ * Rows in the trash (`deleted_at` set, 1.4.0) don't exist for any read
+ * here unless the caller asks for them (`$with_trashed`, or the `trash`
+ * argument of the listings).
+ *
  * Not declared `final` so PHPUnit 9 can produce mock doubles for
  * controller integration tests.
  *
@@ -49,6 +53,16 @@ class SignatureRepository extends BaseRepository {
 	private const STALE_CONDITION = '(html_cache IS NULL OR compiled_at IS NULL OR compiled_at < updated_at)';
 
 	/**
+	 * `trash` argument of the listings: only rows in the trash.
+	 */
+	public const TRASH_ONLY = 'only';
+
+	/**
+	 * `trash` argument of the listings: rows in and out of the trash.
+	 */
+	public const TRASH_ANY = 'any';
+
+	/**
 	 * Per-request cache of owned rows, keyed `"{id}:{user_id}"`, so the
 	 * same row isn't re-read by the controller after the service loaded
 	 * it. Invalidated on every write to that id.
@@ -69,18 +83,31 @@ class SignatureRepository extends BaseRepository {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param int $id Primary key.
+	 * @param int  $id           Primary key.
+	 * @param bool $with_trashed Also when it is in the trash (1.4.0).
 	 *
 	 * @return Signature|null
 	 */
-	public function find( int $id ): ?Signature {
-		$row = $this->wpdb->get_row(
+	public function find( int $id, bool $with_trashed = false ): ?Signature {
+		$live = self::live_clause( $with_trashed );
+		$row  = $this->wpdb->get_row(
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-			$this->wpdb->prepare( "SELECT * FROM {$this->table()} WHERE id = %d", $id ),
+			$this->wpdb->prepare( "SELECT * FROM {$this->table()} WHERE id = %d{$live}", $id ),
 			ARRAY_A
 		);
 
 		return is_array( $row ) ? Signature::from_row( $row ) : null;
+	}
+
+	/**
+	 * SQL that leaves rows in the trash out (appended to a WHERE clause).
+	 *
+	 * @param bool $with_trashed Keep them.
+	 *
+	 * @return string
+	 */
+	private static function live_clause( bool $with_trashed = false ): string {
+		return $with_trashed ? '' : ' AND deleted_at IS NULL';
 	}
 
 	/**
@@ -92,21 +119,23 @@ class SignatureRepository extends BaseRepository {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param int $signature_id Primary key.
-	 * @param int $user_id      Owner's user ID.
+	 * @param int  $signature_id Primary key.
+	 * @param int  $user_id      Owner's user ID.
+	 * @param bool $with_trashed Also when it is in the trash (1.4.0).
 	 *
 	 * @return Signature|null
 	 */
-	public function find_owned_by( int $signature_id, int $user_id ): ?Signature {
+	public function find_owned_by( int $signature_id, int $user_id, bool $with_trashed = false ): ?Signature {
 		$cache_key = $signature_id . ':' . $user_id;
 		if ( isset( $this->owned_cache[ $cache_key ] ) ) {
 			return $this->owned_cache[ $cache_key ];
 		}
 
-		$row = $this->wpdb->get_row(
+		$live = self::live_clause( $with_trashed );
+		$row  = $this->wpdb->get_row(
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 			$this->wpdb->prepare(
-				"SELECT * FROM {$this->table()} WHERE id = %d AND user_id = %d",
+				"SELECT * FROM {$this->table()} WHERE id = %d AND user_id = %d{$live}",
 				$signature_id,
 				$user_id
 			),
@@ -117,8 +146,10 @@ class SignatureRepository extends BaseRepository {
 			return null;
 		}
 
-		$signature                       = Signature::from_row( $row );
-		$this->owned_cache[ $cache_key ] = $signature;
+		$signature = Signature::from_row( $row );
+		if ( null === $signature->deleted_at ) {
+			$this->owned_cache[ $cache_key ] = $signature;
+		}
 		return $signature;
 	}
 
@@ -170,20 +201,22 @@ class SignatureRepository extends BaseRepository {
 	 *
 	 * @since 1.0.40
 	 *
-	 * @param int $signature_id Primary key.
-	 * @param int $user_id      Owner's user ID.
+	 * @param int  $signature_id Primary key.
+	 * @param int  $user_id      Owner's user ID.
+	 * @param bool $with_trashed Also when it is in the trash (1.4.0).
 	 *
 	 * @return bool
 	 */
-	public function exists_owned_by( int $signature_id, int $user_id ): bool {
+	public function exists_owned_by( int $signature_id, int $user_id, bool $with_trashed = false ): bool {
 		if ( isset( $this->owned_cache[ $signature_id . ':' . $user_id ] ) ) {
 			return true;
 		}
 
+		$live  = self::live_clause( $with_trashed );
 		$found = $this->wpdb->get_var(
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 			$this->wpdb->prepare(
-				"SELECT 1 FROM {$this->table()} WHERE id = %d AND user_id = %d LIMIT 1",
+				"SELECT 1 FROM {$this->table()} WHERE id = %d AND user_id = %d{$live} LIMIT 1",
 				$signature_id,
 				$user_id
 			)
@@ -198,17 +231,19 @@ class SignatureRepository extends BaseRepository {
 	 *
 	 * @since 1.3.0
 	 *
-	 * @param int $signature_id Primary key.
+	 * @param int  $signature_id Primary key.
+	 * @param bool $with_trashed Also when it is in the trash (1.4.0).
 	 *
 	 * @return int
 	 */
-	public function owner_of( int $signature_id ): int {
+	public function owner_of( int $signature_id, bool $with_trashed = false ): int {
 		if ( $signature_id <= 0 ) {
 			return 0;
 		}
+		$live = self::live_clause( $with_trashed );
 		return (int) $this->wpdb->get_var(
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-			$this->wpdb->prepare( "SELECT user_id FROM {$this->table()} WHERE id = %d", $signature_id )
+			$this->wpdb->prepare( "SELECT user_id FROM {$this->table()} WHERE id = %d{$live}", $signature_id )
 		);
 	}
 
@@ -243,7 +278,7 @@ class SignatureRepository extends BaseRepository {
 		$count = $this->wpdb->get_var(
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 			$this->wpdb->prepare(
-				"SELECT COUNT(*) FROM {$this->table()} WHERE user_id = %d AND template_id = %d",
+				"SELECT COUNT(*) FROM {$this->table()} WHERE user_id = %d AND template_id = %d AND deleted_at IS NULL",
 				$user_id,
 				$template_id
 			)
@@ -266,7 +301,7 @@ class SignatureRepository extends BaseRepository {
 		$row = $this->wpdb->get_row(
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 			$this->wpdb->prepare(
-				"SELECT * FROM {$this->table()} WHERE user_id = %d AND template_id = %d ORDER BY (link_mode = 'linked') DESC, updated_at DESC, id DESC LIMIT 1",
+				"SELECT * FROM {$this->table()} WHERE user_id = %d AND template_id = %d AND deleted_at IS NULL ORDER BY (link_mode = 'linked') DESC, updated_at DESC, id DESC LIMIT 1",
 				$user_id,
 				$template_id
 			),
@@ -292,7 +327,7 @@ class SignatureRepository extends BaseRepository {
 		$rows = $this->wpdb->get_results(
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 			$this->wpdb->prepare(
-				"SELECT * FROM {$this->table()} WHERE template_id = %d AND link_mode = %s AND id > %d ORDER BY id ASC LIMIT %d",
+				"SELECT * FROM {$this->table()} WHERE template_id = %d AND link_mode = %s AND id > %d AND deleted_at IS NULL ORDER BY id ASC LIMIT %d",
 				$template_id,
 				Signature::LINK_LINKED,
 				$after_id,
@@ -412,7 +447,7 @@ class SignatureRepository extends BaseRepository {
 		return (int) $this->wpdb->get_var(
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 			$this->wpdb->prepare(
-				"SELECT COUNT(*) FROM {$this->table()} WHERE template_id = %d AND link_mode = %s",
+				"SELECT COUNT(*) FROM {$this->table()} WHERE template_id = %d AND link_mode = %s AND deleted_at IS NULL",
 				$template_id,
 				Signature::LINK_LINKED
 			)
@@ -420,8 +455,8 @@ class SignatureRepository extends BaseRepository {
 	}
 
 	/**
-	 * Detaches every signature linked to a template (it was deleted):
-	 * each keeps its current design. `updated_at` is left alone — the
+	 * Detaches every signature linked to a template (it was deleted),
+	 * also those in the trash: each keeps its current design. `updated_at` is left alone — the
 	 * design did not change, so the stored HTML stays valid.
 	 *
 	 * @since 1.3.0
@@ -493,6 +528,77 @@ class SignatureRepository extends BaseRepository {
 	}
 
 	/**
+	 * Stores the HTML drawn for a signature — unless its design was saved
+	 * again since `$signature` was read.
+	 *
+	 * Not a change of the signature: `updated_at` and `revision` stay.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param Signature   $signature   The row the HTML was drawn from.
+	 * @param string      $html        HTML.
+	 * @param string      $text        Plain-text version.
+	 * @param string|null $inputs_hash Fingerprint of the owner's details, or null to draw it again
+	 *                                 the next time it is needed.
+	 *
+	 * @return Signature|null The signature with the new HTML, or null when the design moved on.
+	 *
+	 * @throws \RuntimeException When the UPDATE fails at the database layer.
+	 */
+	public function store_html( Signature $signature, string $html, string $text, ?string $inputs_hash ): ?Signature {
+		$this->forget( $signature->id );
+		$now  = max( $this->now(), $signature->updated_at );
+		$hash = hash( 'sha256', $html );
+		$rows = $this->wpdb->query(
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- plugin table.
+			$this->wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name.
+				"UPDATE {$this->table()} SET html_cache = %s, html_text = %s, html_hash = %s, inputs_hash = NULLIF( %s, '' ), compiled_at = %s WHERE id = %d AND revision = %d",
+				$html,
+				$text,
+				$hash,
+				(string) $inputs_hash,
+				$now,
+				$signature->id,
+				$signature->revision
+			)
+		);
+		if ( false === $rows ) {
+			throw new \RuntimeException( sprintf( 'Database UPDATE failed for signature %d: %s', $signature->id, $this->wpdb->last_error ) );
+		}
+		if ( 0 === $rows ) {
+			// Nothing matched, or everything was already like this.
+			$row = $this->find( $signature->id );
+			return null !== $row && $row->revision === $signature->revision ? $row : null;
+		}
+
+		$stored              = clone $signature;
+		$stored->html_cache  = $html;
+		$stored->html_text   = $text;
+		$stored->html_hash   = $hash;
+		$stored->has_html    = '' !== $html;
+		$stored->inputs_hash = $inputs_hash;
+		$stored->compiled_at = $now;
+		return $stored;
+	}
+
+	/**
+	 * Takes a signature that couldn't be drawn out of the queue of outdated
+	 * ones, keeping the HTML it had. It is tried again when it is needed.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $id Signature.
+	 *
+	 * @return void
+	 */
+	public function postpone_html( int $id ): void {
+		$this->forget( $id );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- plugin table.
+		$this->wpdb->query( $this->wpdb->prepare( "UPDATE {$this->table()} SET html_cache = COALESCE( html_cache, '' ), inputs_hash = NULL, compiled_at = updated_at WHERE id = %d", $id ) );
+	}
+
+	/**
 	 * Narrow rows (no LONGTEXT blobs, plus `html_hash`) of every signature
 	 * owned by `$user_ids`, newest first per user — what the team console
 	 * needs to resolve each user's primary signature and its deployment
@@ -512,7 +618,7 @@ class SignatureRepository extends BaseRepository {
 			$placeholders = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
 			$rows         = $this->wpdb->get_results(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- placeholders built above.
-				$this->wpdb->prepare( "SELECT {$columns} FROM {$this->table()} WHERE user_id IN ({$placeholders}) ORDER BY user_id ASC, updated_at DESC, id DESC", ...$chunk ),
+				$this->wpdb->prepare( "SELECT {$columns} FROM {$this->table()} WHERE user_id IN ({$placeholders}) AND deleted_at IS NULL ORDER BY user_id ASC, updated_at DESC, id DESC", ...$chunk ),
 				ARRAY_A
 			);
 			foreach ( is_array( $rows ) ? $rows : [] as $row ) {
@@ -607,6 +713,26 @@ class SignatureRepository extends BaseRepository {
 	}
 
 	/**
+	 * Ids of signatures whose HTML is outdated, in order.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $after_id Id to continue after.
+	 * @param int $limit    How many.
+	 *
+	 * @return int[]
+	 */
+	public function stale_ids( int $after_id, int $limit ): array {
+		[ $where_sql, $values ] = $this->build_stale_where( [ 'after_id' => $after_id ] );
+
+		$ids = $this->wpdb->get_col(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+			$this->wpdb->prepare( "SELECT id FROM {$this->table()} WHERE {$where_sql} ORDER BY id ASC LIMIT %d", ...array_merge( $values, [ max( 1, $limit ) ] ) )
+		);
+		return array_map( 'intval', (array) $ids );
+	}
+
+	/**
 	 * Counts the rows {@see find_stale()} pages through.
 	 *
 	 * @since 1.3.0
@@ -633,7 +759,7 @@ class SignatureRepository extends BaseRepository {
 	 */
 	private function build_stale_where( array $args ): array {
 		// `1 = %d` keeps prepare() happy when no other value is bound.
-		$clauses = [ self::STALE_CONDITION, '1 = %d' ];
+		$clauses = [ self::STALE_CONDITION, 'deleted_at IS NULL', '1 = %d' ];
 		$values  = [ 1 ];
 
 		if ( empty( $args['include_archived'] ) ) {
@@ -666,6 +792,9 @@ class SignatureRepository extends BaseRepository {
 	 *  - `order`    string       `asc` | `desc` (default `desc`).
 	 *  - `fields`   string       `all` (default) | `summary` — summary skips
 	 *                            the json_content / html_cache LONGTEXTs.
+	 *  - `trash`    string       {@see TRASH_ONLY}: rows in the trash, last
+	 *                            deleted first; {@see TRASH_ANY}: both. Left
+	 *                            out: rows that aren't in the trash (1.4.0).
 	 *
 	 * @since 1.0.0
 	 *
@@ -680,6 +809,10 @@ class SignatureRepository extends BaseRepository {
 		$order_by = in_array( (string) ( $args['order_by'] ?? '' ), self::ALLOWED_ORDER_BY, true )
 			? (string) $args['order_by']
 			: 'updated_at';
+
+		if ( self::TRASH_ONLY === ( $args['trash'] ?? '' ) && empty( $args['order_by'] ) ) {
+			$order_by = 'deleted_at';
+		}
 
 		$order    = 'asc' === strtolower( (string) ( $args['order'] ?? 'desc' ) ) ? 'ASC' : 'DESC';
 		$per_page = max( 1, min( 100, (int) ( $args['per_page'] ?? 20 ) ) );
@@ -866,6 +999,11 @@ class SignatureRepository extends BaseRepository {
 		if ( array_key_exists( 'html_cache', $data ) ) {
 			$update['compiled_at'] = empty( $data['html_outdated'] ) ? $update['updated_at'] : null;
 			$formats[]             = '%s';
+		} elseif ( array_key_exists( 'json_content', $data ) ) {
+			// A new design without its HTML: outdated, also when the last
+			// compile happened within this same second (1.4.0).
+			$update['compiled_at'] = null;
+			$formats[]             = '%s';
 		}
 
 		$this->forget( $id );
@@ -928,7 +1066,7 @@ class SignatureRepository extends BaseRepository {
 			$sets[]   = "`{$column}` = {$format}";
 			$values[] = $value;
 		}
-		$where    = 'id = %d';
+		$where    = 'id = %d AND deleted_at IS NULL';
 		$values[] = $id;
 		if ( null !== $expected ) {
 			$where   .= ' AND revision = %d';
@@ -945,6 +1083,71 @@ class SignatureRepository extends BaseRepository {
 		}
 		// `revision` always changes, so 0 affected rows means "no match".
 		return 0 === $result ? null : $this->find( $id );
+	}
+
+	/**
+	 * Moves a signature to the trash. Nothing else changes — not even
+	 * `updated_at` — so restoring it brings back exactly what was there.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $id Primary key.
+	 *
+	 * @return Signature|null The trashed row, or null when it wasn't there (or already trashed).
+	 */
+	public function trash( int $id ): ?Signature {
+		$this->forget( $id );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		$rows = $this->wpdb->query( $this->wpdb->prepare( "UPDATE {$this->table()} SET deleted_at = %s WHERE id = %d AND deleted_at IS NULL", $this->now(), $id ) );
+		return is_int( $rows ) && $rows > 0 ? $this->find( $id, true ) : null;
+	}
+
+	/**
+	 * Takes a signature out of the trash.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $id Primary key.
+	 *
+	 * @return Signature|null The live row, or null when it doesn't exist any more.
+	 */
+	public function untrash( int $id ): ?Signature {
+		$this->forget( $id );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		$this->wpdb->query( $this->wpdb->prepare( "UPDATE {$this->table()} SET deleted_at = NULL WHERE id = %d", $id ) );
+		return $this->find( $id );
+	}
+
+	/**
+	 * Signatures (of every user) trashed before `$cutoff`, oldest first.
+	 * Summary projection.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param string $cutoff UTC time, `Y-m-d H:i:s`.
+	 * @param int    $limit  Batch size.
+	 *
+	 * @return Signature[]
+	 */
+	public function find_trashed_before( string $cutoff, int $limit ): array {
+		$columns = self::SUMMARY_COLUMNS;
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		$rows = $this->wpdb->get_results( $this->wpdb->prepare( "SELECT {$columns} FROM {$this->table()} WHERE deleted_at IS NOT NULL AND deleted_at < %s ORDER BY deleted_at ASC, id ASC LIMIT %d", $cutoff, max( 1, $limit ) ), ARRAY_A );
+		return is_array( $rows ) ? array_map( [ Signature::class, 'from_row' ], $rows ) : [];
+	}
+
+	/**
+	 * Ids of every signature of a user, trashed ones included.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $user_id Owner.
+	 *
+	 * @return int[]
+	 */
+	public function ids_by_user( int $user_id ): array {
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		return array_map( 'intval', (array) $this->wpdb->get_col( $this->wpdb->prepare( "SELECT id FROM {$this->table()} WHERE user_id = %d", $user_id ) ) );
 	}
 
 	/**
@@ -975,6 +1178,11 @@ class SignatureRepository extends BaseRepository {
 	private function build_where( int $user_id, array $args ): array {
 		$clauses = [ 'user_id = %d' ];
 		$values  = [ $user_id ];
+
+		$trash = $args['trash'] ?? '';
+		if ( self::TRASH_ANY !== $trash ) {
+			$clauses[] = self::TRASH_ONLY === $trash ? 'deleted_at IS NOT NULL' : 'deleted_at IS NULL';
+		}
 
 		if ( ! empty( $args['status'] ) && in_array( (string) $args['status'], Signature::STATUSES, true ) ) {
 			$clauses[] = 'status = %s';

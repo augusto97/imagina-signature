@@ -59,7 +59,6 @@ export function buildOutlookSignatureDocument(
 <style>
 p.MsoNormal, li.MsoNormal, div.MsoNormal { margin: 0; }
 table { border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
-td { mso-line-height-rule: exactly; }
 img { border: 0; -ms-interpolation-mode: bicubic; }
 div.WordSection1 { page: WordSection1; }
 </style>
