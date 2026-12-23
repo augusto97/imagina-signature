@@ -179,6 +179,8 @@ export interface SiteSettings {
   banner_campaigns: BannerCampaign[];
   /** Company brand kit (1.2.0+; may be missing on an older server). */
   brand_kit?: BrandKit;
+  /** Deleting the plugin erases everything (1.5.0 has a switch for it). */
+  delete_data_on_uninstall?: boolean;
 }
 
 export interface BannerCampaign {

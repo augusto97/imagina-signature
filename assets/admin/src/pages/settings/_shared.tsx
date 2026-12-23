@@ -61,13 +61,15 @@ export const Toggle: FC<{
   onChange: (checked: boolean) => void;
   label: string;
   hint?: string;
-}> = ({ checked, onChange, label, hint }) => {
+  disabled?: boolean;
+}> = ({ checked, onChange, label, hint, disabled }) => {
   const id = useId();
   return (
     <label className="flex cursor-pointer items-start gap-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel-soft)] p-3">
       <input
         type="checkbox"
         checked={checked}
+        disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
         aria-labelledby={`${id}-label`}
         aria-describedby={hint ? `${id}-hint` : undefined}

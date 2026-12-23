@@ -6,6 +6,7 @@ import { apiCall, ApiError } from '@admin/api';
 import { __ } from '@admin/i18n';
 import type { StorageState } from '@admin/types';
 import { Banner, Field, type Flash, Loading, Panel, Section } from './_shared';
+import { UninstallPanel } from './UninstallPanel';
 
 interface FormState {
   driver: string;
@@ -276,6 +277,8 @@ export const StorageTab: FC = () => {
           )}
         </Panel>
       )}
+
+      {(form || error) && <UninstallPanel />}
     </div>
   );
 };
