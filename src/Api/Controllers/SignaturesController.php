@@ -411,7 +411,7 @@ final class SignaturesController extends BaseController {
 			);
 		}
 
-		$payload = $signature->to_array();
+		$payload = $this->service->current( $signature )->to_array();
 		if ( get_current_user_id() !== $owner ) {
 			$payload['on_behalf'] = true;
 		}

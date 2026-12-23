@@ -36,6 +36,7 @@ use ImaginaSignatures\Deployment\Install\InvitationMailer;
 use ImaginaSignatures\Deployment\Install\InvitationQueue;
 use ImaginaSignatures\Privacy\UserDataManager;
 use ImaginaSignatures\Repositories\AssetRepository;
+use ImaginaSignatures\Repositories\RevisionRepository;
 use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Repositories\TemplateRepository;
 use ImaginaSignatures\Security\Encryption;
@@ -45,6 +46,7 @@ use ImaginaSignatures\Services\JsonSchemaValidator;
 use ImaginaSignatures\Services\SchemaSanitizer;
 use ImaginaSignatures\Services\SignatureService;
 use ImaginaSignatures\Services\StaleHtmlMarker;
+use ImaginaSignatures\Services\LinkedSignatures;
 use ImaginaSignatures\Services\TemplateAssignmentService;
 use ImaginaSignatures\Services\TemplatePropagator;
 use ImaginaSignatures\Services\TemplateService;
@@ -155,7 +157,8 @@ final class ServiceProvider {
 					$c->make( SignatureRepository::class ),
 					$c->make( JsonSchemaValidator::class ),
 					$c->make( SchemaSanitizer::class ),
-					$c->make( TemplateRepository::class )
+					$c->make( TemplateRepository::class ),
+					$c->make( LinkedSignatures::class )
 				);
 			}
 		);
@@ -165,7 +168,26 @@ final class ServiceProvider {
 			static function ( Container $c ): TemplatePropagator {
 				return new TemplatePropagator(
 					$c->make( SignatureRepository::class ),
-					$c->make( TemplateRepository::class )
+					$c->make( TemplateRepository::class ),
+					$c->make( LinkedSignatures::class )
+				);
+			}
+		);
+		// Signatures that follow a template, kept on its current design (1.4.0).
+		$container->singleton(
+			RevisionRepository::class,
+			static function (): RevisionRepository {
+				global $wpdb;
+				return new RevisionRepository( $wpdb );
+			}
+		);
+		$container->singleton(
+			LinkedSignatures::class,
+			static function ( Container $c ): LinkedSignatures {
+				return new LinkedSignatures(
+					$c->make( SignatureRepository::class ),
+					$c->make( TemplateRepository::class ),
+					$c->make( RevisionRepository::class )
 				);
 			}
 		);

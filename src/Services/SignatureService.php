@@ -77,6 +77,13 @@ class SignatureService {
 	private ?TemplateRepository $templates;
 
 	/**
+	 * Keeps linked signatures on their template's current design.
+	 *
+	 * @var LinkedSignatures|null
+	 */
+	private ?LinkedSignatures $linked;
+
+	/**
 	 * Whether a template restricts what employees change, by template id
 	 * (per request).
 	 *
@@ -89,13 +96,15 @@ class SignatureService {
 	 * @param JsonSchemaValidator     $validator Schema validator.
 	 * @param SchemaSanitizer|null    $sanitizer Recursive schema sanitizer (defaults to a fresh one).
 	 * @param TemplateRepository|null $templates Template repository (linked-signature enforcement).
+	 * @param LinkedSignatures|null   $linked    Keeps linked signatures on their template's design (1.4.0).
 	 */
-	public function __construct( SignatureRepository $repo, JsonSchemaValidator $validator, ?SchemaSanitizer $sanitizer = null, ?TemplateRepository $templates = null ) {
+	public function __construct( SignatureRepository $repo, JsonSchemaValidator $validator, ?SchemaSanitizer $sanitizer = null, ?TemplateRepository $templates = null, ?LinkedSignatures $linked = null ) {
 		$this->repo           = $repo;
 		$this->validator      = $validator;
 		$this->sanitizer      = $sanitizer ?? new SchemaSanitizer( new HtmlSanitizer() );
 		$this->html_sanitizer = new HtmlSanitizer();
 		$this->templates      = $templates;
+		$this->linked         = $linked;
 	}
 
 	/**
@@ -231,6 +240,19 @@ class SignatureService {
 	}
 
 	/**
+	 * The signature on its template's current design (1.4.0).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param Signature $signature Any signature.
+	 *
+	 * @return Signature
+	 */
+	public function current( Signature $signature ): Signature {
+		return null !== $this->linked ? $this->linked->ensure_current( $signature ) : $signature;
+	}
+
+	/**
 	 * Id of the signature currently treated as primary (0 when none).
 	 *
 	 * @since 1.3.0
@@ -294,6 +316,9 @@ class SignatureService {
 		) {
 			unset( $prepared['link_mode'] );
 		}
+		if ( null !== $this->linked && Signature::LINK_LINKED === ( $prepared['link_mode'] ?? null ) ) {
+			$prepared['template_revision'] = $this->linked->template_revision( (int) $prepared['template_id'] );
+		}
 
 		$prepared = $this->flag_html_from_old_inputs( $prepared, $data, $user_id );
 
@@ -349,7 +374,17 @@ class SignatureService {
 			throw new OwnershipException( __( 'Signature not found or not owned by the caller.', 'imagina-signatures' ) );
 		}
 
+		// Work from the template's current design: the owner's changes are
+		// applied on top of it, never on an outdated copy (1.4.0).
+		$loaded = $existing;
+		if ( null !== $this->linked ) {
+			$existing = $this->linked->ensure_current( $existing );
+		}
+
 		$prepared = $this->prepare_for_save( $changes, 'update' );
+		if ( $existing->is_linked() && $existing->revision !== $loaded->revision ) {
+			$prepared = $this->rebase_on_template( $prepared, $loaded, $existing );
+		}
 
 		if (
 			! $trusted
@@ -367,6 +402,7 @@ class SignatureService {
 			unset( $prepared['link_mode'] );
 		}
 
+		$prepared = $this->track_template( $prepared, $existing, $trusted );
 		$prepared = $this->flag_html_from_old_inputs( $prepared, $changes, $existing->user_id );
 
 		do_action( 'imgsig/signature/before_update', $existing, $prepared );
@@ -558,6 +594,76 @@ class SignatureService {
 		$prepared['json_content']   = TemplateLink::encode( $enforced );
 		$prepared['schema_version'] = (string) ( $enforced['schema_version'] ?? SchemaMigration::CURRENT_VERSION );
 
+		return $prepared;
+	}
+
+	/**
+	 * The template changed since the owner loaded the signature: carries
+	 * what they changed over to its new design, unless they redesigned it
+	 * themselves (then {@see track_template()} makes it their own copy).
+	 *
+	 * @param array<string, mixed> $prepared Field map about to be stored.
+	 * @param Signature            $loaded   Row the owner was working on.
+	 * @param Signature            $current  Same row on the template's current design.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function rebase_on_template( array $prepared, Signature $loaded, Signature $current ): array {
+		$template = null !== $this->linked ? $this->linked->template_schema( (int) $current->template_id ) : null;
+		if ( null === $template || ! isset( $prepared['json_content'] ) ) {
+			return $prepared;
+		}
+		$before   = json_decode( $loaded->json_content, true );
+		$incoming = json_decode( (string) $prepared['json_content'], true );
+		if ( ! is_array( $before ) || ! is_array( $incoming ) ) {
+			return $prepared;
+		}
+		if ( ! $this->is_company_managed( $current ) && LinkedSignatures::is_customised( $before, $incoming ) ) {
+			return $prepared;
+		}
+		$rebased                    = TemplateLink::rebase( $template, $before, $incoming );
+		$prepared['json_content']   = TemplateLink::encode( $rebased );
+		$prepared['schema_version'] = (string) ( $rebased['schema_version'] ?? SchemaMigration::CURRENT_VERSION );
+		// Compiled from the old design.
+		unset( $prepared['html_cache'], $prepared['html_hash'], $prepared['html_text'] );
+		return $prepared;
+	}
+
+	/**
+	 * Notes which template version the saved design matches. When the
+	 * owner changed more than texts in a signature that follows a template
+	 * they may edit freely, it becomes their own copy: the next template
+	 * update would otherwise replace their work (1.4.0).
+	 *
+	 * @param array<string, mixed> $prepared Field map about to be stored.
+	 * @param Signature            $existing Stored row.
+	 * @param bool                 $trusted  Saved by an administrator for someone else.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function track_template( array $prepared, Signature $existing, bool $trusted ): array {
+		$link_mode   = $prepared['link_mode'] ?? $existing->link_mode;
+		$template_id = (int) ( $prepared['template_id'] ?? $existing->template_id );
+		if ( null === $this->linked || Signature::LINK_LINKED !== $link_mode || ! isset( $prepared['json_content'] ) ) {
+			return $prepared;
+		}
+		$template = $this->linked->template_schema( $template_id );
+		if ( null === $template ) {
+			return $prepared;
+		}
+
+		if ( ! $trusted && $existing->is_linked() && ! $this->is_company_managed( $existing ) ) {
+			$design = json_decode( (string) $prepared['json_content'], true );
+			$design = is_array( $design ) ? $design : [];
+			if ( LinkedSignatures::is_customised( $template, $design ) ) {
+				$prepared['link_mode']    = Signature::LINK_DETACHED;
+				$prepared['json_content'] = TemplateLink::encode( TemplateLink::detach( $design ) );
+			} else {
+				$prepared['json_content'] = TemplateLink::encode( array_merge( $design, [ 'overrides' => TemplateLink::with_text_changes( $template, $design )['overrides'] ] ) );
+			}
+		}
+
+		$prepared['template_revision'] = $this->linked->template_revision( $template_id );
 		return $prepared;
 	}
 

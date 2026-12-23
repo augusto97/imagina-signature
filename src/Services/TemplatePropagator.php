@@ -20,23 +20,16 @@ defined( 'ABSPATH' ) || exit;
  * Template propagation (1.3.0).
  *
  * When a template's design changes, every signature linked to it is
- * rebuilt server-side with {@see TemplateLink::refresh()} (template
- * design + the signature's variables and text overrides). The rewrite
- * bumps `updated_at` but not `compiled_at`, so each refreshed row is
- * stale until a browser recompiles it (the employee opening the
- * editor, or the team console — `GET /admin/signatures/stale`).
+ * rebuilt server-side ({@see LinkedSignatures::ensure_current()}:
+ * template design + the signature's variables and text overrides).
  *
  * Up to {@see BATCH_SIZE} linked signatures are refreshed in the
- * request that saved the template. Larger sets are processed by a
- * chain of WP-Cron single events, {@see BATCH_SIZE} rows each, walking
- * the rows in id order. Progress per template lives in the
- * {@see PROGRESS_OPTION} option:
+ * request that saved the template; larger sets by a chain of WP-Cron
+ * single events. Which ones are left is read from the signatures
+ * (`template_revision`), so runs may overlap, crash or be repeated.
+ * {@see PROGRESS_OPTION} only remembers when a run started and ended.
  *
- *     { "<template_id>": { template_id, status: queued|running|done,
- *       total, processed, updated, last_id, started_at, finished_at } }
- *
- * A new update of the same template restarts its run from the first
- * row. Not declared `final` so controller tests can mock it.
+ * Not declared `final` so controller tests can mock it.
  *
  * @since 1.3.0
  */
@@ -68,12 +61,19 @@ class TemplatePropagator {
 	private TemplateRepository $templates;
 
 	/**
-	 * @param SignatureRepository $signatures Signature repository.
-	 * @param TemplateRepository  $templates  Template repository.
+	 * @var LinkedSignatures
 	 */
-	public function __construct( SignatureRepository $signatures, TemplateRepository $templates ) {
+	private LinkedSignatures $linked;
+
+	/**
+	 * @param SignatureRepository   $signatures Signature repository.
+	 * @param TemplateRepository    $templates  Template repository.
+	 * @param LinkedSignatures|null $linked     Refresher (built from the above when null).
+	 */
+	public function __construct( SignatureRepository $signatures, TemplateRepository $templates, ?LinkedSignatures $linked = null ) {
 		$this->signatures = $signatures;
 		$this->templates  = $templates;
+		$this->linked     = $linked ?? new LinkedSignatures( $signatures, $templates );
 	}
 
 	/**
@@ -89,9 +89,14 @@ class TemplatePropagator {
 	}
 
 	/**
-	 * Starts propagating `$template_id` to its linked signatures:
-	 * synchronously when there are at most {@see BATCH_SIZE}, otherwise
-	 * the first cron batch is scheduled. Returns the progress record.
+	 * Brings the signatures that follow `$template_id` onto its current
+	 * design: right away when there are at most {@see BATCH_SIZE}, else in
+	 * cron batches. Returns the progress record.
+	 *
+	 * Since 1.4.0 this only gets the work done ahead of time — a signature
+	 * that is still behind is rebuilt when it is opened or deployed
+	 * ({@see LinkedSignatures}) — so a missed cron run can't leave people
+	 * on different designs.
 	 *
 	 * @since 1.3.0
 	 *
@@ -100,36 +105,31 @@ class TemplatePropagator {
 	 * @return array<string, mixed>
 	 */
 	public function propagate( int $template_id ): array {
-		$total    = $this->signatures->count_linked_to_template( $template_id );
-		$progress = [
-			'template_id' => $template_id,
-			'status'      => 'queued',
-			'total'       => $total,
-			'processed'   => 0,
-			'updated'     => 0,
-			'last_id'     => 0,
-			'started_at'  => gmdate( 'Y-m-d H:i:s' ),
-			'finished_at' => null,
-		];
-
-		if ( 0 === $total ) {
-			return $this->finish( $progress );
-		}
-
-		$this->save_progress( $progress );
+		$this->linked->reset();
+		$template = $this->templates->find( $template_id );
+		$total    = null !== $template ? $this->signatures->count_behind_template( $template_id, $template->revision ) : 0;
+		$this->save_run(
+			$template_id,
+			[
+				'total'       => $total,
+				'updated'     => 0,
+				'started_at'  => gmdate( 'Y-m-d H:i:s' ),
+				'finished_at' => null,
+			]
+		);
 
 		if ( $total <= self::BATCH_SIZE ) {
 			return $this->run_batch( $template_id );
 		}
-
 		$this->schedule_next( $template_id );
-		return $progress;
+		return (array) $this->progress( $template_id );
 	}
 
 	/**
-	 * Processes one batch of a template's run (cron handler; also used
-	 * for the synchronous case). Schedules the next batch while rows
-	 * remain.
+	 * Refreshes one batch (cron handler; also used for the synchronous
+	 * case and by an open admin page when WP-Cron doesn't run). Safe to
+	 * run twice at once: it asks the database which signatures are still
+	 * behind, and each write is conditional.
 	 *
 	 * @since 1.3.0
 	 *
@@ -139,81 +139,47 @@ class TemplatePropagator {
 	 */
 	public function run_batch( $template_id ): array {
 		$template_id = (int) $template_id;
-		$progress    = $this->progress( $template_id ) ?? [
-			'template_id' => $template_id,
-			'status'      => 'running',
-			'total'       => $this->signatures->count_linked_to_template( $template_id ),
-			'processed'   => 0,
-			'updated'     => 0,
-			'last_id'     => 0,
-			'started_at'  => gmdate( 'Y-m-d H:i:s' ),
-			'finished_at' => null,
-		];
+		$template    = $this->templates->find( $template_id );
+		$updated     = 0;
+		$advanced    = 0;
 
-		$template = $this->templates->find( $template_id );
-		$schema   = null !== $template ? json_decode( $template->json_content, true ) : null;
-		if ( null === $template || ! is_array( $schema ) ) {
-			return $this->finish( $progress );
-		}
-
-		$rows = $this->signatures->find_linked_to_template( $template_id, (int) $progress['last_id'], self::BATCH_SIZE );
-		foreach ( $rows as $signature ) {
-			if ( $this->refresh_signature( $signature, $schema ) ) {
-				++$progress['updated'];
+		if ( null !== $template ) {
+			$rows = $this->signatures->find_behind_template( $template_id, $template->revision, 0, self::BATCH_SIZE );
+			foreach ( $rows as $signature ) {
+				$before = $signature->revision;
+				try {
+					$current = $this->linked->ensure_current( $signature );
+				} catch ( \Throwable $e ) {
+					continue; // One bad row must not stop everyone else's update.
+				}
+				if ( $current->revision !== $before ) {
+					++$updated;
+				}
+				if ( $current->template_revision >= $template->revision ) {
+					++$advanced;
+				}
 			}
-			++$progress['processed'];
-			$progress['last_id'] = $signature->id;
 		}
 
-		if ( count( $rows ) < self::BATCH_SIZE ) {
-			return $this->finish( $progress );
+		$run            = $this->run( $template_id );
+		$run['updated'] = (int) ( $run['updated'] ?? 0 ) + $updated;
+		$behind         = null !== $template ? $this->signatures->count_behind_template( $template_id, $template->revision ) : 0;
+		if ( 0 === $behind && empty( $run['finished_at'] ) ) {
+			$run['finished_at'] = gmdate( 'Y-m-d H:i:s' );
 		}
+		$this->save_run( $template_id, $run );
 
-		$progress['status'] = 'running';
-		$this->save_progress( $progress );
-		$this->schedule_next( $template_id );
-
-		return $progress;
+		// A batch that got nowhere would repeat forever; those signatures are
+		// rebuilt when they are opened or deployed.
+		if ( $behind > 0 && $advanced > 0 ) {
+			$this->schedule_next( $template_id );
+		}
+		return (array) $this->progress( $template_id );
 	}
 
 	/**
-	 * Rebuilds one linked signature from its template. Rows whose
-	 * design wouldn't change are left alone (their HTML stays fresh).
-	 *
-	 * @since 1.3.0
-	 *
-	 * @param Signature            $signature Linked signature.
-	 * @param array<string, mixed> $template  Decoded template schema.
-	 *
-	 * @return bool Whether the row was rewritten.
-	 */
-	public function refresh_signature( Signature $signature, array $template ): bool {
-		$current = json_decode( $signature->json_content, true );
-		$current = is_array( $current ) ? $current : [];
-		$next    = TemplateLink::refresh( $template, $current, gmdate( 'Y-m-d\TH:i:s\Z' ) );
-
-		if ( TemplateLink::equivalent( $next, $current, true ) ) {
-			return false;
-		}
-
-		$updated = $this->signatures->update(
-			$signature->id,
-			[
-				'json_content'   => TemplateLink::encode( $next ),
-				'schema_version' => (string) ( $next['schema_version'] ?? SchemaMigration::CURRENT_VERSION ),
-			]
-		);
-
-		if ( null !== $updated ) {
-			/** This action is documented in CLAUDE.md §26.1. */
-			do_action( 'imgsig/signature/updated', $updated );
-		}
-
-		return true;
-	}
-
-	/**
-	 * Progress of a template's last run, or null when none.
+	 * Progress of a template's last run, or null when none. Counted from
+	 * the signatures themselves, not from stored numbers.
 	 *
 	 * @since 1.3.0
 	 *
@@ -222,8 +188,43 @@ class TemplatePropagator {
 	 * @return array<string, mixed>|null
 	 */
 	public function progress( int $template_id ): ?array {
-		$all = get_option( self::PROGRESS_OPTION, [] );
-		return is_array( $all ) && isset( $all[ $template_id ] ) && is_array( $all[ $template_id ] ) ? $all[ $template_id ] : null;
+		$run = $this->run( $template_id );
+		if ( [] === $run ) {
+			return null;
+		}
+		$template = $this->templates->find( $template_id );
+		$behind   = null !== $template ? $this->signatures->count_behind_template( $template_id, $template->revision ) : 0;
+		$total    = max( (int) ( $run['total'] ?? 0 ), $behind );
+		$done     = $total - $behind;
+
+		return [
+			'template_id' => $template_id,
+			'status'      => 0 === $behind ? 'done' : ( $done > 0 ? 'running' : 'queued' ),
+			'total'       => $total,
+			'processed'   => $done,
+			'updated'     => (int) ( $run['updated'] ?? 0 ),
+			'started_at'  => $run['started_at'] ?? null,
+			'finished_at' => 0 === $behind ? ( $run['finished_at'] ?? null ) : null,
+		];
+	}
+
+	/**
+	 * Templates with signatures still on an older design, with how many —
+	 * for the status screen.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return array<int, int> Template id => signatures behind.
+	 */
+	public function pending(): array {
+		$out = [];
+		foreach ( array_keys( (array) get_option( self::PROGRESS_OPTION, [] ) ) as $template_id ) {
+			$progress = $this->progress( (int) $template_id );
+			if ( null !== $progress && 'done' !== $progress['status'] ) {
+				$out[ (int) $template_id ] = $progress['total'] - $progress['processed'];
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -249,29 +250,28 @@ class TemplatePropagator {
 	}
 
 	/**
-	 * Marks a run finished and stores it.
+	 * Stored facts about a template's last run.
 	 *
-	 * @param array<string, mixed> $progress Progress record.
+	 * @param int $template_id Template.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string, mixed> Empty when none.
 	 */
-	private function finish( array $progress ): array {
-		$progress['status']      = 'done';
-		$progress['finished_at'] = gmdate( 'Y-m-d H:i:s' );
-		$this->save_progress( $progress );
-		return $progress;
+	private function run( int $template_id ): array {
+		$all = get_option( self::PROGRESS_OPTION, [] );
+		return is_array( $all ) && isset( $all[ $template_id ] ) && is_array( $all[ $template_id ] ) ? $all[ $template_id ] : [];
 	}
 
 	/**
-	 * @param array<string, mixed> $progress Progress record.
+	 * @param int                  $template_id Template.
+	 * @param array<string, mixed> $run         Facts to store.
 	 *
 	 * @return void
 	 */
-	private function save_progress( array $progress ): void {
+	private function save_run( int $template_id, array $run ): void {
 		$all = get_option( self::PROGRESS_OPTION, [] );
 		$all = is_array( $all ) ? $all : [];
 
-		$all[ (int) $progress['template_id'] ] = $progress;
+		$all[ $template_id ] = $run;
 		update_option( self::PROGRESS_OPTION, $all, false );
 	}
 

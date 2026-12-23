@@ -157,8 +157,12 @@ final class EditOnBehalfTest extends TestCase {
 	}
 
 	private function controller( ?SignatureService $service = null ): SignaturesController {
+		if ( null === $service ) {
+			$service = $this->createMock( SignatureService::class );
+			$service->method( 'current' )->willReturnArgument( 0 );
+		}
 		$controller = new SignaturesController(
-			$service ?? $this->createMock( SignatureService::class ),
+			$service,
 			$this->repo(),
 			$this->createMock( RateLimiter::class )
 		);

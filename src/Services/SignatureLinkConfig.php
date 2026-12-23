@@ -67,7 +67,9 @@ final class SignatureLinkConfig {
 			if ( null === $signature || null === $signature->template_id ) {
 				return $detached;
 			}
-			$template = $container->make( TemplateRepository::class )->find( $signature->template_id );
+			// May stop following it: see LinkedSignatures (1.4.0).
+			$signature = $container->make( LinkedSignatures::class )->ensure_current( $signature );
+			$template  = $container->make( TemplateRepository::class )->find( (int) $signature->template_id );
 		} catch ( \Throwable $e ) {
 			return $detached;
 		}

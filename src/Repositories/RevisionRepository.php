@@ -141,6 +141,23 @@ class RevisionRepository extends BaseRepository {
 	}
 
 	/**
+	 * The content an object had at a given `revision`, when still kept.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param string $type      Object type.
+	 * @param int    $object_id Row id.
+	 * @param int    $revision  Revision number.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	public function find_by_number( string $type, int $object_id, int $revision ): ?array {
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		$row = $this->wpdb->get_row( $this->wpdb->prepare( "SELECT * FROM {$this->table()} WHERE object_type = %s AND object_id = %d AND revision = %d ORDER BY id DESC LIMIT 1", $type, $object_id, $revision ), ARRAY_A );
+		return is_array( $row ) ? $row : null;
+	}
+
+	/**
 	 * Removes every version of an object (it was deleted for good).
 	 *
 	 * @since 1.4.0

@@ -244,7 +244,7 @@ final class TemplateService {
 		}
 
 		if ( array_key_exists( 'visible_to_roles', $data ) ) {
-			$roles = $data['visible_to_roles'];
+			$roles                        = $data['visible_to_roles'];
 			$prepared['visible_to_roles'] = is_array( $roles )
 				? array_values( array_filter( array_map( 'sanitize_key', array_map( 'strval', $roles ) ) ) )
 				: [];

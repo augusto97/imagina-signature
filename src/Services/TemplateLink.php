@@ -230,11 +230,88 @@ final class TemplateLink {
 			);
 		}
 
-		$template_index   = self::index_blocks( $template['blocks'] );
-		$incoming_index   = self::index_blocks( isset( $incoming['blocks'] ) && is_array( $incoming['blocks'] ) ? $incoming['blocks'] : [] );
-		$listed           = self::as_array( $incoming['overrides'] ?? [] );
-		$stored_overrides = self::as_array( $stored['overrides'] ?? [] );
-		$overrides        = [];
+		$overrides = self::text_changes( $template, $incoming, self::as_array( $stored['overrides'] ?? [] ) );
+
+		return self::refresh(
+			$template,
+			[
+				'variables' => $variables,
+				'meta'      => $meta,
+				'overrides' => $overrides,
+			]
+		);
+	}
+
+	/**
+	 * The template's design with the signature's variables and the texts
+	 * its owner changed — what a signature looks like when nothing but
+	 * texts and details differ from the template (1.4.0).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param mixed $template  Template schema.
+	 * @param mixed $signature Signature schema.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function with_text_changes( $template, $signature ): array {
+		$template  = SchemaMigration::to_current( self::as_array( $template ) );
+		$signature = self::as_array( $signature );
+		return self::refresh(
+			$template,
+			[
+				'variables' => $signature['variables'] ?? [],
+				'meta'      => $signature['meta'] ?? [],
+				'overrides' => self::text_changes( $template, $signature, self::as_array( $signature['overrides'] ?? [] ) ),
+			]
+		);
+	}
+
+	/**
+	 * Moves changes made on an earlier version of the design onto the
+	 * template's current one: the template was updated while the owner had
+	 * the editor open. Only what they really changed counts as theirs, so
+	 * texts the template itself rewrote come through (1.4.0).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param mixed $template Current template schema.
+	 * @param mixed $loaded   The signature as the owner loaded it.
+	 * @param mixed $incoming The signature as they saved it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function rebase( $template, $loaded, $incoming ): array {
+		$loaded    = SchemaMigration::to_current( self::as_array( $loaded ) );
+		$incoming  = self::as_array( $incoming );
+		$previous  = self::as_array( $loaded['overrides'] ?? [] );
+		$overrides = self::text_changes( $loaded, $incoming, $previous ) + $previous;
+
+		return self::refresh(
+			$template,
+			[
+				'variables' => $incoming['variables'] ?? ( $loaded['variables'] ?? [] ),
+				'meta'      => $incoming['meta'] ?? ( $loaded['meta'] ?? [] ),
+				'overrides' => $overrides,
+			]
+		);
+	}
+
+	/**
+	 * Texts of unlocked text blocks that differ from the template, as an
+	 * `overrides` map.
+	 *
+	 * @param array<string, mixed>     $template         Template schema (current version).
+	 * @param array<string, mixed>     $incoming         Signature schema sent by its owner.
+	 * @param array<int|string, mixed> $stored_overrides Overrides stored before.
+	 *
+	 * @return array<string, array<string, string>>
+	 */
+	private static function text_changes( array $template, array $incoming, array $stored_overrides ): array {
+		$template_index = self::index_blocks( $template['blocks'] );
+		$incoming_index = self::index_blocks( isset( $incoming['blocks'] ) && is_array( $incoming['blocks'] ) ? $incoming['blocks'] : [] );
+		$listed         = self::as_array( $incoming['overrides'] ?? [] );
+		$overrides      = [];
 
 		foreach ( $template_index as $id => $entry ) {
 			$type = (string) ( $entry['block']['type'] ?? '' );
@@ -269,14 +346,7 @@ final class TemplateLink {
 			}
 		}
 
-		return self::refresh(
-			$template,
-			[
-				'variables' => $variables,
-				'meta'      => $meta,
-				'overrides' => $overrides,
-			]
-		);
+		return $overrides;
 	}
 
 	/**

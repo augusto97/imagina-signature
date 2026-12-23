@@ -248,7 +248,7 @@ class TemplateRepository extends BaseRepository {
 			if ( ! array_key_exists( $column, $data ) ) {
 				continue;
 			}
-			$value = 'visible_to_roles' === $column
+			$value             = 'visible_to_roles' === $column
 				? self::roles_to_storage( $data[ $column ] )
 				: $data[ $column ];
 			$update[ $column ] = $value;
