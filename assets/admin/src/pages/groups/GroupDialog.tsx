@@ -4,7 +4,7 @@ import { Button } from '@admin/components/Button';
 import { Modal } from '@admin/components/Modal';
 import { Spinner } from '@admin/components/Spinner';
 import { apiCall, ApiError } from '@admin/api';
-import { __ } from '@admin/i18n';
+import { __, _n } from '@admin/i18n';
 import { cn } from '@admin/utils/cn';
 import { Banner, Field, Toggle } from '@admin/pages/settings/_shared';
 import { formatNumber } from '@admin/utils/format';
@@ -16,8 +16,8 @@ interface Props {
   /** The group to edit; null creates one. */
   group: GroupRow | null;
   onClose: () => void;
-  /** After a successful save (the parent reloads its list). */
-  onSaved: () => void;
+  /** After a successful save. `people`: how many will get the group's template. */
+  onSaved: (people: number) => void;
 }
 
 const GROUP_COLORS = [
@@ -44,6 +44,8 @@ export const GroupDialog: FC<Props> = ({ group, onClose, onSaved }) => {
   const [description, setDescription] = useState(group?.description ?? '');
   const [color, setColor] = useState(group?.color ?? GROUP_COLORS[0]!);
   const [templateId, setTemplateId] = useState<number | null>(group?.template_id ?? null);
+  // Null: not touched, so it follows whether the template changed.
+  const [giveTemplate, setGiveTemplate] = useState<boolean | null>(null);
   const [footerEnabled, setFooterEnabled] = useState(
     group?.compliance_footer_override.enabled ?? false,
   );
@@ -92,6 +94,8 @@ export const GroupDialog: FC<Props> = ({ group, onClose, onSaved }) => {
     };
   }, [group]);
 
+  const give = giveTemplate ?? templateId !== (group?.template_id ?? null);
+
   const onSave = async (): Promise<void> => {
     if (name.trim() === '' || members === null) return;
     setBusy(true);
@@ -105,17 +109,28 @@ export const GroupDialog: FC<Props> = ({ group, onClose, onSaved }) => {
     };
     try {
       const saved = group
-        ? await apiCall<GroupRow>(`/admin/groups/${group.id}`, { method: 'PATCH', body })
-        : await apiCall<GroupRow>('/admin/groups', { method: 'POST', body });
+        ? await apiCall<GroupRow & { people?: number }>(`/admin/groups/${group.id}`, {
+            method: 'PATCH',
+            body: { ...body, give_template: give },
+          })
+        : await apiCall<GroupRow & { people?: number }>('/admin/groups', { method: 'POST', body });
 
+      let people = saved.people ?? 0;
       const ids = members.map((m) => m.id).sort((a, b) => a - b);
       if (membersComplete && ids.join(',') !== initialIds.join(',')) {
         await apiCall(`/admin/groups/${saved.id}/members`, {
           method: 'PUT',
           body: { user_ids: ids },
         });
+        // Whoever joins gets it as well; whoever leaves no longer does.
+        if (templates.some((t) => t.id === templateId)) {
+          const before = new Set(initialIds);
+          const now = new Set(ids);
+          if (people > 0) people -= initialIds.filter((id) => !now.has(id)).length;
+          people += ids.filter((id) => !before.has(id)).length;
+        }
       }
-      onSaved();
+      onSaved(Math.max(0, people));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : (e as Error).message);
     } finally {
@@ -185,11 +200,16 @@ export const GroupDialog: FC<Props> = ({ group, onClose, onSaved }) => {
 
         <Field
           label={__('Assigned template (optional)')}
-          hint={__('The template this group’s members should use.')}
+          hint={__(
+            'Whoever joins the group gets a signature linked to this template, in the background. It becomes their main one if they had none finished, or if theirs came from this group’s previous template or from a group they left.',
+          )}
         >
           <select
             value={templateId ?? ''}
-            onChange={(e) => setTemplateId(e.target.value ? Number(e.target.value) : null)}
+            onChange={(e) => {
+              setTemplateId(e.target.value ? Number(e.target.value) : null);
+              setGiveTemplate(null);
+            }}
           >
             <option value="">{__('— None —')}</option>
             {templateId !== null && !templates.some((t) => t.id === templateId) && (
@@ -202,6 +222,20 @@ export const GroupDialog: FC<Props> = ({ group, onClose, onSaved }) => {
             ))}
           </select>
         </Field>
+
+        {group && group.member_count > 0 && templateId !== null && (
+          <Toggle
+            checked={give}
+            onChange={setGiveTemplate}
+            label={__('Also give it to the current members')}
+            hint={_n(
+              '%s person is in the group now. The signatures they already have are kept.',
+              '%s people are in the group now. The signatures they already have are kept.',
+              group.member_count,
+              formatNumber(group.member_count),
+            )}
+          />
+        )}
 
         <div className="space-y-2">
           <Toggle

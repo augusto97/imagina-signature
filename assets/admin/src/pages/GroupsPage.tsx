@@ -200,8 +200,19 @@ export const GroupsPage: FC = () => {
         <GroupDialog
           group={editing === 'new' ? null : editing}
           onClose={() => setEditing(null)}
-          onSaved={() => {
-            setFlash({ type: 'success', message: __('Group saved.') });
+          onSaved={(people) => {
+            setFlash({
+              type: 'success',
+              message:
+                people > 0
+                  ? _n(
+                      'Group saved. %s person will get its template, in the background.',
+                      'Group saved. %s people will get its template, in the background.',
+                      people,
+                      formatNumber(people),
+                    )
+                  : __('Group saved.'),
+            });
             setEditing(null);
             load();
           }}
@@ -229,7 +240,10 @@ export const GroupsPage: FC = () => {
 /** The Team page with only this group's people. */
 function teamUrl(group: number): string {
   const { urls, wpAdminUrl } = getConfig();
-  const url = new URL(urls.team ?? `${wpAdminUrl}admin.php?page=imagina-signatures-team`);
+  const url = new URL(
+    urls.team ?? `${wpAdminUrl}admin.php?page=imagina-signatures-team`,
+    window.location.href,
+  );
   url.searchParams.set('group', String(group));
   return url.toString();
 }
