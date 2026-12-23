@@ -40,7 +40,7 @@ msgstr "Imagina Signatures"
 #: src/Admin/AdminMenu.php:111
 #: src/Frontend/FrontendPage.php:123
 #: assets/admin/src/components/SidebarNav.tsx:29
-#: assets/admin/src/pages/SignaturesPage.tsx:238
+#: assets/admin/src/pages/SignaturesPage.tsx:243
 msgid "My Signatures"
 msgstr "Mis firmas"
 
@@ -78,7 +78,7 @@ msgstr "Mi perfil"
 #: src/Admin/DirectoryPages.php:69
 #: src/Admin/DirectoryPages.php:70
 #: assets/admin/src/components/SidebarNav.tsx:40
-#: assets/admin/src/pages/TeamPage.tsx:311
+#: assets/admin/src/pages/TeamPage.tsx:349
 msgid "Team"
 msgstr "Equipo"
 
@@ -129,11 +129,11 @@ msgstr ""
 msgid "Open storage settings"
 msgstr "Abrir ajustes de almacenamiento"
 
-#: src/Admin/Pages/EditorPage.php:59
+#: src/Admin/Pages/EditorPage.php:60
 msgid "You do not have permission to access the editor."
 msgstr "No tienes permiso para acceder al editor."
 
-#: src/Admin/Pages/EditorPage.php:70
+#: src/Admin/Pages/EditorPage.php:71
 msgid "Signature not found or you do not have access to it."
 msgstr "No se encontró la firma o no tienes acceso a ella."
 
@@ -273,7 +273,7 @@ msgstr "Envía las filas y las columnas como listas."
 msgid "Send at most %d rows per request."
 msgstr "Envía como máximo %d filas por solicitud."
 
-#: src/Api/Controllers/SignaturesController.php:365
+#: src/Api/Controllers/SignaturesController.php:367
 msgid ""
 "The signature could not be saved because of a server error. Please try "
 "again; if it keeps failing, ask a site administrator to check the error log."
@@ -282,38 +282,38 @@ msgstr ""
 "si sigue fallando, pide a un administrador del sitio que revise el registro "
 "de errores."
 
-#: src/Api/Controllers/SignaturesController.php:407
+#: src/Api/Controllers/SignaturesController.php:409
 #: src/Api/Controllers/TeamSignaturesController.php:329
-#: src/Services/SignatureService.php:390
+#: src/Services/SignatureService.php:414
 msgid "Signature not found."
 msgstr "No se encontró la firma."
 
-#: src/Api/Controllers/SignaturesController.php:556
+#: src/Api/Controllers/SignaturesController.php:558
 msgid "Your WordPress account has no email address on file."
 msgstr ""
 "Tu cuenta de WordPress no tiene una dirección de correo electrónico "
 "registrada."
 
-#: src/Api/Controllers/SignaturesController.php:566
+#: src/Api/Controllers/SignaturesController.php:568
 msgid "No HTML supplied to send."
 msgstr "No se proporcionó HTML para enviar."
 
 #. translators: %d: maximum size in KB.
-#: src/Api/Controllers/SignaturesController.php:576
+#: src/Api/Controllers/SignaturesController.php:578
 #, php-format
 msgid "The signature HTML is too large to send (maximum %d KB)."
 msgstr "El HTML de la firma es demasiado grande para enviarlo (máximo %d KB)."
 
-#: src/Api/Controllers/SignaturesController.php:603
+#: src/Api/Controllers/SignaturesController.php:605
 msgid "Nothing sendable was left after removing unsupported HTML."
 msgstr "No quedó nada que enviar después de quitar el HTML no compatible."
 
-#: src/Api/Controllers/SignaturesController.php:608
+#: src/Api/Controllers/SignaturesController.php:610
 msgid "Imagina Signatures — your signature preview"
 msgstr "Imagina Signatures: vista previa de tu firma"
 
 #. translators: %s: user's display name.
-#: src/Api/Controllers/SignaturesController.php:613
+#: src/Api/Controllers/SignaturesController.php:615
 #, php-format
 msgid ""
 "Hi %s — here is the signature you just designed in Imagina Signatures. Copy "
@@ -322,7 +322,7 @@ msgstr ""
 "Hola, %s: esta es la firma que acabas de diseñar en Imagina Signatures. "
 "Cópiala desde abajo y pégala en tu cliente de correo."
 
-#: src/Api/Controllers/SignaturesController.php:648
+#: src/Api/Controllers/SignaturesController.php:650
 msgid "wp_mail() failed. Check your site's email configuration."
 msgstr "wp_mail() falló. Revisa la configuración de correo de tu sitio."
 
@@ -707,29 +707,41 @@ msgstr ""
 "Google devolvió un error temporal (HTTP %d). El envío se reintentará "
 "automáticamente."
 
-#: src/Deployment/Gmail/GmailPusher.php:113
+#: src/Deployment/Gmail/GmailPusher.php:115
 msgid "Google Workspace is not connected."
 msgstr "Google Workspace no está conectado."
 
-#: src/Deployment/Gmail/GmailPusher.php:118
+#: src/Deployment/Gmail/GmailPusher.php:120
 msgid "This user no longer exists."
 msgstr "Este usuario ya no existe."
 
-#: src/Deployment/Gmail/GmailPusher.php:125
+#: src/Deployment/Gmail/GmailPusher.php:127
 msgid "This user has no valid email address."
 msgstr "Este usuario no tiene una dirección de correo electrónico válida."
 
+#: src/Deployment/Gmail/GmailPusher.php:131
+msgid ""
+"This person can no longer use signatures, so nothing is sent to their "
+"mailbox."
+msgstr "Esta persona ya no puede usar firmas, así que no se envía nada a su buzón."
+
+#: src/Deployment/Gmail/GmailPusher.php:135
+msgid ""
+"This person changed their own email address. Approve it on the Team page "
+"before anything is sent to it."
+msgstr "Esta persona cambió su propia dirección de correo. Apruébala en la página Equipo antes de que se envíe nada a ella."
+
 #. translators: %s: email domain.
-#: src/Deployment/Gmail/GmailPusher.php:136
+#: src/Deployment/Gmail/GmailPusher.php:146
 #, php-format
 msgid "%s is not one of the allowed Google Workspace domains."
 msgstr "%s no es uno de los dominios de Google Workspace permitidos."
 
-#: src/Deployment/Gmail/GmailPusher.php:144
+#: src/Deployment/Gmail/GmailPusher.php:154
 msgid "This user has no signature yet."
 msgstr "Este usuario aún no tiene firma."
 
-#: src/Deployment/Gmail/GmailPusher.php:154
+#: src/Deployment/Gmail/GmailPusher.php:164
 msgid ""
 "Needs recompile: the signature changed after its HTML was last generated. "
 "Open and save it in the editor."
@@ -737,12 +749,12 @@ msgstr ""
 "Hay que recompilarla: la firma cambió después de la última vez que se generó "
 "su HTML. Ábrela en el editor y guárdala."
 
-#: src/Deployment/Gmail/GmailPusher.php:162
+#: src/Deployment/Gmail/GmailPusher.php:172
 msgid "Already up to date in Gmail."
 msgstr "Ya está al día en Gmail."
 
 #. translators: 1: signature length, 2: Gmail's maximum.
-#: src/Deployment/Gmail/GmailPusher.php:325
+#: src/Deployment/Gmail/GmailPusher.php:335
 #, php-format
 msgid ""
 "The signature HTML is %1$d characters long; Gmail accepts at most %2$d. "
@@ -1064,7 +1076,7 @@ msgid "Open %s settings"
 msgstr "Abrir los ajustes de %s"
 
 #: src/Deployment/Install/InstallPage.php:391
-#: assets/admin/src/pages/TeamPage.tsx:555
+#: assets/admin/src/pages/TeamPage.tsx:628
 #: assets/editor/src/editor/modals/ExportModal.tsx:703
 #: assets/editor/src/editor/modals/PreviewModal.tsx:44
 msgid "Gmail"
@@ -1468,18 +1480,18 @@ msgstr "Departamento"
 #: src/Directory/ProfileFields.php:111
 #: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:29
 #: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:65
-#: assets/editor/src/core/blocks/contact-row/normalize.ts:351
+#: assets/editor/src/core/blocks/contact-row/normalize.ts:391
 #: assets/editor/src/core/blocks/social-icons/iconSet.ts:48
 #: assets/editor/src/core/blocks/vcard/definition.tsx:198
-#: assets/editor/src/core/compiler/plain-text.ts:93
+#: assets/editor/src/core/compiler/plain-text.ts:114
 #: assets/editor/src/editor/templates/templateDetails.ts:90
 msgid "Phone"
 msgstr "Teléfono"
 
 #: src/Directory/ProfileFields.php:112
-#: assets/editor/src/core/blocks/contact-row/normalize.ts:353
+#: assets/editor/src/core/blocks/contact-row/normalize.ts:393
 #: assets/editor/src/core/blocks/social-icons/iconSet.ts:49
-#: assets/editor/src/core/compiler/plain-text.ts:94
+#: assets/editor/src/core/compiler/plain-text.ts:115
 #: assets/editor/src/editor/modals/ExportModal.tsx:78
 #: assets/editor/src/editor/modals/PreviewModal.tsx:29
 #: assets/editor/src/editor/templates/templateDetails.ts:92
@@ -1562,7 +1574,7 @@ msgstr ""
 
 #. translators: %s: user meta key the field is read from.
 #: src/Directory/ProfileScreen.php:117
-#: assets/admin/src/components/ProfileForm.tsx:268
+#: assets/admin/src/components/ProfileForm.tsx:278
 #, php-format
 msgid "Synced from “%s” — edit it where that data is managed."
 msgstr "Se sincroniza desde “%s”: edítalo donde se gestionan esos datos."
@@ -1605,7 +1617,7 @@ msgid "Email signatures"
 msgstr "Firmas de correo electrónico"
 
 #: src/Privacy/UserDataManager.php:170
-#: assets/admin/src/pages/SignaturesPage.tsx:383
+#: assets/admin/src/pages/SignaturesPage.tsx:388
 #: assets/admin/src/pages/TemplatesPage.tsx:345
 #: assets/admin/src/pages/TemplatesPage.tsx:495
 #: assets/admin/src/pages/groups/GroupDialog.tsx:151
@@ -1614,7 +1626,7 @@ msgid "Name"
 msgstr "Nombre"
 
 #: src/Privacy/UserDataManager.php:174
-#: assets/admin/src/pages/SignaturesPage.tsx:384
+#: assets/admin/src/pages/SignaturesPage.tsx:389
 #: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:825
 msgid "Status"
 msgstr "Estado"
@@ -1717,70 +1729,88 @@ msgstr "Se eliminó una URL de script o de datos del valor de una variable."
 msgid "Removed markup from a variable value."
 msgstr "Se eliminó el formato del valor de una variable."
 
-#: src/Services/SignatureService.php:158
-#: src/Services/SignatureService.php:325
-#: src/Services/SignatureService.php:634
-#: src/Services/SignatureService.php:664
+#: src/Services/SignatureService.php:168
+#: src/Services/SignatureService.php:349
+#: src/Services/SignatureService.php:687
+#: src/Services/SignatureService.php:729
 msgid "Signature not found or not owned by the caller."
 msgstr "No se encontró la firma o no te pertenece."
 
-#: src/Services/SignatureService.php:395
+#: src/Services/SignatureService.php:175
+msgid ""
+"Your company manages your main signature, so it cannot be replaced by "
+"another one."
+msgstr "Tu empresa gestiona tu firma principal, así que no se puede sustituir por otra."
+
+#: src/Services/SignatureService.php:179
+msgid "Ask an administrator to change it."
+msgstr "Pide a un administrador que la cambie."
+
+#: src/Services/SignatureService.php:419
 msgid "No compiled HTML supplied."
 msgstr "No se proporcionó HTML compilado."
 
-#: src/Services/SignatureService.php:399
+#: src/Services/SignatureService.php:423
 msgid "html is required."
 msgstr "html es obligatorio."
 
-#: src/Services/SignatureService.php:495
+#: src/Services/SignatureService.php:519
 msgid ""
 "This signature follows a company template and cannot be detached from it."
 msgstr ""
 "Esta firma sigue una plantilla de la empresa y no se puede desvincular de "
 "ella."
 
-#: src/Services/SignatureService.php:499
+#: src/Services/SignatureService.php:523
 msgid "Ask an administrator to detach it."
 msgstr "Pide a un administrador que la desvincule."
 
+#: src/Services/SignatureService.php:692
+msgid "Your company manages this signature, so it cannot be deleted."
+msgstr "Tu empresa gestiona esta firma, así que no se puede borrar."
+
+#: src/Services/SignatureService.php:696
+msgid "Ask an administrator to remove it."
+msgstr "Pide a un administrador que la quite."
+
 #. translators: %s: original signature name.
-#: src/Services/SignatureService.php:681
+#: src/Services/SignatureService.php:746
 #, php-format
 msgid "%s (copy)"
 msgstr "%s (copia)"
 
-#: src/Services/SignatureService.php:726
+#: src/Services/SignatureService.php:791
 msgid "Invalid status value."
 msgstr "Valor de estado no válido."
 
-#: src/Services/SignatureService.php:730
+#: src/Services/SignatureService.php:795
 msgid "Status must be one of: draft, ready, archived."
 msgstr "El estado debe ser uno de estos: draft, ready, archived."
 
-#: src/Services/SignatureService.php:746
+#: src/Services/SignatureService.php:811
 msgid "Invalid link mode."
 msgstr "Modo de vínculo no válido."
 
-#: src/Services/SignatureService.php:750
+#: src/Services/SignatureService.php:815
 msgid "link_mode must be \"linked\" or \"detached\"."
 msgstr "link_mode debe ser \"linked\" o \"detached\"."
 
-#: src/Services/SignatureService.php:765
+#: src/Services/SignatureService.php:830
 msgid "The compiled signature is too large to store."
 msgstr "La firma compilada es demasiado grande para guardarla."
 
 #. translators: %d: maximum size in KB.
-#: src/Services/SignatureService.php:771
+#: src/Services/SignatureService.php:836
 #, php-format
 msgid "Maximum %d KB."
 msgstr "Máximo %d KB."
 
-#: src/Services/SignatureService.php:796
+#: src/Services/SignatureService.php:861
 #: src/Services/TemplateService.php:259
 msgid "json_content must be a JSON object."
 msgstr "json_content debe ser un objeto JSON."
 
-#: src/Services/SignatureService.php:800
+#: src/Services/SignatureService.php:865
 #: src/Services/TemplateService.php:263
 msgid "Could not decode payload."
 msgstr "No se pudieron decodificar los datos."
@@ -1824,100 +1854,100 @@ msgstr "Las plantillas del sistema no se pueden eliminar."
 msgid "This template is shipped with the plugin."
 msgstr "Esta plantilla viene incluida con el plugin."
 
-#: src/Setup/DefaultTemplatesSeeder.php:393
+#: src/Setup/DefaultTemplatesSeeder.php:469
 msgid "Corporate sidebar"
 msgstr "Barra lateral corporativa"
 
-#: src/Setup/DefaultTemplatesSeeder.php:394
+#: src/Setup/DefaultTemplatesSeeder.php:470
 msgid "Round photo beside your details, set off by a slim brand-coloured bar."
 msgstr ""
 "Foto redonda junto a tus datos, realzada con una barra fina del color de tu "
 "marca."
 
-#: src/Setup/DefaultTemplatesSeeder.php:397
+#: src/Setup/DefaultTemplatesSeeder.php:473
 msgid "Lavender card"
 msgstr "Tarjeta lavanda"
 
-#: src/Setup/DefaultTemplatesSeeder.php:398
+#: src/Setup/DefaultTemplatesSeeder.php:474
 msgid ""
 "Rounded tinted card with a rounded-square photo and colourful social icons."
 msgstr ""
 "Tarjeta redondeada con fondo de color suave, foto cuadrada de esquinas "
 "redondeadas e iconos de redes sociales en color."
 
-#: src/Setup/DefaultTemplatesSeeder.php:401
+#: src/Setup/DefaultTemplatesSeeder.php:477
 msgid "Book a meeting"
 msgstr "Agenda una reunión"
 
-#: src/Setup/DefaultTemplatesSeeder.php:402
+#: src/Setup/DefaultTemplatesSeeder.php:478
 msgid "Photo, direct line and a pill button that opens your booking page."
 msgstr ""
 "Foto, línea directa y un botón tipo píldora que abre tu página de reservas."
 
-#: src/Setup/DefaultTemplatesSeeder.php:405
+#: src/Setup/DefaultTemplatesSeeder.php:481
 msgid "Logo split"
 msgstr "Logo con separador"
 
-#: src/Setup/DefaultTemplatesSeeder.php:406
+#: src/Setup/DefaultTemplatesSeeder.php:482
 msgid "Company logo, a fine vertical rule, then your details and social links."
 msgstr ""
 "Logo de la empresa, una fina línea vertical y, después, tus datos y enlaces "
 "a redes sociales."
 
-#: src/Setup/DefaultTemplatesSeeder.php:409
+#: src/Setup/DefaultTemplatesSeeder.php:485
 msgid "Dark mode card"
 msgstr "Tarjeta en modo oscuro"
 
-#: src/Setup/DefaultTemplatesSeeder.php:410
+#: src/Setup/DefaultTemplatesSeeder.php:486
 msgid "Slate card with a monospace role, cyan links and light icons."
 msgstr ""
 "Tarjeta color pizarra con el cargo en tipografía monoespaciada, enlaces en "
 "cian e iconos claros."
 
-#: src/Setup/DefaultTemplatesSeeder.php:413
+#: src/Setup/DefaultTemplatesSeeder.php:489
 msgid "Property agent"
 msgstr "Agente inmobiliario"
 
-#: src/Setup/DefaultTemplatesSeeder.php:414
+#: src/Setup/DefaultTemplatesSeeder.php:490
 msgid "Three columns: photo, details and a QR code that opens your listings."
 msgstr ""
 "Tres columnas: foto, datos y un código QR que abre tus anuncios de inmuebles."
 
-#: src/Setup/DefaultTemplatesSeeder.php:417
+#: src/Setup/DefaultTemplatesSeeder.php:493
 msgid "Minimal Modern"
 msgstr "Minimalista moderna"
 
-#: src/Setup/DefaultTemplatesSeeder.php:418
+#: src/Setup/DefaultTemplatesSeeder.php:494
 msgid "Single column, generous spacing, sans-serif."
 msgstr "Una columna, espaciado amplio, tipografía sans serif."
 
-#: src/Setup/DefaultTemplatesSeeder.php:421
+#: src/Setup/DefaultTemplatesSeeder.php:497
 msgid "Executive with contact card"
 msgstr "Ejecutiva con tarjeta de contacto"
 
-#: src/Setup/DefaultTemplatesSeeder.php:422
+#: src/Setup/DefaultTemplatesSeeder.php:498
 msgid ""
 "Logo and details split by a rule, plus a button to save your contact card."
 msgstr ""
 "Logo y datos separados por una línea, más un botón para guardar tu tarjeta "
 "de contacto."
 
-#: src/Setup/DefaultTemplatesSeeder.php:425
+#: src/Setup/DefaultTemplatesSeeder.php:501
 msgid "Product launch"
 msgstr "Lanzamiento de producto"
 
-#: src/Setup/DefaultTemplatesSeeder.php:426
+#: src/Setup/DefaultTemplatesSeeder.php:502
 msgid ""
 "Compact details plus an indigo announcement strip with a \"Discover\" link."
 msgstr ""
 "Datos compactos y una franja de anuncio en índigo con un enlace "
 "\"Descubrir\"."
 
-#: src/Setup/DefaultTemplatesSeeder.php:429
+#: src/Setup/DefaultTemplatesSeeder.php:505
 msgid "We are hiring"
 msgstr "Estamos contratando"
 
-#: src/Setup/DefaultTemplatesSeeder.php:430
+#: src/Setup/DefaultTemplatesSeeder.php:506
 msgid ""
 "Compact signature with a \"We are hiring\" banner linking to your open "
 "positions."
@@ -1925,22 +1955,22 @@ msgstr ""
 "Firma compacta con un banner \"Estamos contratando\" que enlaza a tus "
 "vacantes."
 
-#: src/Setup/DefaultTemplatesSeeder.php:433
+#: src/Setup/DefaultTemplatesSeeder.php:509
 msgid "Avatar + info (2-column)"
 msgstr "Avatar + información (2 columnas)"
 
-#: src/Setup/DefaultTemplatesSeeder.php:434
+#: src/Setup/DefaultTemplatesSeeder.php:510
 msgid ""
 "Round profile photo + role on the left, contacts and socials on the right."
 msgstr ""
 "Foto de perfil redonda y cargo a la izquierda; contactos y redes a la "
 "derecha."
 
-#: src/Setup/DefaultTemplatesSeeder.php:437
+#: src/Setup/DefaultTemplatesSeeder.php:513
 msgid "One-liner"
 msgstr "En una línea"
 
-#: src/Setup/DefaultTemplatesSeeder.php:438
+#: src/Setup/DefaultTemplatesSeeder.php:514
 msgid ""
 "Two compact lines behind a thin accent rule — ideal for replies and internal "
 "mail."
@@ -1948,11 +1978,11 @@ msgstr ""
 "Dos líneas compactas junto a una fina línea de acento: ideal para respuestas "
 "y correo interno."
 
-#: src/Setup/DefaultTemplatesSeeder.php:441
+#: src/Setup/DefaultTemplatesSeeder.php:517
 msgid "Corporate band"
 msgstr "Franja corporativa"
 
-#: src/Setup/DefaultTemplatesSeeder.php:442
+#: src/Setup/DefaultTemplatesSeeder.php:518
 msgid ""
 "Name and contact details over a full-width navy band with your tagline and "
 "website."
@@ -1960,31 +1990,31 @@ msgstr ""
 "Nombre y datos de contacto sobre una franja azul marino a todo lo ancho, con "
 "tu eslogan y tu sitio web."
 
-#: src/Setup/DefaultTemplatesSeeder.php:445
+#: src/Setup/DefaultTemplatesSeeder.php:521
 msgid "Hairline"
 msgstr "Línea fina"
 
-#: src/Setup/DefaultTemplatesSeeder.php:446
+#: src/Setup/DefaultTemplatesSeeder.php:522
 msgid "Swiss-style: spaced capitals, a hairline rule and short labels."
 msgstr ""
 "Estilo suizo: mayúsculas espaciadas, una línea muy fina y etiquetas cortas."
 
-#: src/Setup/DefaultTemplatesSeeder.php:449
+#: src/Setup/DefaultTemplatesSeeder.php:525
 msgid "Portfolio"
 msgstr "Portafolio"
 
-#: src/Setup/DefaultTemplatesSeeder.php:450
+#: src/Setup/DefaultTemplatesSeeder.php:526
 msgid ""
 "Bold name with a coloured full stop, an accent rule and a link to your work."
 msgstr ""
 "Nombre en negrita con un punto final de color, una línea de acento y un "
 "enlace a tus trabajos."
 
-#: src/Setup/DefaultTemplatesSeeder.php:453
+#: src/Setup/DefaultTemplatesSeeder.php:529
 msgid "WhatsApp first"
 msgstr "Contacto por WhatsApp"
 
-#: src/Setup/DefaultTemplatesSeeder.php:454
+#: src/Setup/DefaultTemplatesSeeder.php:530
 msgid ""
 "Logo on top and a tinted call-out inviting customers to message you on "
 "WhatsApp."
@@ -1992,31 +2022,31 @@ msgstr ""
 "Logo arriba y un recuadro de color suave que invita a los clientes a "
 "escribirte por WhatsApp."
 
-#: src/Setup/DefaultTemplatesSeeder.php:457
+#: src/Setup/DefaultTemplatesSeeder.php:533
 msgid "Executive serif"
 msgstr "Ejecutiva serif"
 
-#: src/Setup/DefaultTemplatesSeeder.php:458
+#: src/Setup/DefaultTemplatesSeeder.php:534
 msgid "Understated Georgia type, spaced small capitals and a fine gold rule."
 msgstr ""
 "Tipografía Georgia sobria, versalitas espaciadas y una fina línea dorada."
 
-#: src/Setup/DefaultTemplatesSeeder.php:461
+#: src/Setup/DefaultTemplatesSeeder.php:537
 msgid "SaaS trial"
 msgstr "Prueba de SaaS"
 
-#: src/Setup/DefaultTemplatesSeeder.php:462
+#: src/Setup/DefaultTemplatesSeeder.php:538
 msgid ""
 "Details beside a trial button, with a soft indigo strip for your tagline."
 msgstr ""
 "Datos junto a un botón de prueba, con una franja índigo suave para tu "
 "eslogan."
 
-#: src/Setup/DefaultTemplatesSeeder.php:465
+#: src/Setup/DefaultTemplatesSeeder.php:541
 msgid "Law firm"
 msgstr "Bufete de abogados"
 
-#: src/Setup/DefaultTemplatesSeeder.php:466
+#: src/Setup/DefaultTemplatesSeeder.php:542
 msgid ""
 "Times type, logo and details split by a rule, labelled contacts and a "
 "privilege notice."
@@ -2024,70 +2054,70 @@ msgstr ""
 "Tipografía Times, logo y datos separados por una línea, contactos con "
 "etiquetas y un aviso de confidencialidad."
 
-#: src/Setup/DefaultTemplatesSeeder.php:469
+#: src/Setup/DefaultTemplatesSeeder.php:545
 msgid "Clinic"
 msgstr "Clínica"
 
-#: src/Setup/DefaultTemplatesSeeder.php:470
+#: src/Setup/DefaultTemplatesSeeder.php:546
 msgid ""
 "Calm teal palette, photo, appointment button and a confidentiality note."
 msgstr ""
 "Paleta tranquila en verde azulado, foto, botón para pedir cita y una nota de "
 "confidencialidad."
 
-#: src/Setup/DefaultTemplatesSeeder.php:473
+#: src/Setup/DefaultTemplatesSeeder.php:549
 msgid "Luxury property"
 msgstr "Inmobiliaria de lujo"
 
-#: src/Setup/DefaultTemplatesSeeder.php:474
+#: src/Setup/DefaultTemplatesSeeder.php:550
 msgid ""
 "Black band with gold capitals above your contact line and a listings button."
 msgstr ""
 "Franja negra con mayúsculas doradas sobre tu línea de contacto y un botón "
 "para ver tus propiedades."
 
-#: src/Setup/DefaultTemplatesSeeder.php:477
+#: src/Setup/DefaultTemplatesSeeder.php:553
 msgid "Recruiter"
 msgstr "Reclutador"
 
-#: src/Setup/DefaultTemplatesSeeder.php:478
+#: src/Setup/DefaultTemplatesSeeder.php:554
 msgid "Friendly photo, a short invitation and a button to book an interview."
 msgstr ""
 "Foto cercana, una breve invitación y un botón para agendar una entrevista."
 
-#: src/Setup/DefaultTemplatesSeeder.php:481
+#: src/Setup/DefaultTemplatesSeeder.php:557
 msgid "Webinar promo"
 msgstr "Promoción de webinar"
 
-#: src/Setup/DefaultTemplatesSeeder.php:482
+#: src/Setup/DefaultTemplatesSeeder.php:558
 msgid "Your details above a live-webinar banner with a sign-up link."
 msgstr ""
 "Tus datos sobre un banner de webinar en directo con un enlace de inscripción."
 
-#: src/Setup/DefaultTemplatesSeeder.php:485
+#: src/Setup/DefaultTemplatesSeeder.php:561
 msgid "Next event"
 msgstr "Próximo evento"
 
-#: src/Setup/DefaultTemplatesSeeder.php:486
+#: src/Setup/DefaultTemplatesSeeder.php:562
 msgid "Rose accents and a tinted call-out announcing your next event."
 msgstr ""
 "Detalles en rosa y un recuadro de color suave que anuncia tu próximo evento."
 
-#: src/Setup/DefaultTemplatesSeeder.php:489
+#: src/Setup/DefaultTemplatesSeeder.php:565
 msgid "Faculty"
 msgstr "Universidad"
 
-#: src/Setup/DefaultTemplatesSeeder.php:490
+#: src/Setup/DefaultTemplatesSeeder.php:566
 msgid "Academic serif layout with institution logo, department and office."
 msgstr ""
 "Diseño académico con tipografía serif, logo de la institución, departamento "
 "y oficina."
 
-#: src/Setup/DefaultTemplatesSeeder.php:493
+#: src/Setup/DefaultTemplatesSeeder.php:569
 msgid "School"
 msgstr "Escuela"
 
-#: src/Setup/DefaultTemplatesSeeder.php:494
+#: src/Setup/DefaultTemplatesSeeder.php:570
 msgid ""
 "Warm, friendly card for teachers and school staff, with family-friendly "
 "social links."
@@ -2095,70 +2125,70 @@ msgstr ""
 "Tarjeta cálida y cercana para docentes y personal escolar, con enlaces a "
 "redes sociales pensados para las familias."
 
-#: src/Setup/DefaultTemplatesSeeder.php:497
+#: src/Setup/DefaultTemplatesSeeder.php:573
 msgid "Donate"
 msgstr "Donaciones"
 
-#: src/Setup/DefaultTemplatesSeeder.php:498
+#: src/Setup/DefaultTemplatesSeeder.php:574
 msgid "Mission line in green, a donation pill button and social links."
 msgstr ""
 "Frase de la misión en verde, un botón de donación tipo píldora y enlaces a "
 "redes sociales."
 
-#: src/Setup/DefaultTemplatesSeeder.php:501
+#: src/Setup/DefaultTemplatesSeeder.php:577
 msgid "Volunteer"
 msgstr "Voluntariado"
 
-#: src/Setup/DefaultTemplatesSeeder.php:502
+#: src/Setup/DefaultTemplatesSeeder.php:578
 msgid "Outlined card with your photo and a link inviting readers to volunteer."
 msgstr ""
 "Tarjeta con contorno, tu foto y un enlace que invita a los lectores a "
 "hacerse voluntarios."
 
-#: src/Setup/DefaultTemplatesSeeder.php:505
+#: src/Setup/DefaultTemplatesSeeder.php:581
 msgid "New collection"
 msgstr "Nueva colección"
 
-#: src/Setup/DefaultTemplatesSeeder.php:506
+#: src/Setup/DefaultTemplatesSeeder.php:582
 msgid ""
 "Logo and details above a \"New collection\" banner that links to your shop."
 msgstr ""
 "Logo y datos sobre un banner \"Nueva colección\" que enlaza a tu tienda."
 
-#: src/Setup/DefaultTemplatesSeeder.php:509
+#: src/Setup/DefaultTemplatesSeeder.php:585
 msgid "Customer care"
 msgstr "Atención al cliente"
 
-#: src/Setup/DefaultTemplatesSeeder.php:510
+#: src/Setup/DefaultTemplatesSeeder.php:586
 msgid "Support signature with WhatsApp, phone and opening hours."
 msgstr "Firma de soporte con WhatsApp, teléfono y horario de atención."
 
-#: src/Setup/DefaultTemplatesSeeder.php:513
+#: src/Setup/DefaultTemplatesSeeder.php:589
 msgid "Bold agency"
 msgstr "Agencia audaz"
 
-#: src/Setup/DefaultTemplatesSeeder.php:514
+#: src/Setup/DefaultTemplatesSeeder.php:590
 msgid "Big black type with a yellow name tag and dark rounded icons."
 msgstr ""
 "Tipografía grande en negro con una etiqueta amarilla para el nombre e iconos "
 "oscuros redondeados."
 
-#: src/Setup/DefaultTemplatesSeeder.php:517
+#: src/Setup/DefaultTemplatesSeeder.php:593
 msgid "Studio three columns"
 msgstr "Estudio en tres columnas"
 
-#: src/Setup/DefaultTemplatesSeeder.php:518
+#: src/Setup/DefaultTemplatesSeeder.php:594
 msgid ""
 "Logo, details and \"Follow us\" icons in three columns split by fine rules."
 msgstr ""
 "Logo, datos e iconos de \"Síguenos\" en tres columnas separadas por líneas "
 "finas."
 
-#: src/Setup/DefaultTemplatesSeeder.php:521
+#: src/Setup/DefaultTemplatesSeeder.php:597
 msgid "Partner"
 msgstr "Socio"
 
-#: src/Setup/DefaultTemplatesSeeder.php:522
+#: src/Setup/DefaultTemplatesSeeder.php:598
 msgid ""
 "Details on the left, photo on the right, with a link to book a 30-minute "
 "call."
@@ -2166,137 +2196,137 @@ msgstr ""
 "Datos a la izquierda y foto a la derecha, con un enlace para agendar una "
 "llamada de 30 minutos."
 
-#: src/Setup/DefaultTemplatesSeeder.php:525
+#: src/Setup/DefaultTemplatesSeeder.php:601
 msgid "Financial advisor"
 msgstr "Asesor financiero"
 
-#: src/Setup/DefaultTemplatesSeeder.php:526
+#: src/Setup/DefaultTemplatesSeeder.php:602
 msgid ""
 "Navy and gold: logo, a gold rule, labelled contacts and a regulatory notice."
 msgstr ""
 "Azul marino y dorado: logo, una línea dorada, contactos con etiquetas y un "
 "aviso regulatorio."
 
-#: src/Setup/DefaultTemplatesSeeder.php:529
+#: src/Setup/DefaultTemplatesSeeder.php:605
 msgid "Boutique hotel"
 msgstr "Hotel boutique"
 
-#: src/Setup/DefaultTemplatesSeeder.php:530
+#: src/Setup/DefaultTemplatesSeeder.php:606
 msgid "Centred, elegant layout with a booking button and the hotel address."
 msgstr ""
 "Diseño centrado y elegante con un botón de reserva y la dirección del hotel."
 
-#: src/Setup/DefaultTemplatesSeeder.php:533
+#: src/Setup/DefaultTemplatesSeeder.php:609
 msgid "Restaurant"
 msgstr "Restaurante"
 
-#: src/Setup/DefaultTemplatesSeeder.php:534
+#: src/Setup/DefaultTemplatesSeeder.php:610
 msgid "Warm tinted card with logo, address and a \"Book a table\" button."
 msgstr ""
 "Tarjeta en un tono cálido con logo, dirección y un botón \"Reserva tu mesa\"."
 
-#: src/Setup/DefaultTemplatesSeeder.php:537
+#: src/Setup/DefaultTemplatesSeeder.php:613
 msgid "Campaign banner"
 msgstr "Banner de campaña"
 
-#: src/Setup/DefaultTemplatesSeeder.php:538
+#: src/Setup/DefaultTemplatesSeeder.php:614
 msgid ""
 "Logo and details split by a rule, with a full-width promotional banner below."
 msgstr ""
 "Logo y datos separados por una línea, con un banner promocional a todo lo "
 "ancho debajo."
 
-#: src/Setup/DefaultTemplatesSeeder.php:541
+#: src/Setup/DefaultTemplatesSeeder.php:617
 msgid "Corporate Classic"
 msgstr "Corporativa clásica"
 
-#: src/Setup/DefaultTemplatesSeeder.php:542
+#: src/Setup/DefaultTemplatesSeeder.php:618
 msgid "Serif typography with a short rule."
 msgstr "Tipografía serif con una línea corta."
 
-#: src/Setup/DefaultTemplatesSeeder.php:545
+#: src/Setup/DefaultTemplatesSeeder.php:621
 #: assets/admin/src/pages/TemplatesPage.tsx:350
 msgid "Sales Active"
 msgstr "Ventas activa"
 
-#: src/Setup/DefaultTemplatesSeeder.php:546
+#: src/Setup/DefaultTemplatesSeeder.php:622
 msgid "Conversion-focused with a CTA button."
 msgstr "Orientada a la conversión, con un botón de llamada a la acción."
 
-#: src/Setup/DefaultTemplatesSeeder.php:549
+#: src/Setup/DefaultTemplatesSeeder.php:625
 #: assets/shared/templateCategories.ts:36
 msgid "Medical"
 msgstr "Médica"
 
-#: src/Setup/DefaultTemplatesSeeder.php:550
+#: src/Setup/DefaultTemplatesSeeder.php:626
 msgid "Professional credentials with a confidentiality disclaimer."
 msgstr "Credenciales profesionales con un aviso de confidencialidad."
 
-#: src/Setup/DefaultTemplatesSeeder.php:553
+#: src/Setup/DefaultTemplatesSeeder.php:629
 #: assets/shared/templateCategories.ts:34
 msgid "Legal"
 msgstr "Legal"
 
-#: src/Setup/DefaultTemplatesSeeder.php:554
+#: src/Setup/DefaultTemplatesSeeder.php:630
 msgid "Serif type with a long privilege disclaimer."
 msgstr "Tipografía serif con un aviso legal extenso de confidencialidad."
 
-#: src/Setup/DefaultTemplatesSeeder.php:557
+#: src/Setup/DefaultTemplatesSeeder.php:633
 #: assets/shared/templateCategories.ts:26
 msgid "Creative"
 msgstr "Creativa"
 
-#: src/Setup/DefaultTemplatesSeeder.php:558
+#: src/Setup/DefaultTemplatesSeeder.php:634
 msgid "Vibrant accent colours and social icons."
 msgstr "Colores de acento vivos e iconos de redes sociales."
 
-#: src/Setup/DefaultTemplatesSeeder.php:561
+#: src/Setup/DefaultTemplatesSeeder.php:637
 msgid "Developer"
 msgstr "Desarrollador"
 
-#: src/Setup/DefaultTemplatesSeeder.php:562
+#: src/Setup/DefaultTemplatesSeeder.php:638
 msgid "Monospace type with a GitHub link."
 msgstr "Tipografía monoespaciada con un enlace a GitHub."
 
-#: src/Setup/DefaultTemplatesSeeder.php:565
+#: src/Setup/DefaultTemplatesSeeder.php:641
 msgid "Tech Startup"
 msgstr "Startup tecnológica"
 
-#: src/Setup/DefaultTemplatesSeeder.php:566
+#: src/Setup/DefaultTemplatesSeeder.php:642
 msgid "Modern type with a product CTA."
 msgstr "Tipografía moderna con una llamada a la acción de producto."
 
-#: src/Setup/DefaultTemplatesSeeder.php:569
+#: src/Setup/DefaultTemplatesSeeder.php:645
 msgid "Consultant"
 msgstr "Consultor"
 
-#: src/Setup/DefaultTemplatesSeeder.php:570
+#: src/Setup/DefaultTemplatesSeeder.php:646
 msgid "Credentials front-and-centre with LinkedIn."
 msgstr "Credenciales en primer plano con LinkedIn."
 
-#: src/Setup/DefaultTemplatesSeeder.php:573
+#: src/Setup/DefaultTemplatesSeeder.php:649
 #: assets/shared/templateCategories.ts:48
 msgid "E-commerce"
 msgstr "Comercio electrónico"
 
-#: src/Setup/DefaultTemplatesSeeder.php:574
+#: src/Setup/DefaultTemplatesSeeder.php:650
 msgid "Shop CTA + social icons for storefront teams."
 msgstr "Botón de tienda + iconos de redes sociales para equipos de e-commerce."
 
-#: src/Setup/DefaultTemplatesSeeder.php:577
+#: src/Setup/DefaultTemplatesSeeder.php:653
 msgid "Logo + info (2-column)"
 msgstr "Logo + información (2 columnas)"
 
-#: src/Setup/DefaultTemplatesSeeder.php:578
+#: src/Setup/DefaultTemplatesSeeder.php:654
 msgid "Square logo on the left, name / role / contact / socials on the right."
 msgstr ""
 "Logo cuadrado a la izquierda; nombre, cargo, contacto y redes a la derecha."
 
-#: src/Setup/DefaultTemplatesSeeder.php:581
+#: src/Setup/DefaultTemplatesSeeder.php:657
 msgid "Balanced split (2-column)"
 msgstr "División equilibrada (2 columnas)"
 
-#: src/Setup/DefaultTemplatesSeeder.php:582
+#: src/Setup/DefaultTemplatesSeeder.php:658
 msgid ""
 "Headline + tagline on the left, contacts + Book-a-call CTA on the right."
 msgstr ""
@@ -2394,7 +2424,7 @@ msgid "URL-only mode active — no storage backend to test."
 msgstr "Modo solo URL activo: no hay ningún almacenamiento que probar."
 
 #: assets/admin/src/api.ts:95
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:107
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:108
 #: assets/editor/src/bridge/apiClient.ts:128
 #, javascript-format
 msgid "Request failed (%s)"
@@ -2426,13 +2456,13 @@ msgid "Apply “%s”"
 msgstr "Aplicar “%s”"
 
 #: assets/admin/src/components/AssignTemplateDialog.tsx:237
-#: assets/admin/src/pages/TeamPage.tsx:275
-#: assets/admin/src/pages/TeamPage.tsx:474
+#: assets/admin/src/pages/TeamPage.tsx:312
+#: assets/admin/src/pages/TeamPage.tsx:538
 msgid "Assign a template"
 msgstr "Asignar una plantilla"
 
 #: assets/admin/src/components/AssignTemplateDialog.tsx:242
-#: assets/admin/src/pages/team/DeployDialogs.tsx:207
+#: assets/admin/src/pages/team/DeployDialogs.tsx:209
 msgid "Done"
 msgstr "Listo"
 
@@ -2441,14 +2471,14 @@ msgstr "Listo"
 #: assets/admin/src/pages/TemplatesPage.tsx:331
 #: assets/admin/src/pages/TemplatesPage.tsx:481
 #: assets/admin/src/pages/groups/GroupDialog.tsx:134
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:396
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:397
 #: assets/admin/src/pages/team/DeployDialogs.tsx:70
 #: assets/admin/src/pages/team/RecompilePanel.tsx:63
 #: assets/editor/src/editor/modals/AssetLibraryModal.tsx:490
 #: assets/editor/src/editor/modals/ConfirmDialog.tsx:86
 #: assets/editor/src/editor/modals/ImageCropperModal.tsx:195
 #: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:286
-#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:98
+#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:97
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -2462,7 +2492,7 @@ msgid "Apply"
 msgstr "Aplicar"
 
 #: assets/admin/src/components/AssignTemplateDialog.tsx:271
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:158
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:166
 #: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:230
 msgid "Template"
 msgstr "Plantilla"
@@ -2470,8 +2500,8 @@ msgstr "Plantilla"
 #: assets/admin/src/components/AssignTemplateDialog.tsx:278
 #: assets/editor/src/editor/modals/AssetLibraryModal.tsx:431
 #: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:236
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:99
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:86
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:100
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:91
 msgid "Loading…"
 msgstr "Cargando…"
 
@@ -2527,7 +2557,7 @@ msgstr ""
 "IDs de usuario de WP separados por comas. Útil para campañas dirigidas."
 
 #: assets/admin/src/components/AssignTemplateDialog.tsx:384
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:193
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:201
 msgid "Mode"
 msgstr "Modo"
 
@@ -2563,8 +2593,8 @@ msgstr ""
 "Gmail y Outlook)"
 
 #: assets/admin/src/components/AssignTemplateDialog.tsx:421
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:314
-#: assets/admin/src/pages/team/DeployDialogs.tsx:215
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:315
+#: assets/admin/src/pages/team/DeployDialogs.tsx:217
 #: assets/admin/src/pages/team/RecompilePanel.tsx:75
 msgid "Progress"
 msgstr "Progreso"
@@ -2596,52 +2626,52 @@ msgstr "fallidas"
 msgid "Close"
 msgstr "Cerrar"
 
-#: assets/admin/src/components/ProfileForm.tsx:22
+#: assets/admin/src/components/ProfileForm.tsx:25
 msgid "e.g. Sales Director"
 msgstr "p. ej., Director comercial"
 
-#: assets/admin/src/components/ProfileForm.tsx:23
+#: assets/admin/src/components/ProfileForm.tsx:26
 msgid "e.g. Sales"
 msgstr "p. ej., Ventas"
 
-#: assets/admin/src/components/ProfileForm.tsx:24
+#: assets/admin/src/components/ProfileForm.tsx:27
 msgid "e.g. +34 910 000 000"
 msgstr "p. ej., +34 910 000 000"
 
-#: assets/admin/src/components/ProfileForm.tsx:25
-#: assets/editor/src/editor/templates/templateDetails.ts:145
+#: assets/admin/src/components/ProfileForm.tsx:28
+#: assets/editor/src/editor/templates/templateDetails.ts:146
 msgid "e.g. +34 600 000 000"
 msgstr "p. ej., +34 600 000 000"
 
-#: assets/admin/src/components/ProfileForm.tsx:30
+#: assets/admin/src/components/ProfileForm.tsx:33
 msgid "e.g. Gran Vía 1, Madrid"
 msgstr "p. ej., Gran Vía 1, Madrid"
 
-#: assets/admin/src/components/ProfileForm.tsx:31
+#: assets/admin/src/components/ProfileForm.tsx:34
 msgid "e.g. she/her"
 msgstr "p. ej., ella"
 
-#: assets/admin/src/components/ProfileForm.tsx:101
-#: assets/admin/src/pages/TeamPage.tsx:750
+#: assets/admin/src/components/ProfileForm.tsx:104
+#: assets/admin/src/pages/TeamPage.tsx:830
 msgid "Profile saved."
 msgstr "Perfil guardado."
 
-#: assets/admin/src/components/ProfileForm.tsx:123
+#: assets/admin/src/components/ProfileForm.tsx:134
 #: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:128
 #: assets/editor/src/services/uploads.ts:75
 msgid "Upload failed."
 msgstr "Falló la subida."
 
-#: assets/admin/src/components/ProfileForm.tsx:195
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:226
+#: assets/admin/src/components/ProfileForm.tsx:205
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:230
 msgid "Upload photo"
 msgstr "Subir foto"
 
-#: assets/admin/src/components/ProfileForm.tsx:219
+#: assets/admin/src/components/ProfileForm.tsx:229
 msgid "Discard changes"
 msgstr "Descartar cambios"
 
-#: assets/admin/src/components/ProfileForm.tsx:228
+#: assets/admin/src/components/ProfileForm.tsx:238
 msgid "Save profile"
 msgstr "Guardar perfil"
 
@@ -2663,13 +2693,13 @@ msgid "Draft"
 msgstr "Borrador"
 
 #: assets/admin/src/components/StatusPill.tsx:14
-#: assets/admin/src/pages/SignaturesPage.tsx:276
+#: assets/admin/src/pages/SignaturesPage.tsx:281
 #: assets/editor/src/editor/topbar/Topbar.tsx:437
 msgid "Ready"
 msgstr "Lista"
 
 #: assets/admin/src/components/StatusPill.tsx:15
-#: assets/admin/src/pages/SignaturesPage.tsx:277
+#: assets/admin/src/pages/SignaturesPage.tsx:282
 #: assets/editor/src/editor/topbar/Topbar.tsx:438
 msgid "Archived"
 msgstr "Archivada"
@@ -2745,7 +2775,7 @@ msgid "Group saved."
 msgstr "Grupo guardado."
 
 #: assets/admin/src/pages/GroupsPage.tsx:210
-#: assets/admin/src/pages/SignaturesPage.tsx:477
+#: assets/admin/src/pages/SignaturesPage.tsx:489
 #: assets/editor/src/editor/canvas/BlockToolbar.tsx:114
 #: assets/editor/src/editor/modals/AssetLibraryModal.tsx:511
 #: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:317
@@ -2928,119 +2958,119 @@ msgid "Could not delete: %s"
 msgstr "No se pudo eliminar: %s"
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/SignaturesPage.tsx:190
+#: assets/admin/src/pages/SignaturesPage.tsx:192
 #, javascript-format
 msgid "Delete %s signature? This cannot be undone."
 msgstr "¿Eliminar %s firma? Esta acción no se puede deshacer."
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/SignaturesPage.tsx:190
+#: assets/admin/src/pages/SignaturesPage.tsx:192
 #, javascript-format
 msgid "Delete %s signatures? This cannot be undone."
 msgstr "¿Eliminar %s firmas? Esta acción no se puede deshacer."
 
-#: assets/admin/src/pages/SignaturesPage.tsx:221
+#: assets/admin/src/pages/SignaturesPage.tsx:223
 #, javascript-format
 msgid "Deleted %s of %s. First failure: %s"
 msgstr "Se eliminaron %s de %s. Primer error: %s"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:239
+#: assets/admin/src/pages/SignaturesPage.tsx:244
 msgid "Visual editor for HTML email signatures. Each user sees only their own."
 msgstr ""
 "Editor visual de firmas de correo en HTML. Cada usuario ve solo las suyas."
 
-#: assets/admin/src/pages/SignaturesPage.tsx:248
-#: assets/admin/src/pages/SignaturesPage.tsx:355
+#: assets/admin/src/pages/SignaturesPage.tsx:253
+#: assets/admin/src/pages/SignaturesPage.tsx:360
 msgid "New signature"
 msgstr "Nueva firma"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:263
+#: assets/admin/src/pages/SignaturesPage.tsx:268
 msgid "Search by name…"
 msgstr "Buscar por nombre…"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:274
+#: assets/admin/src/pages/SignaturesPage.tsx:279
 msgid "All statuses"
 msgstr "Todos los estados"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:275
+#: assets/admin/src/pages/SignaturesPage.tsx:280
 msgid "Drafts"
 msgstr "Borradores"
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/SignaturesPage.tsx:282
+#: assets/admin/src/pages/SignaturesPage.tsx:287
 msgid "One signature"
 msgstr "Una firma"
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/SignaturesPage.tsx:282
+#: assets/admin/src/pages/SignaturesPage.tsx:287
 #, javascript-format
 msgid "%s signatures"
 msgstr "%s firmas"
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/SignaturesPage.tsx:292
+#: assets/admin/src/pages/SignaturesPage.tsx:297
 #, javascript-format
 msgid "%s signature selected"
 msgstr "%s firma seleccionada"
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/SignaturesPage.tsx:292
+#: assets/admin/src/pages/SignaturesPage.tsx:297
 #, javascript-format
 msgid "%s signatures selected"
 msgstr "%s firmas seleccionadas"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:307
+#: assets/admin/src/pages/SignaturesPage.tsx:312
 msgid "Clear"
 msgstr "Limpiar"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:316
+#: assets/admin/src/pages/SignaturesPage.tsx:321
 msgid "Delete selected"
 msgstr "Eliminar seleccionadas"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:338
+#: assets/admin/src/pages/SignaturesPage.tsx:343
 msgid "No signatures yet"
 msgstr "Aún no hay firmas"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:339
+#: assets/admin/src/pages/SignaturesPage.tsx:344
 msgid "No signatures match your filters"
 msgstr "Ninguna firma coincide con tus filtros"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:343
+#: assets/admin/src/pages/SignaturesPage.tsx:348
 msgid "Create your first signature to get started."
 msgstr "Crea tu primera firma para empezar."
 
-#: assets/admin/src/pages/SignaturesPage.tsx:344
+#: assets/admin/src/pages/SignaturesPage.tsx:349
 msgid "Try clearing the search or status filter."
 msgstr "Prueba a borrar la búsqueda o el filtro de estado."
 
-#: assets/admin/src/pages/SignaturesPage.tsx:379
+#: assets/admin/src/pages/SignaturesPage.tsx:384
 msgid "Select all visible"
 msgstr "Seleccionar todas las visibles"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:385
+#: assets/admin/src/pages/SignaturesPage.tsx:390
 msgid "Last edited"
 msgstr "Última edición"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:386
-#: assets/admin/src/pages/TeamPage.tsx:564
+#: assets/admin/src/pages/SignaturesPage.tsx:391
+#: assets/admin/src/pages/TeamPage.tsx:637
 #: assets/admin/src/pages/team/RowMenu.tsx:51
 msgid "Actions"
 msgstr "Acciones"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:406
-#: assets/admin/src/pages/TeamPage.tsx:579
+#: assets/admin/src/pages/SignaturesPage.tsx:412
+#: assets/admin/src/pages/TeamPage.tsx:652
 #, javascript-format
 msgid "Select %s"
 msgstr "Seleccionar %s"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:406
-#: assets/admin/src/pages/SignaturesPage.tsx:415
-#: assets/admin/src/pages/SignaturesPage.tsx:437
+#: assets/admin/src/pages/SignaturesPage.tsx:412
+#: assets/admin/src/pages/SignaturesPage.tsx:421
 #: assets/admin/src/pages/SignaturesPage.tsx:448
-#: assets/admin/src/pages/SignaturesPage.tsx:460
-#: assets/admin/src/pages/SignaturesPage.tsx:469
-#: assets/admin/src/pages/SignaturesPage.tsx:476
-#: assets/admin/src/pages/TeamPage.tsx:630
+#: assets/admin/src/pages/SignaturesPage.tsx:459
+#: assets/admin/src/pages/SignaturesPage.tsx:471
+#: assets/admin/src/pages/SignaturesPage.tsx:480
+#: assets/admin/src/pages/SignaturesPage.tsx:488
+#: assets/admin/src/pages/TeamPage.tsx:710
 #: assets/editor/src/hooks/useLoadSignature.ts:86
 #: assets/editor/src/services/persistence.ts:175
 #: assets/editor/src/services/templateLink.ts:54
@@ -3048,96 +3078,120 @@ msgstr "Seleccionar %s"
 msgid "Untitled"
 msgstr "Sin título"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:420
+#: assets/admin/src/pages/SignaturesPage.tsx:426
 msgid "This is the signature deployed to your email clients."
 msgstr "Esta es la firma que se despliega en tus clientes de correo."
 
-#: assets/admin/src/pages/SignaturesPage.tsx:423
+#: assets/admin/src/pages/SignaturesPage.tsx:429
 msgid "Primary"
 msgstr "Principal"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:437
+#: assets/admin/src/pages/SignaturesPage.tsx:434
+msgid "Managed by your company"
+msgstr "Gestionada por tu empresa"
+
+#: assets/admin/src/pages/SignaturesPage.tsx:448
 #, javascript-format
 msgid "Edit %s"
 msgstr "Editar %s"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:438
+#: assets/admin/src/pages/SignaturesPage.tsx:449
 #: assets/admin/src/pages/TemplatesPage.tsx:174
 msgid "Edit"
 msgstr "Editar"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:446
+#: assets/admin/src/pages/SignaturesPage.tsx:457
 #, javascript-format
 msgid "Install %s in your email client"
 msgstr "Instalar %s en tu cliente de correo"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:450
+#: assets/admin/src/pages/SignaturesPage.tsx:461
 msgid "Install"
 msgstr "Instalar"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:458
+#: assets/admin/src/pages/SignaturesPage.tsx:469
 #, javascript-format
 msgid "Make %s the primary signature"
 msgstr "Convertir %s en la firma principal"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:462
+#: assets/admin/src/pages/SignaturesPage.tsx:473
 msgid "Make primary"
 msgstr "Marcar como principal"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:469
+#: assets/admin/src/pages/SignaturesPage.tsx:480
 #, javascript-format
 msgid "Duplicate %s"
 msgstr "Duplicar %s"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:470
+#: assets/admin/src/pages/SignaturesPage.tsx:481
 #: assets/editor/src/editor/canvas/BlockToolbar.tsx:110
 msgid "Duplicate"
 msgstr "Duplicar"
 
-#: assets/admin/src/pages/SignaturesPage.tsx:476
+#: assets/admin/src/pages/SignaturesPage.tsx:488
 #, javascript-format
 msgid "Delete %s"
 msgstr "Eliminar %s"
 
-#: assets/admin/src/pages/TeamPage.tsx:76
+#: assets/admin/src/pages/TeamPage.tsx:77
 msgid "Copy the link:"
 msgstr "Copia el enlace:"
 
-#: assets/admin/src/pages/TeamPage.tsx:220
+#: assets/admin/src/pages/TeamPage.tsx:221
 #, javascript-format
 msgid "The recompile stopped: %s"
 msgstr "La recompilación se detuvo: %s"
 
-#: assets/admin/src/pages/TeamPage.tsx:235
+#: assets/admin/src/pages/TeamPage.tsx:236
 #, javascript-format
 msgid "Install link of %s copied to the clipboard."
 msgstr "Se copió al portapapeles el enlace de instalación de %s."
 
-#: assets/admin/src/pages/TeamPage.tsx:261
+#: assets/admin/src/pages/TeamPage.tsx:265
+msgid "Send their signature to these mailboxes from now on?"
+msgstr "¿Enviar su firma a estos buzones a partir de ahora?"
+
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/TeamPage.tsx:276
+#, javascript-format
+msgid "%s address approved."
+msgstr "%s dirección aprobada."
+
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/TeamPage.tsx:276
+#, javascript-format
+msgid "%s addresses approved."
+msgstr "%s direcciones aprobadas."
+
+#: assets/admin/src/pages/TeamPage.tsx:289
+msgid "Approve this address"
+msgstr "Aprobar esta dirección"
+
+#: assets/admin/src/pages/TeamPage.tsx:298
 msgid "Edit signature on their behalf"
 msgstr "Editar la firma en su nombre"
 
-#: assets/admin/src/pages/TeamPage.tsx:269
+#: assets/admin/src/pages/TeamPage.tsx:306
 #: assets/editor/src/editor/FieldsOnlyView.tsx:91
 #: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:112
 msgid "Edit profile"
 msgstr "Editar perfil"
 
-#: assets/admin/src/pages/TeamPage.tsx:281
+#: assets/admin/src/pages/TeamPage.tsx:318
 msgid "Send install invitation"
 msgstr "Enviar invitación de instalación"
 
-#: assets/admin/src/pages/TeamPage.tsx:288
+#: assets/admin/src/pages/TeamPage.tsx:325
 msgid "Copy install link"
 msgstr "Copiar enlace de instalación"
 
-#: assets/admin/src/pages/TeamPage.tsx:296
-#: assets/admin/src/pages/TeamPage.tsx:491
-#: assets/admin/src/pages/team/DeployDialogs.tsx:202
+#: assets/admin/src/pages/TeamPage.tsx:333
+#: assets/admin/src/pages/TeamPage.tsx:555
+#: assets/admin/src/pages/team/DeployDialogs.tsx:204
 msgid "Push to Gmail"
 msgstr "Enviar a Gmail"
 
-#: assets/admin/src/pages/TeamPage.tsx:312
+#: assets/admin/src/pages/TeamPage.tsx:350
 msgid ""
 "Everyone who can use signatures: their primary signature, whether its HTML "
 "is up to date and where it is deployed."
@@ -3145,181 +3199,216 @@ msgstr ""
 "Todas las personas que pueden usar firmas: su firma principal, si su HTML "
 "está al día y dónde está desplegada."
 
-#: assets/admin/src/pages/TeamPage.tsx:321
+#: assets/admin/src/pages/TeamPage.tsx:359
 msgid ""
 "Rebuild every outdated signature in this browser, with each owner’s details."
 msgstr ""
 "Recompila en este navegador todas las firmas desactualizadas, con los datos "
 "de cada propietario."
 
-#: assets/admin/src/pages/TeamPage.tsx:326
+#: assets/admin/src/pages/TeamPage.tsx:364
 msgid "Recompile 1 outdated"
 msgstr "Recompilar 1 desactualizada"
 
-#: assets/admin/src/pages/TeamPage.tsx:327
+#: assets/admin/src/pages/TeamPage.tsx:365
 #, javascript-format
 msgid "Recompile %s outdated"
 msgstr "Recompilar %s desactualizadas"
 
-#: assets/admin/src/pages/TeamPage.tsx:402
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/TeamPage.tsx:444
+#, javascript-format
+msgid "%s email address to approve."
+msgstr "%s dirección de correo por aprobar."
+
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/TeamPage.tsx:444
+#, javascript-format
+msgid "%s email addresses to approve."
+msgstr "%s direcciones de correo por aprobar."
+
+#: assets/admin/src/pages/TeamPage.tsx:451
+msgid ""
+"These people set their own address. Nothing is sent to Gmail or Outlook "
+"until you confirm it is really theirs."
+msgstr "Estas personas pusieron su propia dirección. No se envía nada a Gmail ni a Outlook hasta que confirmes que de verdad es suya."
+
+#: assets/admin/src/pages/TeamPage.tsx:457
+msgid "Review"
+msgstr "Revisar"
+
+#: assets/admin/src/pages/TeamPage.tsx:466
 msgid "Search"
 msgstr "Buscar"
 
-#: assets/admin/src/pages/TeamPage.tsx:414
+#: assets/admin/src/pages/TeamPage.tsx:478
 msgid "Name or email"
 msgstr "Nombre o correo"
 
-#: assets/admin/src/pages/TeamPage.tsx:421
+#: assets/admin/src/pages/TeamPage.tsx:485
 msgid "Group"
 msgstr "Grupo"
 
-#: assets/admin/src/pages/TeamPage.tsx:430
+#: assets/admin/src/pages/TeamPage.tsx:494
 msgid "All groups"
 msgstr "Todos los grupos"
 
-#: assets/admin/src/pages/TeamPage.tsx:440
+#: assets/admin/src/pages/TeamPage.tsx:504
 msgid "State"
 msgstr "Estado"
 
-#: assets/admin/src/pages/TeamPage.tsx:458
+#: assets/admin/src/pages/TeamPage.tsx:522
 msgid "Selected people"
 msgstr "Personas seleccionadas"
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/TeamPage.tsx:462
+#: assets/admin/src/pages/TeamPage.tsx:526
 #, javascript-format
 msgid "%s person selected"
 msgstr "%s persona seleccionada"
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/TeamPage.tsx:462
+#: assets/admin/src/pages/TeamPage.tsx:526
 #, javascript-format
 msgid "%s people selected"
 msgstr "%s personas seleccionadas"
 
-#: assets/admin/src/pages/TeamPage.tsx:482
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:255
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:303
+#: assets/admin/src/pages/TeamPage.tsx:546
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:256
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:304
 msgid "Send invitations"
 msgstr "Enviar invitaciones"
 
-#: assets/admin/src/pages/TeamPage.tsx:495
+#: assets/admin/src/pages/TeamPage.tsx:564
+msgid "Approve addresses"
+msgstr "Aprobar direcciones"
+
+#: assets/admin/src/pages/TeamPage.tsx:568
 msgid "Clear selection"
 msgstr "Quitar la selección"
 
-#: assets/admin/src/pages/TeamPage.tsx:515
+#: assets/admin/src/pages/TeamPage.tsx:588
 msgid "Nobody can use signatures yet"
 msgstr "Aún nadie puede usar firmas"
 
-#: assets/admin/src/pages/TeamPage.tsx:516
+#: assets/admin/src/pages/TeamPage.tsx:589
 msgid "Nobody matches"
 msgstr "Nadie coincide"
 
-#: assets/admin/src/pages/TeamPage.tsx:520
+#: assets/admin/src/pages/TeamPage.tsx:593
 msgid "Give a role the “Use signatures” capability to see people here."
 msgstr ""
 "Da a un rol la capacidad “Usar firmas” para que aparezcan personas aquí."
 
-#: assets/admin/src/pages/TeamPage.tsx:521
+#: assets/admin/src/pages/TeamPage.tsx:594
 msgid "Try another search, group or state."
 msgstr "Prueba con otra búsqueda, otro grupo u otro estado."
 
-#: assets/admin/src/pages/TeamPage.tsx:541
+#: assets/admin/src/pages/TeamPage.tsx:614
 msgid "Select everyone on this page"
 msgstr "Seleccionar a todas las personas de esta página"
 
-#: assets/admin/src/pages/TeamPage.tsx:546
+#: assets/admin/src/pages/TeamPage.tsx:619
 msgid "Person"
 msgstr "Persona"
 
-#: assets/admin/src/pages/TeamPage.tsx:549
+#: assets/admin/src/pages/TeamPage.tsx:622
 msgid "Primary signature"
 msgstr "Firma principal"
 
-#: assets/admin/src/pages/TeamPage.tsx:552
+#: assets/admin/src/pages/TeamPage.tsx:625
 msgid "HTML"
 msgstr "HTML"
 
-#: assets/admin/src/pages/TeamPage.tsx:558
+#: assets/admin/src/pages/TeamPage.tsx:631
 #: assets/admin/src/pages/settings/Microsoft365Tab.tsx:156
-#: assets/admin/src/pages/team/model.ts:216
+#: assets/admin/src/pages/team/model.ts:217
 msgid "Outlook add-in"
 msgstr "Complemento de Outlook"
 
-#: assets/admin/src/pages/TeamPage.tsx:561
+#: assets/admin/src/pages/TeamPage.tsx:634
 msgid "Install link"
 msgstr "Enlace de instalación"
 
-#: assets/admin/src/pages/TeamPage.tsx:637
+#: assets/admin/src/pages/TeamPage.tsx:682
+#, javascript-format
+msgid "Changed from %s — to approve"
+msgstr "Antes era %s — por aprobar"
+
+#: assets/admin/src/pages/TeamPage.tsx:683
+msgid "Signed up with this address — to approve"
+msgstr "Se registró con esta dirección — por aprobar"
+
+#: assets/admin/src/pages/TeamPage.tsx:717
 #, javascript-format
 msgid "%s signatures in total"
 msgstr "%s firmas en total"
 
-#: assets/admin/src/pages/TeamPage.tsx:643
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:55
+#: assets/admin/src/pages/TeamPage.tsx:723
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:56
 msgid "No signature yet"
 msgstr "Aún no tiene firma"
 
-#: assets/admin/src/pages/TeamPage.tsx:661
+#: assets/admin/src/pages/TeamPage.tsx:741
 #, javascript-format
 msgid "Actions for %s"
 msgstr "Acciones para %s"
 
-#: assets/admin/src/pages/TeamPage.tsx:674
+#: assets/admin/src/pages/TeamPage.tsx:754
 msgid "Pages"
 msgstr "Páginas"
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/TeamPage.tsx:677
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:188
+#: assets/admin/src/pages/TeamPage.tsx:757
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:189
 #, javascript-format
 msgid "%s person"
 msgstr "%s persona"
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/TeamPage.tsx:677
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:188
+#: assets/admin/src/pages/TeamPage.tsx:757
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:189
 #, javascript-format
 msgid "%s people"
 msgstr "%s personas"
 
-#: assets/admin/src/pages/TeamPage.tsx:684
+#: assets/admin/src/pages/TeamPage.tsx:764
 msgid "Previous"
 msgstr "Anterior"
 
-#: assets/admin/src/pages/TeamPage.tsx:686
+#: assets/admin/src/pages/TeamPage.tsx:766
 #, javascript-format
 msgid "Page %1$s of %2$s"
 msgstr "Página %1$s de %2$s"
 
-#: assets/admin/src/pages/TeamPage.tsx:692
+#: assets/admin/src/pages/TeamPage.tsx:772
 msgid "Next"
 msgstr "Siguiente"
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/TeamPage.tsx:715
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:204
+#: assets/admin/src/pages/TeamPage.tsx:795
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:205
 #, javascript-format
 msgid "%s invitation queued. It is sent in the background."
 msgstr "%s invitación en cola. Se envía en segundo plano."
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/TeamPage.tsx:715
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:204
+#: assets/admin/src/pages/TeamPage.tsx:795
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:205
 #, javascript-format
 msgid "%s invitations queued. They are sent in batches in the background."
 msgstr "%s invitaciones en cola. Se envían por lotes en segundo plano."
 
-#: assets/admin/src/pages/TeamPage.tsx:737
+#: assets/admin/src/pages/TeamPage.tsx:817
 #, javascript-format
 msgid "Profile of %s"
 msgstr "Perfil de %s"
 
-#: assets/admin/src/pages/TeamPage.tsx:737
+#: assets/admin/src/pages/TeamPage.tsx:817
 msgid "Profile"
 msgstr "Perfil"
 
-#: assets/admin/src/pages/TeamPage.tsx:749
+#: assets/admin/src/pages/TeamPage.tsx:829
 msgid ""
 "Profile saved. Their signatures need a recompile to show the new details."
 msgstr ""
@@ -3844,7 +3933,7 @@ msgid "No members yet."
 msgstr "Aún no hay miembros."
 
 #: assets/admin/src/pages/groups/MemberPicker.tsx:69
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:546
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:547
 #, javascript-format
 msgid "Remove %s"
 msgstr "Quitar a %s"
@@ -3858,12 +3947,12 @@ msgid "No users found."
 msgstr "No se encontraron usuarios."
 
 #: assets/admin/src/pages/groups/MemberPicker.tsx:124
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:527
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:528
 msgid "Added"
 msgstr "Añadido"
 
 #: assets/admin/src/pages/groups/MemberPicker.tsx:128
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:527
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:528
 #: assets/editor/src/core/blocks/container/ContainerProperties.tsx:385
 msgid "Add"
 msgstr "Añadir"
@@ -3908,7 +3997,7 @@ msgstr "Guardar kit de marca"
 
 #: assets/admin/src/pages/settings/BrandingTab.tsx:201
 #: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:57
-#: assets/editor/src/core/blocks/contact-row/normalize.ts:355
+#: assets/editor/src/core/blocks/contact-row/normalize.ts:395
 #: assets/editor/src/core/blocks/social-icons/iconSet.ts:46
 #: assets/editor/src/core/blocks/vcard/definition.tsx:204
 msgid "Website"
@@ -3917,10 +4006,10 @@ msgstr "Sitio web"
 #: assets/admin/src/pages/settings/BrandingTab.tsx:202
 #: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:31
 #: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:75
-#: assets/editor/src/core/blocks/contact-row/normalize.ts:349
+#: assets/editor/src/core/blocks/contact-row/normalize.ts:389
 #: assets/editor/src/core/blocks/social-icons/iconSet.ts:47
 #: assets/editor/src/core/blocks/vcard/definition.tsx:192
-#: assets/editor/src/core/compiler/plain-text.ts:92
+#: assets/editor/src/core/compiler/plain-text.ts:113
 #: assets/editor/src/editor/templates/templateDetails.ts:78
 msgid "Email"
 msgstr "Correo electrónico"
@@ -4220,34 +4309,34 @@ msgid "Needs recompile"
 msgstr "Hay que recompilar"
 
 #: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:97
-#: assets/admin/src/pages/team/DeployDialogs.tsx:140
+#: assets/admin/src/pages/team/DeployDialogs.tsx:142
 msgid "Other domain"
 msgstr "Otro dominio"
 
 #: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:98
-#: assets/admin/src/pages/team/DeployDialogs.tsx:141
+#: assets/admin/src/pages/team/DeployDialogs.tsx:143
 msgid "No email"
 msgstr "Sin correo"
 
 #: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:99
-#: assets/admin/src/pages/team/DeployDialogs.tsx:142
+#: assets/admin/src/pages/team/DeployDialogs.tsx:144
 msgid "Unknown user"
 msgstr "Usuario desconocido"
 
 #: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:100
-#: assets/admin/src/pages/team/DeployDialogs.tsx:143
+#: assets/admin/src/pages/team/DeployDialogs.tsx:145
 #: assets/admin/src/pages/team/model.ts:70
-#: assets/admin/src/pages/team/model.ts:204
+#: assets/admin/src/pages/team/model.ts:205
 msgid "Not connected"
 msgstr "No conectado"
 
 #: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:101
-#: assets/admin/src/pages/team/DeployDialogs.tsx:144
+#: assets/admin/src/pages/team/DeployDialogs.tsx:146
 msgid "Will retry"
 msgstr "Se reintentará"
 
 #: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:102
-#: assets/admin/src/pages/team/DeployDialogs.tsx:145
+#: assets/admin/src/pages/team/DeployDialogs.tsx:147
 msgid "Error"
 msgstr "Error"
 
@@ -4257,12 +4346,12 @@ msgid "Copy %s"
 msgstr "Copiar %s"
 
 #: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:194
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:306
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:337
 msgid "Copied"
 msgstr "Copiado"
 
 #: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:194
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:306
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:337
 msgid "Copy"
 msgstr "Copiar"
 
@@ -4629,19 +4718,25 @@ msgstr "Sin acceso a las firmas"
 msgid "No valid email address"
 msgstr "Sin dirección de correo válida"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:56
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:55
+#: assets/admin/src/pages/team/DeployDialogs.tsx:140
+#: assets/admin/src/pages/team/model.ts:162
+msgid "Address to approve"
+msgstr "Dirección por aprobar"
+
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:57
 msgid "Signature not ready — open it in the editor and save it"
 msgstr "La firma no está lista: ábrela en el editor y guárdala"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:57
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:58
 msgid "Already installed"
 msgstr "Ya instalada"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:58
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:59
 msgid "The email could not be sent"
 msgstr "No se pudo enviar el correo"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:165
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:166
 msgid ""
 "Sending invitations requires the \"Manage team\" permission "
 "(imgsig_manage_team)."
@@ -4649,20 +4744,20 @@ msgstr ""
 "Para enviar invitaciones se necesita el permiso \"Gestionar equipo\" "
 "(imgsig_manage_team)."
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:187
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:188
 msgid "everyone with access to signatures"
 msgstr "todas las personas con acceso a las firmas"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:189
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:190
 #, javascript-format
 msgid "Email the install link to %s?"
 msgstr "¿Enviar por correo el enlace de instalación a %s?"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:238
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:239
 msgid "Reminder settings saved."
 msgstr "Ajustes de recordatorios guardados."
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:256
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:257
 msgid ""
 "Emails each person a personal link where they install their signature in "
 "about a minute. Only people whose signature is ready receive it; everyone "
@@ -4672,41 +4767,41 @@ msgstr ""
 "firma en un minuto, más o menos. Solo lo reciben las personas cuya firma "
 "está lista; el resto aparece en el informe de abajo."
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:260
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:261
 msgid "Recipients"
 msgstr "Destinatarios"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:268
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:269
 msgid "Everyone with access to signatures"
 msgstr "Todas las personas con acceso a las firmas"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:277
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:278
 msgid "Choose people"
 msgstr "Elegir personas"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:284
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:285
 msgid "Message (optional)"
 msgstr "Mensaje (opcional)"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:285
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:286
 msgid "Shown in the email above the install button. Plain text."
 msgstr ""
 "Se muestra en el correo, encima del botón de instalación. Texto sin formato."
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:292
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:293
 msgid "Hi team, here is our new email signature…"
 msgstr "Hola, equipo: esta es nuestra nueva firma de correo…"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:307
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:308
 msgid "Wait until the current run finishes."
 msgstr "Espera a que termine el envío en curso."
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:314
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:323
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:315
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:324
 msgid "Reminders"
 msgstr "Recordatorios"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:324
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:325
 msgid ""
 "Once a day, people who were invited but have not pressed \"I've installed "
 "it\" get a reminder."
@@ -4714,88 +4809,88 @@ msgstr ""
 "Una vez al día, las personas invitadas que aún no han pulsado \"Ya la he "
 "instalado\" reciben un recordatorio."
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:335
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:336
 msgid "Send reminders automatically"
 msgstr "Enviar recordatorios automáticamente"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:339
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:340
 msgid "Days between reminders"
 msgstr "Días entre recordatorios"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:340
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:341
 msgid "Counted from the invitation, then from the last reminder."
 msgstr ""
 "Se cuentan desde la invitación y, después, desde el último recordatorio."
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:351
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:352
 msgid "Maximum reminders"
 msgstr "Máximo de recordatorios"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:351
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:352
 msgid "Per invitation."
 msgstr "Por invitación."
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:369
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:370
 msgid "Save reminder settings"
 msgstr "Guardar ajustes de recordatorios"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:385
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:386
 #, javascript-format
 msgid "Sending… %s of %s"
 msgstr "Enviando… %s de %s"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:387
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:388
 #, javascript-format
 msgid "Cancelled after %s of %s"
 msgstr "Cancelado tras %s de %s"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:388
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:389
 #, javascript-format
 msgid "Finished: %s of %s processed"
 msgstr "Terminado: %s de %s procesados"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:406
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:407
 msgid "Invitations sent"
 msgstr "Invitaciones enviadas"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:417
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:418
 #, javascript-format
 msgid "Sent: %s"
 msgstr "Enviadas: %s"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:418
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:419
 #, javascript-format
 msgid "Skipped: %s"
 msgstr "Omitidas: %s"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:419
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:420
 #, javascript-format
 msgid "Failed: %s"
 msgstr "Fallidas: %s"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:423
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:424
 msgid "Groups are not available on this site; only people were invited."
 msgstr ""
 "Los grupos no están disponibles en este sitio; solo se invitó a las personas "
 "seleccionadas."
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:429
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:430
 #, javascript-format
 msgid "%s person not emailed"
 msgstr "%s persona no recibió el correo"
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:429
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:430
 #, javascript-format
 msgid "%s people not emailed"
 msgstr "%s personas no recibieron el correo"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:506
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:507
 msgid "Search people by name or email…"
 msgstr "Buscar personas por nombre o correo…"
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:507
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:508
 msgid "Search people"
 msgstr "Buscar personas"
 
@@ -5259,9 +5354,9 @@ msgid "Tagline"
 msgstr "Eslogan"
 
 #: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:82
-#: assets/editor/src/core/blocks/contact-row/normalize.ts:357
+#: assets/editor/src/core/blocks/contact-row/normalize.ts:397
 #: assets/editor/src/core/blocks/social-icons/iconSet.ts:50
-#: assets/editor/src/core/compiler/plain-text.ts:96
+#: assets/editor/src/core/compiler/plain-text.ts:117
 #: assets/editor/src/editor/templates/templateDetails.ts:102
 msgid "Address"
 msgstr "Dirección"
@@ -5277,7 +5372,7 @@ msgstr "Ancho del logo (px)"
 
 #: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:184
 #: assets/editor/src/core/blocks/image/ImageUploadButton.tsx:93
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:302
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:309
 #: assets/editor/src/editor/modals/ImageCropperModal.tsx:203
 msgid "Uploading…"
 msgstr "Subiendo…"
@@ -5420,11 +5515,11 @@ msgstr "Tu empresa"
 msgid "Your tagline goes here"
 msgstr "Aquí va tu eslogan"
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:110
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:118
 msgid "Mail flow rule (no add-in)"
 msgstr "Regla de flujo de correo (sin complemento)"
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:111
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:119
 msgid ""
 "For organisations that cannot deploy add-ins: Exchange Online appends the "
 "signature on the server to every message your people send, filling in each "
@@ -5434,7 +5529,7 @@ msgstr ""
 "añade la firma en el servidor a cada mensaje que envía tu equipo, con los "
 "datos de cada remitente sacados de Microsoft Entra ID / Active Directory."
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:117
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:125
 msgid ""
 "Added on the server: senders don't see it while writing and it isn't saved "
 "in Sent Items. Only recipients see it."
@@ -5442,7 +5537,7 @@ msgstr ""
 "Se añade en el servidor: los remitentes no la ven mientras escriben y no se "
 "guarda en Elementos enviados. Solo la ven los destinatarios."
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:122
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:130
 msgid ""
 "Same design for everyone; per-person photos or images are not possible. Text "
 "comes from the directory, so keep job titles and phone numbers up to date "
@@ -5452,11 +5547,11 @@ msgstr ""
 "El texto sale del directorio, así que mantén allí al día los cargos y los "
 "teléfonos."
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:126
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:134
 msgid "Exchange limits the signature to 5,000 characters, HTML included."
 msgstr "Exchange limita la firma a 5000 caracteres, HTML incluido."
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:128
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:136
 msgid ""
 "Replies and forwards that already contain the guard word are skipped, so "
 "signatures don't pile up in a thread."
@@ -5464,7 +5559,7 @@ msgstr ""
 "Se omiten las respuestas y los reenvíos que ya contienen la palabra de "
 "control, para que las firmas no se acumulen en una conversación."
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:133
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:141
 msgid ""
 "Don't combine it with the Outlook add-in for the same people, or messages "
 "will carry two signatures."
@@ -5472,23 +5567,23 @@ msgstr ""
 "No la combines con el complemento de Outlook para las mismas personas, o los "
 "mensajes llevarán dos firmas."
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:151
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:159
 msgid "There are no templates yet. Create one in Templates first."
 msgstr "Aún no hay plantillas. Primero crea una en Plantillas."
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:168
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:176
 msgid "Rule name"
 msgstr "Nombre de la regla"
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:169
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:177
 msgid "Re-running the script updates the rule with this name."
 msgstr "Al volver a ejecutar el script, se actualiza la regla con este nombre."
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:180
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:188
 msgid "Guard word"
 msgstr "Palabra de control"
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:181
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:189
 msgid ""
 "Hidden in the signature; messages that already contain it are not signed "
 "again."
@@ -5496,29 +5591,40 @@ msgstr ""
 "Va oculta en la firma; los mensajes que ya la contienen no se vuelven a "
 "firmar."
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:198
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:206
 msgid "Enforce (add the signature)"
 msgstr "Aplicar (añadir la firma)"
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:199
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:207
 msgid "Test (log only, change nothing)"
 msgstr "Prueba (solo registrar, sin cambiar nada)"
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:206
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:219
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:300
+msgid "Shorten the HTML so more designs fit in the limit"
+msgstr "Acortar el HTML para que quepan más diseños en el límite"
+
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:221
+msgid ""
+"The design looks the same; in Outlook for Windows, buttons get square "
+"corners."
+msgstr "El diseño se ve igual; en Outlook para Windows, los botones quedan con esquinas rectas."
+
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:230
 msgid "How variables are filled in"
 msgstr "Cómo se rellenan las variables"
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:221
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:245
 msgid ""
 "Other company_* variables use the brand kit; anything else is left empty."
 msgstr ""
 "Las demás variables company_* usan el kit de marca; el resto se deja vacío."
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:232
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:256
 msgid "Generate PowerShell script"
 msgstr "Generar script de PowerShell"
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:266
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:292
 #, javascript-format
 msgid ""
 "The signature is %1$s characters; Exchange accepts at most %2$s and will "
@@ -5527,7 +5633,12 @@ msgstr ""
 "La firma tiene %1$s caracteres; Exchange acepta como máximo %2$s y rechazará "
 "la regla. Quita bloques o elige una plantilla más sencilla."
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:275
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:300
+#, javascript-format
+msgid "Tick “%s” first."
+msgstr "Marca antes «%s»."
+
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:306
 msgid ""
 "This template uses no personal variables, so every sender gets exactly the "
 "same text."
@@ -5535,25 +5646,25 @@ msgstr ""
 "Esta plantilla no usa variables personales, así que todos los remitentes "
 "llevan exactamente el mismo texto."
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:280
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:311
 #, javascript-format
 msgid "No directory equivalent, left empty: %s"
 msgstr "Sin equivalente en el directorio, se dejan vacías: %s"
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:298
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:329
 #, javascript-format
 msgid "%1$s / %2$s characters"
 msgstr "%1$s / %2$s caracteres"
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:309
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:340
 msgid "Download .ps1"
 msgstr "Descargar .ps1"
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:330
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:361
 msgid "PowerShell script"
 msgstr "Script de PowerShell"
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:335
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:366
 msgid ""
 "Run it in PowerShell with the ExchangeOnlineManagement module, signed in as "
 "an Exchange administrator. Allow a few minutes before the rule applies."
@@ -5562,7 +5673,7 @@ msgstr ""
 "sesión iniciada como administrador de Exchange. La regla puede tardar unos "
 "minutos en aplicarse."
 
-#: assets/admin/src/pages/settings/microsoft365/compileForExchange.ts:38
+#: assets/admin/src/pages/settings/microsoft365/compileForExchange.ts:49
 msgid "This template has no signature content."
 msgstr "Esta plantilla no tiene contenido de firma."
 
@@ -5615,23 +5726,27 @@ msgstr ""
 msgid "Already up to date"
 msgstr "Ya está al día"
 
-#: assets/admin/src/pages/team/DeployDialogs.tsx:207
+#: assets/admin/src/pages/team/DeployDialogs.tsx:141
+msgid "No longer has access"
+msgstr "Ya no tiene acceso"
+
+#: assets/admin/src/pages/team/DeployDialogs.tsx:209
 msgid "Pushing…"
 msgstr "Enviando…"
 
-#: assets/admin/src/pages/team/DeployDialogs.tsx:226
+#: assets/admin/src/pages/team/DeployDialogs.tsx:228
 #, javascript-format
 msgid "%1$s of %2$s people"
 msgstr "%1$s de %2$s personas"
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/team/DeployDialogs.tsx:227
+#: assets/admin/src/pages/team/DeployDialogs.tsx:229
 #, javascript-format
 msgid "%s signature pushed"
 msgstr "%s firma enviada"
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/team/DeployDialogs.tsx:227
+#: assets/admin/src/pages/team/DeployDialogs.tsx:229
 #, javascript-format
 msgid "%s signatures pushed"
 msgstr "%s firmas enviadas"
@@ -5803,12 +5918,12 @@ msgid "Everyone"
 msgstr "Todos"
 
 #: assets/admin/src/pages/team/model.ts:156
-#: assets/admin/src/pages/team/model.ts:189
+#: assets/admin/src/pages/team/model.ts:190
 msgid "Without a signature"
 msgstr "Sin firma"
 
 #: assets/admin/src/pages/team/model.ts:157
-#: assets/admin/src/pages/team/model.ts:196
+#: assets/admin/src/pages/team/model.ts:197
 msgid "Outdated HTML"
 msgstr "HTML desactualizado"
 
@@ -5828,25 +5943,25 @@ msgstr "Aún sin instalar"
 msgid "Installed, but outdated"
 msgstr "Instalada, pero desactualizada"
 
-#: assets/admin/src/pages/team/model.ts:178
+#: assets/admin/src/pages/team/model.ts:179
 #, javascript-format
 msgid "%1$s of %2$s"
 msgstr "%1$s de %2$s"
 
-#: assets/admin/src/pages/team/model.ts:182
+#: assets/admin/src/pages/team/model.ts:183
 msgid "People"
 msgstr "Personas"
 
-#: assets/admin/src/pages/team/model.ts:203
+#: assets/admin/src/pages/team/model.ts:204
 msgid "In Gmail"
 msgstr "En Gmail"
 
-#: assets/admin/src/pages/team/model.ts:217
+#: assets/admin/src/pages/team/model.ts:218
 #: assets/editor/src/editor/modals/PreviewModal.tsx:194
 msgid "Off"
 msgstr "Desactivado"
 
-#: assets/admin/src/pages/team/model.ts:223
+#: assets/admin/src/pages/team/model.ts:224
 msgid "Installed by hand"
 msgstr "Instalada a mano"
 
@@ -6040,10 +6155,10 @@ msgstr ""
 "podría mostrarlo cuadrado."
 
 #: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:247
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:296
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:303
 #: assets/editor/src/editor/modals/AssetLibraryModal.tsx:381
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:94
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:81
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:95
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:86
 msgid "Retry"
 msgstr "Reintentar"
 
@@ -6090,7 +6205,7 @@ msgstr ""
 msgid "Describe what the banner shows"
 msgstr "Describe lo que muestra el banner"
 
-#: assets/editor/src/core/blocks/button-cta/buttonMarkup.ts:273
+#: assets/editor/src/core/blocks/button-cta/buttonMarkup.ts:284
 msgid ""
 "Button label is too long to fit on one line in Outlook; shorten it or it may "
 "be cut off."
@@ -6138,7 +6253,7 @@ msgid "Colors"
 msgstr "Colores"
 
 #: assets/editor/src/core/blocks/button-cta/definition.tsx:91
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:427
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:434
 #: assets/editor/src/core/blocks/vcard/definition.tsx:226
 #: assets/editor/src/editor/sidebar-right/CanvasProperties.tsx:30
 #: assets/editor/src/editor/sidebar-right/sections/BoxStyleSection.tsx:108
@@ -6221,9 +6336,8 @@ msgstr "Etiqueta (p. ej., Oficina)"
 #: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:146
 #: assets/editor/src/core/blocks/social-icons/iconSet.ts:52
 #: assets/editor/src/core/compiler/compile.ts:225
-#: assets/editor/src/core/compiler/plain-text.ts:73
-#: assets/editor/src/core/compiler/plain-text.ts:75
-#: assets/editor/src/core/compiler/plain-text.ts:127
+#: assets/editor/src/core/compiler/plain-text.ts:158
+#: assets/editor/src/core/compiler/plain-text.ts:166
 #: assets/editor/src/tiptap/TiptapEditor.tsx:207
 msgid "Link"
 msgstr "Enlace"
@@ -6262,7 +6376,7 @@ msgid "Custom separator"
 msgstr "Separador personalizado"
 
 #: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:204
-#: assets/editor/src/core/blocks/contact-row/normalize.ts:363
+#: assets/editor/src/core/blocks/contact-row/normalize.ts:403
 #: assets/editor/src/tiptap/toolbar/ColorMenu.tsx:87
 msgid "Custom"
 msgstr "Personalizado"
@@ -6331,47 +6445,55 @@ msgstr "Color de los enlaces"
 msgid "Use the text color for links"
 msgstr "Usar el color del texto en los enlaces"
 
-#: assets/editor/src/core/blocks/contact-row/compileContact.ts:94
+#: assets/editor/src/core/blocks/contact-row/compileContact.ts:96
+#: assets/editor/src/core/blocks/social-icons/compileSocial.ts:69
+#, javascript-format
+msgid ""
+"%s block: the WhatsApp number %s has no country code, so its link may not "
+"open the chat. Write it like +34 600 000 000."
+msgstr "Bloque %s: el número de WhatsApp %s no tiene prefijo de país, así que su enlace puede no abrir el chat. Escríbelo así: +34 600 000 000."
+
+#: assets/editor/src/core/blocks/contact-row/compileContact.ts:118
 #, javascript-format
 msgid "%s block: the plugin address is unknown, so the icons were left out."
 msgstr ""
 "Bloque %s: se desconoce la dirección del plugin, así que se omitieron los "
 "iconos."
 
-#: assets/editor/src/core/blocks/contact-row/normalize.ts:327
+#: assets/editor/src/core/blocks/contact-row/normalize.ts:367
 msgid "E:"
 msgstr "E:"
 
-#: assets/editor/src/core/blocks/contact-row/normalize.ts:329
+#: assets/editor/src/core/blocks/contact-row/normalize.ts:369
 msgid "T:"
 msgstr "T:"
 
-#: assets/editor/src/core/blocks/contact-row/normalize.ts:331
+#: assets/editor/src/core/blocks/contact-row/normalize.ts:371
 msgid "M:"
 msgstr "M:"
 
-#: assets/editor/src/core/blocks/contact-row/normalize.ts:333
+#: assets/editor/src/core/blocks/contact-row/normalize.ts:373
 msgid "W:"
 msgstr "W:"
 
-#: assets/editor/src/core/blocks/contact-row/normalize.ts:335
+#: assets/editor/src/core/blocks/contact-row/normalize.ts:375
 msgid "A:"
 msgstr "D:"
 
-#: assets/editor/src/core/blocks/contact-row/normalize.ts:337
+#: assets/editor/src/core/blocks/contact-row/normalize.ts:377
 msgid "WA:"
 msgstr "WA:"
 
-#: assets/editor/src/core/blocks/contact-row/normalize.ts:339
+#: assets/editor/src/core/blocks/contact-row/normalize.ts:379
 msgid "Book:"
 msgstr "Reservas:"
 
-#: assets/editor/src/core/blocks/contact-row/normalize.ts:359
+#: assets/editor/src/core/blocks/contact-row/normalize.ts:399
 msgid "WhatsApp"
 msgstr "WhatsApp"
 
-#: assets/editor/src/core/blocks/contact-row/normalize.ts:361
-#: assets/editor/src/core/compiler/plain-text.ts:98
+#: assets/editor/src/core/blocks/contact-row/normalize.ts:401
+#: assets/editor/src/core/compiler/plain-text.ts:119
 #: assets/editor/src/editor/templates/templateDetails.ts:98
 msgid "Booking link"
 msgstr "Enlace de reservas"
@@ -6628,56 +6750,75 @@ msgstr ""
 "estático: los clientes modernos mantienen la animación y el Outlook antiguo "
 "muestra esta imagen."
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:167
+#: assets/editor/src/core/blocks/image/markup.ts:35
+#: assets/editor/src/core/compiler/urls.ts:184
+#, javascript-format
+msgid "%s block has no image URL yet, so it was left out of the export."
+msgstr ""
+"El bloque %s aún no tiene URL de imagen, así que se omitió en la exportación."
+
+#: assets/editor/src/core/blocks/image/markup.ts:50
+#, javascript-format
+msgid "%s block: it has no link yet, so it was left out of the export."
+msgstr "Bloque %s: todavía no tiene enlace, así que se dejó fuera de la exportación."
+
+#: assets/editor/src/core/blocks/image/markup.ts:80
+#: assets/editor/src/core/blocks/text/compileText.ts:82
+#: assets/editor/src/core/compiler/urls.ts:141
+#, javascript-format
+msgid "%s: a link has no URL."
+msgstr "%s: un enlace no tiene URL."
+
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:174
 msgid "The QR code could not be generated in this browser."
 msgstr "No se pudo generar el código QR en este navegador."
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:289
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:296
 #, javascript-format
 msgid "Upload failed: %s"
 msgstr "Falló la subida: %s"
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:305
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:312
 msgid "Hosted — ready for email."
 msgstr "Alojado: listo para el correo."
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:354
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:494
-#: assets/editor/src/core/compiler/plain-text.ts:133
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:361
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:504
+#: assets/editor/src/core/compiler/plain-text.ts:172
 msgid "QR code"
 msgstr "Código QR"
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:361
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:368
 msgid "Add data to render the QR."
 msgstr "Añade datos para generar el QR."
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:401
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:408
 msgid "Encoded data"
 msgstr "Datos codificados"
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:406
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:413
 msgid "https://example.com or BEGIN:VCARD…"
 msgstr "https://example.com o BEGIN:VCARD…"
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:409
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:416
 msgid "A URL, mailto:, tel:, or any other QR-encodable string."
 msgstr ""
 "Una URL, mailto:, tel: o cualquier otro texto que se pueda codificar en un "
 "QR."
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:414
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:421
 msgid "Size (px)"
 msgstr "Tamaño (px)"
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:422
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:429
 msgid "Foreground"
 msgstr "Primer plano"
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:433
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:440
 msgid "Caption (optional)"
 msgstr "Leyenda (opcional)"
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:452
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:459
 msgid ""
 "Uploads are disabled on this site, so the QR code cannot be hosted and will "
 "not appear in the exported signature. Generate the QR elsewhere and add it "
@@ -6687,7 +6828,7 @@ msgstr ""
 "no se puede alojar y no aparecerá en la firma exportada. Genera el QR en "
 "otro lugar y añádelo con un bloque Imagen."
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:468
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:477
 msgid ""
 "QR code image not uploaded yet. Select the QR block (or use “Fix embedded "
 "images”) to upload it."
@@ -6695,7 +6836,7 @@ msgstr ""
 "La imagen del código QR aún no se ha subido. Selecciona el bloque QR (o usa "
 "“Corregir imágenes incrustadas”) para subirla."
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:471
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:480
 msgid ""
 "QR codes need a hosted image, but uploads are disabled on this site, so the "
 "QR code was left out. Use an Image block with a hosted QR image instead."
@@ -6704,7 +6845,7 @@ msgstr ""
 "desactivada en este sitio, así que se omitió el código QR. Usa un bloque "
 "Imagen con una imagen QR alojada."
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:483
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:492
 msgid ""
 "The hosted QR code image is out of date with the block settings; it is being "
 "re-uploaded."
@@ -6771,7 +6912,7 @@ msgstr "Enlace de %s"
 msgid "Add network"
 msgstr "Añadir red"
 
-#: assets/editor/src/core/blocks/social-icons/compileSocial.ts:31
+#: assets/editor/src/core/blocks/social-icons/compileSocial.ts:36
 #, javascript-format
 msgid ""
 "%s block: the plugin address is unknown, so the icon images cannot be linked."
@@ -6779,12 +6920,12 @@ msgstr ""
 "Bloque %s: se desconoce la dirección del plugin, así que no se pueden "
 "enlazar las imágenes de los iconos."
 
-#: assets/editor/src/core/blocks/social-icons/compileSocial.ts:48
+#: assets/editor/src/core/blocks/social-icons/compileSocial.ts:55
 #, javascript-format
 msgid "%s block: the %s icon has no link yet, so it was left out."
 msgstr "Bloque %s: el icono de %s aún no tiene enlace, así que se omitió."
 
-#: assets/editor/src/core/blocks/social-icons/compileSocial.ts:68
+#: assets/editor/src/core/blocks/social-icons/compileSocial.ts:88
 #, javascript-format
 msgid ""
 "%s block is %spx wide but only %spx are available here; use fewer or smaller "
@@ -6833,8 +6974,8 @@ msgstr "Edítame"
 
 #: assets/editor/src/core/blocks/vcard/definition.tsx:116
 #: assets/editor/src/core/blocks/vcard/definition.tsx:174
-#: assets/editor/src/core/blocks/vcard/definition.tsx:353
-#: assets/editor/src/core/compiler/plain-text.ts:138
+#: assets/editor/src/core/blocks/vcard/definition.tsx:355
+#: assets/editor/src/core/compiler/plain-text.ts:85
 msgid "Save my contact"
 msgstr "Guarda mi contacto"
 
@@ -6871,14 +7012,14 @@ msgstr "Mostrar como"
 msgid "Border radius (px)"
 msgstr "Radio del borde (px)"
 
-#: assets/editor/src/core/blocks/vcard/definition.tsx:305
+#: assets/editor/src/core/blocks/vcard/definition.tsx:307
 msgid ""
 "vCard block has no contact details yet, so it was left out of the export."
 msgstr ""
 "El bloque vCard aún no tiene datos de contacto, así que se omitió en la "
 "exportación."
 
-#: assets/editor/src/core/blocks/vcard/definition.tsx:316
+#: assets/editor/src/core/blocks/vcard/definition.tsx:318
 msgid ""
 "vCard file not uploaded yet. Select the vCard block (or use “Fix embedded "
 "images”) to upload it."
@@ -6886,7 +7027,7 @@ msgstr ""
 "El archivo vCard aún no se ha subido. Selecciona el bloque vCard (o usa "
 "“Corregir imágenes incrustadas”) para subirlo."
 
-#: assets/editor/src/core/blocks/vcard/definition.tsx:319
+#: assets/editor/src/core/blocks/vcard/definition.tsx:321
 msgid ""
 "vCards need a hosted .vcf file, but uploads are disabled on this site, so "
 "the link was left out."
@@ -6894,7 +7035,7 @@ msgstr ""
 "Las vCard necesitan un archivo .vcf alojado, pero la subida de archivos está "
 "desactivada en este sitio, así que se omitió el enlace."
 
-#: assets/editor/src/core/blocks/vcard/definition.tsx:331
+#: assets/editor/src/core/blocks/vcard/definition.tsx:333
 msgid ""
 "The hosted vCard file is out of date with the block’s contact details; it is "
 "being re-uploaded."
@@ -6912,12 +7053,12 @@ msgstr ""
 "Bloque %s: la imagen no tiene texto alternativo, así que nada la describe "
 "cuando se bloquean las imágenes."
 
-#: assets/editor/src/core/compiler/compile-block.ts:40
+#: assets/editor/src/core/compiler/compile-block.ts:41
 #, javascript-format
 msgid "Unknown block type \"%s\" was skipped."
 msgstr "Se omitió el tipo de bloque desconocido \"%s\"."
 
-#: assets/editor/src/core/compiler/compile-block.ts:55
+#: assets/editor/src/core/compiler/compile-block.ts:56
 #, javascript-format
 msgid ""
 "%s block: its box is %spx wide but only %spx are available here; it was "
@@ -6926,7 +7067,7 @@ msgstr ""
 "Bloque %s: su caja mide %spx de ancho, pero aquí solo hay %spx disponibles; "
 "se estrechó para que quepa."
 
-#: assets/editor/src/core/compiler/compile.ts:131
+#: assets/editor/src/core/compiler/compile.ts:146
 #, javascript-format
 msgid "Variable \"{{%s}}\" referenced but not defined; left as literal text."
 msgstr ""
@@ -6951,7 +7092,7 @@ msgstr ""
 "Bloque %s: el texto de %spx tiene poco contraste con el fondo (%s:1); puede "
 "ser difícil de leer."
 
-#: assets/editor/src/core/compiler/plain-text.ts:95
+#: assets/editor/src/core/compiler/plain-text.ts:116
 msgid "Web"
 msgstr "Web"
 
@@ -7053,11 +7194,6 @@ msgstr "%s imagen en total"
 msgid "%s images in total"
 msgstr "%s imágenes en total"
 
-#: assets/editor/src/core/compiler/urls.ts:141
-#, javascript-format
-msgid "%s: a link has no URL."
-msgstr "%s: un enlace no tiene URL."
-
 #: assets/editor/src/core/compiler/urls.ts:150
 #, javascript-format
 msgid "%s: the link \"%s\" is incomplete (no address after the protocol)."
@@ -7069,12 +7205,6 @@ msgstr ""
 #, javascript-format
 msgid "%s: the link points to %s, which recipients cannot open."
 msgstr "%s: el enlace apunta a %s, que los destinatarios no pueden abrir."
-
-#: assets/editor/src/core/compiler/urls.ts:184
-#, javascript-format
-msgid "%s block has no image URL yet, so it was left out of the export."
-msgstr ""
-"El bloque %s aún no tiene URL de imagen, así que se omitió en la exportación."
 
 #: assets/editor/src/core/compiler/urls.ts:199
 #, javascript-format
@@ -7184,7 +7314,7 @@ msgstr "Bloque"
 
 #: assets/editor/src/editor/FieldsOnlyView.tsx:60
 #: assets/editor/src/editor/onboarding/DetailsForm.tsx:71
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:110
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:115
 #: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:22
 #: assets/editor/src/editor/topbar/Topbar.tsx:169
 msgid "Your details"
@@ -7203,13 +7333,13 @@ msgid "This design has no fields to fill in."
 msgstr "Este diseño no tiene campos que rellenar."
 
 #: assets/editor/src/editor/FieldsOnlyView.tsx:80
-#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:85
+#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:84
 msgid "Used wherever this signature shows them."
 msgstr "Se usan en todos los lugares donde esta firma los muestra."
 
 #: assets/editor/src/editor/FieldsOnlyView.tsx:102
 #: assets/editor/src/editor/modals/PreviewModal.tsx:220
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:282
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:299
 msgid "Signature preview"
 msgstr "Vista previa de la firma"
 
@@ -7307,6 +7437,10 @@ msgstr ""
 #: assets/editor/src/editor/topbar/Topbar.tsx:118
 msgid "Back to Team"
 msgstr "Volver a Equipo"
+
+#: assets/editor/src/editor/canvas/BlockRenderer.tsx:80
+msgid "Left out of the signature while these fields are blank."
+msgstr "No aparece en la firma mientras estos campos estén vacíos."
 
 #: assets/editor/src/editor/canvas/BlockToolbar.tsx:62
 msgid "Locked"
@@ -8053,38 +8187,38 @@ msgstr ""
 "Plantilla actualizada. Se están actualizando %s firmas vinculadas en segundo "
 "plano."
 
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:59
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:60
 msgid "This template has no readable content."
 msgstr "Esta plantilla no tiene contenido legible."
 
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:68
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:69
 msgid "Template applied. Press Ctrl+Z to undo."
 msgstr "Plantilla aplicada. Pulsa Ctrl+Z para deshacer."
 
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:89
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:90
 #: assets/editor/src/editor/topbar/Topbar.tsx:155
 msgid "Pick a template"
 msgstr "Elige una plantilla"
 
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:92
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:79
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:93
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:84
 #, javascript-format
 msgid "Failed to load templates: %s"
 msgstr "No se pudieron cargar las plantillas: %s"
 
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:102
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:103
 msgid "No templates available yet."
 msgstr "Aún no hay plantillas disponibles."
 
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:111
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:112
 msgid "Replace your current signature?"
 msgstr "¿Reemplazar tu firma actual?"
 
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:112
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:113
 msgid "Apply template"
 msgstr "Aplicar plantilla"
 
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:120
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:121
 #, javascript-format
 msgid ""
 "Applying \"%s\" replaces the blocks and canvas settings on the canvas. Your "
@@ -8131,8 +8265,8 @@ msgid "Kept in sync with your WordPress profile."
 msgstr "Se mantienen sincronizados con tu perfil de WordPress."
 
 #: assets/editor/src/editor/onboarding/DetailsForm.tsx:72
-msgid "Prefilled with examples — replace them with yours."
-msgstr "Rellenados con ejemplos: reemplázalos por los tuyos."
+msgid "Fields you leave empty are left out of your signature."
+msgstr "Los campos que dejes vacíos no aparecerán en tu firma."
 
 #: assets/editor/src/editor/onboarding/DetailsForm.tsx:79
 msgid "From your company"
@@ -8150,46 +8284,46 @@ msgstr "Aún no está en tu perfil: se guarda solo con esta firma."
 msgid "Not in the brand kit yet — saved with this signature only."
 msgstr "Aún no está en el kit de marca: se guarda solo con esta firma."
 
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:231
-msgid "Using a placeholder photo"
-msgstr "Usando una foto de ejemplo"
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:235
+msgid "Example photo — left out until you add yours"
+msgstr "Foto de ejemplo: no aparece hasta que añadas la tuya"
 
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:239
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:243
 msgid "…or paste an image URL"
 msgstr "…o pega la URL de una imagen"
 
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:272
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:289
 msgid "Live preview"
 msgstr "Vista previa en vivo"
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:67
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:72
 msgid "Create your signature"
 msgstr "Crea tu firma"
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:75
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:80
 msgid ""
 "Pick a starting point. You can change every block, colour and field later."
 msgstr ""
 "Elige un punto de partida. Después podrás cambiar cualquier bloque, color y "
 "campo."
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:109
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:114
 msgid "Choose a template"
 msgstr "Elige una plantilla"
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:148
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:153
 msgid "Start blank"
 msgstr "Empezar en blanco"
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:151
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:156
 msgid "An empty canvas — add blocks from the left panel."
 msgstr "Un lienzo vacío: añade bloques desde el panel izquierdo."
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:200
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:210
 msgid "Your signature is ready. Click any block to fine-tune it."
 msgstr "Tu firma está lista. Haz clic en cualquier bloque para ajustarlo."
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:208
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:218
 #, javascript-format
 msgid ""
 "Check the details for \"%s\". Everything can be changed later from the "
@@ -8197,11 +8331,11 @@ msgid ""
 msgstr ""
 "Revisa los datos de \"%s\". Todo se puede cambiar después desde el lienzo."
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:237
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:248
 msgid "Back to templates"
 msgstr "Volver a las plantillas"
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:245
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:256
 msgid "Create signature"
 msgstr "Crear firma"
 
@@ -8217,7 +8351,7 @@ msgstr ""
 "Esta firma aún no tiene campos. Elige una plantilla o inserta campos como "
 "{{job_title}} en un bloque de texto."
 
-#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:105
+#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:104
 msgid "Save details"
 msgstr "Guardar datos"
 
@@ -8384,11 +8518,9 @@ msgstr "Tu perfil"
 
 #: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:101
 msgid ""
-"Filled from your profile. A value set there replaces the example in this "
-"signature."
-msgstr ""
-"Se rellena con tu perfil. Un valor definido allí sustituye al ejemplo de "
-"esta firma."
+"Filled from your profile. A value set there is used instead of the one in "
+"this signature."
+msgstr "Se rellena desde tu perfil. Si allí hay un valor, se usa ese en lugar del de esta firma."
 
 #: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:124
 msgid "(empty in profile)"
@@ -8689,15 +8821,20 @@ msgstr "GitHub de la empresa"
 msgid "Company WhatsApp"
 msgstr "WhatsApp de la empresa"
 
-#: assets/editor/src/editor/templates/templatePreview.ts:35
+#: assets/editor/src/editor/templates/templateDetails.ts:142
+#, javascript-format
+msgid "e.g. %s"
+msgstr "p. ej., %s"
+
+#: assets/editor/src/editor/templates/templatePreview.ts:39
 msgid "Alex Morgan"
 msgstr "Alex Moreno"
 
-#: assets/editor/src/editor/templates/templatePreview.ts:38
+#: assets/editor/src/editor/templates/templatePreview.ts:42
 msgid "Digital solutions for growing companies"
 msgstr "Soluciones digitales para empresas en crecimiento"
 
-#: assets/editor/src/editor/templates/templatePreview.ts:42
+#: assets/editor/src/editor/templates/templatePreview.ts:46
 msgid "123 Main Street, Madrid"
 msgstr "Calle Mayor 123, Madrid"
 
@@ -9121,6 +9258,19 @@ msgstr "Finanzas"
 #: assets/shared/templateCategories.ts:56
 msgid "Hospitality"
 msgstr "Hoteles y restaurantes"
+
+#~ msgid "Prefilled with examples — replace them with yours."
+#~ msgstr "Rellenados con ejemplos: reemplázalos por los tuyos."
+
+#~ msgid "Using a placeholder photo"
+#~ msgstr "Usando una foto de ejemplo"
+
+#~ msgid ""
+#~ "Filled from your profile. A value set there replaces the example in this "
+#~ "signature."
+#~ msgstr ""
+#~ "Se rellena con tu perfil. Un valor definido allí sustituye al ejemplo de "
+#~ "esta firma."
 
 #, javascript-format
 #~ msgid "%s selected"

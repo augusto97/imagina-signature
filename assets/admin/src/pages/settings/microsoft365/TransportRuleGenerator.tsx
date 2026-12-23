@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FC } from 'react';
 import { AlertTriangle, Copy, Download, Terminal } from 'lucide-react';
 import { Button } from '@admin/components/Button';
 import { Spinner } from '@admin/components/Spinner';
-import { apiCall } from '@admin/api';
+import { apiCall, getConfig } from '@admin/api';
 import { __ } from '@admin/i18n';
 import { normalizeBrandKit, type BrandKit } from '@shared/brandKit';
 import type { SiteSettings, TemplateRow } from '@admin/types';
@@ -36,6 +36,7 @@ export const TransportRuleGenerator: FC = () => {
   const [ruleName, setRuleName] = useState('');
   const [guard, setGuard] = useState(() => randomGuardWord());
   const [mode, setMode] = useState<RuleMode>('Enforce');
+  const [compact, setCompact] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [generated, setGenerated] = useState<Generated | null>(null);
@@ -68,7 +69,7 @@ export const TransportRuleGenerator: FC = () => {
   useEffect(() => {
     setGenerated(null);
     setCopied(false);
-  }, [templateId, ruleName, guard, mode]);
+  }, [templateId, ruleName, guard, mode, compact]);
 
   const effectiveName = ruleName.trim() || `Imagina Signatures - ${template?.name ?? ''}`.trim();
 
@@ -77,7 +78,14 @@ export const TransportRuleGenerator: FC = () => {
     setBusy(true);
     setError(null);
     try {
-      const result = await compileForExchange(template.json_content, { brandKit, guard });
+      const { pluginUrl, profileKeys } = getConfig();
+      const result = await compileForExchange(template.json_content, {
+        brandKit,
+        guard,
+        compact,
+        pluginUrl,
+        profileKeys,
+      });
       const script = buildTransportRuleScript({
         ruleName: effectiveName,
         html: result.html,
@@ -200,6 +208,22 @@ export const TransportRuleGenerator: FC = () => {
               </select>
             </Field>
           </div>
+          <label className="flex items-start gap-2 text-[12.5px]">
+            <input
+              type="checkbox"
+              className="mt-0.5"
+              checked={compact}
+              onChange={(e) => setCompact(e.target.checked)}
+            />
+            <span>
+              {__('Shorten the HTML so more designs fit in the limit')}
+              <span className="block text-[11.5px] text-[var(--text-secondary)]">
+                {__(
+                  'The design looks the same; in Outlook for Windows, buttons get square corners.',
+                )}
+              </span>
+            </span>
+          </label>
 
           <details className="rounded-md border border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-3 py-2 text-[12px]">
             <summary className="cursor-pointer font-medium text-[var(--text-primary)]">
@@ -243,6 +267,7 @@ export const TransportRuleGenerator: FC = () => {
             <GeneratedScript
               generated={generated}
               copied={copied}
+              compact={compact}
               onCopy={() => void onCopy()}
               onDownload={onDownload}
             />
@@ -256,9 +281,10 @@ export const TransportRuleGenerator: FC = () => {
 const GeneratedScript: FC<{
   generated: Generated;
   copied: boolean;
+  compact: boolean;
   onCopy: () => void;
   onDownload: () => void;
-}> = ({ generated, copied, onCopy, onDownload }) => {
+}> = ({ generated, copied, compact, onCopy, onDownload }) => {
   const { result, script } = generated;
   const warnings: string[] = [];
   if (result.size.tooLong) {
@@ -269,6 +295,11 @@ const GeneratedScript: FC<{
         result.size.max.toLocaleString(),
       ),
     );
+    if (!compact) {
+      warnings.push(
+        __('Tick “%s” first.', __('Shorten the HTML so more designs fit in the limit')),
+      );
+    }
   }
   if (result.mapped.length === 0) {
     warnings.push(

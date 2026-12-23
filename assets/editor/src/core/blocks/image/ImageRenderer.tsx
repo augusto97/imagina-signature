@@ -59,7 +59,7 @@ export const AlignedCell: FC<{ padding: string; align: ImageAlign; children: Rea
     cellSpacing={0}
     border={0}
     width="100%"
-    style={{ borderCollapse: 'collapse', width: '100%' }}
+    style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed' }}
   >
     <tbody>
       <tr>

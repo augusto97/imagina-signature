@@ -181,10 +181,11 @@ class TemplatePropagator {
 	 * @since 1.3.0
 	 *
 	 * @param int $template_id Template that was updated.
+	 * @param int $sync_limit  Most linked signatures refreshed in this request (up to {@see BATCH_SIZE}).
 	 *
 	 * @return array<string, mixed>
 	 */
-	public function propagate( int $template_id ): array {
+	public function propagate( int $template_id, int $sync_limit = self::BATCH_SIZE ): array {
 		$this->linked->reset();
 		$template = $this->templates->find( $template_id );
 		$total    = null !== $template ? $this->signatures->count_behind_template( $template_id, $template->revision ) : 0;
@@ -198,11 +199,30 @@ class TemplatePropagator {
 			]
 		);
 
-		if ( $total <= self::BATCH_SIZE ) {
+		if ( $total <= min( self::BATCH_SIZE, $sync_limit ) ) {
 			return $this->run_batch( $template_id );
 		}
 		$this->schedule_next( $template_id );
 		return (array) $this->progress( $template_id );
+	}
+
+	/**
+	 * Propagates several templates at once (system templates refreshed by
+	 * a plugin upgrade): synchronously while their linked signatures fit
+	 * in one batch altogether, in the background beyond that.
+	 *
+	 * @since 1.3.2
+	 *
+	 * @param int[] $template_ids Templates that were updated.
+	 *
+	 * @return void
+	 */
+	public function propagate_many( array $template_ids ): void {
+		$budget = self::BATCH_SIZE;
+		foreach ( $template_ids as $template_id ) {
+			$progress = $this->propagate( (int) $template_id, max( 0, $budget ) );
+			$budget  -= (int) $progress['total'];
+		}
 	}
 
 	/**

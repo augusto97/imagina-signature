@@ -299,7 +299,7 @@ final class HtmlSanitizer {
 	 * tables" to give a signature its width and columns.
 	 *
 	 * @since 1.0.40
-	 * @since 1.4.0 Keeps ghost tables.
+	 * @since 1.3.2 Keeps ghost tables.
 	 *
 	 * @param string $html Untrusted (client-compiled) HTML.
 	 *
@@ -358,7 +358,7 @@ final class HtmlSanitizer {
 	 * dropped, and what Outlook was told to skip in exchange
 	 * (`[if !mso]`) becomes visible to it: the HTML button.
 	 *
-	 * @since 1.4.0
+	 * @since 1.3.2
 	 *
 	 * @param string                $html  Untrusted HTML.
 	 * @param array<string, string> $stash Receives placeholder => safe markup.
@@ -405,7 +405,7 @@ final class HtmlSanitizer {
 	 * sanitised document has text: a placeholder that ended up inside a
 	 * tag or a comment is removed.
 	 *
-	 * @since 1.4.0
+	 * @since 1.3.2
 	 *
 	 * @param string                $html  Sanitised HTML.
 	 * @param array<string, string> $stash Placeholder => safe markup.

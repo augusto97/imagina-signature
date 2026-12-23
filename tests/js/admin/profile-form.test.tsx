@@ -3,6 +3,16 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ProfileForm } from '@admin/components/ProfileForm';
 import type { ProfilePayload } from '@admin/directoryTypes';
 
+// jsdom decodes no images.
+vi.mock('@/services/imageDecode', () => ({
+  decodeImageBlob: async () => ({
+    naturalWidth: 400,
+    naturalHeight: 600,
+    width: 400,
+    height: 600,
+  }),
+}));
+
 const API = 'http://localhost/wp-json/imagina-signatures/v1';
 
 type Call = { url: string; init: RequestInit };
@@ -87,6 +97,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   delete (globalThis as unknown as { IMGSIG_ADMIN_CONFIG?: unknown }).IMGSIG_ADMIN_CONFIG;
 });
 
@@ -143,7 +154,15 @@ describe('ProfileForm', () => {
     expect(save).toBeDisabled();
   });
 
-  it('uploads a photo through the shared uploader', async () => {
+  it('crops a photo to a centred square and uploads it', async () => {
+    const drawImage = vi.fn();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      drawImage,
+      getImageData: () => ({ data: new Uint8ClampedArray([0, 0, 0, 255]) }),
+    } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (cb, type) {
+      cb(new Blob(['x'], { type }));
+    });
     responder = (call) => {
       if (call.url === `${API}/upload/init`)
         return json({ method: 'direct', url: `${API}/upload/direct` });
@@ -155,13 +174,29 @@ describe('ProfileForm', () => {
     render(<ProfileForm endpoint="/me/profile" />);
 
     const input = (await screen.findByTestId('profile-photo-input')) as HTMLInputElement;
-    const file = new File([new Uint8Array([137, 80, 78, 71])], 'jane.png', { type: 'image/png' });
+    const file = new File([new Uint8Array([255, 216])], 'jane.jpg', { type: 'image/jpeg' });
     fireEvent.change(input, { target: { files: [file] } });
 
     await waitFor(() =>
       expect(screen.getByLabelText(/Photo URL/)).toHaveValue('https://cdn.acme.com/jane.png'),
     );
     expect(screen.getByRole('button', { name: /save profile/i })).toBeEnabled();
+    // 400 × 600 portrait: the middle 400 × 400, unscaled.
+    expect(drawImage).toHaveBeenCalledWith(expect.anything(), 0, 100, 400, 400, 0, 0, 400, 400);
+    const init = calls.find((c) => c.url === `${API}/upload/init`)!;
+    expect(JSON.parse(String(init.init.body))).toMatchObject({
+      filename: 'jane.jpg',
+      mime_type: 'image/jpeg',
+    });
+  });
+
+  it('explains why a photo cannot be used', async () => {
+    responder = () => json(payload({}));
+    render(<ProfileForm endpoint="/me/profile" />);
+    const input = await screen.findByTestId('profile-photo-input');
+    const file = new File(['<svg/>'], 'jane.svg', { type: 'image/svg+xml' });
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(await screen.findByText(/SVG images are not supported/)).toBeInTheDocument();
   });
 
   it('shows the load error', async () => {

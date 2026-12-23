@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import qrcode from 'qrcode-generator';
 import { compileSignature } from '@/core/compiler/compile';
+import { schemaToPlainText } from '@/core/compiler/plain-text';
 import { createEmptySchema } from '@/core/schema/signature';
 import type { Block, QrCodeBlock, VCardBlock } from '@/core/schema/blocks';
-import { qrContentHash } from '@/core/blocks/qr-code/definition';
+import { qrContentHash, renderQrCanvas } from '@/core/blocks/qr-code/definition';
 import { vcardContentHash } from '@/core/blocks/vcard/definition';
 import '@/core/blocks';
 
@@ -114,5 +116,30 @@ describe('vCard link styles', () => {
     expect(vcardContentHash(vcard({ align: 'right', link_style: 'text' }))).toBe(
       vcardContentHash(vcard()),
     );
+  });
+});
+
+describe('QR data that is not plain ASCII', () => {
+  it('is encoded as UTF-8, which is what phones read', () => {
+    renderQrCanvas(qr({ data: 'Peña' })); // Sets the library's encoder up.
+    expect(qrcode.stringToBytes('Peña 日')).toEqual([
+      0x50, 0x65, 0xc3, 0xb1, 0x61, 0x20, 0xe6, 0x97, 0xa5,
+    ]);
+  });
+});
+
+describe('contact card without details', () => {
+  it('is left out of the plain text, like of the HTML', () => {
+    const card = {
+      id: 'v',
+      type: 'vcard',
+      label: 'Save my contact',
+      vcf_url: 'https://cdn.example/card.vcf',
+    } as unknown as VCardBlock;
+    const schema = createEmptySchema();
+    schema.blocks = [{ ...card, full_name: '' }];
+    expect(schemaToPlainText(schema, {})).toBe('');
+    schema.blocks = [{ ...card, full_name: 'Ana' }];
+    expect(schemaToPlainText(schema, {})).toContain('https://cdn.example/card.vcf');
   });
 });

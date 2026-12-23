@@ -9,7 +9,9 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Core;
 
+use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Repositories\TemplateRepository;
+use ImaginaSignatures\Services\TemplatePropagator;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 use ImaginaSignatures\Setup\DefaultTemplatesSeeder;
 use ImaginaSignatures\Setup\SchemaMigrator;
@@ -71,8 +73,13 @@ final class Installer {
 
 		$this->seed_default_options();
 
-		// Seed shipped templates (idempotent — skips slugs that already exist).
-		( new DefaultTemplatesSeeder( new TemplateRepository( $wpdb ) ) )->seed();
+		// Seed shipped templates (idempotent — edited rows are kept) and
+		// bring the signatures linked to a refreshed one up to date.
+		$templates = new TemplateRepository( $wpdb );
+		$refreshed = ( new DefaultTemplatesSeeder( $templates ) )->seed();
+		if ( [] !== $refreshed ) {
+			( new TemplatePropagator( new SignatureRepository( $wpdb ), $templates ) )->propagate_many( $refreshed );
+		}
 
 		// Daily maintenance (rate-limit purge). No-op when scheduled.
 		Cron::schedule();
