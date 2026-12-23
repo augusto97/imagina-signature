@@ -69,7 +69,7 @@ export const BannerProperties: FC<Props> = ({ block, onChange }) => {
 
       <PropertySection title={__('Size & position')}>
         <div className="flex flex-col gap-2.5">
-          <label className="is-tap-row flex min-h-6 items-center gap-2 text-[12px] text-[var(--text-primary)]">
+          <label className="is-tap-row flex items-center gap-2 text-[12px] text-[var(--text-primary)]">
             <input
               type="checkbox"
               checked={banner.fullWidth}

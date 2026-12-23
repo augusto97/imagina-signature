@@ -62,6 +62,11 @@
   padding: 0 8px 0 12px;
 }
 
+/* A row whose whole height can be pressed; taller on touch, below. */
+.is-tap-row {
+  min-height: 24px;
+}
+
 .is-icon-btn {
   align-items: center;
   border-radius: 10px;
