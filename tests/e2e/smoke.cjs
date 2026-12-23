@@ -27,8 +27,8 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
 }
 
-async function login(browser, user, pass) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+async function login(browser, user, pass, options = {}) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
   const page = await context.newPage();
   const problems = [];
   page.on('pageerror', (e) => {
@@ -86,6 +86,21 @@ async function addBlock(page, label) {
 
 async function waitSaved(page) {
   await page.waitForFunction(() => /Saved/.test(document.querySelector('header')?.innerText || ''), null, { timeout: 15000 });
+}
+
+const blockIds = (page) =>
+  page.$$eval('.is-canvas-root [data-imgsig-block-id]', (all) => all.map((el) => el.dataset.imgsigBlockId));
+
+/** The id in the public editor's address: `/signatures/editor/27/`. */
+const publicId = (page) => Number((/\/editor\/(\d+)\//.exec(page.url()) || [])[1] || 0);
+
+/** Presses Tab (or Shift+Tab) until the element with the focus matches. */
+async function tabTo(page, selector, key = 'Tab') {
+  for (let i = 0; i < 90; i++) {
+    await page.keyboard.press(key);
+    if (await page.evaluate((s) => document.activeElement.matches(s), selector)) return true;
+  }
+  return false;
 }
 
 (async () => {
@@ -255,6 +270,106 @@ async function waitSaved(page) {
   const subTemplates = await rest(sp, 'GET', '/templates?per_page=100');
   check('subscriber sees the template library', Array.isArray(subTemplates.json) && subTemplates.json.length >= 40, `count=${Array.isArray(subTemplates.json) ? subTemplates.json.length : subTemplates.status}`);
   await sp.screenshot({ path: path.join(OUT, 'subscriber-editor.png') });
+
+  // ---------- An employee with a phone (by touch, any language) ----------
+  {
+    const phone = await login(browser, 'maria', 'maria', {
+      viewport: { width: 360, height: 740 },
+      hasTouch: true,
+      isMobile: true,
+      permissions: ['clipboard-read', 'clipboard-write'],
+    });
+    const pp = phone.page;
+    const bar = pp.locator('.is-bar-item');
+    await openEditor(pp, `${BASE}/signatures/editor/`);
+    await pp.locator('[role="dialog"] button', { hasText: /Corporate Classic|Corporativa clásica/ }).first().tap();
+    await pp.locator('[role="dialog"] .is-modal-actions .is-btn-primary').tap();
+    await pp.locator('.is-canvas-root [data-imgsig-block-id]').first().waitFor();
+    const [first, second, ...others] = await blockIds(pp);
+    await pp.locator(`[data-imgsig-block-id="${second}"]`).tap();
+    await bar.nth(0).tap(); // Edit
+    await pp.locator('.is-sheet .ProseMirror').tap();
+    await pp.keyboard.press('Control+A');
+    await pp.keyboard.type('Written on a phone');
+    await pp.locator('.is-sheet-head button').tap();
+    check('phone: a block is edited in a sheet', (await pp.locator('.is-canvas-root').innerText()).includes('Written on a phone'));
+    await bar.nth(1).tap(); // Move up
+    const moved = await blockIds(pp);
+    await bar.nth(4).tap(); // Delete
+    const removed = await blockIds(pp);
+    await pp.locator('header button:has(svg.lucide-undo2), header button:has(svg.lucide-undo-2)').tap();
+    const undone = await blockIds(pp);
+    check(
+      'phone: a block is moved, deleted and brought back with buttons',
+      moved[0] === second && moved[1] === first && removed.length === others.length + 1 && !removed.includes(second) && undone.join() === moved.join(),
+      `${moved.length} → ${removed.length} → ${undone.length}`,
+    );
+    await pp.screenshot({ path: path.join(OUT, 'phone-editor.png') });
+    await pp.locator('header button:has(svg.lucide-share2), header button:has(svg.lucide-share-2)').tap();
+    await pp.locator('[role="dialog"] button', { hasText: /Copy visual|Copiar visual|Copiar firma/ }).first().tap();
+    await pp.waitForTimeout(600);
+    const pasted = await pp.evaluate(async () => {
+      const [item] = await navigator.clipboard.read();
+      return (await item.getType('text/html')).text();
+    }).catch((e) => String(e));
+    check('phone: the signature is copied, formatted', pasted.includes('Written on a phone') && /<table/.test(pasted), pasted.slice(0, 80));
+    await pp.screenshot({ path: path.join(OUT, 'phone-export.png') });
+    const wide = await pp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check('phone: nothing scrolls sideways', wide <= 0, `overflow=${wide}`);
+    await pp.waitForFunction(() => /\/editor\/\d+\//.test(window.location.pathname), null, { timeout: 15000 }).catch(() => {});
+    const phoneId = publicId(pp);
+    await pp.waitForTimeout(2500);
+    await pp.reload();
+    await pp.locator('.is-canvas-root [data-imgsig-block-id]').first().waitFor({ timeout: 15000 }).catch(() => {});
+    check('phone: reloading brings the same signature back', phoneId > 0 && (await blockIds(pp)).length === undone.length, `id=${phoneId}`);
+    if (phoneId) await rest(pp, 'DELETE', `/signatures/${phoneId}?force=true`);
+    sub.problems.push(...phone.problems);
+    await phone.context.close();
+  }
+
+  // ---------- The same with the keyboard only ----------
+  {
+    await openEditor(sp, `${BASE}/signatures/editor/`);
+    await sp.locator('[role="dialog"] button').first().waitFor();
+    await sp.waitForFunction(() => document.activeElement.closest('[role="dialog"]') !== null);
+    await tabTo(sp, 'button:has(svg.lucide-plus)');
+    await sp.keyboard.press('Enter'); // Start blank
+    await sp.locator('[role="dialog"]').waitFor({ state: 'detached' });
+    const card = (type) => `.is-block-card:has(svg.lucide-${type})`;
+    await tabTo(sp, card('type'), 'Shift+Tab');
+    await sp.keyboard.press('Enter');
+    await tabTo(sp, card('heading'));
+    await sp.keyboard.press('Space');
+    const said = () => sp.locator('[data-imgsig-announcer]').textContent();
+    const added = await blockIds(sp);
+    check('keyboard: Enter and Space add one block each, and it is announced', added.length === 2 && /2/.test(await said()), await said());
+    await tabTo(sp, '[role="treeitem"]');
+    await sp.keyboard.press('Home');
+    await sp.keyboard.press('Alt+ArrowDown');
+    check('keyboard: Alt + arrow moves the block', (await blockIds(sp)).join() === [...added].reverse().join(), await said());
+    await sp.keyboard.press('Enter');
+    await sp.waitForFunction(() => document.activeElement.matches('aside[data-imgsig-properties]'), null, { timeout: 5000 }).catch(() => {});
+    const inText = await tabTo(sp, '.ProseMirror');
+    await sp.keyboard.press('Control+A');
+    await sp.keyboard.type('Written with the keyboard');
+    await sp.keyboard.press('Escape');
+    const backOnBlock = await sp.evaluate((block) => document.activeElement.dataset.imgsigBlockId === block, added[0]);
+    check(
+      'keyboard: Enter goes to the settings, Escape back to the block',
+      inText && backOnBlock && (await sp.locator('.is-canvas-root').innerText()).includes('Written with the keyboard'),
+    );
+    await sp.screenshot({ path: path.join(OUT, 'keyboard-editor.png') });
+    await tabTo(sp, 'header button:has(svg.lucide-eye)', 'Shift+Tab');
+    await sp.keyboard.press('Enter');
+    await sp.locator('[role="dialog"] iframe').waitFor();
+    const inside = await sp.evaluate(() => document.activeElement.closest('[role="dialog"]') !== null);
+    await sp.keyboard.press('Escape');
+    await sp.locator('[role="dialog"]').waitFor({ state: 'detached' });
+    const returned = await sp.evaluate(() => document.activeElement.matches('header button'));
+    check('keyboard: a dialog takes the focus and gives it back', inside && returned, `in=${inside} back=${returned}`);
+    await sp.waitForFunction(() => /\/editor\/\d+\//.test(window.location.pathname), null, { timeout: 15000 }).catch(() => {});
+    if (publicId(sp)) await rest(sp, 'DELETE', `/signatures/${publicId(sp)}?force=true`);
+  }
 
   // ---------- Fase 2: profile, groups, install link, Outlook, Gmail ----------
   // Unique values: the suite can re-run against the same database.
