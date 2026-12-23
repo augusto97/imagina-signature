@@ -1,5 +1,13 @@
 import { useEffect } from 'react';
 
+/** The browser scrolled to it before the page made room for the keyboard. */
+function showFieldBeingEdited(): void {
+  const field = document.activeElement;
+  if (!field || field === document.body) return;
+  // A text with its formatting buttons.
+  (field.closest('.is-rich') ?? field).scrollIntoView({ block: 'nearest' });
+}
+
 /**
  * Keeps the app inside the part of the screen the on-screen keyboard
  * leaves free. Phones don't resize a `position: fixed` page when the
@@ -28,8 +36,12 @@ export function useVisualViewport(): void {
       }
       style.setProperty('--vv-top', `${Math.round(viewport.offsetTop)}px`);
       style.setProperty('--vv-height', `${Math.round(viewport.height)}px`);
-      if (covered > 120) dataset.imgsigKeyboard = '';
-      else delete dataset.imgsigKeyboard;
+      if (covered <= 120) {
+        delete dataset.imgsigKeyboard;
+      } else if (dataset.imgsigKeyboard === undefined) {
+        dataset.imgsigKeyboard = '';
+        requestAnimationFrame(showFieldBeingEdited);
+      }
     };
 
     update();
