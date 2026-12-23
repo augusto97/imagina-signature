@@ -1,0 +1,46 @@
+[
+	[
+		{
+			"full_name": "Lucía Fernández Peña",
+			"organization": "Acme, Inc; \"x\"",
+			"title": "CTO",
+			"email": "l@a.test",
+			"phone": "+34 1",
+			"website": "https://a.test/?a=1,2"
+		},
+		"BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Lucía Fernández Peña\r\nN:Peña;Lucía Fernández;;;\r\nORG:Acme\\, Inc\\; \"x\"\r\nTITLE:CTO\r\nEMAIL;TYPE=INTERNET:l@a.test\r\nTEL;TYPE=CELL:+34 1\r\nURL:https://a.test/?a=1\\,2\r\nEND:VCARD"
+	],
+	[
+		{
+			"full_name": "Madonna",
+			"organization": "",
+			"title": "",
+			"email": "",
+			"phone": "",
+			"website": ""
+		},
+		"BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Madonna\r\nN:;Madonna;;;\r\nEND:VCARD"
+	],
+	[
+		{
+			"full_name": "",
+			"organization": "Back\\slash\nline",
+			"title": "",
+			"email": "",
+			"phone": "",
+			"website": ""
+		},
+		"BEGIN:VCARD\r\nVERSION:3.0\r\nORG:Back\\\\slash\\nline\r\nEND:VCARD"
+	],
+	[
+		{
+			"full_name": "  Ana  María  ",
+			"organization": "",
+			"title": "",
+			"email": "",
+			"phone": "",
+			"website": ""
+		},
+		"BEGIN:VCARD\r\nVERSION:3.0\r\nFN:  Ana  María  \r\nN:María;Ana;;;\r\nEND:VCARD"
+	]
+]
