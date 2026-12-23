@@ -139,7 +139,7 @@ describe('activity sentences', () => {
     });
     expect(activitySentence(pushed)).toBe('Ana couldn’t send the signatures to Gmail');
     expect(activityNote(pushed)).toBe(
-      'failed for 1 person · 2 people left out · the signature has something to fix, address waiting for approval',
+      'Failed for 1 person · 2 people left out · Reasons: the signature has something to fix; address waiting for approval',
     );
   });
 

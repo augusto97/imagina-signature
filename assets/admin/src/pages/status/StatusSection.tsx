@@ -27,7 +27,7 @@ const Check: FC<CheckProps> = ({ check, cron, busy, onRun }) => {
   const run = check.action?.run;
 
   return (
-    <li className="flex gap-3 px-5 py-4">
+    <li className="flex gap-3 px-4 py-4 sm:px-5">
       <Icon size={18} aria-hidden className={cn('mt-0.5 shrink-0', look.tone)} />
       <div className="min-w-0 flex-1 space-y-1.5">
         <h3 className="text-[13.5px] font-semibold text-[var(--text-primary)]">

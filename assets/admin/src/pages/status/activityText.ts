@@ -36,9 +36,11 @@ function count(entry: ActivityEntry, key: string): number {
   return typeof value === 'number' ? value : 0;
 }
 
-/** Why pushes / invitations were left out or failed, by reason code. */
+/**
+ * Why pushes / invitations were left out or failed, by reason code:
+ * `PushResult`, `InvitationQueue::REASON_*` and `GmailException` codes.
+ */
 const REASONS: Record<string, () => string> = {
-  not_ready: () => __('the signature has something to fix'),
   has_problems: () => __('the signature has something to fix'),
   needs_recompile: () => __('the latest version isn’t generated yet'),
   no_signature: () => __('no signature'),
@@ -52,7 +54,30 @@ const REASONS: Record<string, () => string> = {
   already_installed: () => __('already installed'),
   mail_failed: () => __('the email could not be sent'),
   not_configured: () => __('Gmail is not connected'),
+  forbidden: () => __('Google didn’t allow it'),
+  delegation_missing: () => __('the permission in Google Workspace is missing'),
+  invalid_client: () => __('Google didn’t accept the connection'),
+  invalid_key: () => __('Google didn’t accept the connection'),
+  token_refused: () => __('Google didn’t accept the connection'),
+  credentials_unreadable: () => __('the connection with Google has to be set up again'),
+  api_disabled: () => __('the Gmail API is turned off'),
+  mail_disabled: () => __('they have no Gmail'),
+  send_as_not_found: () => __('the address doesn’t exist in Gmail'),
+  too_long: () => __('the signature is too long for Gmail'),
+  rate_limited: () => __('Google asked to go slower'),
+  network: () => __('Google didn’t answer'),
+  server_error: () => __('Google didn’t answer'),
 };
+
+/** "Not ready" means something else in each channel. */
+function reasonText(entry: ActivityEntry, code: string): string | undefined {
+  if (code === 'not_ready') {
+    return entry.action.startsWith('invitations.')
+      ? REASONS.needs_recompile?.()
+      : REASONS.has_problems?.();
+  }
+  return REASONS[code]?.();
+}
 
 const TASKS: Record<string, () => string> = {
   gmail_push: () => __('sending signatures to Gmail'),
@@ -223,7 +248,7 @@ export function activityNote(entry: ActivityEntry): string {
   const failed = count(entry, 'failed');
   const skipped = count(entry, 'skipped');
   if (failed > 0)
-    parts.push(_n('failed for %s person', 'failed for %s people', failed, String(failed)));
+    parts.push(_n('Failed for %s person', 'Failed for %s people', failed, String(failed)));
   if (skipped > 0)
     parts.push(_n('%s person left out', '%s people left out', skipped, String(skipped)));
   if (entry.context.cancelled === true) parts.push(__('stopped before the end'));
@@ -231,9 +256,9 @@ export function activityNote(entry: ActivityEntry): string {
   const reasons = entry.context.reasons;
   if (reasons && typeof reasons === 'object') {
     const known = Object.keys(reasons)
-      .map((code) => REASONS[code]?.())
+      .map((code) => reasonText(entry, code))
       .filter((label): label is string => Boolean(label));
-    if (known.length > 0) parts.push(Array.from(new Set(known)).join(', '));
+    if (known.length > 0) parts.push(__('Reasons: %s', Array.from(new Set(known)).join('; ')));
   }
   return parts.join(' · ');
 }
