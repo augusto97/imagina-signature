@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Services;
 
+use ImaginaSignatures\Core\BackgroundWork;
+use ImaginaSignatures\Core\WorkLock;
 use ImaginaSignatures\Models\Signature;
 use ImaginaSignatures\Models\Template;
 use ImaginaSignatures\Repositories\SignatureRepository;
@@ -53,6 +55,11 @@ class TemplatePropagator {
 	public const PROGRESS_OPTION = 'imgsig_template_propagation';
 
 	/**
+	 * Lock held while a batch event runs (1.4.0).
+	 */
+	private const LOCK = 'template_propagation';
+
+	/**
 	 * Signatures refreshed per batch (and the synchronous threshold).
 	 */
 	public const BATCH_SIZE = 100;
@@ -84,8 +91,76 @@ class TemplatePropagator {
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( self::CRON_HOOK, [ $this, 'run_batch' ], 10, 1 );
+		add_action( self::CRON_HOOK, [ $this, 'handle_event' ], 10, 1 );
 		add_action( 'imgsig/template/deleted', [ $this, 'on_template_deleted' ], 10, 1 );
+	}
+
+	/**
+	 * Batch event. The lock keeps WP-Cron and an open admin page
+	 * ({@see BackgroundWork}) from refreshing the same rows twice.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int|string $template_id Template id (cron passes the scheduled arg).
+	 *
+	 * @return void
+	 */
+	public function handle_event( $template_id = 0 ): void {
+		BackgroundWork::guard(
+			BackgroundWork::KIND_TEMPLATES,
+			function () use ( $template_id ): void {
+				$ran = WorkLock::run(
+					self::LOCK,
+					120,
+					function () use ( $template_id ): void {
+						$this->run_batch( $template_id );
+					}
+				);
+				if ( ! $ran ) {
+					// The lock is shared by every template: try this one again.
+					$this->schedule_next( (int) $template_id );
+				}
+			}
+		);
+	}
+
+	/**
+	 * Progress of every run that hasn't finished.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return array<int, array<string, mixed>> Template id => progress.
+	 */
+	public function unfinished(): array {
+		$all = get_option( self::PROGRESS_OPTION, [] );
+		return array_filter(
+			is_array( $all ) ? $all : [],
+			static function ( $progress ): bool {
+				return is_array( $progress ) && in_array( $progress['status'] ?? '', [ 'queued', 'running' ], true );
+			}
+		);
+	}
+
+	/**
+	 * Schedules the next batch of runs whose chain broke (killed PHP
+	 * process, cleared cron list).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return void
+	 */
+	public function ensure_scheduled(): void {
+		$unfinished = $this->unfinished();
+		if ( empty( $unfinished ) || WorkLock::is_held( self::LOCK ) ) {
+			return;
+		}
+		foreach ( $unfinished as $template_id => $progress ) {
+			// Small templates are refreshed by the request that saved them:
+			// leave a run that has just started alone.
+			if ( strtotime( (string) ( $progress['started_at'] ?? '' ) . ' UTC' ) < time() - 300 ) {
+				$this->schedule_next( (int) $template_id );
+			}
+		}
 	}
 
 	/**

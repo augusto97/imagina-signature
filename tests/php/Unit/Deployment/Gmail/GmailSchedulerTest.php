@@ -117,9 +117,9 @@ final class GmailSchedulerTest extends TestCase {
 
 		$this->assertNotFalse( has_action( 'imgsig/deploy/primary_html_changed', [ $scheduler, 'on_primary_html_changed' ] ) );
 		$this->assertNotFalse( has_action( 'imgsig/gmail/push_completed', [ $scheduler, 'maybe_schedule_retry' ] ) );
-		$this->assertNotFalse( has_action( GmailScheduler::PUSH_HOOK, [ $scheduler, 'run_scheduled_push' ] ) );
-		$this->assertNotFalse( has_action( GmailScheduler::DAILY_HOOK, [ $scheduler, 'run_daily_sync' ] ) );
-		$this->assertNotFalse( has_action( GmailScheduler::BATCH_HOOK, [ $scheduler, 'run_sync_batch' ] ) );
+		$this->assertNotFalse( has_action( GmailScheduler::PUSH_HOOK, [ $scheduler, 'handle_push_event' ] ) );
+		$this->assertNotFalse( has_action( GmailScheduler::DAILY_HOOK, [ $scheduler, 'handle_daily_event' ] ) );
+		$this->assertNotFalse( has_action( GmailScheduler::BATCH_HOOK, [ $scheduler, 'handle_batch_event' ] ) );
 	}
 
 	public function test_primary_html_change_schedules_one_debounced_push_per_user(): void {
