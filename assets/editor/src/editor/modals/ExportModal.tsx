@@ -51,6 +51,7 @@ import { onGroupKeyDown } from '@/utils/groupKeys';
 import { Modal } from '@/components/shared/Modal';
 import { CompileIssues } from './CompileIssues';
 import { DarkModeImageWarnings } from './preview/DarkModeImageWarnings';
+import { useDarkImageRisks } from './preview/useDarkImageRisks';
 
 /**
  * Export modal:
@@ -119,6 +120,7 @@ export const ExportModal: FC = () => {
   const [fixing, setFixing] = useState<{ done: number; total: number } | null>(null);
 
   const open = modal === 'export';
+  const { risks } = useDarkImageRisks(result?.images, open);
 
   useEffect(() => {
     if (open) {
@@ -396,7 +398,7 @@ export const ExportModal: FC = () => {
           )}
 
           <CompileIssues issues={result.issues} onSelect={selectIssueBlock} />
-          <DarkModeImageWarnings images={result.images} enabled={open} />
+          <DarkModeImageWarnings risks={risks} />
 
           {/* Install guides */}
           <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)]">

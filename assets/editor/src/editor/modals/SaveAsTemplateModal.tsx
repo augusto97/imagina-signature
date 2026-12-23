@@ -382,7 +382,7 @@ const TargetOption: FC<{ checked: boolean; label: string; onSelect: () => void }
     tabIndex={checked ? 0 : -1}
     onClick={onSelect}
     className={cn(
-      'is-segment h-8 rounded-md border text-[12px] font-medium transition-colors',
+      'is-segment min-h-9 rounded-md border px-3 py-1.5 text-[12px] leading-snug font-medium transition-colors',
       checked
         ? 'border-[var(--accent)] bg-[var(--bg-selected)] text-[var(--accent-hover)]'
         : 'border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',

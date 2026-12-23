@@ -1,9 +1,8 @@
 import type { FC, HTMLAttributes, ReactNode } from 'react';
 import { ChevronDown, ChevronUp, Copy, GripVertical, Lock, Trash2, Unlock } from 'lucide-react';
 import type { Block } from '@/core/schema/blocks';
-import { canRestructureBlock } from '@/core/schema/locks';
 import { useSchemaStore } from '@/stores/schemaStore';
-import { useEditPolicy, useLinkStore } from '@/stores/linkStore';
+import { useLinkStore } from '@/stores/linkStore';
 import { copyBlockBelow, removeBlock, stepBlock } from '@/editor/blockActions';
 import { getSiblingPosition } from '@/stores/schemaUtils';
 import { __ } from '@/i18n/helpers';
@@ -11,8 +10,6 @@ import { cn } from '@/utils/cn';
 
 interface Props {
   block: Block;
-  /** Locked itself or through a locked container (1.3.0). */
-  locked?: boolean;
   dragHandleProps: HTMLAttributes<HTMLButtonElement>;
 }
 
@@ -28,12 +25,11 @@ interface Props {
  * just a subtle drop shadow, so it overlays the canvas without
  * competing with the selection outline drawn by SelectionOverlay.
  *
- * Locks (1.3.0): template managers get a lock / unlock toggle. When the
- * lock policy applies and the block can't be restructured (locked, or a
- * `locked_design` / `fields_only` template), the toolbar shrinks to a
- * read-only "Locked" pill.
+ * Locks (1.3.0): template managers get a lock / unlock toggle. Blocks the
+ * user can't restructure have no toolbar: a padlock beside them says so,
+ * and the panel on the right explains it.
  */
-export const BlockToolbar: FC<Props> = ({ block, locked = false, dragHandleProps }) => {
+export const BlockToolbar: FC<Props> = ({ block, dragHandleProps }) => {
   const canMoveUp = useSchemaStore(
     (s) => (getSiblingPosition(s.schema.blocks, block.id)?.index ?? 0) > 0,
   );
@@ -42,21 +38,7 @@ export const BlockToolbar: FC<Props> = ({ block, locked = false, dragHandleProps
     return pos !== null && pos.index < pos.count - 1;
   });
   const updateBlock = useSchemaStore((s) => s.updateBlock);
-  const policy = useEditPolicy();
   const canManageLocks = useLinkStore((s) => s.canManageLocks);
-
-  if (!canRestructureBlock(policy, locked)) {
-    return (
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="absolute -top-3.5 right-0 z-20 inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-medium text-slate-600"
-        style={{ boxShadow: '0 4px 12px rgba(15, 23, 42, 0.10)' }}
-      >
-        <Lock size={11} />
-        {locked ? __('Locked') : __('Managed by your company template')}
-      </div>
-    );
-  }
 
   const isOwnLock = block.locked === true;
 

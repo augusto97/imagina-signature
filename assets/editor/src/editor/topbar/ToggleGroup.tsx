@@ -5,7 +5,7 @@ import { cn } from '@/utils/cn';
 export interface ToggleOption {
   id: string;
   label: string;
-  /** Text next to the icon; without it the icon stands alone. */
+  /** Text next to the icon, on screens with room for it; without it the icon stands alone. */
   short?: string;
   icon: LucideIcon;
   active: boolean;
@@ -47,7 +47,7 @@ export const ToggleGroup: FC<{ label: string; options: ToggleOption[]; wide?: bo
         )}
       >
         <Icon size={wide ? 16 : 13} strokeWidth={1.8} aria-hidden="true" />
-        {wide ? name : short}
+        {wide ? name : short && <span className="max-xl:sr-only">{short}</span>}
       </button>
     ))}
   </div>

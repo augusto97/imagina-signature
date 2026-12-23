@@ -1,20 +1,15 @@
 import type { FC } from 'react';
 import { MoonStar } from 'lucide-react';
-import type { CompiledImage } from '@/core/compiler/images';
 import { blockLabel } from '@/core/compiler/issues';
 import { __, _n } from '@/i18n/helpers';
 import type { DarkImageCandidate } from './darkImages';
-import { addLightBackground, useDarkImageRisks } from './useDarkImageRisks';
+import { addLightBackground } from './useDarkImageRisks';
 
 /**
- * "May disappear in dark mode" warning with a one-click fix per block.
- * Renders nothing until an analysed image turns out risky.
+ * "May disappear in dark mode" warning with a one-click fix per block,
+ * for the images {@link useDarkImageRisks} found.
  */
-export const DarkModeImageWarnings: FC<{ images: CompiledImage[]; enabled: boolean }> = ({
-  images,
-  enabled,
-}) => {
-  const risks = useDarkImageRisks(images, enabled);
+export const DarkModeImageWarnings: FC<{ risks: DarkImageCandidate[] }> = ({ risks }) => {
   if (risks.length === 0) return null;
   const byBlock = new Map<string, DarkImageCandidate>();
   for (const r of risks) if (!byBlock.has(r.blockId)) byBlock.set(r.blockId, r);

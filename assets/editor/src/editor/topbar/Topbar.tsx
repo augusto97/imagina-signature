@@ -86,7 +86,7 @@ export const Topbar: FC<{ className?: string }> = ({ className }) => {
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <span
             aria-hidden
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--accent)] text-white"
+            className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--accent)] text-white xl:inline-flex"
           >
             <FileSignature size={14} />
           </span>
@@ -137,6 +137,7 @@ export const Topbar: FC<{ className?: string }> = ({ className }) => {
               title={__('Edit the details this signature shows: job title, phone, photo…')}
               onClick={() => openModal('your-details')}
               preload={YourDetailsDialog.preload}
+              iconOnly="xl"
             />
           </>
         )}
@@ -160,6 +161,7 @@ export const Topbar: FC<{ className?: string }> = ({ className }) => {
           label={__('Preview')}
           onClick={() => openModal('preview')}
           preload={PreviewDialog.preload}
+          iconOnly="xl"
         />
         <TextButton
           icon={<Share2 size={14} />}
@@ -202,6 +204,12 @@ const IconButton: FC<{
   </button>
 );
 
+/** Buttons that show their text from a given screen width up. */
+const ICON_ONLY = {
+  xl: { button: 'max-xl:px-2', label: 'max-xl:sr-only' },
+  '2xl': { button: 'max-2xl:px-2', label: 'max-2xl:sr-only' },
+};
+
 const TextButton: FC<{
   icon: ReactNode;
   label: string;
@@ -210,7 +218,7 @@ const TextButton: FC<{
   preload?: () => Promise<void>;
   primary?: boolean;
   /** Screen width under which only the icon shows. */
-  iconOnly?: '2xl';
+  iconOnly?: keyof typeof ICON_ONLY;
 }> = ({ icon, label, title, onClick, preload, primary, iconOnly }) => (
   <button
     type="button"
@@ -222,10 +230,10 @@ const TextButton: FC<{
       primary
         ? 'bg-[var(--accent)] text-white shadow-[var(--shadow-xs)] hover:bg-[var(--accent-hover)]'
         : 'border border-[var(--border-default)] bg-[var(--bg-panel)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]',
-      iconOnly && 'px-2 2xl:px-3',
+      iconOnly && ICON_ONLY[iconOnly].button,
     )}
   >
     {icon}
-    <span className={iconOnly && 'sr-only 2xl:not-sr-only'}>{label}</span>
+    <span className={iconOnly && ICON_ONLY[iconOnly].label}>{label}</span>
   </button>
 );

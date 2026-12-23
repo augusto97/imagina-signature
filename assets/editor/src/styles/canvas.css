@@ -18,6 +18,51 @@
   flex-shrink: 0;
 }
 
+/*
+ * Padlock of a locked block. It sits in the margin beside the block —
+ * before it, or after it in the last of several columns — so that it
+ * never covers what the signature says.
+ */
+.is-lock-badge {
+  align-items: center;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--border-strong);
+  color: #475569;
+  display: inline-flex;
+  height: 15px;
+  inset-inline-end: calc(100% + 5px);
+  justify-content: center;
+  pointer-events: none;
+  position: absolute;
+  top: min(50%, 14px);
+  transform: translateY(-50%);
+  width: 15px;
+  z-index: 10;
+}
+
+td[data-imgsig-column]:last-child:not(:first-child) > div > [data-imgsig-block-id] > .is-lock-badge {
+  inset-inline-end: auto;
+  inset-inline-start: calc(100% + 5px);
+}
+
+@media (max-width: 1023.98px) {
+  .is-lock-badge {
+    height: 11px;
+    inset-inline-end: calc(100% + 1px);
+    width: 11px;
+  }
+
+  .is-lock-badge svg {
+    height: 7px;
+    width: 7px;
+  }
+
+  td[data-imgsig-column]:last-child:not(:first-child) > div > [data-imgsig-block-id] > .is-lock-badge {
+    inset-inline-start: calc(100% + 1px);
+  }
+}
+
 .is-canvas-root table {
   border-collapse: collapse;
   border-spacing: 0;

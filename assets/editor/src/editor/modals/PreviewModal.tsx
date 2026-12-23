@@ -3,6 +3,7 @@ import { Monitor, Tablet, Smartphone, CheckCircle2 } from 'lucide-react';
 import { compileSignature } from '@/core/compiler/compile';
 import { CompileIssues } from './CompileIssues';
 import { DarkModeImageWarnings } from './preview/DarkModeImageWarnings';
+import { useDarkImageRisks } from './preview/useDarkImageRisks';
 import {
   buildPreviewDocument,
   mobileBehaviour,
@@ -137,6 +138,7 @@ export const PreviewModal: FC = () => {
   };
 
   const hasIssues = (compiled?.issues.length ?? 0) > 0;
+  const { risks, checking } = useDarkImageRisks(compiled?.images, open);
 
   return (
     <Modal open={open} title={__('Preview')} onClose={closeModal} width={modalWidth()}>
@@ -271,10 +273,10 @@ export const PreviewModal: FC = () => {
             {compiled && (
               <>
                 <CompileIssues issues={compiled.issues} onSelect={selectIssueBlock} expanded />
-                <DarkModeImageWarnings images={compiled.images} enabled={open} />
+                <DarkModeImageWarnings risks={risks} />
               </>
             )}
-            {compiled && !hasIssues && (
+            {compiled && !hasIssues && risks.length === 0 && !checking && (
               <p className="flex items-center gap-1.5 text-[11.5px] text-emerald-800">
                 <CheckCircle2 size={13} />
                 {__('No problems found.')}

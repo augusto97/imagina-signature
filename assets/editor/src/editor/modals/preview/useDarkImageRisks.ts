@@ -14,12 +14,16 @@ import {
  * Loads every candidate image once (results are cached per URL for the
  * page's lifetime) and returns the ones that are mostly dark on a
  * transparent background. Images that cannot be read — CORS-tainted
- * canvas, load error, timeout — are skipped silently.
+ * canvas, load error, timeout — are skipped silently. `checking` until
+ * every image has been looked at.
  */
-export function useDarkImageRisks(images: CompiledImage[], enabled: boolean): DarkImageCandidate[] {
+export function useDarkImageRisks(
+  images: CompiledImage[] | undefined,
+  enabled: boolean,
+): { risks: DarkImageCandidate[]; checking: boolean } {
   const blocks = useSchemaStore((s) => s.schema.blocks);
   const candidates = useMemo(
-    () => (enabled ? darkImageCandidates(images, blocks) : []),
+    () => (enabled && images ? darkImageCandidates(images, blocks) : []),
     [enabled, images, blocks],
   );
   const [results, setResults] = useState<Record<string, DarkImageAnalysis | null>>({});
@@ -37,7 +41,10 @@ export function useDarkImageRisks(images: CompiledImage[], enabled: boolean): Da
     };
   }, [candidates]);
 
-  return candidates.filter((c) => results[c.src]?.risky === true);
+  return {
+    risks: candidates.filter((c) => results[c.src]?.risky === true),
+    checking: candidates.some((c) => !(c.src in results)),
+  };
 }
 
 /**
