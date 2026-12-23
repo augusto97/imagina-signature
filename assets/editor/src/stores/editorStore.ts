@@ -6,7 +6,7 @@ import { create } from 'zustand';
  * the document dirty.
  */
 type LeftSidebarTab = 'blocks' | 'layers';
-type Modal =
+export type EditorModal =
   | 'preview'
   | 'export'
   | 'template-picker'
@@ -20,12 +20,12 @@ interface EditorState {
   leftSidebarOpen: boolean;
   rightSidebarOpen: boolean;
   leftSidebarTab: LeftSidebarTab;
-  modal: Modal;
+  modal: EditorModal;
 
   toggleLeftSidebar: () => void;
   toggleRightSidebar: () => void;
   setLeftSidebarTab: (tab: LeftSidebarTab) => void;
-  openModal: (modal: Modal) => void;
+  openModal: (modal: EditorModal) => void;
   closeModal: () => void;
 }
 

@@ -1,7 +1,7 @@
 import { useState, type FC } from 'react';
 import { Images } from 'lucide-react';
 import { __ } from '@/i18n/helpers';
-import { AssetLibraryModal } from '@/editor/modals/AssetLibraryModal';
+import { AssetLibraryDialog } from '@/editor/modals/lazyImageDialogs';
 import { ImageUploadButton } from './ImageUploadButton';
 
 /** An image chosen through the library, an upload or the library's URL field. */
@@ -83,7 +83,7 @@ export const ImageSourceField: FC<Props> = ({
           }
         />
       </div>
-      <AssetLibraryModal
+      <AssetLibraryDialog
         open={libraryOpen}
         onClose={() => setLibraryOpen(false)}
         displayWidth={displayWidth}

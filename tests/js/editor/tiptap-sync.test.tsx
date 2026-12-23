@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import { TiptapEditor } from '@/tiptap/TiptapEditor';
 import { RightSidebar } from '@/editor/sidebar-right/RightSidebar';
@@ -8,6 +8,10 @@ import { useHistoryStore } from '@/stores/historyStore';
 import { createEmptySchema } from '@/core/schema/signature';
 import type { TextBlock } from '@/core/schema/blocks';
 import '@/core/blocks';
+import { RichTextEditor } from '@/tiptap/RichTextEditor';
+
+// Downloaded on demand in the browser.
+beforeAll(() => RichTextEditor.preload());
 
 const text = (id: string, content: string): TextBlock => ({
   id,

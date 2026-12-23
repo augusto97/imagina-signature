@@ -10,21 +10,22 @@ import { Topbar } from './topbar/Topbar';
 import { LeftSidebar } from './sidebar-left/LeftSidebar';
 import { RightSidebar } from './sidebar-right/RightSidebar';
 import { Canvas } from './canvas/Canvas';
-import { TemplatePicker } from './modals/TemplatePicker';
-import { ExportModal } from './modals/ExportModal';
-import { PreviewModal } from './modals/PreviewModal';
-import { SaveAsTemplateModal } from './modals/SaveAsTemplateModal';
-import { VersionHistoryModal } from './modals/VersionHistoryModal';
+import {
+  ExportDialog,
+  OnboardingDialog,
+  PreviewDialog,
+  SaveAsTemplateDialog,
+  TemplatePickerDialog,
+  VersionHistoryDialog,
+  YourDetailsDialog,
+} from './modals/lazyDialogs';
 import { ConflictDialog } from './modals/ConflictDialog';
 import { LoadErrorDialog } from './modals/LoadErrorDialog';
 import { BackgroundAssetSync } from './BackgroundAssetSync';
 import { OnboardingHost } from './onboarding/OnboardingHost';
-import { OnboardingModal } from './onboarding/OnboardingModal';
-import { YourDetailsModal } from './onboarding/YourDetailsModal';
-import { FieldsOnlyView } from './FieldsOnlyView';
+import { FieldsOnlyView } from './lazyFieldsOnlyView';
 import { LinkBanner } from './LinkBanner';
 import { OnBehalfBanner } from './OnBehalfBanner';
-import { useEditorStore } from '@/stores/editorStore';
 import { useEditPolicy } from '@/stores/linkStore';
 
 /**
@@ -97,23 +98,17 @@ export const EditorShell: FC = () => {
         </DndContext>
       )}
       <BackgroundAssetSync />
-      <TemplatePicker />
       <OnboardingHost />
-      <OnboardingModal />
-      <YourDetailsModal />
-      <ExportModal />
-      <PreviewModal />
-      <SaveAsTemplateModalHost />
-      <VersionHistoryModal />
+      <OnboardingDialog />
+      <TemplatePickerDialog />
+      <YourDetailsDialog />
+      <PreviewDialog />
+      <ExportDialog />
+      <SaveAsTemplateDialog />
+      <VersionHistoryDialog />
       {/* Last: these go on top of whatever is open. */}
       <ConflictDialog />
       <LoadErrorDialog />
     </div>
   );
-};
-
-const SaveAsTemplateModalHost: FC = () => {
-  const modal = useEditorStore((s) => s.modal);
-  const closeModal = useEditorStore((s) => s.closeModal);
-  return <SaveAsTemplateModal open={modal === 'save-as-template'} onClose={closeModal} />;
 };

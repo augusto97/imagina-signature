@@ -4,7 +4,8 @@ import { compileSignature } from '@/core/compiler/compile';
 import { schemaToPlainText } from '@/core/compiler/plain-text';
 import { createEmptySchema } from '@/core/schema/signature';
 import type { Block, QrCodeBlock, VCardBlock } from '@/core/schema/blocks';
-import { qrContentHash, renderQrCanvas } from '@/core/blocks/qr-code/definition';
+import { qrContentHash } from '@/core/blocks/qr-code/definition';
+import { loadQrEncoder } from '@/core/blocks/qr-code/encoder';
 import { vcardContentHash } from '@/core/blocks/vcard/definition';
 import '@/core/blocks';
 
@@ -120,8 +121,8 @@ describe('vCard link styles', () => {
 });
 
 describe('QR data that is not plain ASCII', () => {
-  it('is encoded as UTF-8, which is what phones read', () => {
-    renderQrCanvas(qr({ data: 'Peña' })); // Sets the library's encoder up.
+  it('is encoded as UTF-8, which is what phones read', async () => {
+    await loadQrEncoder();
     expect(qrcode.stringToBytes('Peña 日')).toEqual([
       0x50, 0x65, 0xc3, 0xb1, 0x61, 0x20, 0xe6, 0x97, 0xa5,
     ]);

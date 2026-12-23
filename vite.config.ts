@@ -71,6 +71,12 @@ export default defineConfig({
     cssCodeSplit: true,
     manifest: true, // emits build/.vite/manifest.json
     rollupOptions: {
+      // Parts loaded on demand share code with the page's first script.
+      // Without this they import that code from the entry file by its bare
+      // name; WordPress (or an optimiser plugin) may have added `?ver=` to
+      // the page's copy, and the browser would run the whole app twice.
+      // With it the entry only imports the chunk both use.
+      preserveEntrySignatures: 'strict',
       input: {
         editor: resolve(__dirname, 'assets/editor/src/main.tsx'),
         admin: resolve(__dirname, 'assets/admin/src/main.tsx'),

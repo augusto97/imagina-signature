@@ -212,11 +212,82 @@
 }
 
 @layer components {
+  /* Buttons of dialogs and notices. */
+  .is-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 6px 14px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-panel);
+    color: var(--text-primary);
+    font-size: 12.5px;
+    font-weight: 500;
+    text-align: center;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  .is-btn:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+  }
+  .is-btn:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+  .is-btn-primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--text-on-accent);
+  }
+  .is-btn-primary:hover {
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
+  }
+
+  /* Placeholder of something that is on its way. */
+  .is-skeleton {
+    background: var(--bg-hover);
+    animation: is-pulse 1.4s ease-in-out infinite;
+  }
+  /* Only shows when the wait is long enough to notice. */
+  .is-appear-late {
+    animation: is-fade-in 160ms ease-out 180ms both;
+  }
+
+  .is-toast {
+    animation: is-rise-in 180ms ease-out;
+  }
+  .is-toast-leaving {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 180ms ease-in, transform 180ms ease-in;
+  }
+
   .is-section-label {
     text-transform: uppercase;
     letter-spacing: 0.06em;
     font-size: 10px;
     font-weight: 600;
     color: var(--text-muted);
+  }
+}
+
+@keyframes is-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes is-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes is-pulse {
+  50% {
+    opacity: 0.45;
   }
 }

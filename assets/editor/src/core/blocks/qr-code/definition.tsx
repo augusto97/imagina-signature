@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FC } from 'react';
 import { QrCode, RefreshCw } from 'lucide-react';
-import qrcode from 'qrcode-generator';
 import type { Block, QrCodeBlock } from '@/core/schema/blocks';
 import { generateId } from '@/utils/idGenerator';
 import { __ } from '@/i18n/helpers';
@@ -31,6 +30,7 @@ import {
   tableAlignAttr,
 } from '../text/blockLayout';
 import { registerBlock, type BlockDefinition, type CompileContext } from '../registry';
+import { loadQrEncoder, qrEncoder } from './encoder';
 
 /**
  * QR Code block.
@@ -96,20 +96,18 @@ export function qrContentHash(
 
 /**
  * Draws the QR onto a canvas at `scale`× the display size. Returns null
- * when there is no data, encoding fails, or no 2D canvas is available
- * (e.g. jsdom).
+ * when there is no data, encoding fails, no 2D canvas is available
+ * (e.g. jsdom) or the QR library isn't there yet ({@link loadQrEncoder}).
  */
 export function renderQrCanvas(
   block: Pick<QrCodeBlock, 'data' | 'size' | 'color' | 'background_color'>,
   scale = 2,
   variables: Record<string, string> = editorVariables(),
 ): HTMLCanvasElement | null {
+  const qrcode = qrEncoder();
   const data = block.data ? qrData(block, variables) : '';
-  if (!data || typeof document === 'undefined') return null;
+  if (!qrcode || !data || typeof document === 'undefined') return null;
   try {
-    // The library's own encoder drops the high byte of every character:
-    // "Peña" or "日本" would scan as something else.
-    qrcode.stringToBytes = (text: string) => Array.from(new TextEncoder().encode(text));
     const qr = qrcode(0, 'M');
     qr.addData(data);
     qr.make();
@@ -169,6 +167,7 @@ export async function uploadQrImage(
   block: QrCodeBlock,
   variables: Record<string, string> = editorVariables(),
 ): Promise<Pick<QrCodeBlock, 'image_url' | 'image_hash'>> {
+  await loadQrEncoder().catch(() => undefined);
   const canvas = renderQrCanvas(block, 2, variables);
   if (!canvas) {
     throw new UploadError('qr_render', __('The QR code could not be generated in this browser.'));
@@ -313,13 +312,34 @@ export const HostedAssetStatus: FC<{
   ) : null;
 };
 
+/** True once the QR library is there; until then the hosted image shows. */
+function useQrEncoder(): boolean {
+  const [ready, setReady] = useState(() => qrEncoder() !== null);
+  useEffect(() => {
+    if (ready) return undefined;
+    let mounted = true;
+    loadQrEncoder().then(
+      () => mounted && setReady(true),
+      () => undefined,
+    );
+    return () => {
+      mounted = false;
+    };
+  }, [ready]);
+  return ready;
+}
+
 const Renderer: FC<{ block: QrCodeBlock }> = ({ block }) => {
   const { data, size, color, background_color } = block;
   // Re-render when a variable the data references changes.
   const own = useSchemaStore((s) => s.schema.variables);
+  const ready = useQrEncoder();
   const preview = useMemo(
-    () => previewDataUrl({ data, size, color, background_color }, resolvedVariables(own ?? {})),
-    [data, size, color, background_color, own],
+    () =>
+      ready
+        ? previewDataUrl({ data, size, color, background_color }, resolvedVariables(own ?? {}))
+        : '',
+    [ready, data, size, color, background_color, own],
   );
   const src = preview || block.image_url || '';
   const padding = block.padding;
@@ -355,7 +375,12 @@ const Renderer: FC<{ block: QrCodeBlock }> = ({ block }) => {
               <tbody>
                 <tr>
                   <td style={{ textAlign: 'center' }}>
-                    {block.data && src ? (
+                    {block.data && !src && !ready ? (
+                      <span
+                        style={{ display: 'block', width: block.size, height: block.size }}
+                        aria-hidden="true"
+                      />
+                    ) : block.data && src ? (
                       <img
                         src={src}
                         alt={block.caption || __('QR code')}

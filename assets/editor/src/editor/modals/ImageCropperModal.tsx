@@ -25,7 +25,7 @@ export interface CroppedImage {
   mime: string;
 }
 
-interface Props {
+export interface ImageCropperModalProps {
   open: boolean;
   /** The image to crop. Can be a URL or a data URI. */
   src: string;
@@ -71,7 +71,7 @@ interface Props {
  *    JPEG q 0.85, or PNG when the result has transparency;
  *  - resized so its pixel width ≤ 2× `displayWidth` (cap 1200px).
  */
-export const ImageCropperModal: FC<Props> = ({
+export const ImageCropperModal: FC<ImageCropperModalProps> = ({
   open,
   src,
   aspect,

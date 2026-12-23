@@ -25,6 +25,7 @@ import { onBehalfOf } from '@/services/onBehalf';
 import { leaveEditor, persistence } from '@/services/persistence';
 import { __ } from '@/i18n/helpers';
 import { cn } from '@/utils/cn';
+import { reloadPage } from '@/utils/reloadPage';
 import { CanvasDataToggle } from './CanvasDataToggle';
 import { DeviceSwitcher } from './DeviceSwitcher';
 
@@ -363,20 +364,10 @@ const VersionPill: FC = () => {
     );
   }
 
-  const reload = (): void => {
-    // Append a unique query string so even an aggressive CDN /
-    // page-cache layer can't serve the same response we just
-    // received. The browser will fetch the new HTML, which links
-    // to the freshly-hashed bundle filenames.
-    const url = new URL(window.location.href);
-    url.searchParams.set('imgsig_cache_bust', String(Date.now()));
-    window.location.href = url.toString();
-  };
-
   return (
     <button
       type="button"
-      onClick={reload}
+      onClick={reloadPage}
       title={__(
         'Stale bundle detected. The plugin is on PHP %s but your browser is running JS %s. Click to hard-refresh.',
         runtimeVersion,

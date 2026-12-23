@@ -113,11 +113,13 @@ final class EditorAssetEnqueuer {
 			);
 		}
 
+		// No `?ver=`: the hash in the name already defeats caches, and the
+		// parts loaded on demand resolve against this very URL.
 		wp_enqueue_script(
 			self::HANDLE,
 			plugins_url( 'build/' . $js_file, IMGSIG_FILE ),
 			[],
-			$version,
+			null, // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- See above.
 			true
 		);
 

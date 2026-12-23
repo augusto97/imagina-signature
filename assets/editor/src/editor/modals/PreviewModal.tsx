@@ -1,7 +1,7 @@
 import { useMemo, useState, type FC } from 'react';
 import { Monitor, Tablet, Smartphone, CheckCircle2 } from 'lucide-react';
 import { compileSignature } from '@/core/compiler/compile';
-import { CompileIssues } from './ExportModal';
+import { CompileIssues } from './CompileIssues';
 import { DarkModeImageWarnings } from './preview/DarkModeImageWarnings';
 import {
   buildPreviewDocument,

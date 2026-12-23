@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState, type FC } from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { TypographySection } from '@/editor/sidebar-right/inputs/TypographySection';
@@ -10,6 +10,10 @@ import { useSelectionStore } from '@/stores/selectionStore';
 import { useHistoryStore } from '@/stores/historyStore';
 import { createEmptySchema } from '@/core/schema/signature';
 import '@/core/blocks';
+import { RichTextEditor } from '@/tiptap/RichTextEditor';
+
+// Downloaded on demand in the browser.
+beforeAll(() => RichTextEditor.preload());
 
 const inherited = {
   font_family: 'Georgia, serif',

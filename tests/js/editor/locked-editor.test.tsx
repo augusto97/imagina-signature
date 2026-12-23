@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { FieldsOnlyView } from '@/editor/FieldsOnlyView';
 import { EditorShell } from '@/editor/EditorShell';
@@ -17,6 +17,14 @@ import {
 } from '@/core/schema/signature';
 import type { ImageBlock, TextBlock } from '@/core/schema/blocks';
 import '@/core/blocks';
+import { RichTextEditor } from '@/tiptap/RichTextEditor';
+import { FieldsOnlyView as LazyFieldsOnlyView } from '@/editor/lazyFieldsOnlyView';
+
+// Downloaded on demand in the browser.
+beforeAll(async () => {
+  await RichTextEditor.preload();
+  await LazyFieldsOnlyView.preload();
+});
 
 type Config = Record<string, unknown>;
 const globalConfig = (): Config =>

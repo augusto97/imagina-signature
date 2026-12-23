@@ -4,7 +4,7 @@ import type { AvatarBlock } from '@/core/schema/blocks';
 import { isUploadEnabled } from '@/bridge/apiClient';
 import { __ } from '@/i18n/helpers';
 import { cn } from '@/utils/cn';
-import { ImageCropperModal } from '@/editor/modals/ImageCropperModal';
+import { ImageCropperDialog } from '@/editor/modals/lazyImageDialogs';
 import { PropertySection } from '@/editor/sidebar-right/sections/PropertySection';
 import { ColorInput } from '@/editor/sidebar-right/inputs/ColorInput';
 import { DimensionInput } from '@/editor/sidebar-right/inputs/DimensionInput';
@@ -201,7 +201,7 @@ export const AvatarProperties: FC<Props> = ({ block, onChange }) => {
         />
       </PropertySection>
 
-      <ImageCropperModal
+      <ImageCropperDialog
         open={cropping}
         src={photo}
         aspect={1}

@@ -144,7 +144,13 @@ final class ManifestReader {
 	 * Returns the hashed CSS filename associated with an entry, or
 	 * an empty string if the entry has no CSS.
 	 *
+	 * Vite lists a stylesheet on the file whose code imports it, which
+	 * may be one the entry shares with the parts loaded on demand: the
+	 * entry's own stylesheet comes first, then the first one found in
+	 * the files it imports.
+	 *
 	 * @since 1.0.21
+	 * @since 1.5.0 Follows the entry's static imports.
 	 *
 	 * @param string $entry Source-tree path Vite uses as the key.
 	 *
@@ -155,11 +161,39 @@ final class ManifestReader {
 		if ( null === $manifest ) {
 			return '';
 		}
-		if ( ! isset( $manifest[ $entry ]['css'][0] ) ) {
-			return '';
+		return self::css_in( $manifest, $entry );
+	}
+
+	/**
+	 * First stylesheet of a manifest entry or of what it imports.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param array<string, array<string, mixed>> $manifest Decoded manifest.
+	 * @param string                              $entry    Manifest key to start at.
+	 *
+	 * @return string Empty when there is none.
+	 */
+	public static function css_in( array $manifest, string $entry ): string {
+		$queue = [ $entry ];
+		$seen  = [];
+		while ( [] !== $queue ) {
+			$key = array_shift( $queue );
+			if ( ! is_string( $key ) || isset( $seen[ $key ] ) ) {
+				continue;
+			}
+			$seen[ $key ] = true;
+
+			$css = $manifest[ $key ]['css'][0] ?? '';
+			if ( is_string( $css ) && '' !== $css ) {
+				return $css;
+			}
+			$imports = $manifest[ $key ]['imports'] ?? [];
+			if ( is_array( $imports ) ) {
+				array_push( $queue, ...array_values( $imports ) );
+			}
 		}
-		$css = $manifest[ $entry ]['css'][0];
-		return is_string( $css ) ? $css : '';
+		return '';
 	}
 
 	/**

@@ -4,6 +4,7 @@ import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { Toaster } from '@/components/shared/Toaster';
 import { useAutosave } from '@/hooks/useAutosave';
 import { useLoadSignature } from '@/hooks/useLoadSignature';
+import { usePreloadParts } from '@/hooks/usePreloadParts';
 
 /**
  * App root.
@@ -16,6 +17,7 @@ import { useLoadSignature } from '@/hooks/useLoadSignature';
 export const App: FC = () => {
   useLoadSignature();
   useAutosave();
+  usePreloadParts();
 
   return (
     <ErrorBoundary>

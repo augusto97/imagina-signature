@@ -7,7 +7,7 @@ import { sanitizeEmailHtml } from '@/core/compiler/sanitize';
 import { PaddingInput } from '@/editor/sidebar-right/inputs/PaddingInput';
 import { TypographySection } from '@/editor/sidebar-right/inputs/TypographySection';
 import { PropertySection } from '@/editor/sidebar-right/sections/PropertySection';
-import { TiptapEditor } from '@/tiptap/TiptapEditor';
+import { RichTextEditor } from '@/tiptap/RichTextEditor';
 import { useSchemaStore } from '@/stores/schemaStore';
 import { compileRichTextCell } from '../text/compileText';
 import {
@@ -84,7 +84,7 @@ const Properties: FC<{
   return (
     <>
       <PropertySection title={__('Disclaimer text')}>
-        <TiptapEditor
+        <RichTextEditor
           content={resolveRichContent(block)}
           onChange={(html) => onChange(richContentPatch(html))}
           allowedFormats={['bold', 'italic', 'link']}

@@ -3,7 +3,7 @@ import { Lock } from 'lucide-react';
 import type { Block, DisclaimerBlock, HeadingBlock, TextBlock } from '@/core/schema/blocks';
 import { resolveRichContent, richContentPatch } from '@/core/blocks/text/richText';
 import { useSchemaStore } from '@/stores/schemaStore';
-import { TiptapEditor } from '@/tiptap/TiptapEditor';
+import { RichTextEditor } from '@/tiptap/RichTextEditor';
 import { __ } from '@/i18n/helpers';
 import { PropertySection } from './sections/PropertySection';
 import { VariablesEditor } from './VariablesEditor';
@@ -43,7 +43,7 @@ export const ContentOnlyPanel: FC<{ block: Block }> = ({ block }) => {
     const text = block as TextBlock;
     return (
       <PropertySection title={__('Content')}>
-        <TiptapEditor
+        <RichTextEditor
           content={text.content}
           onChange={(html) => updateBlock(text.id, { content: html })}
         />
@@ -55,7 +55,7 @@ export const ContentOnlyPanel: FC<{ block: Block }> = ({ block }) => {
   const rich = block as HeadingBlock | DisclaimerBlock;
   return (
     <PropertySection title={__('Text')}>
-      <TiptapEditor
+      <RichTextEditor
         content={resolveRichContent(rich)}
         onChange={(html) => updateBlock(rich.id, richContentPatch(html))}
         allowedFormats={

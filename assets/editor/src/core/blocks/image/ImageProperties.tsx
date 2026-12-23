@@ -4,7 +4,7 @@ import type { ImageBlock } from '@/core/schema/blocks';
 import { isUploadEnabled } from '@/bridge/apiClient';
 import { __ } from '@/i18n/helpers';
 import { useSchemaStore } from '@/stores/schemaStore';
-import { ImageCropperModal } from '@/editor/modals/ImageCropperModal';
+import { ImageCropperDialog } from '@/editor/modals/lazyImageDialogs';
 import { PropertySection } from '@/editor/sidebar-right/sections/PropertySection';
 import { DimensionInput } from '@/editor/sidebar-right/inputs/DimensionInput';
 import { PaddingInput } from '@/editor/sidebar-right/inputs/PaddingInput';
@@ -151,7 +151,7 @@ export const ImageProperties: FC<Props> = ({ block, onChange }) => {
         />
       </PropertySection>
 
-      <ImageCropperModal
+      <ImageCropperDialog
         open={cropping}
         src={image.src}
         displayWidth={displayWidth}

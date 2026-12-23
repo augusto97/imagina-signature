@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 import type { TextBlock } from '@/core/schema/blocks';
 import { __ } from '@/i18n/helpers';
-import { TiptapEditor } from '@/tiptap/TiptapEditor';
+import { RichTextEditor } from '@/tiptap/RichTextEditor';
 import { PaddingInput } from '@/editor/sidebar-right/inputs/PaddingInput';
 import { TypographySection } from '@/editor/sidebar-right/inputs/TypographySection';
 import { PropertySection } from '@/editor/sidebar-right/sections/PropertySection';
@@ -24,7 +24,7 @@ export const TextProperties: FC<Props> = ({ block, onChange }) => {
   return (
     <>
       <PropertySection title={__('Content')}>
-        <TiptapEditor content={block.content} onChange={(html) => onChange({ content: html })} />
+        <RichTextEditor content={block.content} onChange={(html) => onChange({ content: html })} />
       </PropertySection>
 
       <TypographySection
