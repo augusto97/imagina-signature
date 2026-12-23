@@ -11,6 +11,8 @@ namespace ImaginaSignatures\Deployment\Gmail;
 
 use ImaginaSignatures\Deployment\DeployAddress;
 use ImaginaSignatures\Deployment\DeploymentStatus;
+use ImaginaSignatures\Deployment\Readiness;
+use ImaginaSignatures\Deployment\ReadinessReport;
 use ImaginaSignatures\Services\SignatureService;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 
@@ -67,14 +69,21 @@ class GmailPusher {
 	private SignatureService $signatures;
 
 	/**
-	 * @param GmailSettings    $settings   Settings.
-	 * @param GmailApi         $api        Gmail API client.
-	 * @param SignatureService $signatures Resolves each user's primary signature.
+	 * @var ReadinessReport|null
 	 */
-	public function __construct( GmailSettings $settings, GmailApi $api, SignatureService $signatures ) {
+	private ?ReadinessReport $readiness;
+
+	/**
+	 * @param GmailSettings        $settings   Settings.
+	 * @param GmailApi             $api        Gmail API client.
+	 * @param SignatureService     $signatures Resolves each user's primary signature.
+	 * @param ReadinessReport|null $readiness  Review made before each push (null: none).
+	 */
+	public function __construct( GmailSettings $settings, GmailApi $api, SignatureService $signatures, ?ReadinessReport $readiness = null ) {
 		$this->settings   = $settings;
 		$this->api        = $api;
 		$this->signatures = $signatures;
+		$this->readiness  = $readiness;
 	}
 
 	/**
@@ -82,13 +91,15 @@ class GmailPusher {
 	 *
 	 * @since 1.3.0
 	 *
-	 * @param int  $user_id User.
-	 * @param bool $force   Push even when the same HTML was already pushed.
+	 * @param int  $user_id          User.
+	 * @param bool $force            Push even when the same HTML was already pushed.
+	 * @param bool $include_problems Push even when the review finds errors (1.4.0): only when
+	 *                               an administrator saw them and chose to.
 	 *
 	 * @return PushResult
 	 */
-	public function push_user( int $user_id, bool $force = false ): PushResult {
-		$result = $this->run( $user_id, $force );
+	public function push_user( int $user_id, bool $force = false, bool $include_problems = false ): PushResult {
+		$result = $this->run( $user_id, $force, $include_problems );
 
 		/**
 		 * Fires after every Gmail push attempt (including skips).
@@ -105,12 +116,13 @@ class GmailPusher {
 	/**
 	 * Push implementation.
 	 *
-	 * @param int  $user_id User.
-	 * @param bool $force   Ignore the same-hash rule.
+	 * @param int  $user_id          User.
+	 * @param bool $force            Ignore the same-hash rule.
+	 * @param bool $include_problems Ignore the review.
 	 *
 	 * @return PushResult
 	 */
-	private function run( int $user_id, bool $force ): PushResult {
+	private function run( int $user_id, bool $force, bool $include_problems ): PushResult {
 		if ( ! $this->settings->is_configured() ) {
 			return new PushResult( $user_id, PushResult::NOT_CONFIGURED, __( 'Google Workspace is not connected.', 'imagina-signatures' ) );
 		}
@@ -120,7 +132,7 @@ class GmailPusher {
 			return new PushResult( $user_id, PushResult::USER_NOT_FOUND, __( 'This user no longer exists.', 'imagina-signatures' ) );
 		}
 
-		$email = $this->email_for( $user );
+		$email = self::email_for( $user );
 		$name  = (string) $user->display_name;
 
 		if ( '' === $email ) {
@@ -172,6 +184,15 @@ class GmailPusher {
 			$result        = new PushResult( $user_id, PushResult::UP_TO_DATE, __( 'Already up to date in Gmail.', 'imagina-signatures' ) );
 			$result->email = $email;
 			$result->name  = $name;
+			return $result;
+		}
+
+		// Nobody gets a signature with sample data or broken links in it
+		// unless an administrator insists.
+		$problem = $include_problems || null === $this->readiness ? null : $this->readiness->first_error( $user, $signature, Readiness::CHANNEL_GMAIL );
+		if ( null !== $problem ) {
+			$result         = $this->skip( $user_id, $email, $name, PushResult::NOT_READY, (string) $problem['message'] );
+			$result->reason = (string) $problem['code'];
 			return $result;
 		}
 
@@ -287,11 +308,13 @@ class GmailPusher {
 	/**
 	 * Address used for Gmail ('' when invalid).
 	 *
+	 * @since 1.4.0 Public and static: the review needs it too.
+	 *
 	 * @param \WP_User $user User.
 	 *
 	 * @return string
 	 */
-	private function email_for( $user ): string {
+	public static function email_for( $user ): string {
 		/**
 		 * Filters the Google Workspace address a user's signature is
 		 * pushed to (default: their WordPress email). Useful when
@@ -307,6 +330,25 @@ class GmailPusher {
 	}
 
 	/**
+	 * Longest signature sent to Gmail, in characters (0 = no limit).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return int
+	 */
+	public static function max_signature_length(): int {
+		/**
+		 * Filters the longest signature (characters, HTML included) the
+		 * plugin sends to Gmail. Return 0 to disable the check.
+		 *
+		 * @since 1.3.0
+		 *
+		 * @param int $max Default 10000 (Gmail's limit).
+		 */
+		return max( 0, (int) apply_filters( 'imgsig/gmail/max_signature_length', self::MAX_SIGNATURE_LENGTH ) );
+	}
+
+	/**
 	 * Refuses HTML longer than Gmail accepts.
 	 *
 	 * @param string $html Signature HTML.
@@ -316,15 +358,7 @@ class GmailPusher {
 	 * @throws GmailException When too long.
 	 */
 	private function assert_length( string $html ): void {
-		/**
-		 * Filters the longest signature (characters, HTML included) the
-		 * plugin sends to Gmail. Return 0 to disable the check.
-		 *
-		 * @since 1.3.0
-		 *
-		 * @param int $max Default 10000 (Gmail's limit).
-		 */
-		$max    = (int) apply_filters( 'imgsig/gmail/max_signature_length', self::MAX_SIGNATURE_LENGTH );
+		$max    = self::max_signature_length();
 		$length = function_exists( 'mb_strlen' ) ? mb_strlen( $html, 'UTF-8' ) : strlen( $html );
 
 		if ( $max > 0 && $length > $max ) {

@@ -426,6 +426,31 @@ class SignatureRepository extends BaseRepository {
 	}
 
 	/**
+	 * Full rows of several signatures, in one SELECT per {@see ID_CHUNK} ids.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int[] $ids Signature ids.
+	 *
+	 * @return array<int, Signature> Id => signature (missing ids are absent).
+	 */
+	public function find_many( array $ids ): array {
+		$out = [];
+		foreach ( array_chunk( self::positive_ids( $ids ), self::ID_CHUNK ) as $chunk ) {
+			$placeholders = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
+			$rows         = $this->wpdb->get_results(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- placeholders built above.
+				$this->wpdb->prepare( "SELECT * FROM {$this->table()} WHERE id IN ({$placeholders})", ...$chunk ),
+				ARRAY_A
+			);
+			foreach ( is_array( $rows ) ? $rows : [] as $row ) {
+				$out[ (int) $row['id'] ] = Signature::from_row( $row );
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Unique positive integer ids.
 	 *
 	 * @param array<int, mixed> $ids Raw ids.

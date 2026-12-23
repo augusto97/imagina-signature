@@ -30,6 +30,7 @@ use ImaginaSignatures\Deployment\Gmail\GmailScheduler;
 use ImaginaSignatures\Deployment\Gmail\GmailServiceProvider;
 use ImaginaSignatures\Deployment\Gmail\GmailSettings;
 use ImaginaSignatures\Deployment\OutlookSignatureService;
+use ImaginaSignatures\Deployment\ReadinessReport;
 use ImaginaSignatures\Deployment\Install\InstallPage;
 use ImaginaSignatures\Deployment\Install\InstallReminders;
 use ImaginaSignatures\Deployment\Install\InstallService;
@@ -187,7 +188,13 @@ final class ServiceProvider {
 				return new StaleHtmlMarker( $c->make( SignatureRepository::class ) );
 			}
 		);
-		// Activity log, queued work, system status (1.4.0).
+		// Activity log, queued work, system status, review before deploying (1.4.0).
+		$container->singleton(
+			ReadinessReport::class,
+			static function ( Container $c ): ReadinessReport {
+				return new ReadinessReport( $c->make( SignatureRepository::class ), $c->make( GmailSettings::class ) );
+			}
+		);
 		$container->singleton(
 			ActivityRecorder::class,
 			static function ( Container $c ): ActivityRecorder {
@@ -392,7 +399,7 @@ final class ServiceProvider {
 		$container->singleton(
 			InvitationQueue::class,
 			static function ( Container $c ): InvitationQueue {
-				return new InvitationQueue( $c->make( InstallService::class ), $c->make( InvitationMailer::class ) );
+				return new InvitationQueue( $c->make( InstallService::class ), $c->make( InvitationMailer::class ), null, $c->make( ReadinessReport::class ) );
 			}
 		);
 		$container->singleton(

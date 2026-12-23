@@ -20,6 +20,7 @@ use ImaginaSignatures\Deployment\Gmail\GmailScheduler;
 use ImaginaSignatures\Deployment\Gmail\GmailSettings;
 use ImaginaSignatures\Deployment\Gmail\GmailUserDirectory;
 use ImaginaSignatures\Exceptions\ImaginaSignaturesException;
+use ImaginaSignatures\Hooks\Actions;
 use ImaginaSignatures\Services\SignatureService;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 
@@ -185,13 +186,14 @@ final class GmailDeployController extends BaseController {
 					'callback'            => [ $this, 'push' ],
 					'permission_callback' => $permission,
 					'args'                => [
-						'user_ids' => [
+						'user_ids'         => [
 							'type'  => 'array',
 							'items' => [ 'type' => 'integer' ],
 						],
-						'all'      => [ 'type' => 'boolean' ],
-						'force'    => [ 'type' => 'boolean' ],
-						'offset'   => [
+						'all'              => [ 'type' => 'boolean' ],
+						'force'            => [ 'type' => 'boolean' ],
+						'include_problems' => [ 'type' => 'boolean' ],
+						'offset'           => [
 							'type'    => 'integer',
 							'minimum' => 0,
 						],
@@ -283,8 +285,25 @@ final class GmailDeployController extends BaseController {
 		}
 
 		$this->scheduler->sync_with_settings( $before );
+		$this->announce_settings( $before );
 
 		return $this->show_settings();
+	}
+
+	/**
+	 * Fires the settings action when something changed.
+	 *
+	 * @param array<string, mixed> $before Public view before the save.
+	 *
+	 * @return void
+	 */
+	private function announce_settings( array $before ): void {
+		$after  = $this->settings->public_view();
+		$ignore = [ 'updated_at' => true ];
+		if ( array_diff_key( $after, $ignore ) !== array_diff_key( $before, $ignore ) ) {
+			/** This action is documented in src/Hooks/Actions.php. */
+			do_action( Actions::GMAIL_SETTINGS_CHANGED, $before, $after );
+		}
 	}
 
 	/**
@@ -298,6 +317,7 @@ final class GmailDeployController extends BaseController {
 		$before = $this->settings->public_view();
 		$this->settings->forget_credentials();
 		$this->scheduler->sync_with_settings( $before );
+		$this->announce_settings( $before );
 
 		return $this->show_settings();
 	}
@@ -423,7 +443,10 @@ final class GmailDeployController extends BaseController {
 
 		$offset = max( 0, (int) $request->get_param( 'offset' ) );
 		$force  = rest_sanitize_boolean( $request->get_param( 'force' ) ?? false );
-		$ids    = $this->read_user_ids( $request->get_param( 'user_ids' ), self::MAX_PUSH_IDS );
+
+		$include_problems = rest_sanitize_boolean( $request->get_param( 'include_problems' ) ?? false );
+
+		$ids = $this->read_user_ids( $request->get_param( 'user_ids' ), self::MAX_PUSH_IDS );
 
 		if ( ! empty( $ids ) ) {
 			$total = count( $ids );
@@ -445,7 +468,7 @@ final class GmailDeployController extends BaseController {
 			if ( ! empty( $results ) && microtime( true ) >= $deadline ) {
 				break;
 			}
-			$results[] = $this->pusher->push_user( $user_id, $force )->to_array();
+			$results[] = $this->pusher->push_user( $user_id, $force, $include_problems )->to_array();
 		}
 
 		$next      = $offset + count( $results );

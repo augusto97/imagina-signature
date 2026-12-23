@@ -9,7 +9,10 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Deployment\Install;
 
+use ImaginaSignatures\Core\BackgroundWork;
 use ImaginaSignatures\Deployment\DeployAddress;
+use ImaginaSignatures\Deployment\Readiness;
+use ImaginaSignatures\Deployment\ReadinessReport;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 
 defined( 'ABSPATH' ) || exit;
@@ -40,7 +43,10 @@ defined( 'ABSPATH' ) || exit;
  * access to signatures, have no valid email, have no primary signature,
  * or it was never compiled on the server (outdated HTML still goes out:
  * the install page serves the last compiled copy). Reminders also skip
- * users who installed in the meantime.
+ * users who installed in the meantime. People whose signature has errors
+ * recipients would see (sample data, broken links —
+ * {@see Readiness}, 1.4.0) are skipped unless the administrator chose to
+ * include them.
  *
  * Not `final` so PHPUnit 9 can double it in controller / reminder tests.
  *
@@ -63,6 +69,7 @@ class InvitationQueue {
 	public const REASON_ADDRESS_HELD = 'address_held';
 	public const REASON_NO_SIGNATURE = 'no_signature';
 	public const REASON_NOT_READY    = 'not_ready';
+	public const REASON_PROBLEMS     = 'has_problems';
 	public const REASON_INSTALLED    = 'already_installed';
 	public const REASON_MAIL_FAILED  = 'mail_failed';
 
@@ -70,6 +77,12 @@ class InvitationQueue {
 	 * Seconds after which a held lock is treated as abandoned.
 	 */
 	private const LOCK_TTL = 300;
+
+	/**
+	 * Longest one batch works, in seconds (1.4.0): well inside the lock's
+	 * lifetime even with a slow mail server.
+	 */
+	private const TIME_BUDGET = 60;
 
 	/**
 	 * Skipped / failed users kept in the report.
@@ -87,6 +100,11 @@ class InvitationQueue {
 	private InvitationMailer $mailer;
 
 	/**
+	 * @var ReadinessReport|null
+	 */
+	private ?ReadinessReport $readiness;
+
+	/**
 	 * Clock override for tests.
 	 *
 	 * @var callable|null
@@ -94,14 +112,16 @@ class InvitationQueue {
 	private $clock;
 
 	/**
-	 * @param InstallService   $service Install status service.
-	 * @param InvitationMailer $mailer  Email builder / sender.
-	 * @param callable|null    $clock   `function (): int` returning "now"; defaults to `time()`.
+	 * @param InstallService       $service   Install status service.
+	 * @param InvitationMailer     $mailer    Email builder / sender.
+	 * @param callable|null        $clock     `function (): int` returning "now"; defaults to `time()`.
+	 * @param ReadinessReport|null $readiness Review made before each email (null: none).
 	 */
-	public function __construct( InstallService $service, InvitationMailer $mailer, ?callable $clock = null ) {
-		$this->service = $service;
-		$this->mailer  = $mailer;
-		$this->clock   = $clock;
+	public function __construct( InstallService $service, InvitationMailer $mailer, ?callable $clock = null, ?ReadinessReport $readiness = null ) {
+		$this->service   = $service;
+		$this->mailer    = $mailer;
+		$this->clock     = $clock;
+		$this->readiness = $readiness;
 	}
 
 	/**
@@ -134,10 +154,12 @@ class InvitationQueue {
 	 * @param string $kind       {@see InvitationMailer::KIND_INVITE} or `KIND_REMINDER`.
 	 * @param string $message    Optional admin message (invitations only).
 	 * @param int    $created_by Admin who started it (0 = the reminder cron).
+	 * @param bool   $include_problems Also invite people whose signature has errors (1.4.0): only when an
+	 *                                 administrator saw them and chose to.
 	 *
 	 * @return array<string, mixed>|null Progress of the new job; null when one is already running or nobody was given.
 	 */
-	public function start( array $user_ids, string $kind, string $message = '', int $created_by = 0 ): ?array {
+	public function start( array $user_ids, string $kind, string $message = '', int $created_by = 0, bool $include_problems = false ): ?array {
 		if ( $this->is_running() ) {
 			return null;
 		}
@@ -155,21 +177,22 @@ class InvitationQueue {
 
 		$now = gmdate( 'Y-m-d H:i:s', $this->now() );
 		$job = [
-			'id'          => 'j' . bin2hex( random_bytes( 6 ) ),
-			'kind'        => InvitationMailer::KIND_REMINDER === $kind ? InvitationMailer::KIND_REMINDER : InvitationMailer::KIND_INVITE,
-			'status'      => self::STATUS_RUNNING,
-			'message'     => InvitationMailer::KIND_REMINDER === $kind ? '' : InvitationMailer::clean_message( $message ),
-			'created_by'  => $created_by,
-			'created_at'  => $now,
-			'updated_at'  => $now,
-			'finished_at' => null,
-			'total'       => count( $ids ),
-			'pending'     => array_values( $ids ),
-			'sent'        => 0,
-			'failed'      => 0,
-			'skipped'     => 0,
-			'batches'     => 0,
-			'report'      => [],
+			'id'               => 'j' . bin2hex( random_bytes( 6 ) ),
+			'kind'             => InvitationMailer::KIND_REMINDER === $kind ? InvitationMailer::KIND_REMINDER : InvitationMailer::KIND_INVITE,
+			'status'           => self::STATUS_RUNNING,
+			'message'          => InvitationMailer::KIND_REMINDER === $kind ? '' : InvitationMailer::clean_message( $message ),
+			'created_by'       => $created_by,
+			'include_problems' => $include_problems,
+			'created_at'       => $now,
+			'updated_at'       => $now,
+			'finished_at'      => null,
+			'total'            => count( $ids ),
+			'pending'          => array_values( $ids ),
+			'sent'             => 0,
+			'failed'           => 0,
+			'skipped'          => 0,
+			'batches'          => 0,
+			'report'           => [],
 		];
 
 		$this->save( $job );
@@ -196,6 +219,9 @@ class InvitationQueue {
 			$job['finished_at'] = gmdate( 'Y-m-d H:i:s', $this->now() );
 			$this->save( $job );
 			self::unschedule();
+
+			/** This action is documented in {@see run_batch()}. */
+			do_action( 'imgsig/install/invitations_finished', self::project( $job ) );
 		}
 		return self::project( $job );
 	}
@@ -254,8 +280,9 @@ class InvitationQueue {
 			 */
 			$size = max( 1, (int) apply_filters( 'imgsig/deploy/invitation_batch_size', self::BATCH_SIZE ) );
 
-			$job = null;
-			for ( $done = 0; $done < $size; $done++ ) {
+			$job      = null;
+			$deadline = BackgroundWork::deadline( self::TIME_BUDGET );
+			for ( $done = 0; $done < $size && microtime( true ) < $deadline; $done++ ) {
 				$job = $this->load( true );
 				if ( null === $job || self::STATUS_RUNNING !== $job['status'] || ( '' !== $job_id && $job_id !== $job['id'] ) || empty( $job['pending'] ) ) {
 					break;
@@ -279,7 +306,8 @@ class InvitationQueue {
 				$this->save( $job );
 
 				/**
-				 * Fires when an invitation / reminder run has emailed everyone.
+				 * Fires when an invitation / reminder run has emailed
+				 * everyone, or was cancelled (1.4.0, `status` says which).
 				 *
 				 * @since 1.3.0
 				 *
@@ -326,6 +354,9 @@ class InvitationQueue {
 		}
 		if ( ! InstallService::is_deployable( $signature ) ) {
 			return self::skipped( self::REASON_NOT_READY );
+		}
+		if ( null !== $this->readiness && ! $job['include_problems'] && null !== $this->readiness->first_error( $user, $signature, Readiness::CHANNEL_INSTALL ) ) {
+			return self::skipped( self::REASON_PROBLEMS );
 		}
 
 		$reminder = InvitationMailer::KIND_REMINDER === $job['kind'];
@@ -422,6 +453,7 @@ class InvitationQueue {
 		return [
 			'id'          => (string) $job['id'],
 			'kind'        => (string) $job['kind'],
+			'created_by'  => (int) $job['created_by'],
 			'status'      => (string) $job['status'],
 			'running'     => self::STATUS_RUNNING === $job['status'],
 			'total'       => $total,
@@ -454,17 +486,18 @@ class InvitationQueue {
 			return null;
 		}
 		return $job + [
-			'kind'       => InvitationMailer::KIND_INVITE,
-			'message'    => '',
-			'created_by' => 0,
-			'total'      => 0,
-			'sent'       => 0,
-			'failed'     => 0,
-			'skipped'    => 0,
-			'batches'    => 0,
-			'report'     => [],
-			'created_at' => '',
-			'updated_at' => '',
+			'kind'             => InvitationMailer::KIND_INVITE,
+			'message'          => '',
+			'created_by'       => 0,
+			'include_problems' => false,
+			'total'            => 0,
+			'sent'             => 0,
+			'failed'           => 0,
+			'skipped'          => 0,
+			'batches'          => 0,
+			'report'           => [],
+			'created_at'       => '',
+			'updated_at'       => '',
 		];
 	}
 
