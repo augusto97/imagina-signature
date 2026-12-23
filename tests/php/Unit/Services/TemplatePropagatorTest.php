@@ -58,6 +58,12 @@ final class TemplatePropagatorTest extends TestCase {
 				return true;
 			}
 		);
+		Functions\when( 'delete_option' )->alias(
+			function ( $name ): bool {
+				unset( $this->options[ $name ] );
+				return true;
+			}
+		);
 		Functions\when( 'wp_next_scheduled' )->justReturn( false );
 		Functions\when( 'wp_schedule_single_event' )->alias(
 			function ( $time, $hook, $args = [] ): bool {
@@ -198,13 +204,35 @@ final class TemplatePropagatorTest extends TestCase {
 	public function test_an_upgrade_refreshes_one_batch_and_queues_the_rest(): void {
 		$propagator = $this->propagator( 40 );
 
-		$propagator->propagate_many( [ 4, 5, 6 ] );
+		// Signatures built from the previous design of each template.
+		$old = (string) json_encode( [ 'canvas' => [ 'width' => 500 ], 'blocks' => [ [ 'id' => 'old', 'type' => 'text', 'content' => 'old design' ] ] ] );
+		$propagator->propagate_many( [ 4 => $old, 5 => $old, 6 => $old ] );
 
 		// 40 + 40 fit in a batch of 100; the third template does not.
 		$this->assertSame( 'done', $propagator->progress( 4 )['status'] );
 		$this->assertSame( 'done', $propagator->progress( 5 )['status'] );
 		$this->assertSame( 'queued', $propagator->progress( 6 )['status'] );
 		$this->assertSame( [ [ 6 ] ], array_column( $this->scheduled, 'args' ) );
+	}
+
+	public function test_an_upgrade_leaves_customised_signatures_alone(): void {
+		$propagator = $this->propagator( 150 );
+		$other      = (string) json_encode( [ 'canvas' => [ 'width' => 500 ], 'blocks' => [ [ 'id' => 'old', 'type' => 'text', 'content' => 'what the template said' ] ] ] );
+
+		// Every owner changed that text; also in the batches run by cron.
+		$propagator->propagate_many( [ 4 => $other ] );
+		$propagator->run_batch( 4 );
+		$last = $propagator->run_batch( 4 );
+		$this->assertSame( 'done', $last['status'] );
+		$this->assertSame( 0, $last['updated'] );
+		$this->assertSame( [], $this->writes );
+		$this->assertArrayNotHasKey( TemplatePropagator::PREVIOUS_OPTION, $this->options, 'Nothing is left behind.' );
+
+		// An administrator who saves the template does ask for it.
+		$propagator->propagate( 4 );
+		$propagator->run_batch( 4 );
+		$propagator->run_batch( 4 );
+		$this->assertCount( 150, $this->writes );
 	}
 
 	public function test_a_new_update_restarts_the_run(): void {

@@ -74,7 +74,8 @@ final class Installer {
 		$this->seed_default_options();
 
 		// Seed shipped templates (idempotent — edited rows are kept) and
-		// bring the signatures linked to a refreshed one up to date.
+		// bring the signatures linked to a refreshed one up to date, except
+		// those whose owner changed the design.
 		$templates = new TemplateRepository( $wpdb );
 		$refreshed = ( new DefaultTemplatesSeeder( $templates ) )->seed();
 		if ( [] !== $refreshed ) {

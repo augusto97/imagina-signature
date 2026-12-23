@@ -53,6 +53,12 @@ class TemplatePropagator {
 	public const PROGRESS_OPTION = 'imgsig_template_propagation';
 
 	/**
+	 * Option holding the design each template had before an upgrade, while
+	 * its run is unfinished (template id => JSON).
+	 */
+	public const PREVIOUS_OPTION = 'imgsig_template_previous';
+
+	/**
 	 * Signatures refreshed per batch (and the synchronous threshold).
 	 */
 	public const BATCH_SIZE = 100;
@@ -95,12 +101,15 @@ class TemplatePropagator {
 	 *
 	 * @since 1.3.0
 	 *
-	 * @param int $template_id Template that was updated.
-	 * @param int $sync_limit  Most linked signatures refreshed in this request (up to {@see BATCH_SIZE}).
+	 * @param int         $template_id Template that was updated.
+	 * @param int         $sync_limit  Most linked signatures refreshed in this request (up to {@see BATCH_SIZE}).
+	 * @param string|null $previous    JSON the template had before, when nobody asked for the update (a
+	 *                                 plugin upgrade): signatures whose owner changed that design keep theirs.
 	 *
 	 * @return array<string, mixed>
 	 */
-	public function propagate( int $template_id, int $sync_limit = self::BATCH_SIZE ): array {
+	public function propagate( int $template_id, int $sync_limit = self::BATCH_SIZE, ?string $previous = null ): array {
+		$this->remember_previous( $template_id, $previous );
 		$total    = $this->signatures->count_linked_to_template( $template_id );
 		$progress = [
 			'template_id' => $template_id,
@@ -130,18 +139,19 @@ class TemplatePropagator {
 	/**
 	 * Propagates several templates at once (system templates refreshed by
 	 * a plugin upgrade): synchronously while their linked signatures fit
-	 * in one batch altogether, through WP-Cron beyond that.
+	 * in one batch altogether, through WP-Cron beyond that. Signatures
+	 * their owner customised are left as they are (1.3.3).
 	 *
 	 * @since 1.3.2
 	 *
-	 * @param int[] $template_ids Templates that were updated.
+	 * @param array<int, string> $previous Template id => the JSON it had before the update.
 	 *
 	 * @return void
 	 */
-	public function propagate_many( array $template_ids ): void {
+	public function propagate_many( array $previous ): void {
 		$budget = self::BATCH_SIZE;
-		foreach ( $template_ids as $template_id ) {
-			$progress = $this->propagate( (int) $template_id, max( 0, $budget ) );
+		foreach ( $previous as $template_id => $json ) {
+			$progress = $this->propagate( (int) $template_id, max( 0, $budget ), $json );
 			$budget  -= (int) $progress['total'];
 		}
 	}
@@ -176,9 +186,11 @@ class TemplatePropagator {
 			return $this->finish( $progress );
 		}
 
-		$rows = $this->signatures->find_linked_to_template( $template_id, (int) $progress['last_id'], self::BATCH_SIZE );
+		$previous = $this->previous_schema( $template_id );
+		$rows     = $this->signatures->find_linked_to_template( $template_id, (int) $progress['last_id'], self::BATCH_SIZE );
 		foreach ( $rows as $signature ) {
-			if ( $this->refresh_signature( $signature, $schema ) ) {
+			$customised = null !== $previous && TemplateLink::is_customised( $previous, (array) json_decode( $signature->json_content, true ) );
+			if ( ! $customised && $this->refresh_signature( $signature, $schema ) ) {
 				++$progress['updated'];
 			}
 			++$progress['processed'];
@@ -265,6 +277,7 @@ class TemplatePropagator {
 			unset( $all[ $template_id ] );
 			update_option( self::PROGRESS_OPTION, $all, false );
 		}
+		$this->remember_previous( $template_id, null );
 		wp_clear_scheduled_hook( self::CRON_HOOK, [ $template_id ] );
 	}
 
@@ -278,8 +291,51 @@ class TemplatePropagator {
 	private function finish( array $progress ): array {
 		$progress['status']      = 'done';
 		$progress['finished_at'] = gmdate( 'Y-m-d H:i:s' );
+		$this->remember_previous( (int) $progress['template_id'], null );
 		$this->save_progress( $progress );
 		return $progress;
+	}
+
+	/**
+	 * Keeps (or forgets, with null) the design a template had before an
+	 * upgrade, for as long as its run lasts.
+	 *
+	 * @param int         $template_id Template.
+	 * @param string|null $json        Its previous JSON.
+	 *
+	 * @return void
+	 */
+	private function remember_previous( int $template_id, ?string $json ): void {
+		$all = get_option( self::PREVIOUS_OPTION, [] );
+		$all = is_array( $all ) ? $all : [];
+		if ( null === $json && ! isset( $all[ $template_id ] ) ) {
+			return;
+		}
+
+		if ( null === $json ) {
+			unset( $all[ $template_id ] );
+		} else {
+			$all[ $template_id ] = $json;
+		}
+
+		if ( [] === $all ) {
+			delete_option( self::PREVIOUS_OPTION );
+			return;
+		}
+		update_option( self::PREVIOUS_OPTION, $all, false );
+	}
+
+	/**
+	 * The design kept by {@see remember_previous()}, decoded.
+	 *
+	 * @param int $template_id Template.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function previous_schema( int $template_id ): ?array {
+		$all    = get_option( self::PREVIOUS_OPTION, [] );
+		$schema = is_array( $all ) && isset( $all[ $template_id ] ) ? json_decode( (string) $all[ $template_id ], true ) : null;
+		return is_array( $schema ) ? $schema : null;
 	}
 
 	/**

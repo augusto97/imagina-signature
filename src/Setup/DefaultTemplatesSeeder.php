@@ -781,8 +781,9 @@ final class DefaultTemplatesSeeder {
 	 * @since 1.0.0
 	 * @since 1.2.0 Refreshes unmodified system rows; records seeded hashes.
 	 *
-	 * @return int[] Ids of the rows that were refreshed: signatures linked
-	 *               to them still have the previous design.
+	 * @return array<int, string> Rows that were refreshed (id => the JSON
+	 *                            they had): signatures linked to them still
+	 *                            have the previous design.
 	 */
 	public function seed(): array {
 		$base_dir = $this->templates_dir ?? trailingslashit( IMGSIG_PATH ) . 'templates';
@@ -853,9 +854,9 @@ final class DefaultTemplatesSeeder {
 			}
 
 			$this->repo->update( $existing->id, $row );
-			$refreshed[]     = $existing->id;
-			$hashes[ $slug ] = $hash;
-			$changed         = true;
+			$refreshed[ $existing->id ] = $existing->json_content;
+			$hashes[ $slug ]            = $hash;
+			$changed                    = true;
 		}
 
 		if ( $changed ) {

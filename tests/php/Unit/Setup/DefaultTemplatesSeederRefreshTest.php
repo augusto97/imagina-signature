@@ -197,7 +197,7 @@ final class DefaultTemplatesSeederRefreshTest extends TestCase {
 
 		$refreshed = ( new DefaultTemplatesSeeder( $repo, $this->dir ) )->seed();
 
-		$this->assertSame( [ 42 ], $refreshed, 'The installer propagates these to linked signatures.' );
+		$this->assertSame( [ 42 => $stored ], $refreshed, 'The installer propagates these to linked signatures.' );
 		$this->assertCount( 1, $this->option_writes );
 		$this->assertSame(
 			DefaultTemplatesSeeder::hash_json( (string) json_encode( $this->schema( 'v2' ) ) ),
@@ -255,7 +255,7 @@ final class DefaultTemplatesSeederRefreshTest extends TestCase {
 		$repo = $this->repo( [ $slug => $this->row( $slug, $stored ) ] );
 		$repo->expects( $this->once() )->method( 'update' );
 
-		$this->assertSame( [ 42 ], ( new DefaultTemplatesSeeder( $repo, $this->dir ) )->seed() );
+		$this->assertSame( [ 42 ], array_keys( ( new DefaultTemplatesSeeder( $repo, $this->dir ) )->seed() ) );
 	}
 
 	/**

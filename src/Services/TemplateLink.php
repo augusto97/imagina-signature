@@ -58,6 +58,11 @@ final class TemplateLink {
 	public const MODE_FIELDS_ONLY   = 'fields_only';
 
 	/**
+	 * Block fields the editor works out from the others.
+	 */
+	private const DERIVED_FIELDS = [ 'image_url', 'image_hash', 'vcf_url', 'vcf_hash', 'processed' ];
+
+	/**
 	 * Every employee mode.
 	 *
 	 * @var string[]
@@ -362,6 +367,62 @@ final class TemplateLink {
 			}
 		}
 		return $variables;
+	}
+
+	/**
+	 * Whether a linked signature's owner changed its design: rebuilding it
+	 * from the template version it follows would give another one. Values
+	 * the editor derives (hosted QR image, rounded photo…) don't count.
+	 *
+	 * @since 1.3.3
+	 *
+	 * @param array<string, mixed>|object $template  Template version the signature was built from.
+	 * @param array<string, mixed>|object $signature Signature schema.
+	 *
+	 * @return bool
+	 */
+	public static function is_customised( $template, $signature ): bool {
+		$signature = SchemaMigration::to_current( self::as_array( $signature ) );
+		$original  = self::refresh( $template, $signature );
+		return ! self::equivalent( self::design_of( $original ), self::design_of( $signature ) );
+	}
+
+	/**
+	 * What makes up the look of a schema: canvas and blocks, without the
+	 * fields the editor derives nor empty optional values.
+	 *
+	 * @param array<string, mixed> $schema Schema.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function design_of( array $schema ): array {
+		return [
+			'canvas' => $schema['canvas'] ?? [],
+			'blocks' => self::without_derived( self::as_array( $schema['blocks'] ?? [] ) ),
+		];
+	}
+
+	/**
+	 * Drops derived fields and nulls at any depth.
+	 *
+	 * @param array<int|string, mixed> $value Blocks.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private static function without_derived( array $value ): array {
+		// A rendered avatar: `src` is the masked copy of `source_url`.
+		if ( 'avatar' === ( $value['type'] ?? '' ) && ! empty( $value['processed'] ) && ! empty( $value['source_url'] ) ) {
+			$value['src'] = $value['source_url'];
+			unset( $value['source_url'] );
+		}
+		$out = [];
+		foreach ( $value as $key => $item ) {
+			if ( null === $item || ( is_string( $key ) && in_array( $key, self::DERIVED_FIELDS, true ) ) ) {
+				continue;
+			}
+			$out[ $key ] = is_array( $item ) ? self::without_derived( $item ) : $item;
+		}
+		return $out;
 	}
 
 	/**
