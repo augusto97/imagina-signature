@@ -17,6 +17,9 @@ interface Props {
 
 type Field = ProfilePayload['fields'][number];
 
+/** Largest size (CSS px) a photo is stored for, as the editor's avatar uploads. */
+const PHOTO_DISPLAY_WIDTH = 300;
+
 /** Placeholders for the canonical fields (lazy so they translate at render time). */
 const PLACEHOLDERS: Record<string, () => string> = {
   job_title: () => __('e.g. Sales Director'),
@@ -115,13 +118,20 @@ export const ProfileForm: FC<Props> = ({ endpoint, onSaved }) => {
     setBusy('uploading');
     setFlash(null);
     try {
-      const asset = await uploadImage(file, file.name || 'profile-photo');
+      // Signatures show the photo in a square box: a portrait would be squashed.
+      const { optimizeImageFile } = await import('@/services/imageOptimize');
+      const { blob } = await optimizeImageFile(file, {
+        displayWidth: PHOTO_DISPLAY_WIDTH,
+        square: true,
+      });
+      const name = file.name.replace(/\.[^.]+$/, '') || 'profile-photo';
+      const asset = await uploadImage(blob, name);
       setValue('photo_url', asset.url);
     } catch (e) {
-      setFlash({
-        type: 'error',
-        message: e instanceof AdminUploadError ? e.message : __('Upload failed.'),
-      });
+      // The optimiser and the uploader throw user-facing messages.
+      const known =
+        e instanceof AdminUploadError || (e instanceof Error && e.name === 'UploadError');
+      setFlash({ type: 'error', message: known ? e.message : __('Upload failed.') });
     } finally {
       setBusy('idle');
       if (fileInput.current) fileInput.current.value = '';
