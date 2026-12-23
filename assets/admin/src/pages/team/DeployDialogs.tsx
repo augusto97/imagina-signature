@@ -5,6 +5,8 @@ import { apiCall, ApiError } from '@admin/api';
 import { __, _n } from '@admin/i18n';
 import type { InvitationProgress } from '@admin/pages/settings/InvitationsTab';
 import type { GmailPushRow } from '@admin/pages/settings/GoogleWorkspaceTab';
+import { optionalPeople, useReadiness } from './readiness';
+import { ReadinessReview } from './ReadinessReview';
 
 const MESSAGE_MAX = 2000;
 
@@ -23,30 +25,39 @@ interface InviteProps {
 /**
  * Emails the chosen people their personal install link through the
  * invitations queue (`POST /admin/deploy/invitations`, sent in the
- * background in batches; progress in Settings → Invitations).
+ * background in batches; progress in Settings → Invitations). Their
+ * signatures are reviewed first; people with problems are left out
+ * unless the admin says otherwise.
  */
 export const InviteDialog: FC<InviteProps> = ({ userIds, onClose, onQueued }) => {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [include, setInclude] = useState(false);
   const open = userIds !== null;
+  const { review, error: reviewError } = useReadiness(userIds, 'install');
 
   useEffect(() => {
     if (open) {
       setMessage('');
       setError(null);
       setBusy(false);
+      setInclude(false);
     }
   }, [open]);
 
+  const recipients = review
+    ? review.ready + review.warnings + (include ? optionalPeople(review) : 0)
+    : 0;
+
   const send = async (): Promise<void> => {
-    if (!userIds || userIds.length === 0 || busy) return;
+    if (!userIds || recipients === 0 || busy) return;
     setBusy(true);
     setError(null);
     try {
       const progress = await apiCall<InvitationProgress>('/admin/deploy/invitations', {
         method: 'POST',
-        body: { user_ids: userIds, message: message.trim() },
+        body: { user_ids: userIds, message: message.trim(), include_problems: include },
       });
       onQueued(progress.total);
     } catch (e) {
@@ -55,8 +66,6 @@ export const InviteDialog: FC<InviteProps> = ({ userIds, onClose, onQueued }) =>
       setBusy(false);
     }
   };
-
-  const count = userIds?.length ?? 0;
 
   return (
     <Modal
@@ -73,22 +82,28 @@ export const InviteDialog: FC<InviteProps> = ({ userIds, onClose, onQueued }) =>
             variant="primary"
             size="sm"
             onClick={() => void send()}
-            disabled={busy || count === 0}
+            disabled={busy || recipients === 0}
           >
-            {busy ? __('Sending…') : __('Send')}
+            {busy
+              ? __('Sending…')
+              : recipients > 0
+                ? _n('Send to %s person', 'Send to %s people', recipients, String(recipients))
+                : __('Send')}
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-3 text-[13px]">
         <p className="text-[var(--text-secondary)]">
-          {_n(
-            'Email %s person a personal link to install their signature in their email client.',
-            'Email %s people a personal link to install their signature in their email client.',
-            count,
-            String(count),
-          )}
+          {__('Each person gets an email with their own link to install their signature.')}
         </p>
+        <ReadinessReview
+          review={review}
+          error={reviewError}
+          include={include}
+          onInclude={setInclude}
+          disabled={busy}
+        />
         <label className="flex flex-col gap-1.5">
           <span className="text-[12px] font-medium text-[var(--text-primary)]">
             {__('Personal message (optional)')}
@@ -101,10 +116,8 @@ export const InviteDialog: FC<InviteProps> = ({ userIds, onClose, onQueued }) =>
             disabled={busy}
           />
         </label>
-        <p className="text-[11.5px] text-[var(--text-muted)]">
-          {__(
-            'People without a compiled signature are skipped and listed in Settings → Invitations, where you can also follow the sending.',
-          )}
+        <p className="text-[12px] text-[var(--text-secondary)]">
+          {__('You can follow the sending in Settings → Invitations.')}
         </p>
         {error && (
           <div className="rounded-md border border-[var(--danger)] bg-red-50 px-3 py-2 text-[12px] text-[var(--danger)]">
@@ -137,6 +150,7 @@ const PUSH_STATUS: Record<string, () => string> = {
   up_to_date: () => __('Already up to date'),
   no_signature: () => __('No signature'),
   needs_recompile: () => __('Needs recompile'),
+  not_ready: () => __('Left out: something to fix'),
   address_held: () => __('Address to approve'),
   no_access: () => __('No longer has access'),
   domain_not_allowed: () => __('Other domain'),
@@ -150,20 +164,39 @@ const PUSH_STATUS: Record<string, () => string> = {
 /**
  * Pushes the chosen people's primary signatures to Gmail
  * (`POST /admin/deploy/gmail/push`, 20 per request, repeated with
- * `next_offset`) and lists every outcome. Starts as soon as it opens.
+ * `next_offset`) and lists every outcome. Reviews them first: it starts
+ * by itself when everything is right, and otherwise shows what isn't and
+ * waits for the admin.
  */
 export const GmailPushDialog: FC<GmailProps> = ({ userIds, force = false, onClose }) => {
   const [results, setResults] = useState<GmailPushRow[]>([]);
   const [total, setTotal] = useState(0);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [started, setStarted] = useState(false);
+  const [include, setInclude] = useState(false);
   const open = userIds !== null;
+  const { review, error: reviewError } = useReadiness(userIds, 'gmail');
 
   useEffect(() => {
-    if (!userIds) return;
-    let alive = true;
+    setStarted(false);
+    setInclude(false);
     setResults([]);
     setError(null);
+  }, [userIds]);
+
+  const recipients = review
+    ? review.ready + review.warnings + (include ? optionalPeople(review) : 0)
+    : 0;
+  const nothingToReview = review !== null && review.people.length === 0;
+
+  useEffect(() => {
+    if (nothingToReview) setStarted(true);
+  }, [nothingToReview]);
+
+  useEffect(() => {
+    if (!userIds || !started) return;
+    let alive = true;
     setTotal(userIds.length);
     setRunning(true);
 
@@ -175,7 +208,7 @@ export const GmailPushDialog: FC<GmailProps> = ({ userIds, force = false, onClos
             '/admin/deploy/gmail/push',
             {
               method: 'POST',
-              body: { user_ids: userIds, force, offset },
+              body: { user_ids: userIds, force, offset, include_problems: include },
             },
           );
           if (!alive) return;
@@ -193,7 +226,7 @@ export const GmailPushDialog: FC<GmailProps> = ({ userIds, force = false, onClos
     return () => {
       alive = false;
     };
-  }, [userIds, force]);
+  }, [userIds, force, started, include]);
 
   const pushed = results.filter((r) => r.status === 'pushed').length;
   const percent = total > 0 ? Math.round((results.length / total) * 100) : 0;
@@ -205,55 +238,90 @@ export const GmailPushDialog: FC<GmailProps> = ({ userIds, force = false, onClos
       onClose={running ? () => {} : () => onClose(pushed > 0)}
       width={560}
       footer={
-        <Button variant="primary" size="sm" onClick={() => onClose(pushed > 0)} disabled={running}>
-          {running ? __('Pushing…') : __('Done')}
-        </Button>
+        started ? (
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => onClose(pushed > 0)}
+            disabled={running}
+          >
+            {running ? __('Pushing…') : __('Done')}
+          </Button>
+        ) : (
+          <>
+            <Button variant="ghost" size="sm" onClick={() => onClose(false)}>
+              {__('Cancel')}
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setStarted(true)}
+              disabled={recipients === 0}
+            >
+              {recipients > 0
+                ? _n('Send to %s person', 'Send to %s people', recipients, String(recipients))
+                : __('Send')}
+            </Button>
+          </>
+        )
       }
     >
-      <div className="flex flex-col gap-3 text-[13px]">
-        <div
-          className="h-2 overflow-hidden rounded-full bg-[var(--bg-panel-soft)] ring-1 ring-inset ring-[var(--border-default)]"
-          role="progressbar"
-          aria-label={__('Progress')}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percent}
-        >
+      {!started && (
+        <ReadinessReview
+          review={review}
+          error={reviewError}
+          include={include}
+          onInclude={setInclude}
+        />
+      )}
+      {started && (
+        <div className="flex flex-col gap-3 text-[13px]">
           <div
-            className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-300"
-            style={{ width: `${percent}%` }}
-          />
-        </div>
-        <p className="text-[12px] text-[var(--text-secondary)]" aria-live="polite">
-          {__('%1$s of %2$s people', String(results.length), String(total))} —{' '}
-          {_n('%s signature pushed', '%s signatures pushed', pushed, String(pushed))}
-        </p>
-        {results.length > 0 && (
-          <ul className="max-h-64 divide-y divide-[var(--border-default)] overflow-auto rounded-md border border-[var(--border-default)]">
-            {results.map((r) => (
-              <li
-                key={r.user_id}
-                className="flex flex-wrap items-baseline gap-x-2 px-3 py-2 text-[12px]"
-              >
-                <span className="font-medium text-[var(--text-primary)]">{r.name || r.email}</span>
-                <span className="text-[var(--text-secondary)]">
-                  {(PUSH_STATUS[r.status] ?? (() => r.status))()}
-                </span>
-                {(r.error || r.message) && (
-                  <span className="basis-full text-[11.5px] text-[var(--text-muted)]">
-                    {r.error || r.message}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-        {error && (
-          <div className="rounded-md border border-[var(--danger)] bg-red-50 px-3 py-2 text-[12px] text-[var(--danger)]">
-            {error}
+            className="h-2 overflow-hidden rounded-full bg-[var(--bg-panel-soft)] ring-1 ring-inset ring-[var(--border-default)]"
+            role="progressbar"
+            aria-label={__('Progress')}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+          >
+            <div
+              className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-300"
+              style={{ width: `${percent}%` }}
+            />
           </div>
-        )}
-      </div>
+          <p className="text-[12px] text-[var(--text-secondary)]" aria-live="polite">
+            {__('%1$s of %2$s people', String(results.length), String(total))} —{' '}
+            {_n('%s signature pushed', '%s signatures pushed', pushed, String(pushed))}
+          </p>
+          {results.length > 0 && (
+            <ul className="max-h-64 divide-y divide-[var(--border-default)] overflow-auto rounded-md border border-[var(--border-default)]">
+              {results.map((r) => (
+                <li
+                  key={r.user_id}
+                  className="flex flex-wrap items-baseline gap-x-2 px-3 py-2 text-[12px]"
+                >
+                  <span className="font-medium text-[var(--text-primary)]">
+                    {r.name || r.email}
+                  </span>
+                  <span className="text-[var(--text-secondary)]">
+                    {(PUSH_STATUS[r.status] ?? (() => r.status))()}
+                  </span>
+                  {(r.error || r.message) && (
+                    <span className="basis-full text-[11.5px] text-[var(--text-muted)]">
+                      {r.error || r.message}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {error && (
+            <div className="rounded-md border border-[var(--danger)] bg-red-50 px-3 py-2 text-[12px] text-[var(--danger)]">
+              {error}
+            </div>
+          )}
+        </div>
+      )}
     </Modal>
   );
 };
