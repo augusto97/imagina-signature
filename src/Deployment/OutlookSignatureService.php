@@ -44,6 +44,11 @@ class OutlookSignatureService {
 	/** `setSignatureAsync()` rejects signatures longer than this (UTF-16 code units). */
 	public const MAX_SIGNATURE_CHARS = 30000;
 
+	/**
+	 * Option with the last time an add-in asked for a signature (1.4.0).
+	 */
+	public const LAST_FETCH_OPTION = 'imgsig_outlook_last_fetch';
+
 	/** Minimum seconds between two status writes for the same HTML. */
 	public const STATUS_THROTTLE = 3600;
 
@@ -147,6 +152,31 @@ class OutlookSignatureService {
 			'html'    => $html,
 			'hash'    => $hash,
 		];
+	}
+
+	/**
+	 * Remembers, to the hour, that an installed add-in asked for a
+	 * signature: one write per hour at most, whatever the traffic.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return void
+	 */
+	public static function record_fetch(): void {
+		if ( time() - self::last_fetch() >= HOUR_IN_SECONDS ) {
+			update_option( self::LAST_FETCH_OPTION, time(), false );
+		}
+	}
+
+	/**
+	 * When an add-in last asked for a signature, to the hour.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return int Unix time, 0 = never.
+	 */
+	public static function last_fetch(): int {
+		return (int) get_option( self::LAST_FETCH_OPTION, 0 );
 	}
 
 	/**

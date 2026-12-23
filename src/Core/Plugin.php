@@ -14,8 +14,11 @@ use ImaginaSignatures\Admin\AdminMenu;
 use ImaginaSignatures\Admin\DirectoryPages;
 use ImaginaSignatures\Admin\Notices;
 use ImaginaSignatures\Admin\Pages\EditorPage;
+use ImaginaSignatures\Admin\SiteHealth;
+use ImaginaSignatures\Admin\SystemStatus;
 use ImaginaSignatures\Frontend\FrontendRouter;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
+use ImaginaSignatures\Api\Controllers\ActivityController;
 use ImaginaSignatures\Api\Controllers\AssetsController;
 use ImaginaSignatures\Api\Controllers\DeployInvitationsController;
 use ImaginaSignatures\Api\Controllers\InstallController;
@@ -27,7 +30,9 @@ use ImaginaSignatures\Api\Controllers\ProfileImportController;
 use ImaginaSignatures\Api\Controllers\SiteSettingsController;
 use ImaginaSignatures\Api\Controllers\MeController;
 use ImaginaSignatures\Api\Controllers\OutlookController;
+use ImaginaSignatures\Api\Controllers\ReadinessController;
 use ImaginaSignatures\Api\Controllers\SignaturesController;
+use ImaginaSignatures\Api\Controllers\StatusController;
 use ImaginaSignatures\Api\Controllers\StorageController;
 use ImaginaSignatures\Api\Controllers\TeamConsoleController;
 use ImaginaSignatures\Api\Controllers\TeamSignaturesController;
@@ -36,6 +41,7 @@ use ImaginaSignatures\Api\Controllers\UploadController;
 use ImaginaSignatures\Api\RestRouter;
 use ImaginaSignatures\Deployment\DeployAddress;
 use ImaginaSignatures\Deployment\Gmail\GmailScheduler;
+use ImaginaSignatures\Deployment\Gmail\GmailSettings;
 use ImaginaSignatures\Deployment\OutlookWellKnown;
 use ImaginaSignatures\Directory\Groups;
 use ImaginaSignatures\Directory\ProfilePrivacy;
@@ -196,6 +202,14 @@ final class Plugin {
 		// (self-gated: a string compare per request, no-op while disabled).
 		( new OutlookWellKnown() )->boot();
 
+		// Tools → Site Health (1.4.0). WordPress also runs its tests from cron.
+		( new SiteHealth(
+			function (): SystemStatus {
+				return $this->container->make( SystemStatus::class );
+			},
+			$this->container->make( GmailSettings::class )
+		) )->boot();
+
 		// Admin-only wiring.
 		if ( is_admin() ) {
 			$this->boot_admin();
@@ -307,6 +321,9 @@ final class Plugin {
 				$this->container->make( DeployInvitationsController::class ),
 				$this->container->make( TeamSignaturesController::class ),
 				$this->container->make( TeamConsoleController::class ),
+				$this->container->make( ActivityController::class ),
+				$this->container->make( StatusController::class ),
+				$this->container->make( ReadinessController::class ),
 			]
 		);
 		$router->register();

@@ -192,6 +192,7 @@ final class AdminAssetEnqueuer {
 				'profile'    => DirectoryPages::profile_url(),
 				'groups'     => DirectoryPages::groups_url(),
 				'team'       => DirectoryPages::team_url(),
+				'status'     => DirectoryPages::status_url(),
 			],
 			'brandPalette'     => $site_opts['brand_palette'],
 			'complianceFooter' => $site_opts['compliance_footer'],

@@ -246,6 +246,8 @@ final class OutlookController extends BaseController {
 			return $this->exception_to_wp_error( $e );
 		}
 
+		OutlookSignatureService::record_fetch();
+
 		$email    = $request->get_param( 'email' );
 		$resolved = is_string( $email ) ? $this->service->resolve( $email ) : null;
 		if ( null === $resolved ) {

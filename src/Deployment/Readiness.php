@@ -141,6 +141,19 @@ final class Readiness {
 	}
 
 	/**
+	 * Whether a host can only be opened from inside a network.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param string $host Host name or IP address.
+	 *
+	 * @return bool
+	 */
+	public static function is_local_host( string $host ): bool {
+		return 1 === preg_match( self::LOCAL_HOST, $host );
+	}
+
+	/**
 	 * The values a design is rendered with — same rules as the editor's
 	 * `resolvedVariables()`: the signature's own variables override the
 	 * system ones, except that a filled-in profile field always wins.
@@ -562,7 +575,7 @@ final class Readiness {
 				'',
 				$url
 			);
-		} elseif ( 1 === preg_match( self::LOCAL_HOST, $host ) ) {
+		} elseif ( self::is_local_host( $host ) ) {
 			self::add(
 				$issues,
 				'local_link',
@@ -596,7 +609,7 @@ final class Readiness {
 			return; // Unresolved variable, already reported.
 		}
 		$host = (string) wp_parse_url( $src, PHP_URL_HOST );
-		if ( 1 === preg_match( self::LOCAL_HOST, $host ) ) {
+		if ( self::is_local_host( $host ) ) {
 			self::add(
 				$issues,
 				'local_image',
