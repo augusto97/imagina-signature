@@ -7,7 +7,7 @@ This branch hosts the installable plugin ZIPs. The `main` development branch and
 | Version | URL |
 | ------- | --- |
 | **Latest** | [imagina-signatures-latest.zip](imagina-signatures-latest.zip) |
-| 1.4.0 | [imagina-signatures-1.4.0.zip](imagina-signatures-1.4.0.zip) |
+| 1.4.1 | [imagina-signatures-1.4.1.zip](imagina-signatures-1.4.1.zip) |
 
 Only the current release is kept on this branch; an older build can be rebuilt from the matching release commit on `main` (see below).
 
@@ -15,7 +15,7 @@ Direct raw URLs (suitable for `wget` / WP-CLI / pasting into WP's Plugins → Up
 
 ```
 https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-latest.zip
-https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.4.0.zip
+https://github.com/augusto97/imagina-signature/raw/release/imagina-signatures-1.4.1.zip
 ```
 
 ## Install
@@ -53,6 +53,9 @@ bash scripts/build-zip.sh
 ## Changelog
 
 See [CHANGELOG.md](https://github.com/augusto97/imagina-signature/blob/main/CHANGELOG.md) on the development branch for the full per-release history.
+
+### 1.4.1
+Fix: on https sites whose scheduled tasks run with PHP from the command line, 1.4.0 could draw signatures with `http://` image addresses and send them to Gmail again and again. They are corrected by themselves after updating.
 
 ### 1.4.0
 Robustness release; upgrade from any version. The server draws every signature itself, so changes in a profile, a group, the brand kit, the footer, a campaign or a template reach Gmail, Outlook and the installation pages at once ("Recompile" is gone). Conflicts between two people or windows are detected; signatures and templates have a version history and a 30-day trash. New "Activity & status" page, review of everyone's signature before sending, and support for hostings where scheduled tasks don't run. Only signatures marked Ready are sent (the ones in use are marked by the upgrade).
