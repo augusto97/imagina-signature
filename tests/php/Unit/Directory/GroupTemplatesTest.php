@@ -199,6 +199,21 @@ final class GroupTemplatesTest extends TestCase {
 		$this->assertGreaterThan( time() + 60, $this->events[0][0] );
 	}
 
+	public function test_people_waiting_are_counted_once(): void {
+		$at = time();
+		Functions\when( '_get_cron_array' )->justReturn(
+			[
+				$at      => [ GroupTemplates::CRON_HOOK => [ 'a' => [ 'args' => [ 7, 0, [ 1, 2 ] ] ] ] ],
+				$at + 60 => [
+					GroupTemplates::CRON_HOOK => [ 'b' => [ 'args' => [ 7, 11, [ 1, 2, 3 ] ] ] ],
+					'other'                   => [ 'c' => [ 'args' => [ 7, 11, [ 9 ] ] ] ],
+				],
+			]
+		);
+
+		$this->assertSame( [ 'pending' => 3, 'since' => $at ], GroupTemplates::waiting() );
+	}
+
 	public function test_choosing_a_template_gives_it_to_the_members_unless_told_otherwise(): void {
 		$this->relationships = [ 1 => [ $this->sales ], 2 => [ $this->sales ] ];
 		$controller          = new GroupsController( $this->service );

@@ -51,6 +51,9 @@ final class TemplateAssignTest extends TestCase {
 	/** @var array<int, Signature> Existing signature per user id. */
 	private array $existing = [];
 
+	/** @var array<int, Signature> The signature each user has been using. */
+	private array $used = [];
+
 	/** @var array<int, int> Primary signature per user. */
 	private array $primary = [];
 
@@ -67,6 +70,7 @@ final class TemplateAssignTest extends TestCase {
 		$this->inserted = [];
 		$this->updated  = [];
 		$this->existing = [];
+		$this->used     = [];
 		$this->primary  = [];
 		$this->routes   = [];
 
@@ -164,6 +168,12 @@ final class TemplateAssignTest extends TestCase {
 		$signature_repo->method( 'find_latest_by_user_and_template' )->willReturnCallback(
 			function ( int $user_id ): ?Signature {
 				return $this->existing[ $user_id ] ?? null;
+			}
+		);
+		$signature_repo->method( 'find_by_user' )->willReturnCallback(
+			function ( int $user_id, array $args ): array {
+				$used = $this->used[ $user_id ] ?? null;
+				return null !== $used && $used->status === $args['status'] ? [ $used ] : [];
 			}
 		);
 		$signature_repo->method( 'insert' )->willReturnCallback(
@@ -339,6 +349,24 @@ final class TemplateAssignTest extends TestCase {
 		$this->assertSame( 'Mine', $schema['variables']['tagline'] );
 		$this->assertSame( '<p>Mine</p>', TemplateLink::index_blocks( $schema['blocks'] )['bio']['block']['content'] );
 		$this->assertSame( 55, $this->primary[7] );
+	}
+
+	/**
+	 * Without a marked one, the latest finished signature counts as the
+	 * main one: the new one must not take its place unasked.
+	 */
+	public function test_a_new_signature_does_not_become_the_main_one_unless_asked(): void {
+		foreach ( [ 'linked', 'copy' ] as $mode ) {
+			foreach ( [ 'ready' => 55, 'draft' => 0 ] as $status => $main ) {
+				$this->primary = [];
+				$this->used    = [ 7 => Signature::from_row( [ 'id' => 55, 'user_id' => 7, 'status' => $status, 'link_mode' => 'detached' ] ) ];
+
+				$result = $this->assign( [ 'user_ids' => [ 7 ], 'mode' => $mode ] );
+
+				$this->assertSame( 1, $result['created'] );
+				$this->assertSame( $main, $this->primary[7] ?? 0, "$mode, $status" );
+			}
+		}
 	}
 
 	public function test_an_up_to_date_linked_signature_is_skipped(): void {

@@ -300,18 +300,22 @@ final class GroupTemplates {
 	 * @return array{pending: int, since: int} `since`: Unix time (0 = nobody).
 	 */
 	public static function waiting(): array {
-		$out  = [
-			'pending' => 0,
-			'since'   => 0,
-		];
-		$cron = _get_cron_array();
+		$people = [];
+		$since  = 0;
+		$cron   = _get_cron_array();
 		foreach ( is_array( $cron ) ? $cron : [] as $timestamp => $hooks ) {
 			foreach ( (array) ( $hooks[ self::CRON_HOOK ] ?? [] ) as $event ) {
-				$out['pending'] += count( (array) ( $event['args'][2] ?? [] ) );
-				$out['since']    = 0 === $out['since'] ? (int) $timestamp : min( $out['since'], (int) $timestamp );
+				// A template changed twice schedules the same people twice.
+				foreach ( (array) ( $event['args'][2] ?? [] ) as $user_id ) {
+					$people[ (int) ( $event['args'][0] ?? 0 ) . ':' . (int) $user_id ] = true;
+				}
+				$since = 0 === $since ? (int) $timestamp : min( $since, (int) $timestamp );
 			}
 		}
-		return $out;
+		return [
+			'pending' => count( $people ),
+			'since'   => $since,
+		];
 	}
 
 	/**
