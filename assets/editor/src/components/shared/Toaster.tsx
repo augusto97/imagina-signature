@@ -46,8 +46,8 @@ function useShownToasts(): ShownToast[] {
 
 /**
  * Renders the queue from {@link useToastStore}: stacked in the
- * bottom-right corner, or under the top bar on phones and tablets, where
- * the bottom of the screen belongs to the panels.
+ * bottom-right corner, or above the bottom bar on phones and tablets
+ * (`.is-toasts` in compact.css).
  */
 export const Toaster: FC = () => {
   const toasts = useShownToasts();
@@ -56,7 +56,7 @@ export const Toaster: FC = () => {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-3 top-16 z-[60] flex flex-col items-center gap-2 lg:inset-x-auto lg:bottom-4 lg:right-4 lg:top-auto lg:max-w-[380px] lg:items-stretch"
+      className="pointer-events-none is-toasts fixed inset-x-3 z-[60] flex flex-col items-center gap-2 lg:inset-x-auto lg:bottom-4 lg:right-4 lg:max-w-[380px] lg:items-stretch"
     >
       {toasts.map((toast) => {
         const Icon = ICONS[toast.variant];

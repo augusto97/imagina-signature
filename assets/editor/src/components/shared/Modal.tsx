@@ -2,6 +2,7 @@ import type { FC, ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { useDialogFocus } from '@shared/useDialogFocus';
 import { __ } from '@/i18n/helpers';
+import { onTop } from './onTop';
 
 interface Props {
   open: boolean;
@@ -12,43 +13,42 @@ interface Props {
 }
 
 /**
- * Lightweight modal — overlay + centred panel. Focus handling and
- * Escape come from {@link useDialogFocus}.
+ * Dialog: a centred panel, or a sheet over the full width of a phone.
+ * The title bar stays put while the content scrolls. Focus handling and Escape come from {@link useDialogFocus}.
  */
 export const Modal: FC<Props> = ({ open, title, onClose, children, width = 560 }) => {
   const panel = useDialogFocus(open, onClose);
 
   if (!open) return null;
 
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
-      onClick={onClose}
-    >
+  return onTop(
+    <div className="is-modal-overlay z-50 bg-black/40" onClick={onClose}>
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="relative max-h-[90vh] max-w-[96vw] overflow-auto rounded-lg bg-[var(--bg-panel)] shadow-xl outline-none"
+        className="is-modal"
         style={{ width }}
         onClick={(e) => e.stopPropagation()}
       >
-        <header className="flex items-center justify-between border-b border-[var(--border-default)] px-4 py-3">
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">{title}</h2>
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border-default)] py-1.5 pl-4 pr-2">
+          <h2 className="min-w-0 text-sm font-semibold text-[var(--text-primary)] max-sm:text-[16px]">
+            {title}
+          </h2>
           <button
             type="button"
-            className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+            className="is-tap inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
             onClick={onClose}
             aria-label={__('Close')}
             title={__('Close')}
           >
             <X size={16} />
           </button>
-        </header>
-        <div className="p-4">{children}</div>
+        </div>
+        <div className="is-modal-body">{children}</div>
       </div>
-    </div>
+    </div>,
   );
 };

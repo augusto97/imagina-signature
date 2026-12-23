@@ -64,7 +64,7 @@ export const ImageSourceField: FC<Props> = ({
           type="button"
           onClick={() => setLibraryOpen(true)}
           title={__('Choose from your image library')}
-          className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-2 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+          className="is-tap-row inline-flex h-7 shrink-0 items-center max-lg:flex-1 max-lg:justify-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-2 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <Images size={12} />
           {__('Library')}

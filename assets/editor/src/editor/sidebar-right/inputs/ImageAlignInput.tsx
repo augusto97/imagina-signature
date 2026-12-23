@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import { AlignCenter, AlignLeft, AlignRight, type LucideIcon } from 'lucide-react';
 import { __ } from '@/i18n/helpers';
 import { cn } from '@/utils/cn';
+import { onGroupKeyDown } from '@/utils/groupKeys';
 
 type Align = 'left' | 'center' | 'right';
 
@@ -29,6 +30,7 @@ export const ImageAlignInput: FC<Props> = ({ label, value, onChange }) => {
       <div
         role="radiogroup"
         aria-label={groupLabel}
+        onKeyDown={onGroupKeyDown}
         className="inline-flex rounded-md border border-[var(--border-default)] bg-[var(--bg-panel-soft)] p-0.5"
       >
         {options.map((option) => {
@@ -40,14 +42,15 @@ export const ImageAlignInput: FC<Props> = ({ label, value, onChange }) => {
               type="button"
               role="radio"
               aria-checked={active}
+              tabIndex={active ? 0 : -1}
               aria-label={option.label}
               title={option.label}
               onClick={() => onChange(option.value)}
               className={cn(
-                'inline-flex h-6 w-8 items-center justify-center rounded transition-colors',
+                'is-segment inline-flex h-6 w-8 items-center justify-center rounded transition-colors',
                 active
                   ? 'bg-[var(--bg-panel)] text-[var(--accent)] shadow-[var(--shadow-sm)]'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
               )}
             >
               <Icon size={13} />

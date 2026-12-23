@@ -121,7 +121,7 @@ describe('Variables panel: "Your profile"', () => {
     expect(link).toHaveAttribute('href', config.profileUrl);
     expect(link).toHaveAttribute('target', '_blank');
 
-    const group = link.closest('div') as HTMLElement;
+    const group = link.closest('div')!.parentElement as HTMLElement;
     const rows = within(group).getAllByRole('listitem');
     expect(rows.map((row) => row.textContent)).toEqual([
       expect.stringContaining('job_titleCTO'),

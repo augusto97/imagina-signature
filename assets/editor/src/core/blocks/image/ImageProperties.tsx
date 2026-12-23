@@ -88,7 +88,7 @@ export const ImageProperties: FC<Props> = ({ block, onChange }) => {
               type="button"
               disabled={!image.src}
               onClick={() => setCropping(true)}
-              className="inline-flex h-7 w-fit items-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-2 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+              className="is-tap-row inline-flex h-7 w-fit items-center max-lg:w-full max-lg:justify-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-2 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Crop size={12} />
               {__('Crop image')}

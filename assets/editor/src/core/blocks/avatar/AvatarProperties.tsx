@@ -4,6 +4,7 @@ import type { AvatarBlock } from '@/core/schema/blocks';
 import { isUploadEnabled } from '@/bridge/apiClient';
 import { __ } from '@/i18n/helpers';
 import { cn } from '@/utils/cn';
+import { onGroupKeyDown } from '@/utils/groupKeys';
 import { ImageCropperDialog } from '@/editor/modals/lazyImageDialogs';
 import { PropertySection } from '@/editor/sidebar-right/sections/PropertySection';
 import { ColorInput } from '@/editor/sidebar-right/inputs/ColorInput';
@@ -80,7 +81,7 @@ export const AvatarProperties: FC<Props> = ({ block, onChange }) => {
               type="button"
               disabled={!photo || processing.status === 'working'}
               onClick={() => setCropping(true)}
-              className="inline-flex h-7 w-fit items-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-2 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+              className="is-tap-row inline-flex h-7 w-fit items-center max-lg:w-full max-lg:justify-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-2 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Crop size={12} />
               {__('Crop image')}
@@ -96,7 +97,7 @@ export const AvatarProperties: FC<Props> = ({ block, onChange }) => {
                 type="button"
                 disabled={processing.status === 'working'}
                 onClick={() => processing.commitNow({ source_url: avatar.src })}
-                className="inline-flex h-6 items-center rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-2 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
+                className="is-tap-row inline-flex h-6 items-center rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-2 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
               >
                 {__('Make it round in every client')}
               </button>
@@ -113,6 +114,7 @@ export const AvatarProperties: FC<Props> = ({ block, onChange }) => {
             <div
               role="radiogroup"
               aria-label={__('Shape')}
+              onKeyDown={onGroupKeyDown}
               className="grid grid-cols-3 gap-1 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel-soft)] p-0.5"
             >
               {shapes.map((option) => {
@@ -124,14 +126,17 @@ export const AvatarProperties: FC<Props> = ({ block, onChange }) => {
                     type="button"
                     role="radio"
                     aria-checked={active}
-                    disabled={processing.status === 'working'}
-                    onClick={() =>
-                      active ? undefined : processing.commitNow({ shape: option.value, ...optIn() })
-                    }
+                    tabIndex={active ? 0 : -1}
+                    // Not `disabled`: that would throw the keyboard focus away.
+                    aria-disabled={processing.status === 'working'}
+                    onClick={() => {
+                      if (active || processing.status === 'working') return;
+                      processing.commitNow({ shape: option.value, ...optIn() });
+                    }}
                     className={cn(
-                      'inline-flex h-7 items-center justify-center gap-1.5 rounded text-[11.5px] transition-colors disabled:cursor-wait',
+                      'is-segment inline-flex h-7 min-w-0 items-center justify-center gap-1.5 rounded text-[11.5px] transition-colors aria-disabled:cursor-wait',
                       active
-                        ? 'bg-[var(--bg-panel)] font-medium text-[var(--accent)] shadow-[var(--shadow-sm)]'
+                        ? 'bg-[var(--bg-panel)] font-medium text-[var(--accent-hover)] shadow-[var(--shadow-sm)]'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
                     )}
                   >
@@ -241,7 +246,7 @@ const ProcessingStatus: FC<{ processing: AvatarProcessing; stale: boolean }> = (
         <button
           type="button"
           onClick={processing.renderNow}
-          className="inline-flex shrink-0 items-center gap-1 rounded px-1 font-medium text-red-700 hover:bg-red-50"
+          className="is-tap-row inline-flex min-h-6 shrink-0 items-center gap-1 rounded px-1 font-medium text-red-700 hover:bg-red-50"
         >
           <RefreshCw size={10} />
           {__('Retry')}
@@ -256,7 +261,7 @@ const ProcessingStatus: FC<{ processing: AvatarProcessing; stale: boolean }> = (
         <button
           type="button"
           onClick={processing.renderNow}
-          className="inline-flex shrink-0 items-center gap-1 rounded px-1 font-medium text-[var(--accent)] hover:bg-[var(--bg-selected)]"
+          className="is-tap-row inline-flex min-h-6 shrink-0 items-center gap-1 rounded px-1 font-medium text-[var(--accent)] hover:bg-[var(--bg-selected)]"
         >
           <RefreshCw size={10} />
           {__('Update image')}

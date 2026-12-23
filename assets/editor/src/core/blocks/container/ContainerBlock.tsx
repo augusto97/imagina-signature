@@ -1,13 +1,17 @@
 import type { FC } from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext } from '@dnd-kit/sortable';
+import { Plus } from 'lucide-react';
 import type {
   Block,
   ContainerBlock as ContainerBlockType,
   ContainerColumn,
 } from '@/core/schema/blocks';
 import { boxAlign } from '@/core/compiler/box';
-import { useDeviceStore } from '@/stores/deviceStore';
+import { useIsCompact } from '@/hooks/useMediaQuery';
+import { useDevice } from '@/stores/deviceStore';
+import { useEditorStore } from '@/stores/editorStore';
+import { useEditPolicy } from '@/stores/linkStore';
 import { __ } from '@/i18n/helpers';
 import { toReactStyle } from '@/utils/reactStyle';
 import { SortableBlock } from '@/editor/canvas/SortableBlock';
@@ -35,7 +39,7 @@ export const ContainerRenderer: FC<{ block: ContainerBlockType; isPreview?: bool
   block,
   isPreview,
 }) => {
-  const device = useDeviceStore((s) => s.device);
+  const device = useDevice();
   const stacked = block.stack_on_mobile === true && device === 'mobile';
   const geometry = containerGeometry(block, CANVAS_GEOMETRY_WIDTH);
   const separate = hasRoundedColumns(block);
@@ -47,7 +51,7 @@ export const ContainerRenderer: FC<{ block: ContainerBlockType; isPreview?: bool
     tableLayout: stacked ? undefined : 'fixed',
   };
 
-  const cell = (geo: (typeof geometry)[number]) => {
+  const cell = (geo: (typeof geometry)[number], index: number) => {
     const align = boxAlign(geo.column.box);
     return (
       <td
@@ -57,7 +61,12 @@ export const ContainerRenderer: FC<{ block: ContainerBlockType; isPreview?: bool
         data-imgsig-column={geo.column.id}
         style={toReactStyle(columnCellDeclarations(geo, { includeWidth: !stacked }))}
       >
-        <ColumnZone containerId={block.id} column={geo.column} isPreview={isPreview} />
+        <ColumnZone
+          containerId={block.id}
+          column={geo.column}
+          index={index}
+          isPreview={isPreview}
+        />
       </td>
     );
   };
@@ -73,7 +82,7 @@ export const ContainerRenderer: FC<{ block: ContainerBlockType; isPreview?: bool
     >
       <tbody>
         {stacked ? (
-          geometry.map((geo) => <tr key={geo.column.id}>{cell(geo)}</tr>)
+          geometry.map((geo, index) => <tr key={geo.column.id}>{cell(geo, index)}</tr>)
         ) : (
           <tr>{geometry.map(cell)}</tr>
         )}
@@ -91,7 +100,8 @@ export const ContainerRenderer: FC<{ block: ContainerBlockType; isPreview?: bool
  *     {@link SortableBlock} (selection / hover outline, floating
  *     toolbar, drop indicator) — the same wrapper top-level blocks use.
  *
- * Empty columns render a faint dashed drop target. In preview mode
+ * Empty columns render a faint dashed drop target; on phones and tablets,
+ * where the library is a sheet, a button that adds a block right there. In preview mode
  * (drag overlay) children render bare via {@link BlockRenderer}
  * (boxes included) without sortable registration, so the overlay never
  * registers duplicate droppable ids.
@@ -99,8 +109,11 @@ export const ContainerRenderer: FC<{ block: ContainerBlockType; isPreview?: bool
 const ColumnZone: FC<{
   containerId: string;
   column: ContainerColumn;
+  index: number;
   isPreview?: boolean;
-}> = ({ containerId, column, isPreview }) => {
+}> = ({ containerId, column, index, isPreview }) => {
+  const compact = useIsCompact();
+  const { structureLocked } = useEditPolicy();
   const dropId = cellDropId(containerId, column.id);
   const items: Block[] = column.children;
   const { setNodeRef, isOver } = useDroppable({
@@ -128,6 +141,8 @@ const ColumnZone: FC<{
     >
       <div
         ref={setNodeRef}
+        role="group"
+        aria-label={__('Column %s', String(index + 1))}
         style={{
           minHeight: empty ? 56 : undefined,
           padding: empty ? 8 : undefined,
@@ -137,11 +152,26 @@ const ColumnZone: FC<{
           transition: 'background 120ms ease, border-color 120ms ease',
         }}
       >
-        {empty && (
-          <div className="text-center text-[11px] text-[var(--text-muted)]">
-            {__('Drop blocks here')}
-          </div>
-        )}
+        {empty &&
+          (compact && !structureLocked ? (
+            <button
+              type="button"
+              className="is-column-add"
+              onClick={(event) => {
+                event.stopPropagation();
+                useEditorStore
+                  .getState()
+                  .openSheet('blocks', { containerId, columnId: column.id });
+              }}
+            >
+              <Plus size={16} aria-hidden="true" />
+              {__('Add here')}
+            </button>
+          ) : (
+            <div className="text-center text-[11px] text-[var(--text-muted)]">
+              {__('Drop blocks here')}
+            </div>
+          ))}
         {items.map((child) => (
           <SortableBlock key={child.id} block={child} zone={dropId} />
         ))}

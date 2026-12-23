@@ -205,7 +205,7 @@ export const BoxStyleSection: FC<BoxStyleSectionProps> = ({
         <button
           type="button"
           onClick={() => onChange(undefined)}
-          className="text-[11px] font-medium text-[var(--text-muted)] underline-offset-2 hover:text-[var(--danger)] hover:underline"
+          className="is-tap-row min-h-6 text-[11px] font-medium text-[var(--text-secondary)] underline-offset-2 hover:text-[var(--danger)] hover:underline"
         >
           {__('Reset box styling')}
         </button>
@@ -225,7 +225,7 @@ const AddButton: FC<{ onClick: () => void; children: ReactNode }> = ({ onClick, 
   <button
     type="button"
     onClick={onClick}
-    className="inline-flex h-7 items-center gap-1.5 rounded-md border border-dashed border-[var(--border-strong)] px-2 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+    className="is-tap-row inline-flex h-7 items-center gap-1.5 rounded-md border border-dashed border-[var(--border-strong)] px-2 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
   >
     <Plus size={12} />
     {children}
@@ -238,7 +238,7 @@ const RemoveButton: FC<{ label: string; onClick: () => void }> = ({ label, onCli
     title={label}
     aria-label={label}
     onClick={onClick}
-    className="absolute right-0 top-0 inline-flex h-4 w-4 items-center justify-center rounded text-[var(--text-muted)] hover:bg-red-50 hover:text-[var(--danger)]"
+    className="is-tap absolute -top-1 right-0 inline-flex h-6 w-6 items-center justify-center rounded text-[var(--text-muted)] hover:bg-red-50 hover:text-[var(--danger)]"
   >
     <X size={11} />
   </button>

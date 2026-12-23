@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FC } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FC } from 'react';
 import { ArrowLeft, Plus, Sparkles } from 'lucide-react';
 import { systemVariables } from '@/core/compiler/variables';
 import { useEditorStore } from '@/stores/editorStore';
@@ -62,6 +62,13 @@ export const OnboardingModal: FC = () => {
     }
   }, [open]);
 
+  // Each step starts at its top.
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const body = top.current?.closest('.is-modal-body');
+    if (body) body.scrollTop = 0;
+  }, [step]);
+
   const pick = useCallback((row: TemplateRow) => {
     setTemplate(row);
     setStep('details');
@@ -74,14 +81,19 @@ export const OnboardingModal: FC = () => {
       onClose={closeModal}
       width={step === 'pick' ? 960 : 1000}
     >
-      <Steps step={step} />
+      <div ref={top}>
+        <Steps step={step} />
+      </div>
       {step === 'pick' && (
         <div className="mt-4">
           <p className="mb-3 text-[12.5px] text-[var(--text-secondary)]">
             {__('Pick a starting point. You can change every block, colour and field later.')}
           </p>
           {error && (
-            <div className="mb-3 flex items-center justify-between gap-3 rounded-md bg-red-50 p-3 text-sm text-red-700">
+            <div
+              role="alert"
+              className="mb-3 flex items-center justify-between gap-3 rounded-md bg-red-50 p-3 text-sm text-red-700"
+            >
               <span>{__('Failed to load templates: %s', error)}</span>
               <button type="button" className="font-semibold underline" onClick={retry}>
                 {__('Retry')}
@@ -128,8 +140,8 @@ const Steps: FC<{ step: Step }> = ({ step }) => (
               active
                 ? 'bg-[var(--accent)] text-white'
                 : done
-                  ? 'bg-[var(--bg-selected)] text-[var(--accent)]'
-                  : 'bg-[var(--bg-panel-soft)] text-[var(--text-muted)]',
+                  ? 'bg-[var(--bg-selected)] text-[var(--accent-hover)]'
+                  : 'bg-[var(--bg-hover)] text-[var(--text-secondary)]',
             )}
           >
             <span className="tabular-nums">{i + 1}</span>
@@ -145,16 +157,18 @@ const StartBlankCard: FC<{ onClick: () => void }> = ({ onClick }) => (
   <button
     type="button"
     onClick={onClick}
-    className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[var(--border-strong)] p-4 text-center transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-hover)]"
+    className="flex items-center gap-x-3 gap-y-2 rounded-lg border border-dashed border-[var(--border-strong)] p-4 text-left sm:min-h-[200px] sm:flex-col sm:justify-center sm:text-center transition-colors hover:border-[var(--accent)] hover:bg-[var(--bg-hover)]"
   >
-    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-panel-soft)] text-[var(--text-secondary)]">
-      <Plus size={16} />
+    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-hover)] text-[var(--text-secondary)]">
+      <Plus size={16} aria-hidden="true" />
     </span>
-    <span className="text-[13px] font-semibold text-[var(--text-primary)]">
-      {__('Start blank')}
-    </span>
-    <span className="max-w-[200px] text-[11.5px] text-[var(--text-muted)]">
-      {__('An empty canvas — add blocks from the left panel.')}
+    <span className="flex flex-col gap-1 sm:max-w-[200px]">
+      <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+        {__('Start blank')}
+      </span>
+      <span className="text-[11.5px] text-[var(--text-muted)]">
+        {__('An empty signature to build block by block.')}
+      </span>
     </span>
   </button>
 );
@@ -209,13 +223,13 @@ const DetailsStep: FC<DetailsStepProps> = ({ template, onBack, onDone }) => {
     usePersistenceStore.getState().markNewSignatureReady();
     clearSelection();
     onDone();
-    showToast(__('Your signature is ready. Click any block to fine-tune it.'), 'success');
+    showToast(__('Your signature is ready. Select any block to fine-tune it.'), 'success');
   };
 
   return (
     <div className="mt-4 flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="max-h-[58vh] overflow-y-auto pr-1">
+        <div className="md:max-h-[58vh] md:overflow-y-auto md:pr-1">
           <p className="mb-3 text-[12.5px] text-[var(--text-secondary)]">
             {__(
               'Check the details for "%s". Everything can be changed later from the canvas.',
@@ -230,7 +244,7 @@ const DetailsStep: FC<DetailsStepProps> = ({ template, onBack, onDone }) => {
             photoAvatar={avatar}
           />
         </div>
-        <div className="md:sticky md:top-0">
+        <div className="is-live-preview">
           <DetailsPreview
             schema={schema}
             values={variables}
@@ -240,24 +254,25 @@ const DetailsStep: FC<DetailsStepProps> = ({ template, onBack, onDone }) => {
           />
         </div>
       </div>
-      <footer className="flex items-center justify-between border-t border-[var(--border-default)] pt-3">
+      <div className="is-modal-actions">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+          className="is-btn is-btn-quiet mr-auto"
         >
-          <ArrowLeft size={14} />
-          {__('Back to templates')}
+          <ArrowLeft size={14} className="rtl:-scale-x-100" aria-hidden="true" />
+          <span className="max-sm:hidden">{__('Back to templates')}</span>
+          <span className="sm:hidden">{__('Back')}</span>
         </button>
         <button
           type="button"
           onClick={create}
-          className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-white shadow-[var(--shadow-xs)] hover:bg-[var(--accent-hover)]"
+          className="is-btn is-btn-primary"
         >
-          <Sparkles size={14} />
+          <Sparkles size={14} aria-hidden="true" />
           {__('Create signature')}
         </button>
-      </footer>
+      </div>
     </div>
   );
 };

@@ -24,7 +24,7 @@ export const FontSizeMenu: FC<Props> = ({ editor }) => {
     <ToolbarMenu
       label={__('Font size')}
       active={current !== null}
-      width={132}
+      width={156}
       trigger={
         current !== null ? (
           <span className="min-w-[14px] text-center text-[11px] font-semibold tabular-nums">
@@ -42,13 +42,14 @@ export const FontSizeMenu: FC<Props> = ({ editor }) => {
               <button
                 key={size}
                 type="button"
+                aria-pressed={current === size}
                 onClick={() => {
                   editor.chain().focus().setFontSize(`${size}px`).run();
                   close();
                 }}
                 className={cn(
-                  'rounded py-0.5 tabular-nums hover:bg-[var(--bg-hover)]',
-                  current === size && 'bg-[var(--bg-selected)] font-semibold text-[var(--accent)]',
+                  'is-tap-row min-h-6 rounded py-0.5 text-center tabular-nums hover:bg-[var(--bg-hover)]',
+                  current === size && 'bg-[var(--bg-selected)] font-semibold text-[var(--accent-hover)]',
                 )}
               >
                 {size}
@@ -57,7 +58,7 @@ export const FontSizeMenu: FC<Props> = ({ editor }) => {
           </div>
           <button
             type="button"
-            className="w-full rounded py-0.5 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+            className="is-tap-row min-h-6 w-full rounded py-0.5 text-center text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
             onClick={() => {
               editor.chain().focus().unsetFontSize().run();
               close();

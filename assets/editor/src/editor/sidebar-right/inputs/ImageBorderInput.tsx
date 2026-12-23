@@ -23,7 +23,7 @@ export const ImageBorderInput: FC<Props> = ({ value, onChange }) => {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 items-end gap-2">
         <label className="block">
           <span className="is-section-label mb-1 block">{__('Border')}</span>
           <div className="relative">

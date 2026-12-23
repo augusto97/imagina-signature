@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
   type Active,
+  type Announcements,
   type DragEndEvent,
   type DragMoveEvent,
   type DragStartEvent,
@@ -24,7 +25,10 @@ import {
 } from '@/core/schema/tree';
 import { getBlockDefinition } from '@/core/blocks/registry';
 import type { Block } from '@/core/schema/blocks';
+import { announceAdded, announceMoved } from '@/editor/blockActions';
+import { shownBlockName } from '@/editor/shownBlock';
 import { __ } from '@/i18n/helpers';
+import { blockTypeName } from '@/utils/blockName';
 import {
   CANVAS_ROOT_DROP_ID,
   editorCollisionDetection,
@@ -140,6 +144,40 @@ function blockDropTarget(
   return { targetId: overId, position: resolveDropPosition(over.rect, dragY(active)) };
 }
 
+/** Name of what is being dragged. */
+function draggedName(active: Active): string {
+  const libraryType = libraryTypeOf(active);
+  if (libraryType) return blockTypeName({ type: libraryType } as Pick<Block, 'type'>);
+  const block = findBlock(useSchemaStore.getState().schema.blocks, String(active.id));
+  return block ? shownBlockName(block) : '';
+}
+
+/**
+ * What screen readers hear during a keyboard drag. The result of a drop
+ * is announced by the drop itself, which knows where the block ended up.
+ */
+function dragAnnouncements(): Announcements {
+  const overText = (active: Active, over: Over | null): string | undefined => {
+    const target = blockDropTarget(active, over);
+    const block =
+      target && findBlock(useSchemaStore.getState().schema.blocks, target.targetId);
+    if (!target || !block) return undefined;
+    return target.position === 'before'
+      ? __('Before %s.', shownBlockName(block))
+      : __('After %s.', shownBlockName(block));
+  };
+  return {
+    onDragStart: ({ active }) =>
+      __(
+        '%s picked up. Use the arrow keys to move it, Space to drop it, Escape to cancel.',
+        draggedName(active),
+      ),
+    onDragOver: ({ active, over }) => overText(active, over),
+    onDragEnd: () => undefined,
+    onDragCancel: ({ active }) => __('Move cancelled. %s is back in its place.', draggedName(active)),
+  };
+}
+
 /**
  * Owns the drag lifecycle shared by the library and the canvas
  * (CLAUDE.md §11).
@@ -250,7 +288,10 @@ export function useDragAndDrop() {
             ? insertBlockBefore(target.targetId, fresh)
             : insertBlockAfter(target.targetId, fresh);
       }
-      if (inserted) select(fresh.id);
+      if (inserted) {
+        select(fresh.id);
+        announceAdded(fresh);
+      }
       return;
     }
 
@@ -261,21 +302,36 @@ export function useDragAndDrop() {
       // Column zone (empty column, or the gap below its last child):
       // append. The store refuses a container dropped into its own
       // column and anything that would nest too deep.
-      moveBlockToColumn(activeId, cellTarget.containerId, cellTarget.columnId);
+      if (moveBlockToColumn(activeId, cellTarget.containerId, cellTarget.columnId)) {
+        announceMoved(activeId);
+      }
       return;
     }
 
     if (!target) return;
     // `moveBlock` walks every container column, so this works for
     // top-level AND nested / cross-column drags.
-    moveBlock(activeId, target.targetId, target.position);
+    if (moveBlock(activeId, target.targetId, target.position)) announceMoved(activeId);
   };
 
   const handleDragCancel = () => {
     reset();
   };
 
+  const accessibility = useMemo(
+    () => ({
+      announcements: dragAnnouncements(),
+      screenReaderInstructions: {
+        draggable: __(
+          'Press Space to pick the block up, the arrow keys to move it and Space again to drop it. Escape cancels.',
+        ),
+      },
+    }),
+    [],
+  );
+
   return {
+    accessibility,
     sensors,
     collisionDetection: editorCollisionDetection,
     handleDragStart,

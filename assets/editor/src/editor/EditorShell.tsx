@@ -4,6 +4,9 @@ import { useDragAndDrop } from '@/hooks/useDragAndDrop';
 import { useSchemaStore, findBlockByIdDeep } from '@/stores/schemaStore';
 import { getBlockDefinition } from '@/core/blocks/registry';
 import { __ } from '@/i18n/helpers';
+import { Announcer } from '@/components/shared/Announcer';
+import { useIsCompact } from '@/hooks/useMediaQuery';
+import { useVisualViewport } from '@/hooks/useVisualViewport';
 import { useKeyboardShortcuts } from './shortcuts/useKeyboardShortcuts';
 import { BlockRenderer } from './canvas/BlockRenderer';
 import { Topbar } from './topbar/Topbar';
@@ -26,6 +29,8 @@ import { OnboardingHost } from './onboarding/OnboardingHost';
 import { FieldsOnlyView } from './lazyFieldsOnlyView';
 import { LinkBanner } from './LinkBanner';
 import { OnBehalfBanner } from './OnBehalfBanner';
+import { CompactTopbar } from './compact/CompactTopbar';
+import { CompactWorkspace } from './compact/CompactWorkspace';
 import { useEditPolicy } from '@/stores/linkStore';
 
 /**
@@ -39,6 +44,8 @@ import { useEditPolicy } from '@/stores/linkStore';
  * {@link OnBehalfBanner}. A signature built from a company template shows the {@link LinkBanner};
  * in the template's `fields_only` mode the sidebars and canvas give way
  * to the "Your details" form + preview ({@link FieldsOnlyView}).
+ *
+ * Under 1024 px the sidebars become sheets ({@link CompactWorkspace}).
  */
 export const EditorShell: FC = () => {
   const dnd = useDragAndDrop();
@@ -54,17 +61,26 @@ export const EditorShell: FC = () => {
   const LibraryIcon = libraryDefinition?.icon;
 
   useKeyboardShortcuts();
+  useVisualViewport();
   const policy = useEditPolicy();
+  const compact = useIsCompact();
 
   return (
     <div className="flex h-full w-full flex-col">
-      <Topbar />
+      {compact ? <CompactTopbar /> : <Topbar />}
       <OnBehalfBanner />
       <LinkBanner />
       {policy.fieldsOnly ? (
-        <FieldsOnlyView />
+        compact ? (
+          <CompactWorkspace>
+            <FieldsOnlyView />
+          </CompactWorkspace>
+        ) : (
+          <FieldsOnlyView />
+        )
       ) : (
         <DndContext
+          accessibility={dnd.accessibility}
           sensors={dnd.sensors}
           collisionDetection={dnd.collisionDetection}
           onDragStart={dnd.handleDragStart}
@@ -72,11 +88,17 @@ export const EditorShell: FC = () => {
           onDragEnd={dnd.handleDragEnd}
           onDragCancel={dnd.handleDragCancel}
         >
-          <div className="flex flex-1 overflow-hidden">
-            <LeftSidebar />
-            <Canvas />
-            <RightSidebar />
-          </div>
+          {compact ? (
+            <CompactWorkspace>
+              <Canvas />
+            </CompactWorkspace>
+          ) : (
+            <div className="flex flex-1 overflow-hidden">
+              <LeftSidebar />
+              <Canvas />
+              <RightSidebar />
+            </div>
+          )}
           {/* No drop animation: the store re-renders the block at its new
             position immediately, and the default animation would fly
             the overlay back to the OLD position first. */}
@@ -97,6 +119,7 @@ export const EditorShell: FC = () => {
           </DragOverlay>
         </DndContext>
       )}
+      <Announcer />
       <BackgroundAssetSync />
       <OnboardingHost />
       <OnboardingDialog />

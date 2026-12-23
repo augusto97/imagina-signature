@@ -18,9 +18,9 @@ export const IconButton: FC<Props> = ({ label, onClick, disabled, danger, childr
     disabled={disabled}
     onClick={onClick}
     className={cn(
-      'flex h-6 w-6 shrink-0 items-center justify-center rounded transition-colors disabled:opacity-30',
+      'is-tap flex h-6 w-6 shrink-0 items-center justify-center rounded transition-colors disabled:opacity-30',
       danger
-        ? 'text-red-600 hover:bg-red-50'
+        ? 'text-red-700 hover:bg-red-50'
         : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
     )}
   >

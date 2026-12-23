@@ -19,7 +19,7 @@ export const ToggleInput: FC<Props> = ({ label, checked, onChange, hint, disable
     <div className="min-w-0">
       <span className="block text-[12px] font-medium text-[var(--text-secondary)]">{label}</span>
       {hint && (
-        <span className="mt-0.5 block text-[10px] leading-tight text-[var(--text-muted)]">
+        <span className="mt-0.5 block text-[11px] leading-tight text-[var(--text-muted)]">
           {hint}
         </span>
       )}
@@ -32,14 +32,14 @@ export const ToggleInput: FC<Props> = ({ label, checked, onChange, hint, disable
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        'relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors disabled:opacity-40',
-        checked ? 'bg-[var(--accent)]' : 'bg-[var(--border-strong)]',
+        'is-switch relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors disabled:opacity-40',
+        checked ? 'bg-[var(--accent)]' : 'bg-slate-400',
       )}
     >
       <span
         className={cn(
           'inline-block h-3 w-3 rounded-full bg-white shadow transition-transform',
-          checked ? 'translate-x-3.5' : 'translate-x-0.5',
+          checked ? 'translate-x-3.5 rtl:-translate-x-3.5' : 'translate-x-0.5 rtl:-translate-x-0.5',
         )}
       />
     </button>

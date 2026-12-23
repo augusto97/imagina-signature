@@ -188,7 +188,7 @@ describe('Layers panel locks', () => {
 
     const rows = screen.getAllByRole('listitem');
     const logoRow = rows[0]!;
-    expect(within(logoRow).getByLabelText('Locked block')).toBeInTheDocument();
+    expect(within(logoRow).getByLabelText('locked')).toBeInTheDocument();
     expect(within(logoRow).queryByTitle('Delete')).not.toBeInTheDocument();
     expect(within(rows[2]!).getByTitle('Delete')).toBeInTheDocument();
   });

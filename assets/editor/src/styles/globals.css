@@ -26,7 +26,7 @@
     /* Text */
     --text-primary: #0f172a;
     --text-secondary: #475569;
-    --text-muted: #94a3b8;
+    --text-muted: #5f6b7e;        /* 4.5:1 or more on every surface above */
     --text-on-accent: #ffffff;
 
     /* Accent */
@@ -37,7 +37,7 @@
     /* Status */
     --success: #16a34a;
     --warning: #d97706;
-    --danger: #dc2626;
+    --danger: #c81e1e;
 
     /* Shadows — kept light so panels read as floating, not stamped. */
     --shadow-xs: 0 1px 1px rgba(15, 23, 42, 0.03);
@@ -61,6 +61,10 @@
   #imagina-editor-root {
     position: fixed;
     inset: 0;
+    /* What the on-screen keyboard leaves free (hooks/useVisualViewport.ts). */
+    top: var(--vv-top, 0);
+    bottom: auto;
+    height: var(--vv-height, 100%);
     z-index: 99999;
     display: flex;
     flex-direction: column;
@@ -118,24 +122,21 @@
     box-shadow: none;
     text-shadow: none;
   }
-  button:focus,
-  [type='button']:focus,
-  [type='submit']:focus,
-  [type='reset']:focus {
+  /* No ring after a click or a tap… */
+  button:focus:not(:focus-visible),
+  [type='button']:focus:not(:focus-visible),
+  [type='submit']:focus:not(:focus-visible),
+  [type='reset']:focus:not(:focus-visible) {
     outline: none;
     box-shadow: none;
     text-shadow: none;
-  }
-  /* Inside a dialog the keyboard is the only way around: show where it is. */
-  [aria-modal='true'] button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
   }
 
   /* Compact native form controls inside the editor surfaces. */
   input[type='text'],
   input[type='url'],
   input[type='email'],
+  input[type='tel'],
   input[type='number'],
   input[type='password'],
   input[type='search'],
@@ -165,6 +166,7 @@
   input[type='text']:focus,
   input[type='url']:focus,
   input[type='email']:focus,
+  input[type='tel']:focus,
   input[type='number']:focus,
   input[type='password']:focus,
   input[type='search']:focus,
@@ -173,6 +175,14 @@
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-soft);
     outline: none;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--accent);
+    flex-shrink: 0;
+    height: 14px;
+    width: 14px;
   }
 
   input[type='color'] {
@@ -185,7 +195,12 @@
     cursor: pointer;
   }
 
-  /* Tiptap focus ring should match the rest of the inputs. */
+  ::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
+  /* The frame around the text editor shows its focus (`.is-rich`). */
   .ProseMirror {
     outline: none;
   }
@@ -212,6 +227,46 @@
 }
 
 @layer components {
+  /* …and always one for the keyboard. */
+  #imagina-editor-root
+    :is(
+      a,
+      button,
+      summary,
+      input[type='checkbox'],
+      input[type='radio'],
+      input[type='color'],
+      input[type='range'],
+      [role='treeitem'],
+      [tabindex='0']:not(.ProseMirror)
+    ):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  /* Where a ring outside would be cut off by a scrolling or rounded box. */
+  #imagina-editor-root :is(.is-section-toggle, .is-bar-item, .is-segment, .is-sheet li > button):focus-visible {
+    outline-offset: -2px;
+  }
+  .is-rich:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  /* Rows of the Layers list: the name gets the room of actions that aren't showing. */
+  .is-layer:not(:hover, :focus-within) .is-layer-action:not(.is-on) {
+    margin-left: -4px;
+    width: 0;
+  }
+
+  /* Labels of full-width forms (dialogs, sheets). */
+  .is-field-label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
   /* Buttons of dialogs and notices. */
   .is-btn {
     display: inline-flex;
@@ -245,6 +300,105 @@
   .is-btn-primary:hover {
     border-color: var(--accent-hover);
     background: var(--accent-hover);
+  }
+
+  .is-btn-danger {
+    border-color: #dc2626;
+    background: #dc2626;
+  }
+  .is-btn-danger:hover {
+    border-color: #b91c1c;
+    background: #b91c1c;
+  }
+
+  /* Dialogs (components/shared/Modal.tsx). */
+  .is-modal-overlay {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--vv-top, 0);
+    height: var(--vv-height, 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .is-modal {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    max-height: 92%;
+    max-width: 96vw;
+    border-radius: var(--radius-lg);
+    background: var(--bg-panel);
+    box-shadow: 0 20px 48px rgba(15, 23, 42, 0.22);
+    outline: none;
+    overflow: hidden;
+  }
+  .is-modal-body {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 16px;
+  }
+  /* Buttons that stay in sight at the bottom while the dialog scrolls. */
+  .is-modal-actions {
+    position: sticky;
+    bottom: -16px;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0 -16px -16px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border-default);
+    background: var(--bg-panel);
+  }
+  .is-btn-quiet {
+    border-color: transparent;
+    color: var(--text-secondary);
+  }
+  @media (min-width: 768px) {
+    .is-live-preview {
+      width: min(522px, 50vw - 40px);
+    }
+  }
+  @media (max-width: 639.98px) {
+    .is-modal-overlay {
+      align-items: flex-end;
+    }
+    .is-modal {
+      width: 100% !important;
+      max-width: none;
+      max-height: 95%;
+      border-radius: 16px 16px 0 0;
+      animation: is-rise-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .is-modal-actions > .is-btn-primary {
+      flex: 1 1 auto;
+    }
+  }
+  /* Above the form, in sight while filling it in — unless the keyboard needs the room. */
+  @media (max-width: 767.98px) {
+    .is-live-preview {
+      order: -1;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      box-shadow: 0 0 0 16px var(--bg-panel);
+      background: var(--bg-panel);
+    }
+    html[data-imgsig-keyboard] .is-live-preview {
+      position: static;
+    }
+  }
+  @media (max-height: 520px) {
+    .is-live-preview {
+      position: static;
+    }
   }
 
   /* Placeholder of something that is on its way. */
@@ -289,5 +443,23 @@
 @keyframes is-pulse {
   50% {
     opacity: 0.45;
+  }
+}
+
+/* Whoever asked their system for less motion gets the end state at once. */
+@media (prefers-reduced-motion: reduce) {
+  #imagina-editor-root,
+  #imagina-editor-root *,
+  #imagina-editor-root *::before,
+  #imagina-editor-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+  /* Except the spinners: they say that something is going on. */
+  #imagina-editor-root .animate-spin {
+    animation-duration: 1.6s !important;
+    animation-iteration-count: infinite !important;
   }
 }

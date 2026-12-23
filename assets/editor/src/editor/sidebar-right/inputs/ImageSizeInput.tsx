@@ -87,10 +87,10 @@ export const ImageSizeInput: FC<Props> = ({
           title={lock ? __('Unlock aspect ratio') : __('Lock aspect ratio')}
           aria-label={lock ? __('Unlock aspect ratio') : __('Lock aspect ratio')}
           className={cn(
-            'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors',
+            'is-tap inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors',
             lock
               ? 'border-[var(--accent-soft)] bg-[var(--bg-selected)] text-[var(--accent)]'
-              : 'border-[var(--border-default)] text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+              : 'border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
           )}
         >
           {lock ? <Lock size={12} /> : <LockOpen size={12} />}
@@ -123,7 +123,7 @@ const SizeField: FC<{
       min={1}
       aria-label={ariaLabel}
       placeholder={placeholder}
-      className="w-full pl-6 pr-6 text-right"
+      className="w-full !pl-6 !pr-7 text-right max-lg:!pl-8 max-lg:!pr-9"
       value={value ?? ''}
       onChange={(e) => onChange(e.target.value)}
     />

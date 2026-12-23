@@ -28,7 +28,7 @@ export const PropertyPanel: FC<Props> = ({ block }) => {
 
   if (!definition) {
     return (
-      <p className="px-3 py-3 text-[12px] text-[var(--text-muted)]">
+      <p className="px-3 py-3 max-lg:px-4 text-[12px] text-[var(--text-muted)]">
         {__('Unknown block type — no properties to show.')}
       </p>
     );
@@ -59,7 +59,7 @@ export const PropertyPanel: FC<Props> = ({ block }) => {
 
   return (
     <>
-      {ownsLayout ? body : <div className="px-3 py-3">{body}</div>}
+      {ownsLayout ? body : <div className="px-3 py-3 max-lg:px-4">{body}</div>}
       {boxSection}
     </>
   );

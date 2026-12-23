@@ -3,8 +3,8 @@ import { ChevronDown, ChevronUp, Copy, GripVertical, Lock, Trash2, Unlock } from
 import type { Block } from '@/core/schema/blocks';
 import { canRestructureBlock } from '@/core/schema/locks';
 import { useSchemaStore } from '@/stores/schemaStore';
-import { useSelectionStore } from '@/stores/selectionStore';
 import { useEditPolicy, useLinkStore } from '@/stores/linkStore';
+import { copyBlockBelow, removeBlock, stepBlock } from '@/editor/blockActions';
 import { getSiblingPosition } from '@/stores/schemaUtils';
 import { __ } from '@/i18n/helpers';
 import { cn } from '@/utils/cn';
@@ -34,10 +34,6 @@ interface Props {
  * read-only "Locked" pill.
  */
 export const BlockToolbar: FC<Props> = ({ block, locked = false, dragHandleProps }) => {
-  const duplicateBlock = useSchemaStore((s) => s.duplicateBlock);
-  const deleteBlock = useSchemaStore((s) => s.deleteBlock);
-  const moveBlockUp = useSchemaStore((s) => s.moveBlockUp);
-  const moveBlockDown = useSchemaStore((s) => s.moveBlockDown);
   const canMoveUp = useSchemaStore(
     (s) => (getSiblingPosition(s.schema.blocks, block.id)?.index ?? 0) > 0,
   );
@@ -45,7 +41,6 @@ export const BlockToolbar: FC<Props> = ({ block, locked = false, dragHandleProps
     const pos = getSiblingPosition(s.schema.blocks, block.id);
     return pos !== null && pos.index < pos.count - 1;
   });
-  const clearSelection = useSelectionStore((s) => s.clearSelection);
   const updateBlock = useSchemaStore((s) => s.updateBlock);
   const policy = useEditPolicy();
   const canManageLocks = useLinkStore((s) => s.canManageLocks);
@@ -53,7 +48,6 @@ export const BlockToolbar: FC<Props> = ({ block, locked = false, dragHandleProps
   if (!canRestructureBlock(policy, locked)) {
     return (
       <div
-        role="status"
         onClick={(e) => e.stopPropagation()}
         className="absolute -top-3.5 right-0 z-20 inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-medium text-slate-600"
         style={{ boxShadow: '0 4px 12px rgba(15, 23, 42, 0.10)' }}
@@ -79,7 +73,7 @@ export const BlockToolbar: FC<Props> = ({ block, locked = false, dragHandleProps
         type="button"
         title={__('Drag to reorder')}
         aria-label={__('Drag to reorder')}
-        className="inline-flex h-6 w-6 cursor-grab items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 active:cursor-grabbing"
+        className="inline-flex h-6 w-6 cursor-grab items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-700 active:cursor-grabbing"
         {...dragHandleProps}
       >
         <GripVertical size={13} />
@@ -96,26 +90,24 @@ export const BlockToolbar: FC<Props> = ({ block, locked = false, dragHandleProps
       <ToolbarButton
         label={__('Move up')}
         disabled={!canMoveUp}
-        onClick={() => moveBlockUp(block.id)}
+        onClick={() => stepBlock(block.id, 'up')}
       >
         <ChevronUp size={13} />
       </ToolbarButton>
       <ToolbarButton
         label={__('Move down')}
         disabled={!canMoveDown}
-        onClick={() => moveBlockDown(block.id)}
+        onClick={() => stepBlock(block.id, 'down')}
       >
         <ChevronDown size={13} />
       </ToolbarButton>
-      <ToolbarButton label={__('Duplicate')} onClick={() => duplicateBlock(block.id)}>
+      <ToolbarButton label={__('Duplicate')} onClick={() => copyBlockBelow(block.id)}>
         <Copy size={13} />
       </ToolbarButton>
       <ToolbarButton
         label={__('Delete')}
         danger
-        onClick={() => {
-          if (deleteBlock(block.id)) clearSelection();
-        }}
+        onClick={() => removeBlock(block.id)}
       >
         <Trash2 size={13} />
       </ToolbarButton>
@@ -140,10 +132,10 @@ const ToolbarButton: FC<ToolbarButtonProps> = ({ label, onClick, disabled, dange
     onClick={onClick}
     className={cn(
       'inline-flex h-6 w-6 items-center justify-center rounded-full transition-colors',
-      'disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent',
+      'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent',
       danger
-        ? 'text-red-500 hover:bg-red-50 hover:text-red-600'
-        : 'text-slate-500 hover:bg-slate-100 hover:text-slate-700',
+        ? 'text-red-600 hover:bg-red-50 hover:text-red-700'
+        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-700',
     )}
   >
     {children}

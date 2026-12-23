@@ -1,4 +1,4 @@
-import { useMemo, useState, type FC } from 'react';
+import { useEffect, useMemo, useRef, useState, type FC } from 'react';
 import { Monitor, Tablet, Smartphone, CheckCircle2 } from 'lucide-react';
 import { compileSignature } from '@/core/compiler/compile';
 import { CompileIssues } from './CompileIssues';
@@ -14,7 +14,9 @@ import { useSchemaStore } from '@/stores/schemaStore';
 import { useEditorStore } from '@/stores/editorStore';
 import { useSelectionStore } from '@/stores/selectionStore';
 import { __ } from '@/i18n/helpers';
+import { isPhoneNow, useIsPhone } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/cn';
+import { onGroupKeyDown } from '@/utils/groupKeys';
 import { Modal } from '@/components/shared/Modal';
 
 type PreviewDevice = 'desktop' | 'tablet' | 'mobile';
@@ -83,6 +85,8 @@ function viewDescription(client: PreviewClient, handheld: boolean): string {
  * (Outlook app). A dark-mode switch simulates full inversion and
  * partial (light backgrounds only) darkening.
  *
+ * On a phone the whole simulated screen is scaled to the width at hand.
+ *
  * The issues list sits beside the preview; clicking an issue that
  * belongs to a block selects that block and closes the modal.
  */
@@ -92,7 +96,8 @@ export const PreviewModal: FC = () => {
   const schema = useSchemaStore((s) => s.schema);
 
   const [client, setClient] = useState<PreviewClient>('gmail');
-  const [device, setDevice] = useState<PreviewDevice>('desktop');
+  const [device, setDevice] = useState<PreviewDevice>(() => (isPhoneNow() ? 'mobile' : 'desktop'));
+  const phone = useIsPhone();
   const [darkMode, setDarkMode] = useState<PreviewDarkMode>('off');
 
   const open = modal === 'preview';
@@ -137,19 +142,27 @@ export const PreviewModal: FC = () => {
     <Modal open={open} title={__('Preview')} onClose={closeModal} width={modalWidth()}>
       <div className="flex flex-col gap-3">
         {/* Toolbar: client + device + dark mode + size */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-          <div className="flex gap-1" role="tablist" aria-label={__('Email client')}>
+        <div className="is-preview-tools flex flex-wrap items-center justify-between gap-2 text-[12px]">
+          <div
+            className="flex gap-1"
+            role="tablist"
+            aria-label={__('Email client')}
+            onKeyDown={onGroupKeyDown}
+          >
             {CLIENT_IDS.map((id) => (
               <button
                 key={id}
                 type="button"
                 role="tab"
+                id={`imgsig-preview-${id}`}
                 aria-selected={client === id}
+                aria-controls="imgsig-preview-panel"
+                tabIndex={client === id ? 0 : -1}
                 onClick={() => setClient(id)}
                 className={cn(
                   'rounded-md border px-2.5 py-1 font-medium transition-colors',
                   client === id
-                    ? 'border-[var(--accent)] bg-[var(--bg-selected)] text-[var(--accent)]'
+                    ? 'border-[var(--accent)] bg-[var(--bg-selected)] text-[var(--accent-hover)]'
                     : 'border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
                 )}
               >
@@ -158,7 +171,11 @@ export const PreviewModal: FC = () => {
             ))}
           </div>
 
-          <div className="flex items-center gap-1 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] p-0.5">
+          <div
+            role="group"
+            aria-label={__('Screen size')}
+            className="flex items-center gap-1 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] p-0.5"
+          >
             {(['desktop', 'tablet', 'mobile'] as const).map((id) => {
               const { label: deviceLabel, icon: Icon } = DEVICE_PRESETS[id];
               const label = deviceLabel();
@@ -171,25 +188,25 @@ export const PreviewModal: FC = () => {
                   title={label}
                   aria-pressed={active}
                   className={cn(
-                    'inline-flex h-6 items-center gap-1 rounded px-2 transition-colors',
+                    'inline-flex h-6 items-center justify-center gap-1 rounded px-2 transition-colors',
                     active
-                      ? 'bg-[var(--bg-selected)] text-[var(--accent)]'
+                      ? 'bg-[var(--bg-selected)] text-[var(--accent-hover)]'
                       : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
                   )}
                 >
-                  <Icon size={12} />
+                  <Icon size={12} aria-hidden="true" />
                   <span className="text-[11px]">{label}</span>
                 </button>
               );
             })}
           </div>
 
-          <label className="inline-flex items-center gap-1.5 text-[11.5px] text-[var(--text-secondary)]">
-            {__('Dark mode (simulation)')}
+          <label className="inline-flex min-w-0 items-center gap-1.5 text-[11.5px] text-[var(--text-secondary)]">
+            <span className="shrink-0 max-sm:shrink">{__('Dark mode (simulation)')}</span>
             <select
               value={darkMode}
               onChange={(e) => setDarkMode(e.target.value as PreviewDarkMode)}
-              className="h-7 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-1.5 text-[11.5px] text-[var(--text-primary)]"
+              className="h-7 min-w-0 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-1.5 text-[11.5px] text-[var(--text-primary)]"
             >
               <option value="off">{__('Off')}</option>
               <option value="full">{__('Full inversion (Gmail iOS / Outlook app)')}</option>
@@ -199,9 +216,9 @@ export const PreviewModal: FC = () => {
 
           <span
             className={cn(
-              'rounded-full px-2 py-0.5 font-mono text-[10.5px]',
+              'rounded-full px-2 py-0.5 font-mono text-[10.5px] max-sm:hidden',
               sizeWarn
-                ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200'
+                ? 'bg-amber-50 text-amber-800 ring-1 ring-amber-200'
                 : 'bg-slate-100 text-slate-600',
             )}
             title={
@@ -214,19 +231,28 @@ export const PreviewModal: FC = () => {
 
         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_280px]">
           {/* Iframe — width locked by device preset, centred */}
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <div className="overflow-x-auto rounded-md bg-slate-100 p-3">
-              <iframe
-                title={__('Signature preview')}
-                srcDoc={srcDoc}
-                sandbox=""
-                className="mx-auto block h-[60vh] rounded border border-[var(--border-default)] bg-white"
-                style={{
-                  width: viewportWidth,
-                  maxWidth: device === 'desktop' ? '100%' : undefined,
-                }}
-              />
-            </div>
+          <div
+            id="imgsig-preview-panel"
+            role="tabpanel"
+            aria-labelledby={`imgsig-preview-${client}`}
+            className="flex min-w-0 flex-col gap-1.5"
+          >
+            {phone ? (
+              <FittedFrame srcDoc={srcDoc} width={viewportWidth} />
+            ) : (
+              <div className="overflow-x-auto rounded-md bg-slate-100 p-3">
+                <iframe
+                  title={__('Signature preview')}
+                  srcDoc={srcDoc}
+                  sandbox=""
+                  className="mx-auto block h-[60vh] rounded border border-[var(--border-default)] bg-white"
+                  style={{
+                    width: viewportWidth,
+                    maxWidth: device === 'desktop' ? '100%' : undefined,
+                  }}
+                />
+              </div>
+            )}
             <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
               <span className="font-semibold">{__('Simulation.')}</span>{' '}
               {viewDescription(client, handheld)}
@@ -240,7 +266,7 @@ export const PreviewModal: FC = () => {
           </div>
 
           {/* Issues beside the preview */}
-          <aside className="flex min-w-0 flex-col gap-2" aria-label={__('Issues')}>
+          <section className="flex min-w-0 flex-col gap-2" aria-label={__('Issues')}>
             <h3 className="text-[12px] font-semibold text-[var(--text-primary)]">{__('Issues')}</h3>
             {compiled && (
               <>
@@ -249,19 +275,51 @@ export const PreviewModal: FC = () => {
               </>
             )}
             {compiled && !hasIssues && (
-              <p className="flex items-center gap-1.5 text-[11.5px] text-emerald-700">
+              <p className="flex items-center gap-1.5 text-[11.5px] text-emerald-800">
                 <CheckCircle2 size={13} />
                 {__('No problems found.')}
               </p>
             )}
             {hasIssues && (
               <p className="text-[11px] text-[var(--text-muted)]">
-                {__('Click an underlined issue to select its block.')}
+                {__('Select an underlined issue to go to its block.')}
               </p>
             )}
-          </aside>
+          </section>
         </div>
       </div>
     </Modal>
+  );
+};
+
+/** The simulated screen, `width` px wide, scaled down to the width available. */
+const FittedFrame: FC<{ srcDoc: string; width: number }> = ({ srcDoc, width }) => {
+  const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    const node = box.current;
+    if (!node) return undefined;
+    const fit = (): void => setScale(Math.min(1, (node.clientWidth || width) / width));
+    fit();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(fit);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [width]);
+
+  return (
+    <div
+      ref={box}
+      className="h-[42vh] min-h-[220px] overflow-hidden rounded-md border border-[var(--border-default)] bg-slate-100"
+    >
+      <iframe
+        title={__('Signature preview')}
+        srcDoc={srcDoc}
+        sandbox=""
+        className="block origin-top-left border-0 bg-white rtl:origin-top-right"
+        style={{ width, height: `${100 / scale}%`, transform: `scale(${scale})` }}
+      />
+    </div>
   );
 };

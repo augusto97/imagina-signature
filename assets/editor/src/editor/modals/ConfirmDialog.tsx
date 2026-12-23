@@ -1,6 +1,7 @@
 import { useId, type FC, type ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { useDialogFocus } from '@shared/useDialogFocus';
+import { onTop } from '@/components/shared/onTop';
 import { __ } from '@/i18n/helpers';
 import { cn } from '@/utils/cn';
 
@@ -39,11 +40,8 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({
 
   if (!open) return null;
 
-  return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4"
-      onClick={onCancel}
-    >
+  return onTop(
+    <div className="is-modal-overlay z-[60] bg-black/30 p-4" onClick={onCancel}>
       <div
         ref={panel}
         role="alertdialog"
@@ -57,41 +55,39 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({
           <span
             className={cn(
               'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
-              tone === 'danger' ? 'bg-red-50 text-red-600' : 'bg-[var(--bg-selected)] text-[var(--accent)]',
+              tone === 'danger'
+                ? 'bg-red-50 text-red-600'
+                : 'bg-[var(--bg-selected)] text-[var(--accent)]',
             )}
           >
             <AlertTriangle size={16} />
           </span>
           <div className="flex min-w-0 flex-col gap-1">
-            <h3 id={titleId} className="text-[13px] font-semibold text-[var(--text-primary)]">
+            <h2
+              id={titleId}
+              className="text-[13px] max-sm:text-[15px] font-semibold text-[var(--text-primary)]"
+            >
               {title}
-            </h3>
-            <div className="text-[12px] leading-relaxed text-[var(--text-secondary)]">{children}</div>
+            </h2>
+            <div className="text-[12px] leading-relaxed text-[var(--text-secondary)] max-sm:text-[14px]">
+              {children}
+            </div>
           </div>
         </div>
-        <div className="mt-4 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="h-8 rounded-md border border-[var(--border-default)] px-3 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
-          >
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
+          <button type="button" onClick={onCancel} className="is-btn">
             {cancelLabel ?? __('Cancel')}
           </button>
           <button
             type="button"
             autoFocus
             onClick={onConfirm}
-            className={cn(
-              'h-8 rounded-md px-3 text-[12px] font-medium text-white transition-colors',
-              tone === 'danger'
-                ? 'bg-red-600 hover:bg-red-700'
-                : 'bg-[var(--accent)] hover:bg-[var(--accent-hover)]',
-            )}
+            className={cn('is-btn is-btn-primary', tone === 'danger' && 'is-btn-danger')}
           >
             {confirmLabel}
           </button>
         </div>
       </div>
-    </div>
+    </div>,
   );
 };

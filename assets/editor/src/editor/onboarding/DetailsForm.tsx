@@ -5,6 +5,7 @@ import type { SignatureSchema } from '@/core/schema/signature';
 import { replaceVariables, systemVariables } from '@/core/compiler/variables';
 import { ImageUploadButton } from '@/core/blocks/image/ImageUploadButton';
 import { __ } from '@/i18n/helpers';
+import { useIsPhone } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/cn';
 import { TemplatePreviewFrame } from '@/editor/templates/TemplateGallery';
 import { previewTemplateHtml } from '@/editor/templates/templatePreview';
@@ -114,7 +115,7 @@ const DetailRow: FC<DetailRowProps> = ({ field, value, example, onChange, photoA
   if (field.readOnly) {
     return (
       <div className="flex flex-col gap-1">
-        <label htmlFor={id} className="text-[11px] font-medium text-[var(--text-secondary)]">
+        <label htmlFor={id} className="is-form-label text-[11px] font-medium text-[var(--text-secondary)]">
           {field.label}
         </label>
         <div className="relative">
@@ -150,9 +151,10 @@ const DetailRow: FC<DetailRowProps> = ({ field, value, example, onChange, photoA
   }
 
   const blankSystem = field.source !== 'signature';
+  const placeholder = detailPlaceholder(field.key, example);
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-[11px] font-medium text-[var(--text-secondary)]">
+      <label htmlFor={id} className="is-form-label text-[11px] font-medium text-[var(--text-secondary)]">
         {field.label}
       </label>
       <input
@@ -163,11 +165,12 @@ const DetailRow: FC<DetailRowProps> = ({ field, value, example, onChange, photoA
         inputMode={field.input === 'tel' ? 'tel' : undefined}
         autoComplete="off"
         value={value}
-        placeholder={detailPlaceholder(field.key, example)}
+        placeholder={placeholder}
+        aria-describedby={blankSystem ? `${id}-note` : undefined}
         onChange={(e) => onChange(e.target.value)}
       />
       {blankSystem && (
-        <span className="text-[10.5px] text-[var(--text-muted)]">
+        <span id={`${id}-note`} className="text-[10.5px] text-[var(--text-muted)]">
           {field.source === 'profile'
             ? __('Not in your profile yet — saved with this signature only.')
             : __('Not in the brand kit yet — saved with this signature only.')}
@@ -201,7 +204,7 @@ const PhotoRow: FC<PhotoRowProps> = ({ id, field, value, example, onChange, avat
   const shape = avatar?.shape ?? 'circle';
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-[11px] font-medium text-[var(--text-secondary)]">
+      <label htmlFor={id} className="is-form-label text-[11px] font-medium text-[var(--text-secondary)]">
         {field.label}
       </label>
       <div className="flex items-center gap-3">
@@ -221,7 +224,7 @@ const PhotoRow: FC<PhotoRowProps> = ({ id, field, value, example, onChange, avat
           <span aria-hidden className="h-11 w-11 shrink-0 rounded-full bg-[var(--bg-panel-soft)]" />
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <ImageUploadButton
               displayWidth={avatar?.size ?? 96}
               square
@@ -249,6 +252,9 @@ const PhotoRow: FC<PhotoRowProps> = ({ id, field, value, example, onChange, avat
   );
 };
 
+/** Preview on phones: a strip above the form that shows all of the signature. */
+const PHONE_PREVIEW = { width: 640, height: 168 };
+
 interface DetailsPreviewProps {
   schema: SignatureSchema;
   /** The signature variables as they would be stored. */
@@ -271,6 +277,7 @@ export const DetailsPreview: FC<DetailsPreviewProps> = ({
   width,
   height,
 }) => {
+  const phone = useIsPhone();
   const html = useMemo(
     () =>
       previewTemplateHtml(examples ? schema : { ...schema, variables: {} }, values, {
@@ -281,7 +288,7 @@ export const DetailsPreview: FC<DetailsPreviewProps> = ({
   );
   return (
     <div className="flex flex-col overflow-hidden rounded-lg border border-[var(--border-default)] bg-white shadow-[var(--shadow-sm)]">
-      <div className="flex items-center gap-1.5 border-b border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-3 py-2">
+      <div className="flex items-center gap-1.5 border-b border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-3 py-2 max-sm:sr-only">
         <span aria-hidden className="h-2 w-2 rounded-full bg-[var(--border-strong)]" />
         <span aria-hidden className="h-2 w-2 rounded-full bg-[var(--border-strong)]" />
         <span aria-hidden className="h-2 w-2 rounded-full bg-[var(--border-strong)]" />
@@ -292,10 +299,11 @@ export const DetailsPreview: FC<DetailsPreviewProps> = ({
       <TemplatePreviewFrame
         html={html}
         width={schema.canvas?.width || 600}
-        boxWidth={width}
-        boxHeight={height}
+        boxWidth={phone ? PHONE_PREVIEW.width : width}
+        boxHeight={phone ? PHONE_PREVIEW.height : height}
         autoHeight
-        minHeight={180}
+        minHeight={phone ? 0 : 180}
+        contain={phone}
         title={__('Signature preview')}
       />
     </div>

@@ -12,6 +12,7 @@ import { templateJsonFor } from '@/core/schema/locks';
 import type { EmployeeMode } from '@/core/schema/signature';
 import { __, _n } from '@/i18n/helpers';
 import { cn } from '@/utils/cn';
+import { onGroupKeyDown } from '@/utils/groupKeys';
 import { describeChange } from '@/utils/describeChange';
 
 interface Props {
@@ -200,7 +201,12 @@ export const SaveAsTemplateModal: FC<Props> = ({ open, onClose }) => {
   return (
     <Modal open={open} title={__('Save signature as template')} onClose={onClose}>
       <form onSubmit={submit} className="flex flex-col gap-3 text-[12px]">
-        <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label={__('Save as')}>
+        <div
+          className="grid grid-cols-2 gap-1.5"
+          role="radiogroup"
+          aria-label={__('Save as')}
+          onKeyDown={onGroupKeyDown}
+        >
           <TargetOption
             checked={target === 'new'}
             label={__('New template')}
@@ -287,16 +293,14 @@ export const SaveAsTemplateModal: FC<Props> = ({ open, onClose }) => {
               </option>
             ))}
           </select>
-          <span className="text-[11px] text-[var(--text-muted)]">
+          <span className="is-field-hint text-[11px] text-[var(--text-muted)]">
             {EMPLOYEE_MODES.find((m) => m.value === employeeMode)?.hint()}
           </span>
         </Field>
 
         <p className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
           <Lock size={11} className="shrink-0" />
-          {lockedCount === 1
-            ? __('1 block is locked.')
-            : __('%s blocks are locked.', String(lockedCount))}{' '}
+          {_n('%s block is locked.', '%s blocks are locked.', lockedCount, String(lockedCount))}{' '}
           {__('Lock blocks from the block toolbar or the Layers panel.')}
         </p>
 
@@ -320,19 +324,19 @@ export const SaveAsTemplateModal: FC<Props> = ({ open, onClose }) => {
           </div>
         )}
 
-        <div className="flex justify-end gap-2 pt-1">
+        <div className="is-modal-actions">
           <button
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="inline-flex h-8 items-center rounded-md border border-[var(--border-default)] px-3 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-50"
+            className="is-btn"
           >
             {__('Cancel')}
           </button>
           <button
             type="submit"
             disabled={!canSubmit}
-            className="inline-flex h-8 items-center rounded-md bg-[var(--accent)] px-3 font-medium text-white hover:bg-[var(--accent-hover)] disabled:opacity-50"
+            className="is-btn is-btn-primary"
           >
             {submitting
               ? __('Saving…')
@@ -375,11 +379,12 @@ const TargetOption: FC<{ checked: boolean; label: string; onSelect: () => void }
     type="button"
     role="radio"
     aria-checked={checked}
+    tabIndex={checked ? 0 : -1}
     onClick={onSelect}
     className={cn(
-      'h-8 rounded-md border text-[12px] font-medium transition-colors',
+      'is-segment h-8 rounded-md border text-[12px] font-medium transition-colors',
       checked
-        ? 'border-[var(--accent)] bg-[var(--bg-selected)] text-[var(--accent)]'
+        ? 'border-[var(--accent)] bg-[var(--bg-selected)] text-[var(--accent-hover)]'
         : 'border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
     )}
   >
@@ -393,7 +398,7 @@ const Field: FC<{ label: string; required?: boolean; children: React.ReactNode }
   children,
 }) => (
   <label className="flex flex-col gap-1.5">
-    <span className="font-medium text-[var(--text-secondary)]">
+    <span className="is-form-label font-medium text-[var(--text-secondary)]">
       {label}
       {required && <span className="ml-0.5 text-[var(--danger)]">*</span>}
     </span>

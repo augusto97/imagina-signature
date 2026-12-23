@@ -81,7 +81,7 @@ export const VariablesEditor: FC = () => {
   return (
     <div className="flex flex-col gap-3 px-4 py-3 text-[12px]">
       <div className="flex items-center justify-between">
-        <span className="is-section-label">{__('Variables')}</span>
+        <h3 className="is-section-label">{__('Variables')}</h3>
         <span className="text-[10.5px] text-[var(--text-muted)]">
           {entries.length === 0
             ? __('None yet')
@@ -173,6 +173,8 @@ export const VariablesEditor: FC = () => {
           <input
             type="text"
             placeholder={__('name')}
+            aria-label={__('Name of the new variable')}
+            aria-invalid={error !== null}
             value={draftKey}
             onChange={(e) => {
               setDraftKey(e.target.value);
@@ -188,6 +190,7 @@ export const VariablesEditor: FC = () => {
           <input
             type="text"
             placeholder={__('value')}
+            aria-label={__('Value of the new variable')}
             value={draftValue}
             onChange={(e) => setDraftValue(e.target.value)}
             onKeyDown={(e) => {
@@ -202,13 +205,15 @@ export const VariablesEditor: FC = () => {
           type="button"
           onClick={addVariable}
           disabled={!draftKey.trim()}
-          className="inline-flex h-7 items-center justify-center gap-1 rounded-md bg-[var(--accent)] text-[11px] font-medium text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-40"
+          className="is-tap-row inline-flex h-7 items-center justify-center gap-1 rounded-md bg-[var(--accent)] text-[11px] font-medium text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-40"
         >
           <Plus size={12} />
           {__('Add variable')}
         </button>
         {error && (
-          <span className="text-[10.5px] text-[var(--danger)]">{error}</span>
+          <span role="alert" className="text-[10.5px] text-[var(--danger)]">
+            {error}
+          </span>
         )}
       </div>
     </div>
@@ -260,6 +265,7 @@ const VariableRow: FC<RowProps> = ({
         <input
           type="text"
           value={draftName}
+          aria-label={__('Name of %s', name)}
           onChange={(e) => setDraftName(e.target.value)}
           onBlur={commitRename}
           onKeyDown={(e) => {
@@ -273,29 +279,34 @@ const VariableRow: FC<RowProps> = ({
         <input
           type="text"
           value={value}
+          aria-label={__('Value of %s', name)}
           onChange={(e) => onChangeValue(e.target.value)}
         />
         <div className="flex items-center gap-0.5">
           <button
             type="button"
             title={__('Copy {{token}}')}
+            aria-label={__('Copy %s', `{{${name}}}`)}
             onClick={onCopy}
-            className="inline-flex h-7 items-center rounded px-1.5 font-mono text-[10.5px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+            className="is-tap inline-flex h-7 items-center justify-center rounded px-1.5 font-mono text-[10.5px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
           >
             {`{{}}`}
           </button>
           <button
             type="button"
             title={__('Remove')}
+            aria-label={__('Remove %s', name)}
             onClick={onRemove}
-            className="inline-flex h-7 w-7 items-center justify-center rounded text-[var(--text-muted)] hover:bg-red-50 hover:text-[var(--danger)]"
+            className="is-tap inline-flex h-7 w-7 items-center justify-center rounded text-[var(--text-muted)] hover:bg-red-50 hover:text-[var(--danger)]"
           >
             <Trash2 size={12} />
           </button>
         </div>
       </div>
       {renameError && (
-        <span className="text-[10.5px] text-[var(--danger)]">{renameError}</span>
+        <span role="alert" className="text-[10.5px] text-[var(--danger)]">
+          {renameError}
+        </span>
       )}
       {shadowed && (
         <span className="flex items-center gap-1 text-[10.5px] text-[var(--text-muted)]">
@@ -341,11 +352,11 @@ const SystemVariableGroup: FC<{
   children: React.ReactNode;
 }> = ({ title, hint, action, children }) => (
   <div className="flex flex-col gap-1">
-    <span className="flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-      <Lock size={10} className="shrink-0" />
-      <span className="flex-1">{title}</span>
+    <div className="flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+      <Lock size={10} className="shrink-0" aria-hidden="true" />
+      <h4 className="flex-1">{title}</h4>
       {action}
-    </span>
+    </div>
     {hint && <span className="text-[10.5px] text-[var(--text-muted)]">{hint}</span>}
     <ul className="flex flex-col gap-1">{children}</ul>
   </div>
@@ -371,7 +382,7 @@ const SystemVariableRow: FC<{
     <span
       className={cn(
         'shrink-0 truncate font-mono text-[10.5px] text-[var(--text-primary)]',
-        overridden && 'line-through opacity-60',
+        overridden && 'line-through opacity-75',
       )}
     >
       {name}
@@ -381,7 +392,8 @@ const SystemVariableRow: FC<{
       type="button"
       onClick={onCopy}
       title={__('Copy {{token}}')}
-      className="inline-flex h-6 items-center rounded px-1.5 font-mono text-[10.5px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+      aria-label={__('Copy %s', `{{${name}}}`)}
+      className="is-tap inline-flex h-6 items-center justify-center rounded px-1.5 font-mono text-[10.5px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
     >
       {`{{}}`}
     </button>

@@ -21,14 +21,16 @@ export const OnBehalfBanner: FC = () => {
   return (
     <div
       role="status"
-      className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-amber-200 bg-amber-50 px-5 py-1.5 text-[12px] text-amber-900"
+      className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-amber-200 bg-amber-50 px-5 py-1.5 text-[12px] text-amber-900 max-sm:px-3 max-sm:py-2"
     >
       <UserRoundPen size={13} className="shrink-0" aria-hidden />
       <span className="min-w-0 flex-1">
         <strong className="font-semibold">{__('Editing %s’s signature', name)}</strong>{' '}
-        {__(
-          'Changes are saved to their signature and compiled with their details, footer and campaigns.',
-        )}
+        <span className="max-sm:sr-only">
+          {__(
+            'Changes are saved to their signature and compiled with their details, footer and campaigns.',
+          )}
+        </span>
       </span>
       <a
         href={getConfig().signaturesUrl}
@@ -37,7 +39,7 @@ export const OnBehalfBanner: FC = () => {
           e.preventDefault();
           void leaveEditor();
         }}
-        className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-amber-300 bg-white px-2.5 text-[11.5px] font-medium text-amber-900 transition-colors hover:bg-amber-100"
+        className="is-tap-row inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-amber-300 max-sm:hidden bg-white px-2.5 text-[11.5px] font-medium text-amber-900 transition-colors hover:bg-amber-100"
       >
         <ArrowLeft size={12} aria-hidden />
         {__('Back to Team')}

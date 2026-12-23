@@ -1,4 +1,4 @@
-import type { FC } from 'react';
+import { useId, type FC } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { __ } from '@/i18n/helpers';
 import { Field } from './_shared';
@@ -36,6 +36,7 @@ export const OptionalNumberInput: FC<Props> = ({
   unit,
   resetLabel,
 }) => {
+  const id = useId();
   const commit = (raw: string) => {
     if (raw.trim() === '') {
       onChange(undefined);
@@ -50,14 +51,15 @@ export const OptionalNumberInput: FC<Props> = ({
   };
 
   return (
-    <Field label={label}>
+    <Field label={label} htmlFor={id}>
       <div className="relative flex items-center">
         <input
+          id={id}
           type="number"
           min={min}
           max={max}
           step={step}
-          className={value !== undefined ? 'pr-12' : 'pr-8'}
+          className={value !== undefined ? '!pr-12' : '!pr-8'}
           value={value ?? ''}
           placeholder={placeholder !== undefined ? String(placeholder) : undefined}
           onChange={(e) => commit(e.target.value)}
@@ -74,7 +76,7 @@ export const OptionalNumberInput: FC<Props> = ({
               e.preventDefault();
               onChange(undefined);
             }}
-            className="absolute right-7 rounded p-0.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+            className="is-tap absolute right-6 inline-flex h-6 w-6 items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             <RotateCcw size={10} />
           </button>

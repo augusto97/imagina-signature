@@ -8,6 +8,14 @@ import { findParentAndIndex } from '@/stores/schemaUtils';
 import { getBlockDefinition } from '@/core/blocks/registry';
 import { migrateBlock } from '@/core/schema/migrate';
 import { canPlaceAtDepth, locateBlock } from '@/core/schema/tree';
+import {
+  copyBlockBelow,
+  redoChange,
+  removeBlock,
+  scrollBlockIntoView,
+  undoChange,
+} from '@/editor/blockActions';
+import { isCompactNow } from '@/hooks/useMediaQuery';
 import { persistence } from '@/services/persistence';
 import { __ } from '@/i18n/helpers';
 
@@ -66,15 +74,6 @@ function hasTextSelection(): boolean {
   return selection !== null && !selection.isCollapsed && selection.toString().length > 0;
 }
 
-function scrollBlockIntoView(id: string): void {
-  const escaped =
-    typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(id) : id;
-  const el = document.querySelector(`[data-imgsig-block-id="${escaped}"]`);
-  if (el && typeof (el as HTMLElement).scrollIntoView === 'function') {
-    (el as HTMLElement).scrollIntoView({ block: 'nearest' });
-  }
-}
-
 /**
  * Editor-global keyboard shortcuts (CLAUDE.md §18.4):
  *
@@ -87,7 +86,9 @@ function scrollBlockIntoView(id: string): void {
  *                                         refused when it would nest containers too deep
  *  - Backspace / Delete                 — delete selected block
  *  - ArrowUp / ArrowDown                — select previous / next sibling block
- *  - Esc                                — clear selection
+ *  - Esc                                — close the open sheet, then clear selection
+ *
+ * Blocks on the canvas handle their own keys first (`useCanvasKeyboard`).
  *
  * Never hijacks keys while the user is typing (inputs, textareas,
  * selects, contenteditable / Tiptap), while a modal / dialog is open
@@ -129,23 +130,20 @@ export function useKeyboardShortcuts(): void {
       // which keeps both stacks intact).
       if (meta && !event.altKey && key === 'z') {
         event.preventDefault();
-        if (event.shiftKey) {
-          schema.redo();
-        } else {
-          schema.undo();
-        }
+        if (event.shiftKey) redoChange();
+        else undoChange();
         return;
       }
       if (meta && !event.altKey && !event.shiftKey && key === 'y') {
         event.preventDefault();
-        schema.redo();
+        redoChange();
         return;
       }
 
       // Duplicate.
       if (meta && key === 'd' && selectedId) {
         event.preventDefault();
-        schema.duplicateBlock(selectedId);
+        copyBlockBelow(selectedId);
         return;
       }
 
@@ -198,7 +196,7 @@ export function useKeyboardShortcuts(): void {
       // Delete.
       if ((key === 'Backspace' || key === 'Delete') && selectedId) {
         event.preventDefault();
-        if (schema.deleteBlock(selectedId)) selection.clearSelection();
+        removeBlock(selectedId);
         return;
       }
 
@@ -222,9 +220,11 @@ export function useKeyboardShortcuts(): void {
         return;
       }
 
-      // Clear selection.
-      if (key === 'Escape' && selectedId) {
-        selection.clearSelection();
+      // Close the open sheet (small screens), then clear the selection.
+      if (key === 'Escape') {
+        const { sheet, closeSheet } = useEditorStore.getState();
+        if (sheet !== null && isCompactNow()) closeSheet();
+        else if (selectedId) selection.clearSelection();
       }
     };
 

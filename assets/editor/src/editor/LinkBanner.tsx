@@ -57,25 +57,29 @@ export const LinkBanner: FC = () => {
 
   return (
     <div
-      role="status"
-      className="flex shrink-0 items-center gap-3 border-b border-[var(--border-default)] bg-[var(--bg-selected)] px-5 py-1.5 text-[12px] text-[var(--text-secondary)]"
+      role="region"
+      aria-label={__('Company template')}
+      className="flex shrink-0 items-center gap-3 border-b border-[var(--border-default)] bg-[var(--bg-selected)] px-5 py-1.5 text-[12px] text-[var(--text-secondary)] max-sm:px-3 max-sm:py-2"
     >
       {policy.enforced && !linked ? (
-        <Lock size={13} className="shrink-0 text-[var(--accent)]" />
+        <Lock size={13} className="shrink-0 text-[var(--accent)]" aria-hidden="true" />
       ) : (
-        <Link2 size={13} className="shrink-0 text-[var(--accent)]" />
+        <Link2 size={13} className="shrink-0 text-[var(--accent)]" aria-hidden="true" />
       )}
-      <span className="min-w-0 flex-1 truncate">
-        <strong className="font-semibold text-[var(--text-primary)]">{title}</strong> {detail}
-      </span>
+      <p className="min-w-0 flex-1 truncate max-lg:whitespace-normal">
+        <strong className="font-semibold text-[var(--text-primary)]">{title}</strong>{' '}
+        <span className={policy.enforced ? undefined : 'max-sm:sr-only'}>{detail}</span>
+      </p>
       {policy.canDetach && (
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-2.5 text-[11.5px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
+          aria-label={__('Detach from template')}
+          className="is-tap-row inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-2.5 text-[11.5px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
         >
-          <Unlink size={12} />
-          {__('Detach from template')}
+          <Unlink size={12} aria-hidden="true" />
+          <span className="max-sm:hidden">{__('Detach from template')}</span>
+          <span className="sm:hidden">{__('Detach')}</span>
         </button>
       )}
       <ConfirmDialog

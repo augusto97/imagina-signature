@@ -96,7 +96,7 @@ export const TypographySection: FC<TypographySectionProps> = ({
       )}
 
       {(shown('font_size') || shown('font_weight')) && (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 items-end gap-2">
           {shown('font_size') && (
             <OptionalNumberInput
               label={__('Size')}
@@ -130,7 +130,7 @@ export const TypographySection: FC<TypographySectionProps> = ({
       )}
 
       {(shown('line_height') || shown('letter_spacing')) && (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 items-end gap-2">
           {shown('line_height') && (
             <OptionalNumberInput
               label={__('Line height')}
@@ -182,7 +182,7 @@ export const TypographySection: FC<TypographySectionProps> = ({
               aria-label={__('Italic')}
               onClick={() => set('font_style', italic ? undefined : 'italic')}
               className={cn(
-                'flex h-7 w-8 shrink-0 items-center justify-center rounded border transition-colors',
+                'is-tap flex h-7 w-8 shrink-0 items-center justify-center rounded border transition-colors',
                 italic
                   ? 'border-[var(--accent)] bg-[var(--bg-selected)] text-[var(--accent)]'
                   : 'border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',

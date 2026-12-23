@@ -6,6 +6,7 @@ import { useSchemaStore } from '@/stores/schemaStore';
 import { useToastStore } from '@/stores/toastStore';
 import { __ } from '@/i18n/helpers';
 import { Modal } from '@/components/shared/Modal';
+import { isCompactNow } from '@/hooks/useMediaQuery';
 import { detailFields, photoAvatar, variablesFromForm } from '@/editor/templates/templateDetails';
 import { DetailsForm, DetailsPreview } from './DetailsForm';
 
@@ -47,7 +48,10 @@ const YourDetailsBody: FC<{ onClose: () => void }> = ({ onClose }) => {
       // Not `replaceSchema`: that one is refused when the signature
       // follows a company template, and these are the employee's own data.
       setVariables(variables);
-      showToast(__('Details updated. Press Ctrl+Z to undo.'), 'success');
+      showToast(
+        isCompactNow() ? __('Details updated.') : __('Details updated. Press Ctrl+Z to undo.'),
+        'success',
+      );
     }
     onClose();
   };
@@ -64,7 +68,7 @@ const YourDetailsBody: FC<{ onClose: () => void }> = ({ onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-8 items-center rounded-md border border-[var(--border-default)] px-3 text-[12.5px] font-medium hover:bg-[var(--bg-hover)]"
+            className="is-btn"
           >
             {__('Close')}
           </button>
@@ -76,7 +80,7 @@ const YourDetailsBody: FC<{ onClose: () => void }> = ({ onClose }) => {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="max-h-[62vh] overflow-y-auto pr-1">
+        <div className="md:max-h-[62vh] md:overflow-y-auto md:pr-1">
           <DetailsForm
             fields={fields}
             values={values}
@@ -85,26 +89,26 @@ const YourDetailsBody: FC<{ onClose: () => void }> = ({ onClose }) => {
             ownHint={__('Used wherever this signature shows them.')}
           />
         </div>
-        <div className="md:sticky md:top-0">
+        <div className="is-live-preview">
           <DetailsPreview schema={schema} values={variables} width={520} height={360} />
         </div>
       </div>
-      <footer className="flex items-center justify-end gap-2 border-t border-[var(--border-default)] pt-3">
+      <div className="is-modal-actions">
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex h-8 items-center rounded-md border border-[var(--border-default)] px-3 text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+          className="is-btn"
         >
           {__('Cancel')}
         </button>
         <button
           type="button"
           onClick={save}
-          className="inline-flex h-8 items-center rounded-md bg-[var(--accent)] px-4 text-[12.5px] font-semibold text-white hover:bg-[var(--accent-hover)]"
+          className="is-btn is-btn-primary"
         >
           {__('Save details')}
         </button>
-      </footer>
+      </div>
     </div>
   );
 };

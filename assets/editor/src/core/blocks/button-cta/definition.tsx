@@ -120,7 +120,7 @@ const Properties: FC<{ block: ButtonCtaBlock; onChange: (u: Partial<ButtonCtaBlo
       <PropertySection title={__('Layout')}>
         <div className="space-y-2.5">
           {!isText && (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 items-end gap-2">
               <DimensionInput
                 label={__('Padding X')}
                 value={block.padding_x ?? 24}

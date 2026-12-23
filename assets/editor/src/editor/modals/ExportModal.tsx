@@ -45,7 +45,9 @@ import {
 import { useToastStore } from '@/stores/toastStore';
 import { copyText, copyRichHtml } from '@/utils/clipboard';
 import { __, _n } from '@/i18n/helpers';
+import { isPhoneNow, useIsCompact } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/cn';
+import { onGroupKeyDown } from '@/utils/groupKeys';
 import { Modal } from '@/components/shared/Modal';
 import { CompileIssues } from './CompileIssues';
 import { DarkModeImageWarnings } from './preview/DarkModeImageWarnings';
@@ -103,6 +105,7 @@ export const ExportModal: FC = () => {
   const [copied, setCopied] = useState<'html' | 'visual' | 'gmail' | 'folder' | null>(null);
   const [sending, setSending] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const compact = useIsCompact();
   const [client, setClient] = useState<Client>('gmail');
 
   const result = useMemo(
@@ -122,7 +125,8 @@ export const ExportModal: FC = () => {
       setCopied(null);
       setSending(false);
       setSentTo(null);
-      setClient('gmail');
+      // On a phone the signature is most likely wanted right there.
+      setClient(isPhoneNow() ? 'mobile' : 'gmail');
     }
   }, [open]);
 
@@ -268,7 +272,7 @@ export const ExportModal: FC = () => {
       type="button"
       onClick={() => void sendToEmail()}
       disabled={sending}
-      className="inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-3 font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-50"
+      className="is-export-btn inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-3 font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-50"
       title={__(
         'Sends the compiled HTML to your WP account email so you can copy it from your real client.',
       )}
@@ -282,15 +286,18 @@ export const ExportModal: FC = () => {
     <Modal open={open} title={__('Export & install')} onClose={closeModal} width={780}>
       {result && (
         <div className="flex flex-col gap-4 text-[13px]">
+          <span role="status" className="sr-only">
+            {copied ? __('Copied!') : ''}
+          </span>
           {/* Action row */}
-          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel-soft)] p-3">
+          <div className="is-export-actions flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel-soft)] p-3">
             <button
               type="button"
               onClick={() => void copyVisual()}
               className={cn(
-                'inline-flex h-9 items-center gap-2 rounded-md px-4 font-medium transition-colors',
+                'is-export-btn is-export-main inline-flex h-9 items-center gap-2 rounded-md px-4 font-medium transition-colors',
                 copied === 'visual'
-                  ? 'bg-emerald-600 text-white'
+                  ? 'bg-emerald-700 text-white'
                   : 'bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]',
               )}
               title={__(
@@ -305,9 +312,9 @@ export const ExportModal: FC = () => {
               type="button"
               onClick={() => void copyHtml()}
               className={cn(
-                'inline-flex h-9 items-center gap-2 rounded-md border px-4 font-medium transition-colors',
+                'is-export-btn inline-flex h-9 items-center gap-2 rounded-md border px-4 font-medium transition-colors',
                 copied === 'html'
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
                   : 'border-[var(--border-default)] bg-[var(--bg-panel)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]',
               )}
               title={__(
@@ -323,18 +330,18 @@ export const ExportModal: FC = () => {
             <button
               type="button"
               onClick={download}
-              className="inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-3 font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
+              className="is-export-btn inline-flex h-9 items-center gap-2 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-3 font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
             >
               <Download size={14} />
               {__('Download .html')}
             </button>
 
-            <span className="ml-auto inline-flex items-center gap-2 text-[11.5px] text-[var(--text-muted)]">
+            <span className="ml-auto inline-flex items-center gap-2 text-[11.5px] max-sm:hidden text-[var(--text-muted)]">
               <span
                 className={cn(
                   'rounded-full px-2 py-0.5 font-mono',
                   oversize
-                    ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200'
+                    ? 'bg-amber-50 text-amber-800 ring-1 ring-amber-200'
                     : 'bg-slate-100 text-slate-600',
                 )}
                 title={
@@ -372,7 +379,7 @@ export const ExportModal: FC = () => {
                   type="button"
                   onClick={() => void fixEmbedded()}
                   disabled={fixing !== null}
-                  className="inline-flex h-8 w-fit items-center gap-1.5 rounded-md bg-red-600 px-3 font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-60"
+                  className="is-tap-row inline-flex h-8 w-fit items-center gap-1.5 rounded-md bg-red-600 px-3 font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-60"
                 >
                   {fixing
                     ? __('Uploading %s of %s…', String(fixing.done + 1), String(fixing.total))
@@ -393,41 +400,72 @@ export const ExportModal: FC = () => {
 
           {/* Install guides */}
           <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)]">
-            <header className="border-b border-[var(--border-default)] px-4 py-2.5">
-              <div className="text-[12.5px] font-semibold text-[var(--text-primary)]">
+            <div className="border-b border-[var(--border-default)] px-4 py-2.5">
+              <h3 className="text-[12.5px] font-semibold text-[var(--text-primary)]">
                 {__('Install in your email client')}
-              </div>
+              </h3>
               <p className="text-[11px] text-[var(--text-muted)]">
-                {__(
-                  'Pick your email client: each tab has the export it needs and the exact steps.',
-                )}
+                {compact
+                  ? __('Pick your email app to see the steps.')
+                  : __(
+                      'Pick your email client: each tab has the export it needs and the exact steps.',
+                    )}
               </p>
-            </header>
-
-            <div
-              role="tablist"
-              className="flex flex-wrap gap-1 border-b border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-3 py-2"
-            >
-              {CLIENTS.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={client === c.id}
-                  onClick={() => setClient(c.id)}
-                  className={cn(
-                    'h-7 rounded-md px-2.5 text-[11.5px] font-medium transition-colors',
-                    client === c.id
-                      ? 'bg-[var(--bg-selected)] text-[var(--accent)]'
-                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
-                  )}
-                >
-                  {c.label()}
-                </button>
-              ))}
             </div>
 
-            <div role="tabpanel" className="space-y-3 px-4 py-3">
+            {compact ? (
+              <div className="border-b border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-4 py-3">
+                <label htmlFor="imgsig-export-client" className="is-field-label">
+                  {__('Where will you use it?')}
+                </label>
+                <select
+                  id="imgsig-export-client"
+                  value={client}
+                  onChange={(e) => setClient(e.target.value as Client)}
+                >
+                  {CLIENTS.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.id === 'mobile' ? __('Phone: Mail, Gmail or Outlook app') : c.label()}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <div
+                role="tablist"
+                aria-label={__('Email client')}
+                onKeyDown={onGroupKeyDown}
+                className="flex flex-wrap gap-1 border-b border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-3 py-2"
+              >
+                {CLIENTS.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    role="tab"
+                    id={`imgsig-client-${c.id}`}
+                    aria-selected={client === c.id}
+                    aria-controls="imgsig-client-panel"
+                    tabIndex={client === c.id ? 0 : -1}
+                    onClick={() => setClient(c.id)}
+                    className={cn(
+                      'h-7 rounded-md px-2.5 text-[11.5px] font-medium transition-colors',
+                      client === c.id
+                        ? 'bg-[var(--bg-selected)] text-[var(--accent-hover)]'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
+                    )}
+                  >
+                    {c.label()}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div
+              id="imgsig-client-panel"
+              role={compact ? undefined : 'tabpanel'}
+              aria-labelledby={compact ? undefined : `imgsig-client-${client}`}
+              className="space-y-3 px-4 py-3"
+            >
               {client === 'gmail' && (
                 <GmailPanel
                   result={result}
@@ -542,11 +580,17 @@ export const ExportModal: FC = () => {
               {client === 'mobile' && (
                 <>
                   <p className="text-[12px] text-[var(--text-secondary)]">
-                    {__(
-                      'Phones cannot paste from this editor directly: send the signature to yourself, then copy it from the received email on the phone.',
-                    )}
+                    {compact
+                      ? __(
+                          'Press "Copy visual" and paste the signature in your email app. If images or colors are lost, send it to your email and copy it from the message you receive.',
+                        )
+                      : __(
+                          'Phones cannot paste from this editor directly: send the signature to yourself, then copy it from the received email on the phone.',
+                        )}
                   </p>
-                  <div className="flex flex-wrap items-center gap-2">{sendButton}</div>
+                  {!compact && (
+                    <div className="flex flex-wrap items-center gap-2">{sendButton}</div>
+                  )}
                   <SubSection title={__('iPhone / iPad (Mail)')}>
                     <Steps
                       steps={[
@@ -620,10 +664,15 @@ export const ExportModal: FC = () => {
 
           {/* Raw HTML, collapsed by default */}
           <details>
-            <summary className="cursor-pointer text-[11.5px] text-[var(--text-muted)] hover:text-[var(--text-secondary)]">
+            <summary className="is-tap-row w-fit cursor-pointer rounded py-1 text-[11.5px] text-[var(--text-muted)] hover:text-[var(--text-secondary)]">
               {__('Show raw HTML')}
             </summary>
-            <pre className="mt-2 max-h-[30vh] overflow-auto rounded-md border border-[var(--border-default)] bg-[var(--bg-panel-soft)] p-3 font-mono text-[10.5px] leading-snug text-[var(--text-secondary)]">
+            <pre
+              tabIndex={0}
+              role="region"
+              aria-label={__('Raw HTML')}
+              className="mt-2 max-h-[30vh] overflow-auto rounded-md border border-[var(--border-default)] bg-[var(--bg-panel-soft)] p-3 font-mono text-[10.5px] leading-snug text-[var(--text-secondary)]"
+            >
               {result.html}
             </pre>
           </details>
@@ -647,9 +696,9 @@ const GmailPanel: FC<{ result: CompileResult; copied: boolean; onCopy: () => voi
   return (
     <>
       <div className="rounded-md border border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-3 py-2">
-        <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+        <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
           {__('Before you copy')}
-        </div>
+        </h4>
         <ul className="flex flex-col gap-1">
           {preflight.checks.map((check) => (
             <li key={check.id} className="flex items-start gap-2 text-[12px]">
@@ -731,19 +780,27 @@ const GmailPanel: FC<{ result: CompileResult; copied: boolean; onCopy: () => voi
 const StatusIcon: FC<{ status: PreflightStatus }> = ({ status }) => {
   if (status === 'ok') {
     return (
-      <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-emerald-600" aria-label={__('OK')} />
+      <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-emerald-700" role="img" aria-label={__('OK')} />
     );
   }
   if (status === 'warn') {
     return (
       <AlertTriangle
         size={14}
-        className="mt-0.5 shrink-0 text-amber-600"
+        className="mt-0.5 shrink-0 text-amber-700"
+        role="img"
         aria-label={__('Warning')}
       />
     );
   }
-  return <XCircle size={14} className="mt-0.5 shrink-0 text-red-600" aria-label={__('Problem')} />;
+  return (
+    <XCircle
+      size={14}
+      className="mt-0.5 shrink-0 text-red-600"
+      role="img"
+      aria-label={__('Problem')}
+    />
+  );
 };
 
 const PrimaryButton: FC<{ onClick: () => void; icon: ReactNode; children: ReactNode }> = ({
@@ -754,7 +811,7 @@ const PrimaryButton: FC<{ onClick: () => void; icon: ReactNode; children: ReactN
   <button
     type="button"
     onClick={onClick}
-    className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--accent)] px-3 text-[12px] font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+    className="is-export-btn inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--accent)] px-3 text-[12px] font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
   >
     {icon}
     {children}
@@ -769,7 +826,7 @@ const SecondaryButton: FC<{ onClick: () => void; icon: ReactNode; children: Reac
   <button
     type="button"
     onClick={onClick}
-    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-3 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
+    className="is-export-btn inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-3 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
   >
     {icon}
     {children}
@@ -781,7 +838,7 @@ const SettingsLink: FC<{ href: string; label: string }> = ({ href, label }) => (
     href={href}
     target="_blank"
     rel="noopener noreferrer"
-    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--accent)]/30 bg-[var(--bg-selected)] px-3 text-[12px] font-medium text-[var(--accent)] transition-colors hover:bg-[var(--accent)]/15"
+    className="is-export-btn inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--accent)]/30 bg-[var(--bg-selected)] px-3 text-[12px] font-medium text-[var(--accent-hover)] transition-colors hover:bg-[var(--accent-soft)]"
   >
     {__('Open %s settings', label)}
     <ExternalLink size={12} />
@@ -944,6 +1001,10 @@ const Step: FC<{ number: number; children: ReactNode }> = ({ number, children })
       {number}
     </span>
     <span className="flex-1 leading-relaxed">{children}</span>
-    <ChevronRight size={11} className="mt-1 shrink-0 text-[var(--text-muted)]" />
+    <ChevronRight
+      size={11}
+      aria-hidden="true"
+      className="mt-1 shrink-0 text-[var(--text-muted)] rtl:-scale-x-100"
+    />
   </li>
 );

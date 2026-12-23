@@ -55,7 +55,7 @@ export const DarkModeImageWarnings: FC<{ images: CompiledImage[]; enabled: boole
             <button
               type="button"
               onClick={() => addLightBackground(risk.blockId)}
-              className="inline-flex h-7 shrink-0 items-center rounded-md bg-amber-600 px-2.5 font-medium text-white transition-colors hover:bg-amber-700"
+              className="is-tap-row inline-flex h-7 shrink-0 items-center rounded-md bg-amber-700 px-2.5 font-medium text-white transition-colors hover:bg-amber-800"
             >
               {__('Add light background')}
             </button>

@@ -2,7 +2,7 @@ import type { FC } from 'react';
 import { Braces, UserRound } from 'lucide-react';
 import { useCanvasDataStore } from '@/stores/canvasDataStore';
 import { __ } from '@/i18n/helpers';
-import { cn } from '@/utils/cn';
+import { ToggleGroup } from './ToggleGroup';
 
 /**
  * "Show data / Show fields" switch for the canvas. Data (default)
@@ -12,42 +12,32 @@ import { cn } from '@/utils/cn';
  * the sidebar with the tokens. Remembered per user (see
  * {@link useCanvasDataStore}).
  */
-export const CanvasDataToggle: FC = () => {
+export const CanvasDataToggle: FC<{ wide?: boolean }> = ({ wide }) => {
   const showData = useCanvasDataStore((s) => s.showData);
   const setShowData = useCanvasDataStore((s) => s.setShowData);
 
-  const options = [
-    { value: true, label: __('Show data'), short: __('Data'), icon: UserRound },
-    { value: false, label: __('Show fields'), short: __('Fields'), icon: Braces },
-  ];
-
   return (
-    <div
-      role="group"
-      aria-label={__('Canvas content')}
-      className="inline-flex items-center gap-0.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] p-0.5"
-    >
-      {options.map(({ value, label, short, icon: Icon }) => {
-        const active = showData === value;
-        return (
-          <button
-            key={short}
-            type="button"
-            title={label}
-            aria-pressed={active}
-            onClick={() => setShowData(value)}
-            className={cn(
-              'inline-flex h-6 items-center gap-1 rounded px-1.5 text-[11px] font-medium transition-colors',
-              active
-                ? 'bg-[var(--bg-selected)] text-[var(--accent)]'
-                : 'text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]',
-            )}
-          >
-            <Icon size={13} strokeWidth={1.8} />
-            {short}
-          </button>
-        );
-      })}
-    </div>
+    <ToggleGroup
+      label={__('Canvas content')}
+      wide={wide}
+      options={[
+        {
+          id: 'data',
+          label: __('Show data'),
+          short: __('Data'),
+          icon: UserRound,
+          active: showData,
+          onPick: () => setShowData(true),
+        },
+        {
+          id: 'fields',
+          label: __('Show fields'),
+          short: __('Fields'),
+          icon: Braces,
+          active: !showData,
+          onPick: () => setShowData(false),
+        },
+      ]}
+    />
   );
 };

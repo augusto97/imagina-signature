@@ -74,7 +74,7 @@ export const InsertFieldMenu: FC<Props> = ({ editor }) => {
                     <li key={field.key}>
                       <button
                         type="button"
-                        className="flex w-full items-baseline gap-2 rounded px-1.5 py-1 text-left hover:bg-[var(--bg-hover)]"
+                        className="is-tap-row flex w-full items-center gap-2 rounded px-1.5 py-1 text-left hover:bg-[var(--bg-hover)]"
                         onClick={() => {
                           editor.chain().focus().insertContent(`{{${field.key}}}`).run();
                           close();

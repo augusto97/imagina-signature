@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import { AlignCenter, AlignLeft, AlignRight } from 'lucide-react';
 import { __ } from '@/i18n/helpers';
 import { cn } from '@/utils/cn';
+import { onGroupKeyDown } from '@/utils/groupKeys';
 
 type Align = 'left' | 'center' | 'right';
 
@@ -24,6 +25,7 @@ export const AlignButtons: FC<Props> = ({ value, onChange }) => (
       className="inline-flex rounded-md border border-[var(--border-default)] p-0.5"
       role="radiogroup"
       aria-label={__('Alignment')}
+      onKeyDown={onGroupKeyDown}
     >
       {OPTIONS.map(({ value: v, icon: Icon, label }) => (
         <button
@@ -31,13 +33,14 @@ export const AlignButtons: FC<Props> = ({ value, onChange }) => (
           type="button"
           role="radio"
           aria-checked={value === v}
+          tabIndex={value === v ? 0 : -1}
           aria-label={label()}
           title={label()}
           onClick={() => onChange(v)}
           className={cn(
-            'flex h-7 w-8 items-center justify-center rounded transition-colors',
+            'is-segment flex h-7 w-8 items-center justify-center rounded transition-colors',
             value === v
-              ? 'bg-[var(--bg-selected)] text-[var(--accent)]'
+              ? 'bg-[var(--bg-selected)] text-[var(--accent-hover)]'
               : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
           )}
         >

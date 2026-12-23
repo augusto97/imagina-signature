@@ -1,4 +1,4 @@
-import type { FC } from 'react';
+import { useId, type FC } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { __ } from '@/i18n/helpers';
 import { cn } from '@/utils/cn';
@@ -31,20 +31,23 @@ interface Props {
  */
 export const ColorInput: FC<Props> = ({ label, value, onChange, onReset, resetLabel }) => {
   const palette = brandPalette();
+  const id = useId();
 
   return (
-    <Field label={label}>
+    <Field label={label} htmlFor={id}>
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center gap-1.5">
           <input
+            id={id}
             type="color"
-            className="!h-7 !w-9 shrink-0 !p-0.5"
+            className="is-color-well !h-7 !w-9 shrink-0 !p-0.5"
             value={value}
             onChange={(e) => onChange(e.target.value)}
           />
           <input
             type="text"
-            className="flex-1 font-mono"
+            aria-label={__('%s: color code', label)}
+            className="min-w-0 flex-1 font-mono"
             value={value}
             onChange={(e) => onChange(e.target.value)}
           />
@@ -57,14 +60,18 @@ export const ColorInput: FC<Props> = ({ label, value, onChange, onReset, resetLa
                 e.preventDefault();
                 onReset();
               }}
-              className="shrink-0 rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+              className="is-tap inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
               <RotateCcw size={11} />
             </button>
           )}
         </div>
         {palette.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1" aria-label={__('Brand palette')}>
+          <div
+            role="group"
+            className="flex flex-wrap items-center gap-1.5"
+            aria-label={__('Brand palette')}
+          >
             {palette.map((swatch) => {
               const active = swatch.toLowerCase() === value.toLowerCase();
               return (
@@ -72,9 +79,11 @@ export const ColorInput: FC<Props> = ({ label, value, onChange, onReset, resetLa
                   key={swatch}
                   type="button"
                   title={swatch}
+                  aria-label={swatch}
+                  aria-pressed={active}
                   onClick={() => onChange(swatch)}
                   className={cn(
-                    'h-4 w-4 shrink-0 rounded-full ring-1 ring-inset transition-transform hover:scale-110',
+                    'is-swatch h-[18px] w-[18px] shrink-0 rounded-full ring-1 ring-inset transition-transform hover:scale-110',
                     active ? 'ring-[var(--accent)] ring-offset-1' : 'ring-[var(--border-strong)]',
                   )}
                   style={{ backgroundColor: swatch }}

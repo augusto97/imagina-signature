@@ -75,7 +75,7 @@ export const SocialIconsProperties: FC<Props> = ({ block, onChange }) => {
               <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  className="flex min-w-0 flex-1 items-center gap-1.5 rounded px-1 py-1 text-left hover:bg-[var(--bg-hover)]"
+                  className="is-tap-row flex min-w-0 flex-1 items-center gap-1.5 rounded px-1 py-1 text-left hover:bg-[var(--bg-hover)]"
                   aria-expanded={openPicker === item.id}
                   onClick={() => setOpenPicker(openPicker === item.id ? null : item.id)}
                   title={__('Change network')}
@@ -132,7 +132,7 @@ export const SocialIconsProperties: FC<Props> = ({ block, onChange }) => {
           ))}
           <button
             type="button"
-            className="flex w-full items-center justify-center gap-1 rounded-md border border-dashed border-[var(--border-strong)] px-2 py-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+            className="is-tap-row flex w-full items-center justify-center gap-1 rounded-md border border-dashed border-[var(--border-strong)] px-2 py-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
             onClick={add}
           >
             <Plus size={12} />
@@ -149,7 +149,7 @@ export const SocialIconsProperties: FC<Props> = ({ block, onChange }) => {
             previewIcon={previewIcon}
             onChange={(patch) => commit(patch)}
           />
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 items-end gap-2">
             <DimensionInput
               label={__('Size')}
               value={s.size}
@@ -193,7 +193,7 @@ const NetworkGrid: FC<{ value: string; onPick: (network: string) => void }> = ({
         aria-pressed={network === value}
         onClick={() => onPick(network)}
         className={cn(
-          'flex h-8 items-center justify-center rounded transition-colors',
+          'is-tap flex h-8 items-center justify-center rounded transition-colors',
           network === value
             ? 'bg-[var(--bg-selected)] ring-1 ring-[var(--border-selected)]'
             : 'hover:bg-[var(--bg-panel)]',

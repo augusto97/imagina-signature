@@ -1,4 +1,12 @@
-import { memo, useMemo, useState, type FC, type ReactNode } from 'react';
+import {
+  memo,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FC,
+  type ReactNode,
+} from 'react';
 import { Search } from 'lucide-react';
 import type { SignatureSchema } from '@/core/schema/signature';
 import type { TemplateRow } from '@/stores/templateLibraryStore';
@@ -24,12 +32,17 @@ interface PreviewFrameProps {
   html: string | null;
   /** Canvas width of the signature, in px. */
   width: number;
-  /** Width / height of the visible box, in CSS px (the height is the maximum with `autoHeight`). */
+  /**
+   * Largest width / height of the visible box, in CSS px. A narrower
+   * parent makes the box, and the signature in it, narrower too.
+   */
   boxWidth: number;
   boxHeight: number;
   /** Shrink the box to the signature's height (never below `minHeight`). Default: fixed box, content centred. */
   autoHeight?: boolean;
   minHeight?: number;
+  /** Shrink a tall signature until all of it fits, instead of cropping it at the bottom. */
+  contain?: boolean;
   title: string;
   className?: string;
 }
@@ -39,7 +52,8 @@ interface PreviewFrameProps {
  * scaled with a CSS transform. The frame is sandboxed without scripts;
  * `allow-same-origin` only lets this component measure the signature's
  * height once loaded, to centre it in a fixed box (cards) or size the
- * box to it (`autoHeight`). Taller signatures are cropped at the bottom.
+ * box to it (`autoHeight`). Taller signatures are cropped at the bottom,
+ * or shrunk to fit with `contain`.
  */
 export const TemplatePreviewFrame: FC<PreviewFrameProps> = ({
   html,
@@ -48,28 +62,50 @@ export const TemplatePreviewFrame: FC<PreviewFrameProps> = ({
   boxHeight,
   autoHeight = false,
   minHeight = 120,
+  contain = false,
   title,
   className,
 }) => {
   const [contentHeight, setContentHeight] = useState<number | null>(null);
+  const [available, setAvailable] = useState(boxWidth);
+  const box = useRef<HTMLDivElement>(null);
   const srcDoc = useMemo(() => (html ? framed(html) : ''), [html]);
+  const empty = !html;
 
-  if (!html) {
+  useLayoutEffect(() => {
+    const node = box.current;
+    if (!node) return undefined;
+    const read = (): void => {
+      if (node.clientWidth > 0) setAvailable(node.clientWidth);
+    };
+    read();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(read);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [empty]);
+
+  if (empty) {
     return (
       <div
         aria-hidden
-        className={cn('rounded bg-[var(--bg-panel-soft)]', className)}
-        style={{ width: boxWidth, height: autoHeight ? minHeight : boxHeight }}
+        className={cn('w-full rounded bg-[var(--bg-panel-soft)]', className)}
+        style={{ maxWidth: boxWidth, height: autoHeight ? minHeight : boxHeight }}
       />
     );
   }
   const outer = width + PREVIEW_PADDING * 2;
-  const scale = Math.min(1, boxWidth / outer);
+  const scale = Math.min(
+    1,
+    available / outer,
+    contain && contentHeight ? boxHeight / contentHeight : 1,
+  );
   const scaled = contentHeight === null ? null : Math.ceil(contentHeight * scale);
   const height = autoHeight
     ? Math.max(minHeight, Math.min(boxHeight, scaled ?? boxHeight))
     : boxHeight;
-  const offset = !autoHeight && scaled !== null && scaled < height ? Math.floor((height - scaled) / 2) : 0;
+  const offset =
+    !autoHeight && scaled !== null && scaled < height ? Math.floor((height - scaled) / 2) : 0;
 
   const measure = (frame: HTMLIFrameElement): void => {
     try {
@@ -82,8 +118,9 @@ export const TemplatePreviewFrame: FC<PreviewFrameProps> = ({
 
   return (
     <div
-      className={cn('pointer-events-none relative overflow-hidden bg-white', className)}
-      style={{ width: boxWidth, height }}
+      ref={box}
+      className={cn('pointer-events-none relative w-full overflow-hidden bg-white', className)}
+      style={{ maxWidth: boxWidth, height }}
     >
       <iframe
         title={title}
@@ -92,9 +129,10 @@ export const TemplatePreviewFrame: FC<PreviewFrameProps> = ({
         tabIndex={-1}
         loading="lazy"
         onLoad={(e) => measure(e.currentTarget)}
-        className="absolute left-0 border-0"
+        className="absolute border-0"
         style={{
           top: offset,
+          left: contain ? Math.max(0, Math.floor((available - outer * scale) / 2)) : 0,
           width: outer,
           height: boxHeight / scale,
           transform: `scale(${scale})`,
@@ -141,12 +179,12 @@ export const TemplateCard: FC<CardProps> = memo(({ template, values, onPick }) =
           title={__('Preview of %s', template.name)}
         />
       </div>
-      <div className="flex w-full items-start justify-between gap-2 px-0.5">
-        <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+      <div className="flex w-full flex-wrap items-start justify-between gap-x-2 gap-y-1 px-0.5">
+        <span className="min-w-0 flex-1 basis-[45%] text-[13px] font-semibold text-[var(--text-primary)]">
           {template.name}
         </span>
         {template.category && (
-          <span className="shrink-0 rounded-full bg-[var(--bg-panel-soft)] px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+          <span className="shrink-0 rounded-full bg-[var(--bg-panel-soft)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
             {templateCategoryLabel(template.category)}
           </span>
         )}
@@ -171,7 +209,7 @@ export const CategoryChip: FC<{
     onClick={onClick}
     aria-pressed={active}
     className={cn(
-      'h-7 rounded-full border px-3 text-[11.5px] font-medium transition-colors',
+      'is-chip h-7 shrink-0 whitespace-nowrap rounded-full border px-3 text-[11.5px] font-medium transition-colors',
       active
         ? 'border-transparent bg-[var(--accent)] text-white'
         : 'border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
@@ -213,7 +251,7 @@ export const TemplateBrowser: FC<BrowserProps> = ({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="relative min-w-[220px] max-w-xs flex-1">
+        <div className="relative min-w-[200px] max-w-xs flex-1 max-sm:max-w-none">
           <Search
             size={13}
             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
@@ -235,7 +273,11 @@ export const TemplateBrowser: FC<BrowserProps> = ({
       </div>
 
       {categories.length > 1 && (
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label={__('Categories')}>
+        <div
+          className="flex flex-wrap gap-1.5 max-sm:-mx-4 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4 max-sm:py-1"
+          role="group"
+          aria-label={__('Categories')}
+        >
           <CategoryChip active={category === 'all'} onClick={() => setCategory('all')}>
             {__('All')}
           </CategoryChip>
@@ -255,7 +297,7 @@ export const TemplateBrowser: FC<BrowserProps> = ({
         <div
           className={cn(
             'grid grid-cols-1 gap-3',
-            columns === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2',
+            columns === 3 ? 'sm:grid-cols-2 md:grid-cols-3' : 'sm:grid-cols-2',
           )}
         >
           {leading}

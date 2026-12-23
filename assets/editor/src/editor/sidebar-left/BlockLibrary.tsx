@@ -1,11 +1,20 @@
 import type { FC } from 'react';
 import { Lock } from 'lucide-react';
 import { getRegisteredBlocks, type BlockCategory, type BlockDefinition } from '@/core/blocks/registry';
+import type { Block } from '@/core/schema/blocks';
+import { canPlaceAtDepth, findColumn } from '@/core/schema/tree';
 import { __ } from '@/i18n/helpers';
+import { useIsCompact } from '@/hooks/useMediaQuery';
+import { useEditorStore } from '@/stores/editorStore';
 import { useEditPolicy } from '@/stores/linkStore';
+import { useSchemaStore } from '@/stores/schemaStore';
 import { BlockCard } from './BlockCard';
 
 const CATEGORY_ORDER: BlockCategory[] = ['layout', 'content', 'social'];
+
+/** Small screens show a few cards at a time: what is used most comes first. */
+const COMPACT_ORDER: BlockCategory[] = ['content', 'social', 'layout'];
+const COMPACT_LAST: ReadonlySet<string> = new Set(['disclaimer', 'banner', 'qr_code', 'vcard']);
 
 function categoryLabel(category: BlockCategory): string {
   switch (category) {
@@ -49,7 +58,23 @@ export const BlockLibrary: FC = () => {
 };
 
 const BlockGrid: FC = () => {
-  const all = getRegisteredBlocks();
+  const compact = useIsCompact();
+  const Heading = compact ? 'h3' : 'h2';
+  // Opened from an empty column: what it has no room for stays out.
+  const addTo = useEditorStore((s) => s.addTo);
+  const depth = useSchemaStore((s) =>
+    addTo ? findColumn(s.schema.blocks, addTo.containerId, addTo.columnId)?.depth : undefined,
+  );
+  const registered = getRegisteredBlocks().filter(
+    (d) =>
+      depth === undefined || !d.acceptsChildren || canPlaceAtDepth(d.create() as Block, depth),
+  );
+  const all = compact
+    ? [
+        ...registered.filter((d) => !COMPACT_LAST.has(d.type)),
+        ...registered.filter((d) => COMPACT_LAST.has(d.type)),
+      ]
+    : registered;
   const grouped = new Map<BlockCategory, BlockDefinition[]>();
 
   for (const def of all) {
@@ -59,15 +84,15 @@ const BlockGrid: FC = () => {
   }
 
   return (
-    <div className="flex flex-col gap-5 px-3 pb-4 pt-3">
-      {CATEGORY_ORDER.map((category) => {
+    <div className="flex flex-col gap-5 px-3 pb-4 pt-3 max-lg:px-4">
+      {(compact ? COMPACT_ORDER : CATEGORY_ORDER).map((category) => {
         const blocks = grouped.get(category);
         if (!blocks || blocks.length === 0) return null;
 
         return (
           <section key={category}>
-            <h3 className="is-section-label mb-2 px-1">{categoryLabel(category)}</h3>
-            <div className="grid grid-cols-2 gap-1.5">
+            <Heading className="is-section-label mb-2 px-1">{categoryLabel(category)}</Heading>
+            <div className="grid grid-cols-2 gap-1.5 max-lg:grid-cols-[repeat(auto-fill,minmax(96px,1fr))] max-lg:gap-2.5">
               {blocks.map((definition) => (
                 <BlockCard
                   key={definition.type}

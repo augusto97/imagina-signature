@@ -14,7 +14,8 @@ import {
 import { Modal } from '@/components/shared/Modal';
 import { ConfirmDialog } from '@/editor/modals/ConfirmDialog';
 import { isUploadEnabled } from '@/bridge/apiClient';
-import { __ } from '@/i18n/helpers';
+import { __, _n } from '@/i18n/helpers';
+import { useIsCompact } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/cn';
 import { useSchemaStore } from '@/stores/schemaStore';
 import { useToastStore } from '@/stores/toastStore';
@@ -94,6 +95,7 @@ export const AssetLibraryModal: FC<AssetLibraryModalProps> = ({
   initialUrl = '',
 }) => {
   const uploadsEnabled = isUploadEnabled();
+  const compact = useIsCompact();
   const library = useAssetLibrary(open);
   const showToast = useToastStore((s) => s.show);
 
@@ -277,7 +279,7 @@ export const AssetLibraryModal: FC<AssetLibraryModalProps> = ({
         {uploadsEnabled ? (
           <div
             className={cn(
-              'flex items-center gap-3 rounded-lg border border-dashed px-4 py-3 transition-colors',
+              'flex flex-wrap items-center gap-3 rounded-lg border border-dashed px-4 py-3 transition-colors',
               dragActive
                 ? 'border-[var(--accent)] bg-[var(--bg-selected)]'
                 : 'border-[var(--border-strong)] bg-[var(--bg-panel-soft)]',
@@ -286,9 +288,13 @@ export const AssetLibraryModal: FC<AssetLibraryModalProps> = ({
             <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-selected)] text-[var(--accent)]">
               <CloudUpload size={18} />
             </span>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 basis-40">
               <p className="text-[12.5px] font-medium text-[var(--text-primary)]">
-                {dragActive ? __('Drop to upload') : __('Drag images here to upload them')}
+                {dragActive
+                  ? __('Drop to upload')
+                  : compact
+                    ? __('Upload an image')
+                    : __('Drag images here to upload them')}
               </p>
               <p className="text-[11px] text-[var(--text-muted)]">
                 {__('PNG, JPG, WebP or GIF. Images are resized and compressed for email automatically.')}
@@ -310,7 +316,7 @@ export const AssetLibraryModal: FC<AssetLibraryModalProps> = ({
             <button
               type="button"
               onClick={() => fileInput.current?.click()}
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-[var(--accent)] px-3 text-[12px] font-medium text-white hover:bg-[var(--accent-hover)]"
+              className="is-btn is-btn-primary max-sm:w-full"
             >
               <CloudUpload size={13} />
               {__('Choose files')}
@@ -319,7 +325,7 @@ export const AssetLibraryModal: FC<AssetLibraryModalProps> = ({
         ) : (
           <div
             role="note"
-            className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[11.5px] leading-relaxed text-amber-800"
+            className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[11.5px] leading-relaxed text-amber-900"
           >
             <AlertTriangle size={14} className="mt-0.5 shrink-0" />
             <span>
@@ -376,13 +382,16 @@ export const AssetLibraryModal: FC<AssetLibraryModalProps> = ({
           <span className="shrink-0 text-[11px] text-[var(--text-muted)]">
             {library.status !== 'ready'
               ? ''
-              : library.items.length === 1
-                ? __('1 image')
-                : __('%s images', String(library.items.length))}
+              : _n(
+                  '%s image',
+                  '%s images',
+                  library.items.length,
+                  String(library.items.length),
+                )}
           </span>
         </div>
 
-        <div className="max-h-[44vh] min-h-[160px] overflow-y-auto rounded-md">
+        <div className="min-h-[160px] rounded-md sm:max-h-[44vh] sm:overflow-y-auto">
           {library.status === 'loading' && <GridSkeleton />}
 
           {library.status === 'error' && (
@@ -391,7 +400,7 @@ export const AssetLibraryModal: FC<AssetLibraryModalProps> = ({
               <button
                 type="button"
                 onClick={library.reload}
-                className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-2.5 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+                className="is-btn"
               >
                 <RefreshCw size={12} />
                 {__('Retry')}
@@ -420,7 +429,7 @@ export const AssetLibraryModal: FC<AssetLibraryModalProps> = ({
           )}
 
           {library.status === 'ready' && visible.length > 0 && (
-            <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4" aria-label={__('Your images')}>
+            <ul className="grid grid-cols-2 gap-2.5 p-0.5 sm:grid-cols-4" aria-label={__('Your images')}>
               {visible.map((asset) => (
                 <li key={asset.id}>
                   <AssetTile
@@ -441,7 +450,7 @@ export const AssetLibraryModal: FC<AssetLibraryModalProps> = ({
                 type="button"
                 onClick={library.loadMore}
                 disabled={library.loadingMore}
-                className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[var(--border-default)] px-3 text-[11.5px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-60"
+                className="is-btn"
               >
                 {library.loadingMore && <Loader2 size={12} className="animate-spin" />}
                 {library.loadingMore ? __('Loading…') : __('Load more')}
@@ -455,7 +464,7 @@ export const AssetLibraryModal: FC<AssetLibraryModalProps> = ({
             onSubmit={(e) => void submitUrl(e)}
             className="flex flex-col gap-1 border-t border-[var(--border-subtle)] pt-3"
           >
-            <span className="is-section-label">{__('Or use an image URL')}</span>
+            <h3 className="is-section-label">{__('Or use an image URL')}</h3>
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
                 <Link2
@@ -479,41 +488,39 @@ export const AssetLibraryModal: FC<AssetLibraryModalProps> = ({
               <button
                 type="submit"
                 disabled={url.trim() === '' || urlState.busy}
-                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-default)] px-3 text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
+                className="is-btn shrink-0"
               >
                 {urlState.busy && <Loader2 size={12} className="animate-spin" />}
                 {urlState.unverified ? __('Use anyway') : __('Use URL')}
               </button>
             </div>
             {urlState.error && (
-              <p role="alert" className="text-[11px] text-amber-700">
+              <p role="alert" className="text-[11px] text-amber-800">
                 {urlState.error}
               </p>
             )}
           </form>
         )}
 
-        <div className="flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3">
-          <p className="min-w-0 truncate text-[11.5px] text-[var(--text-muted)]">
-            {selected ? `${selected.filename} · ${describeAsset(selected)}` : __('Select an image, or double-click to use it.')}
+        <div className="is-modal-actions">
+          <p className="mr-auto min-w-0 flex-1 truncate max-sm:basis-full text-[11.5px] text-[var(--text-muted)]">
+            {selected
+              ? `${selected.filename} · ${describeAsset(selected)}`
+              : compact
+                ? __('Tap an image to select it.')
+                : __('Select an image, or double-click to use it.')}
           </p>
-          <div className="flex shrink-0 gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="inline-flex h-8 items-center rounded-md border border-[var(--border-default)] px-3 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
-            >
-              {__('Cancel')}
-            </button>
-            <button
-              type="button"
-              disabled={!selected || working}
-              onClick={() => selected && choose(selected)}
-              className="inline-flex h-8 items-center rounded-md bg-[var(--accent)] px-3 text-[12px] font-medium text-white hover:bg-[var(--accent-hover)] disabled:opacity-50"
-            >
-              {__('Use image')}
-            </button>
-          </div>
+          <button type="button" onClick={onClose} className="is-btn">
+            {__('Cancel')}
+          </button>
+          <button
+            type="button"
+            disabled={!selected || working}
+            onClick={() => selected && choose(selected)}
+            className="is-btn is-btn-primary"
+          >
+            {__('Use image')}
+          </button>
         </div>
 
         {dragActive && (
@@ -614,8 +621,8 @@ const AssetTile: FC<{
         type="button"
         onClick={onDelete}
         title={__('Delete image')}
-        aria-label={__('Delete image')}
-        className="absolute right-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md bg-white/90 text-[var(--text-secondary)] opacity-0 shadow-sm transition-opacity hover:text-red-600 focus:opacity-100 group-hover:opacity-100"
+        aria-label={__('Delete %s', asset.filename)}
+        className="is-tap is-show-on-touch absolute right-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md bg-white/90 text-[var(--text-secondary)] opacity-0 shadow-sm transition-opacity hover:text-red-600 focus-visible:opacity-100 group-hover:opacity-100"
       >
         <Trash2 size={12} />
       </button>
@@ -629,7 +636,7 @@ const AssetTile: FC<{
 };
 
 const GridSkeleton: FC = () => (
-  <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4" aria-hidden>
+  <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4" aria-hidden>
     {Array.from({ length: 8 }, (_, i) => (
       <li key={i} className="overflow-hidden rounded-md border border-[var(--border-subtle)]">
         <div className="aspect-square w-full animate-pulse bg-[var(--bg-hover)]" />

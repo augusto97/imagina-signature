@@ -26,7 +26,7 @@ export const CompileIssues: FC<{
         <button
           type="button"
           onClick={() => onSelect(issue.blockId!)}
-          className="text-left underline decoration-dotted underline-offset-2 hover:decoration-solid"
+          className="is-tap-row min-h-6 rounded text-left align-top underline decoration-dotted underline-offset-2 hover:decoration-solid"
           title={__('Select this block in the editor')}
         >
           {issue.message}
@@ -46,19 +46,22 @@ export const CompileIssues: FC<{
         >
           <div className="flex items-center gap-1.5 font-semibold">
             <AlertOctagon size={13} />
-            {errors.length === 1
-              ? __('1 problem will break this signature for recipients')
-              : __('%s problems will break this signature for recipients', String(errors.length))}
+            {_n(
+              '%s problem will break this signature for recipients',
+              '%s problems will break this signature for recipients',
+              errors.length,
+              String(errors.length),
+            )}
           </div>
-          <ul className="mt-1.5 list-disc pl-4">{errors.map(item)}</ul>
+          <ul className="mt-1.5 flex list-disc flex-col gap-1 pl-4">{errors.map(item)}</ul>
         </div>
       )}
       {warnings.length > 0 && (
         <details
           open={expanded || undefined}
-          className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[11.5px] text-amber-800"
+          className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[11.5px] text-amber-900"
         >
-          <summary className="flex cursor-pointer items-center gap-1.5 font-medium">
+          <summary className="is-tap-row flex min-h-6 cursor-pointer items-center gap-1.5 rounded font-medium">
             <AlertTriangle size={12} />
             {_n(
               '%s compile warning',
@@ -67,7 +70,7 @@ export const CompileIssues: FC<{
               String(warnings.length),
             )}
           </summary>
-          <ul className="mt-2 list-disc pl-4">{warnings.map(item)}</ul>
+          <ul className="mt-2 flex list-disc flex-col gap-1 pl-4">{warnings.map(item)}</ul>
         </details>
       )}
     </div>

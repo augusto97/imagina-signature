@@ -13,7 +13,7 @@ export const FieldHint: FC<{ children: ReactNode; tone?: 'muted' | 'warning' }> 
   <p
     className={
       tone === 'warning'
-        ? 'flex items-start gap-1.5 text-[10.5px] leading-snug text-amber-700'
+        ? 'flex items-start gap-1.5 text-[10.5px] leading-snug text-amber-800'
         : 'text-[10.5px] leading-snug text-[var(--text-muted)]'
     }
   >
@@ -38,7 +38,7 @@ export const AltTextField: FC<{
         aria-invalid={missing}
         placeholder={placeholder ?? __('Describe the image')}
         onChange={(e) => onChange(e.target.value)}
-        className={missing ? '!border-amber-300' : undefined}
+        className={missing ? '!border-amber-500' : undefined}
       />
       {missing ? (
         <FieldHint tone="warning">

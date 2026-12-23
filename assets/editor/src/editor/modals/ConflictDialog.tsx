@@ -95,7 +95,7 @@ export const ConflictDialog: FC = () => {
               : __('Your changes are still here and can be saved.')}
           </p>
           {error && <Problem>{error}</Problem>}
-          <div className="flex flex-wrap justify-end gap-2 pt-1">
+          <div className="is-modal-actions">
             <Choice
               disabled={busy}
               onClick={() => {
@@ -140,7 +140,7 @@ export const ConflictDialog: FC = () => {
               {__('The one you don’t use stays in the version history, so you can get it back later.')}
             </p>
             {error && <Problem>{error}</Problem>}
-            <div className="flex flex-wrap justify-end gap-2">
+            <div className="is-modal-actions">
               <Choice disabled={busy} onClick={close}>
                 {__('Decide later')}
               </Choice>
@@ -158,7 +158,7 @@ export const ConflictDialog: FC = () => {
               {__('Your version could not be put in the version history: %s', notKept)}{' '}
               {__('If you use the other version now, the changes you made here are lost.')}
             </Problem>
-            <div className="flex flex-wrap justify-end gap-2">
+            <div className="is-modal-actions">
               <Choice disabled={busy} onClick={() => setNotKept(null)}>
                 {__('Go back')}
               </Choice>
@@ -202,11 +202,9 @@ const Choice: FC<{
     disabled={disabled}
     onClick={onClick}
     className={cn(
-      'h-8 rounded-md px-3 text-[12.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60',
-      tone === 'default' &&
-        'border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]',
-      tone === 'primary' && 'bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]',
-      tone === 'danger' && 'bg-red-600 text-white hover:bg-red-700',
+      'is-btn',
+      tone === 'primary' && 'is-btn-primary',
+      tone === 'danger' && 'is-btn-danger',
     )}
   >
     {children}

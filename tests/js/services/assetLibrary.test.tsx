@@ -249,14 +249,14 @@ describe('AssetLibraryModal', () => {
   it('deletes after confirmation', async () => {
     render(<AssetLibraryModal open onClose={() => {}} onSelect={() => {}} />);
     await screen.findByRole('list', { name: 'Your images' });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Delete image' })[0]!);
+    fireEvent.click(screen.getAllByRole('button', { name: /^Delete .*\.\w+$/ })[0]!);
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     });
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     expect(calls.some((c) => c.method === 'DELETE' && c.url === `${API}/assets/1`)).toBe(true);
-    expect(screen.getAllByRole('button', { name: 'Delete image' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^Delete .*\.\w+$/ })).toHaveLength(1);
   });
 
   it('uploads several dropped / picked files one at a time and selects the last', async () => {

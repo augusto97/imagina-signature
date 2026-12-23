@@ -230,7 +230,7 @@ const Properties: FC<{
           {!fullWidth && (
             <AlignInput value={block.align} onChange={(v) => onChange({ align: v })} />
           )}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 items-end gap-2">
             <DimensionInput
               label={__('Space above')}
               value={padding.top}

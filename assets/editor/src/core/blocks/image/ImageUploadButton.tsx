@@ -80,6 +80,7 @@ export const ImageUploadButton: FC<Props> = ({
         type="file"
         accept={ACCEPTED_IMAGE_TYPES}
         className="hidden"
+        aria-label={label ?? __('Upload')}
         onChange={(e) => void onPick(e.target.files?.[0])}
       />
       <button
@@ -87,7 +88,7 @@ export const ImageUploadButton: FC<Props> = ({
         disabled={busy}
         onClick={() => inputRef.current?.click()}
         title={__('Upload an image from your computer')}
-        className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-2 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:cursor-wait disabled:opacity-60"
+        className="is-tap-row inline-flex h-7 shrink-0 items-center max-lg:flex-1 max-lg:justify-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] px-2 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:cursor-wait disabled:opacity-60"
       >
         <Upload size={12} />
         {busy ? __('Uploading…') : (label ?? __('Upload'))}

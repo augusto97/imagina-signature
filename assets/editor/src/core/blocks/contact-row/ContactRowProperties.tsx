@@ -11,6 +11,7 @@ import { DimensionInput } from '@/editor/sidebar-right/inputs/DimensionInput';
 import { FontFamilyInput } from '@/editor/sidebar-right/inputs/FontFamilyInput';
 import { FontWeightInput } from '@/editor/sidebar-right/inputs/FontWeightInput';
 import { PaddingInput } from '@/editor/sidebar-right/inputs/PaddingInput';
+import { SegmentedInput } from '@/editor/sidebar-right/inputs/SegmentedInput';
 import { AlignButtons } from '../social-icons/AlignButtons';
 import { IconButton } from '../social-icons/IconButton';
 import { IconStylePicker } from '../social-icons/IconStylePicker';
@@ -158,7 +159,7 @@ export const ContactRowProperties: FC<Props> = ({ block, onChange }) => {
           ))}
           <button
             type="button"
-            className="flex w-full items-center justify-center gap-1 rounded-md border border-dashed border-[var(--border-strong)] px-2 py-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+            className="is-tap-row flex w-full items-center justify-center gap-1 rounded-md border border-dashed border-[var(--border-strong)] px-2 py-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
             onClick={add}
           >
             <Plus size={12} />
@@ -169,7 +170,7 @@ export const ContactRowProperties: FC<Props> = ({ block, onChange }) => {
 
       <PropertySection title={__('Layout')}>
         <div className="space-y-3 text-xs">
-          <Segmented
+          <SegmentedInput<NormalizedContactRow['layout']>
             label={__('Layout')}
             value={c.layout}
             options={[
@@ -187,8 +188,10 @@ export const ContactRowProperties: FC<Props> = ({ block, onChange }) => {
                     key={sep}
                     type="button"
                     onClick={() => commit({ separator: sep })}
+                    aria-pressed={c.separator === sep}
+                    aria-label={__('Separator %s', sep.trim())}
                     className={cn(
-                      'h-7 w-9 rounded border font-semibold',
+                      'is-tap h-7 w-9 rounded border font-semibold',
                       c.separator === sep
                         ? 'border-[var(--border-selected)] bg-[var(--bg-selected)]'
                         : 'border-[var(--border-default)] hover:bg-[var(--bg-hover)]',
@@ -239,7 +242,7 @@ export const ContactRowProperties: FC<Props> = ({ block, onChange }) => {
 
       <PropertySection title={__('Icons')}>
         <div className="space-y-3 text-xs">
-          <label className="flex items-center gap-2">
+          <label className="is-tap-row flex items-center gap-2">
             <input
               type="checkbox"
               checked={c.show_icons}
@@ -274,7 +277,7 @@ export const ContactRowProperties: FC<Props> = ({ block, onChange }) => {
 
       <PropertySection title={__('Typography')}>
         <div className="space-y-3 text-xs">
-          <label className="flex items-center gap-2">
+          <label className="is-tap-row flex items-center gap-2">
             <input
               type="checkbox"
               checked={c.style.font_family === undefined}
@@ -295,7 +298,7 @@ export const ContactRowProperties: FC<Props> = ({ block, onChange }) => {
               onChange={(font_family) => setStyle({ font_family })}
             />
           )}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 items-end gap-2">
             <DimensionInput
               label={__('Font size')}
               value={c.style.font_size}
@@ -322,7 +325,7 @@ export const ContactRowProperties: FC<Props> = ({ block, onChange }) => {
           {c.link_color !== undefined && (
             <button
               type="button"
-              className="text-[11px] text-[var(--accent)] hover:underline"
+              className="is-tap-row min-h-6 text-[11px] text-[var(--accent)] hover:underline"
               onClick={() => commit({ link_color: undefined })}
             >
               {__('Use the text color for links')}
@@ -344,46 +347,4 @@ export const ContactRowProperties: FC<Props> = ({ block, onChange }) => {
 function withoutFontFamily(style: NormalizedContactRow['style']): NormalizedContactRow['style'] {
   const { font_family: _unused, ...rest } = style;
   return rest;
-}
-
-function Segmented<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: Array<{ value: T; label: string }>;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <div>
-      <span className="is-section-label mb-1 block">{label}</span>
-      <div
-        className="grid rounded-md border border-[var(--border-default)] p-0.5"
-        style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
-        role="radiogroup"
-        aria-label={label}
-      >
-        {options.map((o) => (
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            aria-checked={value === o.value}
-            onClick={() => onChange(o.value)}
-            className={cn(
-              'h-7 rounded transition-colors',
-              value === o.value
-                ? 'bg-[var(--bg-selected)] font-medium text-[var(--accent)]'
-                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
-            )}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
 }

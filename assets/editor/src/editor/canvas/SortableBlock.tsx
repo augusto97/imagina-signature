@@ -6,9 +6,13 @@ import type { Block } from '@/core/schema/blocks';
 import { canRestructureBlock, lockedBlockIds } from '@/core/schema/locks';
 import { useSelectionStore } from '@/stores/selectionStore';
 import { useDropIndicatorStore } from '@/stores/dropIndicatorStore';
+import { useEditorStore } from '@/stores/editorStore';
 import { useSchemaStore } from '@/stores/schemaStore';
 import { useEditPolicy } from '@/stores/linkStore';
+import { isCompactNow, useIsCompact } from '@/hooks/useMediaQuery';
 import { __ } from '@/i18n/helpers';
+import { blockName } from '@/utils/blockName';
+import { useShownVariables } from '../shownBlock';
 import { BlockRenderer } from './BlockRenderer';
 import { SelectionOverlay } from './SelectionOverlay';
 import { BlockToolbar } from './BlockToolbar';
@@ -43,6 +47,9 @@ interface Props {
  * everyone, so administrators see what they locked). When the lock
  * policy applies to the user, locked blocks — and every block of a
  * `locked_design` / `fields_only` template — can't be dragged.
+ *
+ * To assistive technology the canvas is a tree and this is one of its
+ * items, named after its type and text (see `useCanvasKeyboard`).
  */
 const SortableBlockImpl: FC<Props> = ({ block, zone = CANVAS_ROOT_DROP_ID }) => {
   const data: BlockDragData = { kind: 'block', zone };
@@ -53,18 +60,35 @@ const SortableBlockImpl: FC<Props> = ({ block, zone = CANVAS_ROOT_DROP_ID }) => 
     id: block.id,
     data,
     disabled: !canMove,
+    attributes: { roleDescription: __('draggable block') },
   });
 
   const isSelected = useSelectionStore((s) => s.selectedBlockId === block.id);
   const isHovered = useSelectionStore((s) => s.hoveredBlockId === block.id);
   const select = useSelectionStore((s) => s.select);
   const hover = useSelectionStore((s) => s.hover);
+  const isTabStop = useSelectionStore((s) => s.tabStopId === block.id);
+  // Phones and tablets have the block's actions in the bottom bar.
+  const compact = useIsCompact();
   const indicator = useDropIndicatorStore((s) => (s.targetId === block.id ? s.position : null));
 
   // Hidden blocks (Layers panel eye toggle flips `block.visible` to
   // false) get a faded canvas treatment and are skipped entirely by
   // the export compiler — see compileSignature in core/compiler/compile.
   const isHidden = block.visible === false;
+
+  const onSelect = (): void => {
+    // On small screens a second tap opens the block's settings.
+    if (isSelected && isCompactNow()) useEditorStore.getState().openSheet('properties');
+    select(block.id);
+  };
+
+  const states = [
+    block.locked === true && __('locked'),
+    isHidden && __('hidden'),
+  ].filter(Boolean);
+  const variables = useShownVariables();
+  const name = blockName(block, { max: 120, variables });
 
   const style: React.CSSProperties = {
     transform: CSS.Translate.toString(transform),
@@ -74,12 +98,22 @@ const SortableBlockImpl: FC<Props> = ({ block, zone = CANVAS_ROOT_DROP_ID }) => 
   };
 
   return (
-    <div ref={setNodeRef} style={style} data-imgsig-block-id={block.id}>
+    <div
+      ref={setNodeRef}
+      style={style}
+      data-imgsig-block-id={block.id}
+      role="treeitem"
+      aria-label={states.length > 0 ? `${name} (${states.join(', ')})` : name}
+      aria-selected={isSelected}
+      tabIndex={isTabStop ? 0 : -1}
+    >
       <SelectionOverlay
         selected={isSelected}
         hovered={isHovered}
-        onSelect={() => select(block.id)}
+        onSelect={onSelect}
         onHoverEnter={() => {
+          // A tap isn't hovering: the outline would stay behind.
+          if (compact) return;
           if (useSelectionStore.getState().hoveredBlockId !== block.id) hover(block.id);
         }}
         onHoverLeave={() => {
@@ -92,14 +126,14 @@ const SortableBlockImpl: FC<Props> = ({ block, zone = CANVAS_ROOT_DROP_ID }) => 
         <span
           className="pointer-events-none absolute -left-2 -top-2 z-10 inline-flex h-4 w-4 items-center justify-center rounded-full bg-slate-700 text-white shadow"
           title={__('Locked by your administrator')}
-          aria-label={__('Locked block')}
+          aria-hidden="true"
           data-imgsig-lock-badge=""
         >
           <Lock size={9} strokeWidth={2.5} />
         </span>
       )}
       {indicator && <DropIndicator position={indicator} />}
-      {isSelected && (
+      {isSelected && !compact && (
         <BlockToolbar
           block={block}
           locked={isLocked}

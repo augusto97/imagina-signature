@@ -80,7 +80,7 @@ export const ColorMenu: FC<Props> = ({ editor }) => {
             <label className="flex items-center gap-1.5 text-[var(--text-secondary)]">
               <input
                 type="color"
-                className="!h-6 !w-7 !p-0.5"
+                className="is-color-well !h-6 !w-7 !p-0.5"
                 value={current ?? '#111827'}
                 onChange={(e) => apply(e.target.value)}
               />
@@ -88,7 +88,7 @@ export const ColorMenu: FC<Props> = ({ editor }) => {
             </label>
             <button
               type="button"
-              className="rounded px-1.5 py-0.5 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+              className="is-tap-row min-h-6 rounded px-1.5 py-0.5 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
               onClick={() => {
                 editor.chain().focus().unsetColor().run();
                 close();
@@ -111,7 +111,7 @@ const Swatches: FC<{
 }> = ({ title, colors, current, onPick }) => (
   <div>
     <span className="is-section-label mb-1 block">{title}</span>
-    <div className="flex flex-wrap gap-1">
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label={title}>
       {colors.map((color) => {
         const active = current !== null && toHex(color) === current;
         return (
@@ -122,7 +122,7 @@ const Swatches: FC<{
             aria-label={color}
             onClick={() => onPick(color)}
             className={cn(
-              'h-5 w-5 rounded-full ring-1 ring-inset transition-transform hover:scale-110',
+              'is-swatch h-6 w-6 rounded-full ring-1 ring-inset transition-transform hover:scale-110',
               active ? 'ring-2 ring-[var(--accent)] ring-offset-1' : 'ring-[var(--border-strong)]',
             )}
             style={{ backgroundColor: color }}

@@ -127,8 +127,7 @@ export const ImageCropperModal: FC<ImageCropperModalProps> = ({
     <Modal open={open} title={__('Crop image')} onClose={busy ? () => {} : onCancel} width={600}>
       <div className="flex flex-col gap-3">
         <div
-          className="relative w-full overflow-hidden rounded-md bg-slate-900"
-          style={{ height: 360 }}
+          className="relative h-[360px] max-h-[46vh] min-h-[180px] w-full overflow-hidden rounded-md bg-slate-900"
         >
           {src ? (
             <Cropper
@@ -141,6 +140,10 @@ export const ImageCropperModal: FC<ImageCropperModalProps> = ({
               onZoomChange={setZoom}
               onCropComplete={onCropComplete}
               showGrid={!round}
+              cropperProps={{
+                role: 'application',
+                'aria-label': __('Crop area: move it with the arrow keys'),
+              }}
             />
           ) : (
             <div className="flex h-full items-center justify-center text-[12px] text-white/60">
@@ -149,7 +152,7 @@ export const ImageCropperModal: FC<ImageCropperModalProps> = ({
           )}
         </div>
 
-        <label className="flex items-center gap-2 text-[12px]">
+        <label className="is-tap-row flex items-center gap-2 text-[12px]">
           <span className="w-12 shrink-0 text-[var(--text-secondary)]">{__('Zoom')}</span>
           <input
             type="range"
@@ -166,7 +169,7 @@ export const ImageCropperModal: FC<ImageCropperModalProps> = ({
         </label>
 
         {isGifSrc(src) && (
-          <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[11.5px] text-amber-800">
+          <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[11.5px] text-amber-900">
             <AlertTriangle size={14} className="mt-0.5 shrink-0" />
             <span>
               {__(
@@ -185,12 +188,12 @@ export const ImageCropperModal: FC<ImageCropperModalProps> = ({
           </div>
         )}
 
-        <div className="flex justify-end gap-2 pt-1 text-[12px]">
+        <div className="is-modal-actions">
           <button
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="inline-flex h-8 items-center rounded-md border border-[var(--border-default)] px-3 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-50"
+            className="is-btn"
           >
             {__('Cancel')}
           </button>
@@ -198,7 +201,7 @@ export const ImageCropperModal: FC<ImageCropperModalProps> = ({
             type="button"
             onClick={() => void apply()}
             disabled={!src || !croppedAreaPixels || busy}
-            className="inline-flex h-8 items-center rounded-md bg-[var(--accent)] px-3 font-medium text-white hover:bg-[var(--accent-hover)] disabled:opacity-50"
+            className="is-btn is-btn-primary"
           >
             {busy ? __('Uploading…') : __('Apply crop')}
           </button>

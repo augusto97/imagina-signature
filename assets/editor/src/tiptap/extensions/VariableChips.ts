@@ -22,7 +22,7 @@ export const VARIABLE_CHIP_CLASS = 'is-variable-chip';
 
 const CHIP_STYLE = [
   'background-color: var(--accent-soft, #dbeafe)',
-  'color: var(--accent, #2563eb)',
+  'color: var(--accent-hover, #1d4ed8)',
   'border-radius: 4px',
   'padding: 0 3px',
   'font-weight: 500',

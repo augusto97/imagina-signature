@@ -4,7 +4,7 @@ import Link from '@tiptap/extension-link';
 import Underline from '@tiptap/extension-underline';
 import TextStyle from '@tiptap/extension-text-style';
 import Color from '@tiptap/extension-color';
-import { Bold, Italic, Underline as UnderlineIcon, Link as LinkIcon } from 'lucide-react';
+import { Bold, Italic, Underline as UnderlineIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, type FC } from 'react';
 import { __ } from '@/i18n/helpers';
 import { FontSize } from './extensions/FontSize';
@@ -13,6 +13,7 @@ import { VariableChips } from './extensions/VariableChips';
 import { ColorMenu } from './toolbar/ColorMenu';
 import { FontSizeMenu } from './toolbar/FontSizeMenu';
 import { InsertFieldMenu } from './toolbar/InsertFieldMenu';
+import { LinkMenu } from './toolbar/LinkMenu';
 
 export type AllowedFormat = 'bold' | 'italic' | 'underline' | 'link' | 'color' | 'fontSize';
 
@@ -29,6 +30,8 @@ interface Props {
   singleParagraph?: boolean;
   /** Minimum height of the editable area in px. Default 80. */
   minHeight?: number;
+  /** Accessible name of the text area. Default "Text". */
+  label?: string;
 }
 
 /**
@@ -71,6 +74,7 @@ export const TiptapEditor: FC<Props> = ({
   allowVariables = true,
   singleParagraph = false,
   minHeight = 80,
+  label,
 }) => {
   const formatsKey = allowedFormats.join(',');
   const has = (format: AllowedFormat) => allowedFormats.includes(format);
@@ -115,11 +119,19 @@ export const TiptapEditor: FC<Props> = ({
   }, [formatsKey, singleParagraph]);
 
   const lastSyncedRef = useRef(content);
+  const name = label ?? __('Text');
 
   const editor = useEditor(
     {
       extensions,
       content,
+      editorProps: {
+        attributes: {
+          role: 'textbox',
+          'aria-multiline': singleParagraph ? 'false' : 'true',
+          'aria-label': name,
+        },
+      },
       onUpdate: ({ editor: e }) => {
         const html = e.getHTML();
         lastSyncedRef.current = html;
@@ -158,23 +170,16 @@ export const TiptapEditor: FC<Props> = ({
 
   if (!editor) return null;
 
-  const handleLinkClick = () => {
-    const previous = editor.getAttributes('link').href as string | undefined;
-    const url = window.prompt(__('Link URL (https://, mailto:, or tel:)'), previous ?? '');
-    if (url === null) return;
-    if (url === '') {
-      editor.chain().focus().extendMarkRange('link').unsetLink().run();
-      return;
-    }
-    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
-  };
-
   const showMarks = has('bold') || has('italic') || has('underline') || has('link');
   const showStyle = has('color') || has('fontSize');
 
   return (
-    <div className="rounded border border-[var(--border-default)]">
-      <div className="flex flex-wrap items-center gap-0.5 border-b border-[var(--border-default)] bg-[var(--bg-hover)] px-1 py-1">
+    <div className="is-rich rounded border border-[var(--border-default)]">
+      <div
+        role="group"
+        aria-label={__('Text formatting')}
+        className="flex flex-wrap items-center gap-0.5 border-b border-[var(--border-default)] bg-[var(--bg-hover)] px-1 py-1"
+      >
         {has('bold') && (
           <ToolbarButton
             label={__('Bold')}
@@ -202,15 +207,7 @@ export const TiptapEditor: FC<Props> = ({
             <UnderlineIcon size={14} />
           </ToolbarButton>
         )}
-        {has('link') && (
-          <ToolbarButton
-            label={__('Link')}
-            active={editor.isActive('link')}
-            onClick={handleLinkClick}
-          >
-            <LinkIcon size={14} />
-          </ToolbarButton>
-        )}
+        {has('link') && <LinkMenu editor={editor} />}
         {showMarks && showStyle && <Divider />}
         {has('color') && <ColorMenu editor={editor} />}
         {has('fontSize') && <FontSizeMenu editor={editor} />}
@@ -245,7 +242,7 @@ const ToolbarButton: FC<ToolbarButtonProps> = ({ label, active, onClick, childre
     aria-pressed={active}
     onMouseDown={(e) => e.preventDefault()}
     onClick={onClick}
-    className={`rounded p-1 ${active ? 'bg-[var(--bg-selected)] text-[var(--accent)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-panel)]'}`}
+    className={`is-tap inline-flex h-6 w-6 items-center justify-center rounded ${active ? 'bg-[var(--bg-selected)] text-[var(--accent-hover)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-panel)]'}`}
   >
     {children}
   </button>

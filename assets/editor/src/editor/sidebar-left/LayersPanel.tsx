@@ -30,16 +30,17 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { useSchemaStore } from '@/stores/schemaStore';
 import { useSelectionStore } from '@/stores/selectionStore';
+import { isCompactNow } from '@/hooks/useMediaQuery';
 import { useEditPolicy, useLinkStore } from '@/stores/linkStore';
+import { announceMoved, removeBlock, stepBlock } from '@/editor/blockActions';
+import { useShownVariables } from '@/editor/shownBlock';
 import { canRestructureBlock, lockedBlockIds } from '@/core/schema/locks';
 import { rendererForBlock } from '@/core/blocks/registry';
-import { normalizeContactRow } from '@/core/blocks/contact-row/normalize';
-import { iconTitle } from '@/core/blocks/social-icons/iconSet';
-import { normalizeSocialIcons } from '@/core/blocks/social-icons/normalize';
 import type { Block, ContainerBlock } from '@/core/schema/blocks';
-import { childLists, collectBlockIds, columnsOf } from '@/core/schema/tree';
+import { collectBlockIds, columnsOf } from '@/core/schema/tree';
 import { __ } from '@/i18n/helpers';
 import { cn } from '@/utils/cn';
+import { blockName, blockSummary, blockTypeName } from '@/utils/blockName';
 
 /**
  * Layers panel — hierarchical view of every block on the canvas.
@@ -114,7 +115,9 @@ export const LayersPanel: FC = () => {
     // Drop on a column zone → move to that column.
     const cellTarget = parseLayersCellDropId(overId);
     if (cellTarget) {
-      moveBlockToColumn(activeId, cellTarget.containerId, cellTarget.columnId);
+      if (moveBlockToColumn(activeId, cellTarget.containerId, cellTarget.columnId)) {
+        announceMoved(activeId);
+      }
       return;
     }
 
@@ -127,7 +130,7 @@ export const LayersPanel: FC = () => {
     const overIndex = sortableIndexOf(over.data.current);
     const position =
       activeIndex !== null && overIndex !== null && overIndex < activeIndex ? 'before' : 'after';
-    moveBlock(activeId, overId, position);
+    if (moveBlock(activeId, overId, position)) announceMoved(activeId);
   };
 
   if (blocks.length === 0) {
@@ -185,9 +188,6 @@ interface LayerRowProps {
 
 const LayerRow: FC<LayerRowProps> = ({ block, depth, index, siblingsCount, draggingId }) => {
   const updateBlock = useSchemaStore((s) => s.updateBlock);
-  const deleteBlock = useSchemaStore((s) => s.deleteBlock);
-  const moveBlockUp = useSchemaStore((s) => s.moveBlockUp);
-  const moveBlockDown = useSchemaStore((s) => s.moveBlockDown);
   const selectedBlockId = useSelectionStore((s) => s.selectedBlockId);
   const hoveredBlockId = useSelectionStore((s) => s.hoveredBlockId);
   const select = useSelectionStore((s) => s.select);
@@ -204,6 +204,8 @@ const LayerRow: FC<LayerRowProps> = ({ block, depth, index, siblingsCount, dragg
     disabled: !canRestructure,
   });
 
+  const variables = useShownVariables();
+  const name = blockName(block, { variables });
   const def = rendererForBlock(block);
   const Icon = def?.icon;
   const isSelected = block.id === selectedBlockId;
@@ -225,16 +227,17 @@ const LayerRow: FC<LayerRowProps> = ({ block, depth, index, siblingsCount, dragg
     <li ref={setNodeRef} style={style}>
       <div
         className={cn(
-          'group flex items-center gap-1 rounded-md py-1 pr-1 text-[12px] transition-colors',
+          'is-layer group flex items-center gap-1 rounded-md py-1 pr-1 text-[12px] transition-colors',
+          isSelected && 'is-layer-selected',
           isSelected
-            ? 'bg-[var(--bg-selected)] text-[var(--accent)]'
+            ? 'bg-[var(--bg-selected)] text-[var(--accent-hover)]'
             : isHovered
               ? 'bg-[var(--bg-hover)] text-[var(--text-primary)]'
               : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
           !visible && 'opacity-50',
         )}
         style={{ paddingLeft: 8 + depth * 14 }}
-        onMouseEnter={() => hover(block.id)}
+        onMouseEnter={() => !isCompactNow() && hover(block.id)}
         onMouseLeave={() => hover(null)}
       >
         {/* Drag handle — only this element triggers a drag, so
@@ -244,9 +247,9 @@ const LayerRow: FC<LayerRowProps> = ({ block, depth, index, siblingsCount, dragg
             type="button"
             {...attributes}
             {...listeners}
-            aria-label={__('Drag layer')}
+            aria-label={__('Drag %s', name)}
             title={__('Drag to reorder')}
-            className="inline-flex h-5 w-4 shrink-0 cursor-grab items-center justify-center text-[var(--text-muted)] opacity-0 transition-opacity group-hover:opacity-100 active:cursor-grabbing"
+            className="is-layer-grip inline-flex h-6 w-4 shrink-0 cursor-grab touch-none items-center justify-center rounded text-[var(--text-muted)] opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 active:cursor-grabbing"
           >
             <GripVertical size={11} />
           </button>
@@ -256,7 +259,8 @@ const LayerRow: FC<LayerRowProps> = ({ block, depth, index, siblingsCount, dragg
 
         <button
           type="button"
-          className="flex flex-1 items-center gap-2 truncate text-left"
+          className="is-layer-name flex min-h-6 min-w-0 flex-1 items-center gap-2 truncate rounded text-left"
+          aria-pressed={isSelected}
           onClick={() => select(block.id)}
         >
           {Icon && (
@@ -268,16 +272,15 @@ const LayerRow: FC<LayerRowProps> = ({ block, depth, index, siblingsCount, dragg
               )}
             />
           )}
-          {/* i18n-dynamic: registry labels are listed in i18n/dynamic-strings.ts. */}
-          <span className="truncate font-medium">{def ? __(def.label) : block.type}</span>
-          <span className="ml-1 truncate text-[11px] font-normal text-[var(--text-muted)]">
-            {labelForBlock(block)}
+          <span className="min-w-0 truncate font-medium">{blockTypeName(block)}</span>
+          <span className="ml-1 min-w-0 flex-1 basis-0 truncate text-[11px] font-normal text-[var(--text-muted)]">
+            {blockSummary(block, { variables })}
           </span>
           {isOwnLock && !canManageLocks && (
             <Lock
               size={11}
               className="ml-auto shrink-0 text-[var(--text-muted)]"
-              aria-label={__('Locked block')}
+              aria-label={__('locked')}
             />
           )}
         </button>
@@ -296,14 +299,14 @@ const LayerRow: FC<LayerRowProps> = ({ block, depth, index, siblingsCount, dragg
             <RowAction
               title={__('Move up')}
               disabled={!canMoveUp}
-              onClick={() => moveBlockUp(block.id)}
+              onClick={() => stepBlock(block.id, 'up')}
             >
               <ChevronUp size={12} />
             </RowAction>
             <RowAction
               title={__('Move down')}
               disabled={!canMoveDown}
-              onClick={() => moveBlockDown(block.id)}
+              onClick={() => stepBlock(block.id, 'down')}
             >
               <ChevronDown size={12} />
             </RowAction>
@@ -314,7 +317,7 @@ const LayerRow: FC<LayerRowProps> = ({ block, depth, index, siblingsCount, dragg
             >
               {visible ? <Eye size={12} /> : <EyeOff size={12} />}
             </RowAction>
-            <RowAction title={__('Delete')} danger onClick={() => deleteBlock(block.id)}>
+            <RowAction title={__('Delete')} danger onClick={() => removeBlock(block.id)}>
               <Trash2 size={12} />
             </RowAction>
           </>
@@ -422,15 +425,16 @@ const RowAction: FC<RowActionProps> = ({
   <button
     type="button"
     title={title}
+    aria-label={title}
     disabled={disabled}
     onClick={(e) => {
       e.stopPropagation();
       onClick();
     }}
     className={cn(
-      'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[var(--text-muted)] transition-opacity',
-      'group-hover:opacity-100',
-      alwaysVisible ? 'opacity-100' : 'opacity-0',
+      'is-layer-action inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--text-muted)] transition-opacity',
+      'focus-visible:opacity-100 group-hover:opacity-100',
+      alwaysVisible ? 'is-on opacity-100' : 'opacity-0',
       'hover:bg-[var(--bg-panel)]',
       danger ? 'hover:text-[var(--danger)]' : 'hover:text-[var(--text-secondary)]',
       'disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent',
@@ -439,57 +443,3 @@ const RowAction: FC<RowActionProps> = ({
     {children}
   </button>
 );
-
-/**
- * Best-effort short label for the layer row. Returns the first
- * ~30 chars of content / alt / first social URL, falling back to
- * nothing when the block type doesn't expose any obvious user-
- * facing string.
- */
-function labelForBlock(block: Block): string {
-  let raw = '';
-  switch (block.type) {
-    case 'text':
-    case 'heading':
-    case 'disclaimer':
-      raw = stripHtml((block as { content: string }).content);
-      break;
-    case 'image':
-    case 'avatar':
-      raw = (block as { alt?: string }).alt ?? '';
-      break;
-    case 'button_cta':
-      raw = (block as { label: string }).label;
-      break;
-    case 'social_icons':
-      // v1 (`networks`) and v2 (`items`) alike, via the block's normaliser.
-      raw = normalizeSocialIcons(block)
-        .items.map((i) => iconTitle(i.network))
-        .join(', ');
-      break;
-    case 'contact_row':
-      raw = normalizeContactRow(block)
-        .items.map((i) => i.value)
-        .filter(Boolean)
-        .join(' · ');
-      break;
-    case 'container': {
-      const c = block as ContainerBlock;
-      const total = childLists(c).reduce((sum, children) => sum + children.length, 0);
-      const count = String(columnsOf(c).length);
-      raw =
-        total === 1
-          ? __('%s-col, 1 item', count)
-          : __('%s-col, %s items', count, String(total));
-      break;
-    }
-    default:
-      raw = '';
-  }
-  if (!raw) return '';
-  return raw.length > 30 ? `${raw.slice(0, 28)}…` : raw;
-}
-
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, '').trim();
-}

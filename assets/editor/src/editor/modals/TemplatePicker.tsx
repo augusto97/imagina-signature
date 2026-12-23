@@ -12,6 +12,7 @@ import {
 import { mergeTemplateIntoSchema } from '@/stores/schemaUtils';
 import { __ } from '@/i18n/helpers';
 import { Modal } from '@/components/shared/Modal';
+import { isCompactNow } from '@/hooks/useMediaQuery';
 import { TemplateBrowser } from '@/editor/templates/TemplateGallery';
 import { isUsableTemplate } from '@/editor/templates/templateLibrary';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -68,7 +69,10 @@ export const TemplatePicker: FC = () => {
       setPending(null);
       closeModal();
       if (current.blocks.length > 0) {
-        showToast(__('Template applied. Press Ctrl+Z to undo.'), 'success');
+        showToast(
+          isCompactNow() ? __('Template applied.') : __('Template applied. Press Ctrl+Z to undo.'),
+          'success',
+        );
       }
     },
     [replaceSchema, clearSelection, closeModal, showToast],
@@ -91,7 +95,10 @@ export const TemplatePicker: FC = () => {
     <>
       <Modal open={open} title={__('Pick a template')} onClose={closeModal} width={680}>
         {error && (
-          <div className="flex items-center justify-between gap-3 rounded-md bg-red-50 p-3 text-sm text-red-700">
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-3 rounded-md bg-red-50 p-3 text-sm text-red-700"
+          >
             <span>{__('Failed to load templates: %s', error)}</span>
             <button type="button" className="font-semibold underline" onClick={retry}>
               {__('Retry')}
@@ -121,7 +128,7 @@ export const TemplatePicker: FC = () => {
       >
         <p>
           {__(
-            'Applying "%s" replaces the blocks and canvas settings on the canvas. Your variable values are kept, and you can undo this with Ctrl+Z.',
+            'Applying "%s" replaces the blocks and canvas settings on the canvas. Your variable values are kept, and you can undo this.',
             pending?.name ?? '',
           )}
         </p>

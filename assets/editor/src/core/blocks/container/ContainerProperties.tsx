@@ -12,13 +12,15 @@ import {
 import { canPlaceAtDepth, locateBlock } from '@/core/schema/tree';
 import { useSchemaStore } from '@/stores/schemaStore';
 import { useSelectionStore } from '@/stores/selectionStore';
-import { __ } from '@/i18n/helpers';
+import { __, _n } from '@/i18n/helpers';
 import { cn } from '@/utils/cn';
+import { shownBlockName } from '@/editor/shownBlock';
 import { DimensionInput } from '@/editor/sidebar-right/inputs/DimensionInput';
 import { BorderInput } from '@/editor/sidebar-right/inputs/BorderInput';
 import { SegmentedInput } from '@/editor/sidebar-right/inputs/SegmentedInput';
 import { ToggleInput } from '@/editor/sidebar-right/inputs/ToggleInput';
 import { BoxStyleSection } from '@/editor/sidebar-right/sections/BoxStyleSection';
+import { removeBlock } from '@/editor/blockActions';
 import { getRegisteredBlocks, rendererForBlock, type BlockDefinition } from '../registry';
 
 const DEFAULT_DIVIDER: BorderSide = { width: 1, style: 'solid', color: '#e5e7eb' };
@@ -79,7 +81,7 @@ export const ContainerProperties: FC<{
                 aria-pressed={active}
                 onClick={() => setContainerLayout(block.id, preset.widths)}
                 className={cn(
-                  'flex h-8 items-stretch gap-0.5 rounded p-1 ring-1 ring-inset transition-colors',
+                  'is-tap flex h-8 items-stretch gap-0.5 rounded p-1 ring-1 ring-inset transition-colors',
                   active
                     ? 'bg-[var(--bg-selected)] ring-[var(--accent)]'
                     : 'bg-[var(--bg-panel)] ring-[var(--border-default)] hover:bg-[var(--bg-hover)]',
@@ -225,7 +227,6 @@ const ColumnPanel: FC<{
   const removeContainerColumn = useSchemaStore((s) => s.removeContainerColumn);
   const moveContainerColumn = useSchemaStore((s) => s.moveContainerColumn);
   const addChildToColumn = useSchemaStore((s) => s.addChildToColumn);
-  const deleteBlock = useSchemaStore((s) => s.deleteBlock);
   // Depth of this column's children list: containers may only be added
   // when it stays within the nesting limit.
   const columnDepth = useSchemaStore(
@@ -250,7 +251,7 @@ const ColumnPanel: FC<{
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="flex flex-1 items-center gap-1.5 text-left"
+          className="is-tap-row flex min-h-6 min-w-0 flex-1 flex-wrap items-center gap-x-1.5 rounded text-left"
         >
           {open ? (
             <ChevronDown size={12} className="text-[var(--text-muted)]" />
@@ -262,9 +263,7 @@ const ColumnPanel: FC<{
           </span>
           <span className="font-mono text-[10.5px] text-[var(--text-muted)]">{column.width}%</span>
           <span className="text-[10.5px] text-[var(--text-muted)]">
-            {column.children.length === 1
-              ? __('1 block')
-              : __('%s blocks', String(column.children.length))}
+            {_n('%s block', '%s blocks', column.children.length, String(column.children.length))}
           </span>
         </button>
         <IconButton
@@ -321,7 +320,7 @@ const ColumnPanel: FC<{
               if (addChildToColumn(container.id, column.id, fresh)) select(fresh.id);
               setAdding(false);
             }}
-            onDelete={(child) => deleteBlock(child.id)}
+            onDelete={(child) => removeBlock(child.id)}
             onSelect={(child) => select(child.id)}
           />
         </div>
@@ -344,9 +343,9 @@ const IconButton: FC<{
     disabled={disabled}
     onClick={onClick}
     className={cn(
-      'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[var(--text-muted)] transition-colors',
+      'is-tap inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--text-secondary)] transition-colors',
       'hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent',
-      danger ? 'hover:text-[var(--danger)]' : 'hover:text-[var(--text-secondary)]',
+      danger ? 'hover:text-[var(--danger)]' : 'hover:text-[var(--text-primary)]',
     )}
   >
     {children}
@@ -379,7 +378,7 @@ const ColumnChildren: FC<ColumnChildrenProps> = ({
         type="button"
         onClick={onAdd}
         aria-expanded={adding}
-        className="inline-flex h-6 items-center gap-1 rounded px-2 text-[11px] font-medium text-[var(--accent)] transition-colors hover:bg-[var(--bg-hover)]"
+        className="is-tap-row inline-flex h-6 items-center gap-1 rounded px-2 text-[11px] font-medium text-[var(--accent)] transition-colors hover:bg-[var(--bg-hover)]"
       >
         <Plus size={12} />
         {__('Add')}
@@ -395,7 +394,7 @@ const ColumnChildren: FC<ColumnChildrenProps> = ({
               key={def.type}
               type="button"
               onClick={() => onCandidatePicked(def)}
-              className="flex items-center gap-1.5 rounded p-1.5 text-left text-[11px] transition-colors hover:bg-[var(--bg-hover)]"
+              className="is-tap-row flex items-center gap-1.5 rounded p-1.5 text-left text-[11px] transition-colors hover:bg-[var(--bg-hover)]"
             >
               <Icon size={13} className="text-[var(--text-muted)]" />
               {/* i18n-dynamic: registry labels are listed in i18n/dynamic-strings.ts. */}
@@ -423,7 +422,7 @@ const ColumnChildren: FC<ColumnChildrenProps> = ({
               <button
                 type="button"
                 onClick={() => onSelect(child)}
-                className="flex flex-1 items-center gap-2 truncate text-left"
+                className="is-tap-row flex min-h-6 min-w-0 flex-1 items-center gap-2 truncate rounded text-left"
               >
                 {Icon && <Icon size={12} className="text-[var(--text-muted)]" />}
                 <span className="truncate font-medium text-[var(--text-primary)]">
@@ -434,9 +433,9 @@ const ColumnChildren: FC<ColumnChildrenProps> = ({
               <button
                 type="button"
                 title={__('Remove')}
-                aria-label={__('Remove')}
+                aria-label={__('Remove %s', shownBlockName(child))}
                 onClick={() => onDelete(child)}
-                className="inline-flex h-5 w-5 items-center justify-center rounded text-[var(--text-muted)] opacity-0 hover:bg-red-50 hover:text-[var(--danger)] group-hover:opacity-100"
+                className="is-tap is-show-on-touch inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--text-secondary)] opacity-0 focus-visible:opacity-100 hover:bg-red-50 hover:text-[var(--danger)] group-hover:opacity-100"
               >
                 <Trash2 size={11} />
               </button>
