@@ -63,6 +63,8 @@ export interface AppConfig {
   pluginUrl: string;
   /** wp-admin URL of the signatures listing — used by the editor's back arrow. */
   signaturesUrl: string;
+  /** `public` on the site's own page (`/signatures/`), absent in wp-admin. */
+  frontendContext?: 'public';
   /** Plugin caps held by the current user. */
   capabilities?: {
     use: boolean;

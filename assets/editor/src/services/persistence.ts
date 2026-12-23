@@ -33,6 +33,7 @@ import {
 import { useToastStore } from '@/stores/toastStore';
 import { createEmptySchema, type SignatureSchema } from '@/core/schema/signature';
 import { findBlock } from '@/core/schema/tree';
+import { showInAddressBar } from '@/services/editorAddress';
 import { mergeVersions, readSchema, sameContent } from '@/services/reconcile';
 import { __ } from '@/i18n/helpers';
 
@@ -176,13 +177,7 @@ class Persistence {
     this.confirm({ id: 0, revision: 0 }, null);
     this.savedName = null;
     this.savedStatus = null;
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('id');
-      window.history.replaceState(null, '', url.toString());
-    } catch {
-      // history API unavailable — non-fatal.
-    }
+    showInAddressBar(0);
   }
 
   /**
@@ -372,13 +367,7 @@ class Persistence {
       throw new Error(__('The server returned no signature id.'));
     }
     this.signatureId = row.id;
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.set('id', String(row.id));
-      window.history.replaceState(null, '', url.toString());
-    } catch {
-      // history API unavailable — non-fatal.
-    }
+    showInAddressBar(row.id);
     return { row, schema, name, status };
   }
 
