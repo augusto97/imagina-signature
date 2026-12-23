@@ -37,7 +37,7 @@ templates/               Pre-built signature templates (JSON)
 languages/               .po / .mo / .pot
 tests/php/               PHPUnit tests
 tests/js/                Vitest tests
-docs/                    Static HTML user docs
+docs/                    User help, es/en (generated: edit scripts/docs/pages/, then npm run docs:build)
 ```
 
 See [`CLAUDE.md`](CLAUDE.md) §4 for the full tree.

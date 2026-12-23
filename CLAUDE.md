@@ -46,6 +46,8 @@ Varias secciones de este documento describen el diseño original del MVP. Donde 
 - **Actualizaciones de base de datos fallidas (1.4.0).** `Core/Upgrader` captura el error, lo guarda en `imgsig_migration_error`, reintenta cada 10 min (o con el botón) y avisa a quien puede arreglarlo. Corre en la primera petición que lo necesita (wp-admin, REST, ruta pública, página de instalación, cron), una sola a la vez: las demás esperan unos segundos. Nunca llames a `SchemaMigrator::migrate()` directamente en una petición. Los candados se toman con `Core/WorkLock` (INSERT IGNORE); `add_option()` **no** es exclusivo.
 - **Revisión antes de desplegar (1.4.0).** `Deployment/Readiness::check()` es una función pura sobre arrays; `ReadinessReport` la alimenta en lote. Un `error` deja a la persona fuera de Gmail (`PushResult::NOT_READY`) y de las invitaciones (`has_problems`), también en los envíos automáticos; `include_problems` lo salta a mano, salvo lo que nunca se envía (borrador, archivada, dirección retenida, sin HTML…). Los avisos no bloquean.
 
+- **Ayuda dentro del plugin (1.5.0).** `docs/{es,en}/*.html` es un sitio estático sin JavaScript (salvo el salto de idioma de `docs/index.html`) ni recursos ajenos, que funciona también con `file://`. Se escribe en `scripts/docs/pages/{es,en}/*.md` (sintaxis al principio de `scripts/docs/text.mjs`) y se genera con `npm run docs:build`; el HTML se commitea. Los botones se marcan con `**Etiqueta**`: `npm run docs:check` (también en CI) falla si una etiqueta no existe en el `.po` / `.pot`, si falta una captura o si un enlace está roto. **Al renombrar un botón o cambiar un flujo, actualiza su página.** Las capturas (≤ 120 KB cada una, ≤ 1,5 MB en total) salen de `scripts/docs-screenshots.cjs`, que siembra personas ficticias en un WordPress de pruebas y al final regenera las páginas.
+
 ### 0.2. Alcance (actualizado con la hoja de ruta de noviembre 2026)
 
 La auditoría de noviembre 2026 definió cinco fases. **Completadas: Fase 0 (1.1.0), Fase 1 (1.2.0) y Fase 2 (1.3.0).** Las Fases 3 y 4 siguen pendientes de confirmación del usuario.
@@ -505,19 +507,11 @@ imagina-signatures/
 │   ├── imagina-signatures-en_US.po
 │   └── imagina-signatures-en_US.mo
 │
-├── docs/                             # Docs HTML estático para usuarios
-│   ├── index.html
-│   ├── installation.html
-│   ├── editor-guide.html
-│   ├── storage/
-│   │   ├── media-library.html
-│   │   ├── cloudflare-r2.html
-│   │   ├── bunny.html
-│   │   └── amazon-s3.html
-│   └── installing-signature/
-│       ├── gmail.html
-│       ├── outlook.html
-│       └── apple-mail.html
+├── docs/                             # Ayuda que viaja en el ZIP (generada: no editar los .html)
+│   ├── index.html                    # Elige el idioma del navegador
+│   ├── es/*.html                     # Una página por tarea
+│   ├── en/*.html                     # Las mismas páginas, con los mismos nombres
+│   └── assets/                       # help.css (a mano), icon.svg, es/*.webp, en/*.webp
 │
 ├── tests/
 │   ├── php/
@@ -533,6 +527,8 @@ imagina-signatures/
 │   └── autoload.php                  # Custom PSR-4
 │
 ├── scripts/
+│   ├── docs/                         # Fuentes y generador de la ayuda (pages/{es,en}/*.md)
+│   ├── docs-screenshots.cjs          # Capturas de la ayuda, desde un WordPress de pruebas
 │   ├── build-zip.sh
 │   ├── update-version.sh
 │   └── make-pot.sh
@@ -2472,6 +2468,12 @@ npm test
 composer run lint
 composer run analyse     # PHPStan
 composer run test
+
+# Ayuda (docs/)
+npm run docs:build       # scripts/docs/pages/*.md → docs/*.html
+npm run docs:check       # Al día, sin enlaces rotos, botones que existen en la interfaz
+IMGSIG_DOCS_URL=http://localhost:8080 IMGSIG_DOCS_WP="wp --path=/ruta" \
+  node scripts/docs-screenshots.cjs [es|en] [captura…]   # Sitio de pruebas: borra sus datos
 ```
 
 ### 23.2. Generación del ZIP
