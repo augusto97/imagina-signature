@@ -38,6 +38,10 @@ Varias secciones de este documento describen el diseño original del MVP. Donde 
 - **Dirección aprobada para desplegar (1.3.2).** Gmail y Outlook encuentran el buzón por el correo de la cuenta de WordPress, que cada usuario puede cambiar (la REST de WordPress ni siquiera pide confirmación). `src/Deployment/DeployAddress.php` retiene (`imgsig_address_hold`) toda dirección que alguien se pone a sí mismo — o con la que se registra — hasta que un `imgsig_manage_team` la aprueba en Equipo (`POST /admin/team/approve-address`). Los cambios hechos por administradores, WP-CLI o cron, y los confirmados con el enlace que WordPress envía al buzón nuevo, no se retienen. Todo canal nuevo de despliegue debe consultar `DeployAddress::is_held()` y `user_can( …, CAP_USE )`.
 - **Firma gestionada por la empresa (1.3.2).** `SignatureService::is_company_managed()`: vinculada a una plantilla con `employee_mode` distinto de `free` y dueño sin privilegios. El HTML que envía el empleado se descarta, y no puede borrarla, cambiar su estado ni elegir otra principal (`set_primary( …, $trusted = true )` solo desde código de administración). El listado la marca con `company_managed`.
 - **Páginas a pantalla completa sin recursos ajenos (1.3.2).** `src/Admin/CleanScreen.php` retira de nuestras páginas de wp-admin todo script o estilo que no empiece por `imgsig-` (WordPress ≥ 6.9 carga ahí el editor de bloques entero). Excepciones con `imgsig/admin/keep_assets`.
+- **Actividad y estado (1.4.0).** Página "Activity & status" (`imagina-signatures-status`, app `status`, `imgsig_manage_team`; lo técnico y los comandos solo con `imgsig_manage_storage`). `Services/ActivityRecorder` escucha las acciones del plugin y escribe en `imgsig_activity` con `Services/ActivityLog` (`record_merged()` agrupa lo repetido en 10 min). **Nunca** se guarda contenido de firmas, credenciales, tokens ni valores de ajustes: solo qué cambió y cuántos. `Admin/SystemStatus` produce las comprobaciones (también en Salud del sitio con `Admin/SiteHealth`); las lentas (bucle REST, storage) solo corren con el botón y se guardan en `imgsig_status_checks`.
+- **Trabajo pendiente sin WP-Cron (1.4.0).** `Core/Cron` deja un latido cada hora (`imgsig_cron_heartbeat`); con más de 3 h de retraso se considera parado. `Core/BackgroundWork` ejecuta los eventos atrasados (Gmail, invitaciones, plantillas) por `POST /admin/work/run` mientras alguien con `imgsig_manage_team` tiene abierta una página nuestra. Todo lote nuevo debe tomar su `Core/WorkLock` y pasar por `BackgroundWork::guard()`, que recuerda el fallo (`imgsig_work_failures`) y avisa con `imgsig/background/failed`.
+- **Actualizaciones de base de datos fallidas (1.4.0).** `Core/Upgrader` captura el error, lo guarda en `imgsig_migration_error`, reintenta cada 10 min (o con el botón) y avisa a quien puede arreglarlo. Nunca llames a `SchemaMigrator::migrate()` directamente en una petición.
+- **Revisión antes de desplegar (1.4.0).** `Deployment/Readiness::check()` es una función pura sobre arrays; `ReadinessReport` la alimenta en lote. Un `error` deja a la persona fuera de Gmail (`PushResult::NOT_READY`) y de las invitaciones (`has_problems`), también en los envíos automáticos; `include_problems` lo salta a mano, salvo lo que nunca se envía (borrador, archivada, dirección retenida, sin HTML…). Los avisos no bloquean.
 
 ### 0.2. Alcance (actualizado con la hoja de ruta de noviembre 2026)
 
@@ -1999,6 +2003,19 @@ GET    /outlook/signature?email=...     {html, hash, replace_client_signature} �
 GET    /admin/outlook                   [manage_team] Estado de la integración
 POST   /admin/outlook                   [manage_team] enabled, replace_client_signature
 POST   /admin/outlook/regenerate-key    [manage_team] Nueva clave (invalida el manifiesto anterior)
+
+=== Actividad, estado y revisión (1.4.0) ===
+
+GET    /admin/activity                  [manage_team] ?action (prefijos separados por comas)&actor_id&subject_id&person_id&page&per_page
+                                        → entradas con nombres resueltos (+ X-WP-Total / X-WP-TotalPages)
+GET    /admin/status                    [manage_team] {checks, checked_at, cron}; comprobaciones técnicas solo con manage_storage
+POST   /admin/status/run                [manage_storage] Comprobaciones lentas (bucle REST, storage)
+POST   /admin/status/retry-upgrade      [manage_storage] Reintenta la actualización de la base de datos
+GET    /status/echo                     [pública] Solo dice si llegó la cabecera `X-Imgsig-Deploy-Key` (la que necesita Outlook); la usa la comprobación REST
+GET    /admin/work                      [manage_team] Trabajo en cola: pendiente, desde cuándo, atrasado
+POST   /admin/work/run                  [manage_team] Un lote de lo atrasado (≤ ~10 s); `busy: true` si otra pestaña o cron ya trabaja
+POST   /admin/readiness                 [manage_team] {user_ids[] | group_id | all, channel: gmail|install, offset}
+                                        → {ready, warnings, errors, total, next_offset|null, people[]}
 ```
 
 ### 16.3. Estructura de Controller
@@ -2597,15 +2614,22 @@ do_action( 'imgsig/signature/html_outdated', ?int[] $user_ids, string $reason, i
 do_action( 'imgsig/deploy/address_held', int $user_id, string $from, string $to );                     // 1.3.2
 do_action( 'imgsig/deploy/address_approved', int $user_id, array $held );                              // 1.3.2
 do_action( 'imgsig/site_settings/changed', string[] $changed, array $before, array $after );            // 1.3.0
+do_action( 'imgsig/gmail/settings_changed', array $before, array $after );                              // 1.4.0: sin la clave
+do_action( 'imgsig/outlook/toggled', bool $enabled );                                                  // 1.4.0
+do_action( 'imgsig/frontend_access/changed', array $before, array $after );                            // 1.4.0
+do_action( 'imgsig/profile/imported', array $result );                                                 // 1.4.0: un bloque del CSV
+do_action( 'imgsig/background/failed', string $task, string $message );                                // 1.4.0
 
 do_action( 'imgsig/template/created', Template $template );
-do_action( 'imgsig/template/deleted', int $template_id );
+do_action( 'imgsig/template/updated', Template $updated, Template $previous );                          // 1.4.0
+do_action( 'imgsig/template/deleted', int $template_id, ?Template $template );                         // 2.º argumento: 1.4.0
 do_action( 'imgsig/template/assigned', int $template_id, array $user_ids, string $mode, array $result );
 
 do_action( 'imgsig/asset/uploaded', Asset $asset );
 do_action( 'imgsig/asset/deleted', int $asset_id );
 
 do_action( 'imgsig/storage/driver_changed', string $old, string $new );
+do_action( 'imgsig/storage/config_saved', string $driver_id, string $previous_id );                     // 1.4.0: sin la configuración
 ```
 
 ### 26.2. Filters
@@ -2616,6 +2640,7 @@ $html    = apply_filters( 'imgsig/signature/compiled_html', string $html, Signat
 
 $drivers = apply_filters( 'imgsig/storage/available_drivers', array $drivers );
 $config  = apply_filters( 'imgsig/storage/config', array $config, string $driver );
+$issues  = apply_filters( 'imgsig/deploy/readiness_issues', array $issues, int $user_id, string $channel ); // 1.4.0
 
 $blocks  = apply_filters( 'imgsig/editor/registered_blocks', array $blocks );
 $networks = apply_filters( 'imgsig/social/networks', array $networks );
