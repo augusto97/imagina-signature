@@ -40,18 +40,16 @@ export const PersonFilter: FC<Props> = ({ person, onChange }) => {
 
   if (person) {
     return (
-      <div className="flex min-w-[14rem] flex-1 flex-col gap-1">
-        <span className="text-[11.5px] font-medium text-[var(--text-secondary)]">
-          {__('Person')}
-        </span>
-        <span className="inline-flex h-9 w-fit max-w-full items-center gap-2 rounded-lg bg-[var(--bg-selected)] pl-3 pr-1.5 text-[13px] text-[var(--text-primary)]">
+      <div className="flex min-w-[min(14rem,100%)] flex-1 flex-col gap-1">
+        <span className="text-[12px] font-medium text-[var(--text-secondary)]">{__('Person')}</span>
+        <span className="inline-flex min-h-9 w-fit max-w-full items-center gap-2 rounded-lg bg-[var(--bg-selected)] pe-1.5 ps-3 text-[13px] text-[var(--text-primary)]">
           <span className="truncate">{person.name}</span>
           <button
             type="button"
             onClick={() => onChange(null)}
             aria-label={__('Show everyone')}
             title={__('Show everyone')}
-            className="inline-flex h-6 w-6 items-center justify-center rounded-md hover:bg-[var(--bg-hover)]"
+            className="is-touch-icon inline-flex h-6 w-6 items-center justify-center rounded-md hover:bg-[var(--bg-hover)]"
           >
             <X size={13} aria-hidden />
           </button>
@@ -61,11 +59,9 @@ export const PersonFilter: FC<Props> = ({ person, onChange }) => {
   }
 
   return (
-    <div className="relative min-w-[14rem] flex-1">
+    <div className="relative min-w-[min(14rem,100%)] flex-1">
       <label className="flex flex-col gap-1">
-        <span className="text-[11.5px] font-medium text-[var(--text-secondary)]">
-          {__('Person')}
-        </span>
+        <span className="text-[12px] font-medium text-[var(--text-secondary)]">{__('Person')}</span>
         <input
           type="search"
           value={term}
@@ -75,7 +71,7 @@ export const PersonFilter: FC<Props> = ({ person, onChange }) => {
         />
       </label>
       {found && (
-        <div className="absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-lg)]">
+        <div className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-lg)]">
           {found.length === 0 ? (
             <p role="status" className="px-3 py-2 text-[12.5px] text-[var(--text-secondary)]">
               {__('Nobody found')}
@@ -86,7 +82,7 @@ export const PersonFilter: FC<Props> = ({ person, onChange }) => {
                 <li key={user.id}>
                   <button
                     type="button"
-                    className="block w-full text-left"
+                    className="block w-full text-start focus-visible:outline-offset-[-2px]"
                     onClick={() => {
                       setTerm('');
                       onChange({ id: user.id, name: user.display_name });

@@ -8,6 +8,8 @@ interface Props {
   content: unknown;
   /** Base URL of the plugin (icons and example images). */
   pluginUrl: string;
+  title?: string;
+  maxHeight?: number;
 }
 
 /**
@@ -15,7 +17,12 @@ interface Props {
  * where it shows the employee's or the company's. Loaded on demand (its
  * own chunk).
  */
-export const TemplateVersionPreview: FC<Props> = ({ content, pluginUrl }) => {
+export const TemplateVersionPreview: FC<Props> = ({
+  content,
+  pluginUrl,
+  title,
+  maxHeight = 420,
+}) => {
   const options = useMemo(() => {
     const base = pluginUrl.replace(/\/+$/, '');
     setAssetsBaseUrl(base);
@@ -24,8 +31,8 @@ export const TemplateVersionPreview: FC<Props> = ({ content, pluginUrl }) => {
   return (
     <SignaturePreview
       content={content}
-      title={__('Preview of the selected version')}
-      maxHeight={420}
+      title={title ?? __('Preview of the selected version')}
+      maxHeight={maxHeight}
       options={options}
     />
   );

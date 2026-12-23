@@ -3,31 +3,31 @@ import {
   Plus,
   Search,
   FileSignature,
-  Pencil,
   Copy,
   Trash2,
   X,
   Star,
   MonitorSmartphone,
 } from 'lucide-react';
-import { Topbar } from '@admin/components/Topbar';
+import { Page } from '@admin/components/Page';
 import { Button } from '@admin/components/Button';
-import { IconAction } from '@admin/components/IconAction';
 import { Notice } from '@admin/components/Notice';
 import { TrashSwitch, TrashView } from '@admin/components/TrashView';
-import { StatusPill } from '@admin/components/StatusPill';
 import { EmptyState } from '@admin/components/EmptyState';
 import { Spinner } from '@admin/components/Spinner';
 import { apiCall, getConfig } from '@admin/api';
 import { useNotice } from '@admin/hooks/useNotice';
 import { __, _n } from '@admin/i18n';
+import { Loading } from '@admin/pages/settings/_shared';
+import { SignatureList, type RowAction } from './signatures/SignatureList';
+import { cn } from '@admin/utils/cn';
 import type { SignatureRow } from '@admin/types';
 
 type StatusFilter = 'all' | SignatureRow['status'];
 
 /**
- * Signatures listing — fetches `/signatures`, renders the table,
- * supports a status filter and a name search, plus per-row
+ * Signatures listing — fetches `/signatures`, renders the list
+ * ({@link SignatureList}: table or, on a phone, cards), supports a status filter and a name search, plus per-row
  * Edit / Duplicate / Delete actions and bulk-delete via row checkboxes.
  * Deleting moves to the trash (1.4.0), with "Undo" and a Trash view.
  */
@@ -266,18 +266,67 @@ export const SignaturesPage: FC = () => {
 
   const clearSelection = (): void => setSelected(new Set());
 
+  /** Nothing to search or filter yet. */
+  const nothing = items !== null && items.length === 0;
+
   // The company decides the main signature: don't offer to replace it.
   const primaryLocked = (items ?? []).some((row) => row.is_primary && row.company_managed);
 
+  /** What can be done with a signature, besides opening it. */
+  const rowActions = (row: SignatureRow): RowAction[] => {
+    const name = row.name || __('Untitled');
+    const disabled = busyId === row.id;
+    const list: RowAction[] = [];
+    if (row.is_primary) {
+      list.push({
+        id: 'install',
+        icon: MonitorSmartphone,
+        label: __('Install'),
+        name: __('Install %s in your email client', name),
+        disabled,
+        onSelect: () => void onInstall(row),
+      });
+    } else if (!primaryLocked) {
+      list.push({
+        id: 'primary',
+        icon: Star,
+        label: __('Make primary'),
+        name: __('Make %s the primary signature', name),
+        disabled,
+        onSelect: () => void onMakePrimary(row),
+      });
+    }
+    list.push({
+      id: 'duplicate',
+      icon: Copy,
+      label: __('Duplicate'),
+      name: __('Duplicate %s', name),
+      disabled,
+      onSelect: () => void onDuplicate(row),
+    });
+    if (!row.company_managed) {
+      list.push({
+        id: 'delete',
+        icon: Trash2,
+        label: __('Delete'),
+        name: __('Delete %s', name),
+        destructive: true,
+        disabled,
+        onSelect: () => void onDelete(row),
+      });
+    }
+    return list;
+  };
+
   return (
-    <div className="flex h-full flex-col">
-      <Topbar
+    <>
+      <Page
         title={__('My Signatures')}
         description={__('Visual editor for HTML email signatures. Each user sees only their own.')}
         actions={
           <Button
             variant="primary"
-            icon={<Plus size={14} />}
+            icon={<Plus size={14} aria-hidden />}
             onClick={() => {
               window.location.href = newSignatureUrl;
             }}
@@ -285,113 +334,120 @@ export const SignaturesPage: FC = () => {
             {__('New signature')}
           </Button>
         }
-      />
-
-      <div className="flex flex-1 flex-col overflow-hidden p-6">
-        {/* Filters */}
-        <div className="mb-4 flex flex-wrap items-center gap-2">
-          <TrashSwitch
-            label={__('Signatures')}
-            trash={trash}
-            onChange={(on) => {
-              setTrash(on);
-              dismiss();
-              clearSelection();
-            }}
-          />
-          <div className={trash ? 'hidden' : 'relative max-w-xs flex-1'}>
-            <Search
-              size={14}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+      >
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <TrashSwitch
+              label={__('Signatures')}
+              trash={trash}
+              onChange={(on) => {
+                setTrash(on);
+                dismiss();
+                clearSelection();
+              }}
             />
-            <input
-              type="search"
-              placeholder={__('Search by name…')}
-              aria-label={__('Search by name…')}
-              className="!pl-9"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-          <select
-            className={trash ? '!hidden' : '!w-auto'}
-            aria-label={__('Status')}
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-          >
-            <option value="all">{__('All statuses')}</option>
-            <option value="draft">{__('Drafts')}</option>
-            <option value="ready">{__('Ready')}</option>
-            <option value="archived">{__('Archived')}</option>
-          </select>
-          <span className="ml-auto text-[12px] text-[var(--text-muted)]">
-            {items === null || trash
-              ? ''
-              : _n('One signature', '%s signatures', filtered.length, String(filtered.length))}
-          </span>
-        </div>
-
-        {/* Bulk action bar — only visible when at least one row is
-            selected. Sticks visually above the table so the user can
-            see the count + action without scrolling. */}
-        {!trash && selected.size > 0 && (
-          <div className="mb-3 flex items-center gap-3 rounded-lg border border-[var(--accent)]/30 bg-[var(--bg-selected)] px-4 py-2.5">
-            <span className="text-[13px] font-medium text-[var(--text-primary)]">
-              {_n(
-                '%s signature selected',
-                '%s signatures selected',
-                selected.size,
-                String(selected.size),
-              )}
+            <div className={trash || nothing ? 'hidden' : 'relative w-full sm:w-72'}>
+              <Search
+                size={14}
+                aria-hidden
+                className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+              />
+              <input
+                type="search"
+                placeholder={__('Search by name…')}
+                aria-label={__('Search by name…')}
+                className="!ps-9"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <select
+              className={trash || nothing ? '!hidden' : '!w-auto max-w-full'}
+              aria-label={__('Status')}
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+            >
+              <option value="all">{__('All statuses')}</option>
+              <option value="draft">{__('Drafts')}</option>
+              <option value="ready">{__('Ready')}</option>
+              <option value="archived">{__('Archived')}</option>
+            </select>
+            <span role="status" className="ms-auto text-[12px] text-[var(--text-secondary)]">
+              {items === null || trash || nothing
+                ? ''
+                : _n('One signature', '%s signatures', filtered.length, String(filtered.length))}
             </span>
-            <div className="ml-auto flex items-center gap-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                icon={<X size={12} />}
-                onClick={clearSelection}
-                disabled={bulkBusy}
-              >
-                {__('Clear')}
-              </Button>
-              <Button
-                size="sm"
-                variant="danger"
-                icon={bulkBusy ? <Spinner size={12} /> : <Trash2 size={12} />}
-                onClick={() => void onBulkDelete()}
-                disabled={bulkBusy}
-              >
-                {__('Delete selected')}
-              </Button>
-            </div>
           </div>
-        )}
 
-        {/* Body */}
-        <div className="flex-1 overflow-auto rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]">
-          {trash && (
-            <TrashView
-              endpoint="/signatures"
-              deleteWarning={__(
-                'The signature and its version history are deleted. This can’t be undone.',
-              )}
-              onNotice={show}
-              onRestored={() => void load()}
-            />
-          )}
-
-          {!trash && error && (
-            <div className="p-6 text-center text-[13px] text-[var(--danger)]">{error}</div>
-          )}
-
-          {!trash && !error && items === null && (
-            <div className="flex h-full items-center justify-center p-10">
-              <Spinner size={20} />
+          {!trash && selected.size > 0 && (
+            <div
+              role="group"
+              aria-label={__('Selected signatures')}
+              className="sticky top-0 z-10 mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-[var(--accent)] bg-[var(--bg-selected)] py-2 pe-2 ps-4"
+            >
+              <span role="status" className="text-[13px] font-medium text-[var(--text-primary)]">
+                {_n(
+                  '%s signature selected',
+                  '%s signatures selected',
+                  selected.size,
+                  String(selected.size),
+                )}
+              </span>
+              <div className="ms-auto flex items-center gap-1">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<X size={12} aria-hidden />}
+                  onClick={clearSelection}
+                  disabled={bulkBusy}
+                >
+                  {__('Clear')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="danger"
+                  icon={bulkBusy ? <Spinner size={12} /> : <Trash2 size={12} aria-hidden />}
+                  onClick={() => void onBulkDelete()}
+                  disabled={bulkBusy}
+                >
+                  {__('Delete selected')}
+                </Button>
+              </div>
             </div>
           )}
 
-          {!trash && !error && items !== null && filtered.length === 0 && (
-            <div className="p-6">
+          <div
+            className={cn(
+              'rounded-lg',
+              (trash || error !== null || filtered.length > 0) &&
+                'border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]',
+            )}
+          >
+            {trash && (
+              <TrashView
+                endpoint="/signatures"
+                deleteWarning={__(
+                  'The signature and its version history are deleted. This can’t be undone.',
+                )}
+                onNotice={show}
+                onRestored={() => void load()}
+              />
+            )}
+
+            {!trash && error && (
+              <div className="flex flex-col items-center gap-3 p-6 text-center">
+                <p role="alert" className="text-[13px] text-[var(--danger)]">
+                  {error}
+                </p>
+                <Button size="sm" onClick={() => void load()}>
+                  {__('Try again')}
+                </Button>
+              </div>
+            )}
+
+            {!trash && !error && items === null && <Loading />}
+
+            {!trash && !error && items !== null && filtered.length === 0 && (
               <EmptyState
                 icon={<FileSignature size={32} strokeWidth={1.4} />}
                 title={
@@ -408,7 +464,7 @@ export const SignaturesPage: FC = () => {
                   items.length === 0 ? (
                     <Button
                       variant="primary"
-                      icon={<Plus size={14} />}
+                      icon={<Plus size={14} aria-hidden />}
                       onClick={() => {
                         window.location.href = newSignatureUrl;
                       }}
@@ -418,165 +474,24 @@ export const SignaturesPage: FC = () => {
                   ) : null
                 }
               />
-            </div>
-          )}
+            )}
 
-          {!trash && !error && filtered.length > 0 && (
-            <table className="w-full text-left text-[13px]">
-              <thead className="border-b border-[var(--border-default)] bg-[var(--bg-panel-soft)]">
-                <tr>
-                  <th className="w-10 px-4 py-2.5">
-                    <input
-                      type="checkbox"
-                      checked={allVisibleSelected}
-                      ref={(node) => {
-                        // The "indeterminate" state isn't a React
-                        // attribute — set it imperatively so the
-                        // header checkbox shows the dash when SOME
-                        // (but not all) visible rows are selected.
-                        if (node) node.indeterminate = someVisibleSelected;
-                      }}
-                      onChange={(e) => toggleAllVisible(e.target.checked)}
-                      aria-label={__('Select all visible')}
-                      className="!h-4 !w-4 cursor-pointer"
-                    />
-                  </th>
-                  <Th>{__('Name')}</Th>
-                  <Th>{__('Status')}</Th>
-                  <Th>{__('Last edited')}</Th>
-                  <Th align="right">{__('Actions')}</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((row) => {
-                  const busy = busyId === row.id;
-                  const checked = selected.has(row.id);
-                  return (
-                    <tr
-                      key={row.id}
-                      className={
-                        'border-b border-[var(--border-subtle)] last:border-b-0 hover:bg-[var(--bg-panel-soft)] ' +
-                        (checked ? 'bg-[var(--bg-selected)]' : '')
-                      }
-                    >
-                      <td className="w-10 px-4 py-4">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          disabled={row.company_managed}
-                          onChange={(e) => toggleSelected(row.id, e.target.checked)}
-                          aria-label={__('Select %s', row.name || __('Untitled'))}
-                          className="!h-4 !w-4 cursor-pointer"
-                        />
-                      </td>
-                      <td className="px-5 py-4">
-                        <a
-                          href={editorUrl(row.id)}
-                          className="font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
-                        >
-                          {row.name || __('Untitled')}
-                        </a>
-                        {row.is_primary && (
-                          <span
-                            className="ml-2 inline-flex items-center gap-1 rounded-full bg-amber-50 px-1.5 py-0.5 align-middle text-[10px] font-semibold uppercase tracking-wide text-amber-700 ring-1 ring-inset ring-amber-200"
-                            title={__('This is the signature deployed to your email clients.')}
-                          >
-                            <Star size={10} className="fill-current" />
-                            {__('Primary')}
-                          </span>
-                        )}
-                        {row.company_managed && (
-                          <p className="mt-0.5 text-[11.5px] text-[var(--text-secondary)]">
-                            {__('Managed by your company')}
-                          </p>
-                        )}
-                      </td>
-                      <td className="px-5 py-4">
-                        <StatusPill status={row.status} />
-                      </td>
-                      <td className="px-5 py-4 text-[12.5px] text-[var(--text-secondary)]">
-                        {formatDate(row.updated_at)}
-                      </td>
-                      <td className="px-5 py-4 text-right">
-                        <div className="inline-flex items-center gap-0.5">
-                          <IconAction
-                            icon={<Pencil size={14} />}
-                            label={__('Edit %s', row.name || __('Untitled'))}
-                            tooltip={__('Edit')}
-                            onClick={() => {
-                              window.location.href = editorUrl(row.id);
-                            }}
-                          />
-                          {row.is_primary && (
-                            <IconAction
-                              icon={<MonitorSmartphone size={14} />}
-                              label={__(
-                                'Install %s in your email client',
-                                row.name || __('Untitled'),
-                              )}
-                              tooltip={__('Install')}
-                              disabled={busy}
-                              onClick={() => void onInstall(row)}
-                            />
-                          )}
-                          {!row.is_primary && !primaryLocked && (
-                            <IconAction
-                              icon={<Star size={14} />}
-                              label={__(
-                                'Make %s the primary signature',
-                                row.name || __('Untitled'),
-                              )}
-                              tooltip={__('Make primary')}
-                              disabled={busy}
-                              onClick={() => void onMakePrimary(row)}
-                            />
-                          )}
-                          <IconAction
-                            icon={<Copy size={14} />}
-                            label={__('Duplicate %s', row.name || __('Untitled'))}
-                            tooltip={__('Duplicate')}
-                            disabled={busy}
-                            onClick={() => void onDuplicate(row)}
-                          />
-                          {!row.company_managed && (
-                            <IconAction
-                              icon={<Trash2 size={14} />}
-                              label={__('Delete %s', row.name || __('Untitled'))}
-                              tooltip={__('Delete')}
-                              destructive
-                              disabled={busy}
-                              onClick={() => void onDelete(row)}
-                            />
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          )}
+            {!trash && !error && filtered.length > 0 && (
+              <SignatureList
+                rows={filtered}
+                selected={selected}
+                allSelected={allVisibleSelected}
+                someSelected={someVisibleSelected}
+                onToggle={toggleSelected}
+                onToggleAll={toggleAllVisible}
+                editUrl={editorUrl}
+                actions={rowActions}
+              />
+            )}
+          </div>
         </div>
-      </div>
+      </Page>
       <Notice notice={notice} onDismiss={dismiss} />
-    </div>
+    </>
   );
 };
-
-const Th: FC<{ children: React.ReactNode; align?: 'left' | 'right' }> = ({
-  children,
-  align = 'left',
-}) => (
-  <th className="is-section-label px-4 py-2.5 font-semibold" style={{ textAlign: align }}>
-    {children}
-  </th>
-);
-
-function formatDate(value: string): string {
-  if (!value) return '—';
-  // DB timestamp is "Y-m-d H:i:s" UTC. Convert to local-locale string.
-  const iso = value.replace(' ', 'T') + 'Z';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-}

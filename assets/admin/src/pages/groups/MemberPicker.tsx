@@ -1,8 +1,11 @@
 import { useEffect, useState, type FC } from 'react';
 import { Plus, Search, X } from 'lucide-react';
+import { Button } from '@admin/components/Button';
+import { announce } from '@admin/utils/announce';
 import { Spinner } from '@admin/components/Spinner';
 import { apiCall } from '@admin/api';
-import { __ } from '@admin/i18n';
+import { __, _n } from '@admin/i18n';
+import { formatNumber } from '@admin/utils/format';
 import type { DirectoryUser } from '@admin/directoryTypes';
 
 interface Props {
@@ -12,6 +15,8 @@ interface Props {
 }
 
 const SEARCH_DEBOUNCE_MS = 250;
+/** Members drawn at a time: a group can be the whole company. */
+const SHOWN = 40;
 
 /**
  * Member picker: chips for the current members, a user search
@@ -23,6 +28,7 @@ export const MemberPicker: FC<Props> = ({ members, onChange }) => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<DirectoryUser[] | null>(null);
   const [searching, setSearching] = useState(false);
+  const [shown, setShown] = useState(SHOWN);
 
   useEffect(() => {
     const term = query.trim();
@@ -34,7 +40,15 @@ export const MemberPicker: FC<Props> = ({ members, onChange }) => {
     const timer = window.setTimeout(() => {
       setSearching(true);
       apiCall<DirectoryUser[]>(`/admin/users?per_page=20&search=${encodeURIComponent(term)}`)
-        .then((users) => alive && setResults(users))
+        .then((users) => {
+          if (!alive) return;
+          setResults(users);
+          announce(
+            users.length === 0
+              ? __('No users found.')
+              : _n('%s person found', '%s people found', users.length, formatNumber(users.length)),
+          );
+        })
         .catch(() => alive && setResults([]))
         .finally(() => alive && setSearching(false));
     }, SEARCH_DEBOUNCE_MS);
@@ -51,11 +65,15 @@ export const MemberPicker: FC<Props> = ({ members, onChange }) => {
       {members.length === 0 ? (
         <p className="text-[12px] text-[var(--text-muted)]">{__('No members yet.')}</p>
       ) : (
-        <ul className="flex flex-wrap gap-1.5" aria-label={__('Members')}>
-          {members.map((m) => (
+        <ul
+          aria-label={__('Members')}
+          tabIndex={members.length > SHOWN ? 0 : undefined}
+          className="flex max-h-44 flex-wrap gap-1.5 overflow-y-auto p-0.5"
+        >
+          {members.slice(0, shown).map((m) => (
             <li
               key={m.id}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-panel-soft)] py-0.5 pl-0.5 pr-1.5 text-[12px]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-panel-soft)] py-0.5 pe-0.5 ps-0.5 text-[12px]"
             >
               {m.avatar ? (
                 <img src={m.avatar} alt="" className="h-5 w-5 rounded-full" />
@@ -66,33 +84,45 @@ export const MemberPicker: FC<Props> = ({ members, onChange }) => {
               <button
                 type="button"
                 onClick={() => onChange(members.filter((x) => x.id !== m.id))}
-                title={__('Remove %s', m.display_name || m.email)}
-                className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-red-50 hover:text-[var(--danger)]"
+                aria-label={__('Remove %s', m.display_name || m.email)}
+                className="is-touch-icon inline-flex h-6 w-6 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-red-50 hover:text-[var(--danger)]"
               >
-                <X size={11} />
+                <X size={13} aria-hidden />
               </button>
             </li>
           ))}
+          {members.length > shown && (
+            <li>
+              <Button size="sm" type="button" onClick={() => setShown((n) => n + 200)}>
+                {__('Show %s more', formatNumber(Math.min(200, members.length - shown)))}
+              </Button>
+            </li>
+          )}
         </ul>
       )}
 
       <div className="relative">
         <Search
           size={14}
-          className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+          aria-hidden
+          className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
         />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={__('Search users by name or email…')}
-          className="!pl-8"
+          aria-label={__('Search people to add')}
+          className="!ps-8"
         />
-        {searching && <Spinner size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2" />}
+        {searching && <Spinner size={12} className="absolute end-2.5 top-1/2 -translate-y-1/2" />}
       </div>
 
       {results !== null && (
-        <ul className="max-h-48 overflow-y-auto rounded-md border border-[var(--border-default)]">
+        <ul
+          aria-label={__('People found')}
+          className="max-h-48 overflow-y-auto rounded-md border border-[var(--border-default)]"
+        >
           {results.length === 0 && (
             <li className="px-3 py-2 text-[12px] text-[var(--text-muted)]">
               {__('No users found.')}
@@ -110,21 +140,25 @@ export const MemberPicker: FC<Props> = ({ members, onChange }) => {
                   <span className="block truncate font-medium text-[var(--text-primary)]">
                     {u.display_name}
                   </span>
-                  <span className="block truncate text-[11px] text-[var(--text-muted)]">
+                  <span className="block truncate text-[12px] text-[var(--text-secondary)]">
                     {u.email}
                   </span>
                 </span>
                 <button
                   type="button"
-                  disabled={added}
-                  onClick={() => onChange([...members, u])}
-                  className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11.5px] font-medium text-[var(--accent)] hover:bg-[var(--bg-hover)] disabled:cursor-default disabled:text-[var(--text-muted)] disabled:hover:bg-transparent"
+                  // Stays focusable once added: the next Tab would start over.
+                  aria-disabled={added || undefined}
+                  aria-label={
+                    added ? __('%s: added', u.display_name) : __('Add %s', u.display_name)
+                  }
+                  onClick={() => !added && onChange([...members, u])}
+                  className="is-touch inline-flex min-h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[12px] font-medium text-[var(--accent)] hover:bg-[var(--bg-hover)] aria-disabled:cursor-default aria-disabled:text-[var(--text-secondary)] aria-disabled:hover:bg-transparent"
                 >
                   {added ? (
                     __('Added')
                   ) : (
                     <>
-                      <Plus size={12} />
+                      <Plus size={12} aria-hidden />
                       {__('Add')}
                     </>
                   )}

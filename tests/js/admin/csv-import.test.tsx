@@ -207,7 +207,7 @@ describe('ImportTab', () => {
     render(<ImportTab />);
     fireEvent.change(await screen.findByTestId('csv-input'), { target: { files: [file] } });
 
-    expect(await screen.findByText('staff.csv — 150 data rows')).toBeInTheDocument();
+    expect(await screen.findByText('staff.csv — 150 rows')).toBeInTheDocument();
     const selects = screen.getAllByRole('combobox', { name: /maps to/i }) as HTMLSelectElement[];
     await waitFor(() =>
       expect(selects.map((s) => s.value)).toEqual(['email', 'field:job_title', '', 'group']),

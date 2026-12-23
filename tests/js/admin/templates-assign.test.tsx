@@ -134,7 +134,7 @@ describe('Templates page — Apply', () => {
     });
     expect(body(assigns[1]!)).toMatchObject({ offset: 50 });
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
-    expect(screen.getByText(/70 of 70 users/)).toBeInTheDocument();
+    expect(screen.getByText('Finished')).toBeInTheDocument();
   });
 
   it('sends copy mode and explicit users without making them primary', async () => {
