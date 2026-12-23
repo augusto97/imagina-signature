@@ -81,7 +81,7 @@ function reasonText(entry: ActivityEntry, code: string): string | undefined {
 
 const TASKS: Record<string, () => string> = {
   gmail_push: () => __('sending signatures to Gmail'),
-  gmail_sync: () => __('the daily Gmail check'),
+  gmail_sync: () => __('doing the daily Gmail check'),
   invitations: () => __('sending invitations'),
   reminders: () => __('sending reminders'),
   template_propagation: () => __('updating signatures with their template'),

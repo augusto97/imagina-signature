@@ -16,10 +16,10 @@ Imagina Signatures adds a Framer / Webflow-grade visual editor for HTML email si
 
 = Highlights =
 
-* Isolated React 18 + Tiptap editor running in a controlled iframe — zero leakage from wp-admin styles.
+* Full-screen React 18 + Tiptap editor, isolated from wp-admin styles.
 * Email-safe HTML output: tables + inline CSS, validated for Gmail clipping, missing alt / width / href.
 * Web-safe font set + restricted formatting whitelist matches what real email clients render.
-* No CDNs at runtime, no Composer install on the server. The plugin only talks to the storage you configured.
+* No CDNs at runtime, no Composer install on the server. The plugin only talks to the services you configure: storage, Google Workspace, Microsoft 365.
 * Each user sees only their signatures. Capabilities are added to the existing native WordPress roles — no custom roles, no plans, no licensing.
 
 == Installation ==
@@ -40,6 +40,14 @@ Yes. PHP 7.4+, MySQL 5.7+, no exec() or shell_exec(), no Node on the server.
 Yes. Pick "Custom S3-compatible" under Settings and supply your endpoint URL.
 
 == Changelog ==
+
+= 1.4.0 =
+* The server draws every signature itself: a change in a profile, a group, the brand kit, the footer, a campaign or a template reaches Gmail, Outlook and the installation pages at once. "Recompile" is gone.
+* Nobody loses work: conflicts between two people or windows are detected, signatures and templates have a version history, and what is deleted can be recovered for 30 days.
+* New "Activity & status" page: whether everything is running, what to do when it isn't, and who changed what.
+* People whose signature has something wrong are listed and left out before sending to Gmail or by invitation.
+* Works on hostings where scheduled tasks don't run; database upgrades start by themselves, one at a time, and are retried when they fail.
+* Only signatures marked Ready are sent. The ones in use are marked ready by the upgrade.
 
 = 1.3.3 =
 * Fix: upgrading replaced the design of a signature linked to one of the plugin's templates even when its owner had changed it. Those signatures now keep their design; use this version instead of 1.3.2.

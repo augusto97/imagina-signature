@@ -370,6 +370,175 @@ final class Actions {
 	public const BACKGROUND_FAILED = 'imgsig/background/failed';
 
 	/**
+	 * Fires right before a signature is stored for the first time.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array<string, mixed> $data    Values about to be stored.
+	 * @param int                  $user_id Owner.
+	 */
+	public const SIGNATURE_BEFORE_CREATE = 'imgsig/signature/before_create';
+
+	/**
+	 * Fires after a signature was created (also a duplicate).
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param \ImaginaSignatures\Models\Signature $signature New signature.
+	 */
+	public const SIGNATURE_CREATED = 'imgsig/signature/created';
+
+	/**
+	 * Fires right before a signature is saved.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param \ImaginaSignatures\Models\Signature $signature Stored version.
+	 * @param array<string, mixed>                $changes   Values about to change.
+	 */
+	public const SIGNATURE_BEFORE_UPDATE = 'imgsig/signature/before_update';
+
+	/**
+	 * Fires after a signature was saved, also when it was brought up to
+	 * date with its template.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param \ImaginaSignatures\Models\Signature $signature Saved version.
+	 */
+	public const SIGNATURE_UPDATED = 'imgsig/signature/updated';
+
+	/**
+	 * Fires right before a signature is deleted for good.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param \ImaginaSignatures\Models\Signature $signature Signature.
+	 */
+	public const SIGNATURE_BEFORE_DELETE = 'imgsig/signature/before_delete';
+
+	/**
+	 * Fires when another signature becomes someone's primary one.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param int $user_id      Owner.
+	 * @param int $signature_id New primary signature.
+	 */
+	public const SIGNATURE_PRIMARY_CHANGED = 'imgsig/signature/primary_changed';
+
+	/**
+	 * Fires when what a deployment channel would send changed for someone.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param int                                 $user_id   Owner.
+	 * @param \ImaginaSignatures\Models\Signature $signature Their primary signature.
+	 */
+	public const PRIMARY_HTML_CHANGED = 'imgsig/deploy/primary_html_changed';
+
+	/**
+	 * Fires when a deployment channel recorded a result for someone.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param int                  $user_id User.
+	 * @param string               $channel `gmail`, `outlook` or `install`.
+	 * @param array<string, mixed> $record  Recorded state.
+	 */
+	public const DEPLOY_STATUS_CHANGED = 'imgsig/deploy/status_changed';
+
+	/**
+	 * Fires when someone marks their signature as installed.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param int                                 $user_id   User.
+	 * @param \ImaginaSignatures\Models\Signature $signature Signature on the page.
+	 * @param string                              $client    Email client they chose.
+	 */
+	public const INSTALL_INSTALLED = 'imgsig/install/installed';
+
+	/**
+	 * Fires when an invitation or reminder run ended or was cancelled.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param array<string, mixed> $progress Final progress (`status` says which, 1.4.0).
+	 */
+	public const INSTALL_INVITATIONS_FINISHED = 'imgsig/install/invitations_finished';
+
+	/**
+	 * Fires when someone's personal install link was replaced.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param int $user_id User.
+	 */
+	public const INSTALL_TOKEN_REGENERATED = 'imgsig/install/token_regenerated';
+
+	/**
+	 * Fires when the Outlook add-in got a new deployment key.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param int $revision Settings revision.
+	 */
+	public const OUTLOOK_KEY_REGENERATED = 'imgsig/outlook/key_regenerated';
+
+	/**
+	 * Fires after a template was created.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param \ImaginaSignatures\Models\Template $template Template.
+	 */
+	public const TEMPLATE_CREATED = 'imgsig/template/created';
+
+	/**
+	 * Fires after a template was copied to many people.
+	 *
+	 * @since 1.0.35
+	 *
+	 * @param int    $template_id Template.
+	 * @param string $scope       Who it was applied to.
+	 * @param int    $created     Signatures created.
+	 * @param int    $skipped     People left out.
+	 * @param int    $failed      Failures.
+	 */
+	public const TEMPLATE_BULK_APPLIED = 'imgsig/template/bulk_applied';
+
+	/**
+	 * Fires after a file was uploaded.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param \ImaginaSignatures\Models\Asset $asset File.
+	 */
+	public const ASSET_UPLOADED = 'imgsig/asset/uploaded';
+
+	/**
+	 * Fires after a file was deleted.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int                             $asset_id File id.
+	 * @param \ImaginaSignatures\Models\Asset $asset    The deleted file (1.4.0).
+	 */
+	public const ASSET_DELETED = 'imgsig/asset/deleted';
+
+	/**
+	 * Fires when the record of a file is deleted but its storage refused to
+	 * delete the file itself.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param \ImaginaSignatures\Models\Asset $asset File.
+	 * @param \Throwable                      $error Reason.
+	 */
+	public const ASSET_DELETE_BACKEND_FAILED = 'imgsig/asset/delete_backend_failed';
+
+	/**
 	 * Constructor is private — this class is a static registry.
 	 */
 	private function __construct() {}
