@@ -105,6 +105,10 @@ export function imageStyle(extra: StyleDeclarations = {}, align: ImageAlign = 'l
 /**
  * Full-width presentation table whose single cell aligns `inner`
  * (`align` attribute for Outlook + `text-align` for everyone else).
+ *
+ * The fixed layout keeps the picture's nominal width from widening the
+ * page on a phone that blocks images: `max-width` alone only shrinks
+ * pictures that have loaded.
  */
 export function alignedBlockTable(
   inner: string,
@@ -112,7 +116,7 @@ export function alignedBlockTable(
 ): string {
   const td = inlineStyle({ padding: options.padding, 'text-align': options.align });
   return (
-    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;width:100%">' +
+    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;width:100%;table-layout:fixed">' +
     `<tr><td align="${attr(options.align)}" style="${td}">${inner}</td></tr></table>`
   );
 }
