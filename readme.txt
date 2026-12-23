@@ -4,7 +4,7 @@ Tags: email, signature, signatures, editor, email-signature
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,9 @@ Yes. PHP 7.4+, MySQL 5.7+, no exec() or shell_exec(), no Node on the server.
 Yes. Pick "Custom S3-compatible" under Settings and supply your endpoint URL.
 
 == Changelog ==
+
+= 1.3.3 =
+* Fix: upgrading replaced the design of a signature linked to one of the plugin's templates even when its owner had changed it. Those signatures now keep their design; use this version instead of 1.3.2.
 
 = 1.3.2 =
 * Security: an email address someone sets for themselves must be approved on the Team page before their signature is sent to it in Gmail or Outlook. Employees can no longer bypass, delete or replace a company-managed signature.

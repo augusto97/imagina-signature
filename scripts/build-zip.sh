@@ -33,6 +33,11 @@ if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/n
   fi
 fi
 
+# Same check as CI: the catalogues must match the code (and its version).
+if [[ -d node_modules ]] && ! npm run -s i18n:check; then
+  exit 1
+fi
+
 VERSION="$(grep -oE "Version:\s*[0-9.]+" imagina-signatures.php | head -n1 | awk '{print $2}')"
 if [[ -z "$VERSION" ]]; then
   echo "Could not parse version from imagina-signatures.php" >&2

@@ -2,7 +2,12 @@
 
 All notable changes to Imagina Signatures are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.3.2] — 2026-12-23
+## [1.3.3] — 2026-12-23
+
+### Fixed
+- **Upgrading keeps the designs people changed.** 1.3.2 brought the signatures linked to one of the plugin's own templates up to date with the improved template, also when their owner had changed the design, which was lost. The upgrade now refreshes only the ones nobody touched. 1.3.2 was withdrawn within the hour; go straight from 1.3.1 to this version.
+
+## [1.3.2] — 2026-12-23 [YANKED]
 
 Urgent fixes from the December 2026 audit: security, example data that reached real signatures, and the email output on phones and in Outlook. Recommended for every site.
 

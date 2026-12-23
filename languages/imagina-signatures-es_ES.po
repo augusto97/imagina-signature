@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later license.
 msgid ""
 msgstr ""
-"Project-Id-Version: Imagina Signatures 1.3.1\n"
+"Project-Id-Version: Imagina Signatures 1.3.3\n"
 "Report-Msgid-Bugs-To: https://github.com/augusto97/imagina-signature/issues\n"
 "Last-Translator: Imagina WP\n"
 "Language-Team: Español\n"
@@ -723,13 +723,16 @@ msgstr "Este usuario no tiene una dirección de correo electrónico válida."
 msgid ""
 "This person can no longer use signatures, so nothing is sent to their "
 "mailbox."
-msgstr "Esta persona ya no puede usar firmas, así que no se envía nada a su buzón."
+msgstr ""
+"Esta persona ya no puede usar firmas, así que no se envía nada a su buzón."
 
 #: src/Deployment/Gmail/GmailPusher.php:135
 msgid ""
 "This person changed their own email address. Approve it on the Team page "
 "before anything is sent to it."
-msgstr "Esta persona cambió su propia dirección de correo. Apruébala en la página Equipo antes de que se envíe nada a ella."
+msgstr ""
+"Esta persona cambió su propia dirección de correo. Apruébala en la página "
+"Equipo antes de que se envíe nada a ella."
 
 #. translators: %s: email domain.
 #: src/Deployment/Gmail/GmailPusher.php:146
@@ -1740,7 +1743,9 @@ msgstr "No se encontró la firma o no te pertenece."
 msgid ""
 "Your company manages your main signature, so it cannot be replaced by "
 "another one."
-msgstr "Tu empresa gestiona tu firma principal, así que no se puede sustituir por otra."
+msgstr ""
+"Tu empresa gestiona tu firma principal, así que no se puede sustituir por "
+"otra."
 
 #: src/Services/SignatureService.php:179
 msgid "Ask an administrator to change it."
@@ -3231,7 +3236,9 @@ msgstr "%s direcciones de correo por aprobar."
 msgid ""
 "These people set their own address. Nothing is sent to Gmail or Outlook "
 "until you confirm it is really theirs."
-msgstr "Estas personas pusieron su propia dirección. No se envía nada a Gmail ni a Outlook hasta que confirmes que de verdad es suya."
+msgstr ""
+"Estas personas pusieron su propia dirección. No se envía nada a Gmail ni a "
+"Outlook hasta que confirmes que de verdad es suya."
 
 #: assets/admin/src/pages/TeamPage.tsx:457
 msgid "Review"
@@ -5608,7 +5615,9 @@ msgstr "Acortar el HTML para que quepan más diseños en el límite"
 msgid ""
 "The design looks the same; in Outlook for Windows, buttons get square "
 "corners."
-msgstr "El diseño se ve igual; en Outlook para Windows, los botones quedan con esquinas rectas."
+msgstr ""
+"El diseño se ve igual; en Outlook para Windows, los botones quedan con "
+"esquinas rectas."
 
 #: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:230
 msgid "How variables are filled in"
@@ -6451,7 +6460,9 @@ msgstr "Usar el color del texto en los enlaces"
 msgid ""
 "%s block: the WhatsApp number %s has no country code, so its link may not "
 "open the chat. Write it like +34 600 000 000."
-msgstr "Bloque %s: el número de WhatsApp %s no tiene prefijo de país, así que su enlace puede no abrir el chat. Escríbelo así: +34 600 000 000."
+msgstr ""
+"Bloque %s: el número de WhatsApp %s no tiene prefijo de país, así que su "
+"enlace puede no abrir el chat. Escríbelo así: +34 600 000 000."
 
 #: assets/editor/src/core/blocks/contact-row/compileContact.ts:118
 #, javascript-format
@@ -6760,7 +6771,8 @@ msgstr ""
 #: assets/editor/src/core/blocks/image/markup.ts:50
 #, javascript-format
 msgid "%s block: it has no link yet, so it was left out of the export."
-msgstr "Bloque %s: todavía no tiene enlace, así que se dejó fuera de la exportación."
+msgstr ""
+"Bloque %s: todavía no tiene enlace, así que se dejó fuera de la exportación."
 
 #: assets/editor/src/core/blocks/image/markup.ts:80
 #: assets/editor/src/core/blocks/text/compileText.ts:82
@@ -8520,7 +8532,9 @@ msgstr "Tu perfil"
 msgid ""
 "Filled from your profile. A value set there is used instead of the one in "
 "this signature."
-msgstr "Se rellena desde tu perfil. Si allí hay un valor, se usa ese en lugar del de esta firma."
+msgstr ""
+"Se rellena desde tu perfil. Si allí hay un valor, se usa ese en lugar del de "
+"esta firma."
 
 #: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:124
 msgid "(empty in profile)"
