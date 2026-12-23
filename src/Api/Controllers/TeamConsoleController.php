@@ -11,6 +11,7 @@ namespace ImaginaSignatures\Api\Controllers;
 
 use ImaginaSignatures\Api\BaseController;
 use ImaginaSignatures\Api\Middleware\CapabilityCheck;
+use ImaginaSignatures\Deployment\DeployAddress;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 use ImaginaSignatures\Team\TeamDirectory;
 use ImaginaSignatures\Team\TeamRows;
@@ -95,6 +96,47 @@ final class TeamConsoleController extends BaseController {
 				],
 			]
 		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/admin/team/approve-address',
+			[
+				[
+					'methods'             => 'POST',
+					'callback'            => [ $this, 'approve_address' ],
+					'permission_callback' => CapabilityCheck::require_capability( CapabilitiesInstaller::CAP_MANAGE_TEAM ),
+					'args'                => [
+						'user_ids' => [
+							'type'     => 'array',
+							'items'    => [ 'type' => 'integer' ],
+							'minItems' => 1,
+							'maxItems' => 500,
+							'required' => true,
+						],
+					],
+				],
+			]
+		);
+	}
+
+	/**
+	 * `POST /admin/team/approve-address`: deploy to the address these
+	 * people set themselves ({@see DeployAddress}).
+	 *
+	 * @since 1.3.2
+	 *
+	 * @param \WP_REST_Request $request Inbound.
+	 *
+	 * @return \WP_REST_Response
+	 */
+	public function approve_address( \WP_REST_Request $request ): \WP_REST_Response {
+		$approved = 0;
+		foreach ( array_unique( array_map( 'intval', (array) $request->get_param( 'user_ids' ) ) ) as $user_id ) {
+			if ( $user_id > 0 && DeployAddress::approve( $user_id ) ) {
+				++$approved;
+			}
+		}
+		return rest_ensure_response( [ 'approved' => $approved ] );
 	}
 
 	/**

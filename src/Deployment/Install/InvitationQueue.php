@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Deployment\Install;
 
+use ImaginaSignatures\Deployment\DeployAddress;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 
 defined( 'ABSPATH' ) || exit;
@@ -59,6 +60,7 @@ class InvitationQueue {
 	public const REASON_NO_USER      = 'no_user';
 	public const REASON_NO_ACCESS    = 'no_access';
 	public const REASON_NO_EMAIL     = 'no_email';
+	public const REASON_ADDRESS_HELD = 'address_held';
 	public const REASON_NO_SIGNATURE = 'no_signature';
 	public const REASON_NOT_READY    = 'not_ready';
 	public const REASON_INSTALLED    = 'already_installed';
@@ -312,6 +314,10 @@ class InvitationQueue {
 		}
 		if ( empty( $user->user_email ) || ! is_email( $user->user_email ) ) {
 			return self::skipped( self::REASON_NO_EMAIL );
+		}
+		if ( DeployAddress::is_held( $user_id ) ) {
+			// Never invite an unapproved address to install this person's signature.
+			return self::skipped( self::REASON_ADDRESS_HELD );
 		}
 
 		$signature = $this->service->primary( $user_id );

@@ -32,6 +32,7 @@ function person(id: number, name: string, overrides: Partial<TeamRow> = {}): Tea
     avatar: '',
     can_use: true,
     signature_count: 1,
+    address_hold: null,
     primary: {
       id: id * 10,
       name: 'Main',
@@ -79,6 +80,7 @@ function team(): TeamResponse {
       installed: 0,
       install_outdated: 0,
       not_installed: 1,
+      address_held: 0,
       stale_signatures: stalePending.length,
     },
     channels: { gmail: { configured: true, auto_push: false }, outlook: { enabled: false } },

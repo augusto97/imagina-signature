@@ -291,6 +291,7 @@ final class TeamRowsTest extends TestCase {
 				'installed'         => 1,
 				'install_outdated'  => 1,
 				'not_installed'     => 1,
+				'address_held'      => 0,
 			],
 			TeamRows::summarize( $rows )
 		);

@@ -25,3 +25,12 @@ require_once __DIR__ . '/../../src/Core/Autoloader.php';
 
 // Shared test helpers (kses loader, fake $wpdb).
 require_once __DIR__ . '/helpers.php';
+
+// WordPress' real kses, loaded once and up front. Loading it lazily from
+// the first test that needs it made the suite depend on the order files
+// are listed: when another test had already stubbed one of its functions
+// (Brain Monkey declares missing functions globally), the later include
+// was a fatal "Cannot redeclare". Defined here, Patchwork can still
+// redefine them per test.
+require_once __DIR__ . '/../../vendor/antecedent/patchwork/Patchwork.php';
+require_once __DIR__ . '/fixtures/wordpress/kses.php';

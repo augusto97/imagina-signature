@@ -14,7 +14,10 @@ use ImaginaSignatures\Deployment\Gmail\GmailScheduler;
 use ImaginaSignatures\Deployment\Gmail\GmailSettings;
 use ImaginaSignatures\Directory\Groups;
 use ImaginaSignatures\Directory\ProfileFields;
+use ImaginaSignatures\Deployment\DeployAddress;
+use ImaginaSignatures\Deployment\DeploymentStatus;
 use ImaginaSignatures\Deployment\Install\InstallTokens;
+use ImaginaSignatures\Services\SignatureService;
 use ImaginaSignatures\Hooks\Actions;
 use ImaginaSignatures\Models\Asset;
 use ImaginaSignatures\Security\Encryption;
@@ -326,6 +329,9 @@ final class Uninstaller {
 		delete_metadata( 'user', 0, UploadPolicy::TOKEN_META_KEY, '', true );
 		delete_metadata( 'user', 0, ProfileFields::META_KEY, '', true );
 		delete_metadata( 'user', 0, InstallTokens::META_KEY, '', true );
+		delete_metadata( 'user', 0, DeployAddress::META_KEY, '', true );
+		delete_metadata( 'user', 0, DeploymentStatus::META_KEY, '', true );
+		delete_metadata( 'user', 0, SignatureService::PRIMARY_META_KEY, '', true );
 	}
 
 	/**

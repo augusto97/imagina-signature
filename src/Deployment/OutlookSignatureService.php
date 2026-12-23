@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace ImaginaSignatures\Deployment;
 
 use ImaginaSignatures\Services\SignatureService;
+use ImaginaSignatures\Setup\CapabilitiesInstaller;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -119,7 +120,11 @@ class OutlookSignatureService {
 	 */
 	public function resolve( string $email ): ?array {
 		$user = $this->find_user( $email );
-		if ( null === $user ) {
+		if (
+			null === $user
+			|| ! user_can( $user, CapabilitiesInstaller::CAP_USE )
+			|| DeployAddress::is_held( (int) $user->ID )
+		) {
 			return null;
 		}
 

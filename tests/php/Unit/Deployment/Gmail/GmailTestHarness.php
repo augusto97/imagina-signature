@@ -160,7 +160,16 @@ trait GmailTestHarness {
 			}
 		);
 
+		// Encryption prefers wp_salt() when it exists — which depended on
+		// whether an earlier test had stubbed it.
+		Functions\when( 'wp_salt' )->alias(
+			static function ( $scheme = 'auth' ): string {
+				return 'test-salt-' . $scheme;
+			}
+		);
+
 		// Users + user meta.
+		Functions\when( 'user_can' )->justReturn( true );
 		Functions\when( 'get_userdata' )->alias(
 			function ( $id ) {
 				return $this->users[ (int) $id ] ?? false;

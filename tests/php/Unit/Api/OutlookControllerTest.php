@@ -69,6 +69,8 @@ final class OutlookControllerTest extends TestCase {
 			}
 		);
 		Functions\when( 'wp_using_ext_object_cache' )->justReturn( false );
+		// 1.3.2: only people who may use signatures, at an approved address.
+		Functions\when( 'user_can' )->justReturn( true );
 		Functions\when( 'get_user_by' )->alias(
 			static function ( $field, $value ) {
 				return 'email' === $field && 'ana@acme.example' === strtolower( (string) $value )

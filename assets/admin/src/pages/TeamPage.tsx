@@ -4,6 +4,7 @@ import {
   LayoutTemplate,
   Link2,
   Mail,
+  MailCheck,
   Pencil,
   RefreshCw,
   Search,
@@ -252,8 +253,44 @@ export const TeamPage: FC = () => {
   const allOnPage = rows.length > 0 && rows.every((r) => selected.has(r.id));
   const toggleAll = (): void => setSelected(allOnPage ? new Set() : new Set(rows.map((r) => r.id)));
 
+  const approveAddresses = async (people: TeamRow[]): Promise<void> => {
+    const held = people.filter((r) => r.address_hold);
+    if (held.length === 0) return;
+    const list = held
+      .slice(0, 10)
+      .map((r) => `${r.display_name}: ${r.email}`)
+      .join('\n');
+    if (
+      !window.confirm(
+        `${__('Send their signature to these mailboxes from now on?')}\n\n${list}${held.length > 10 ? '\n…' : ''}`,
+      )
+    )
+      return;
+    try {
+      const { approved } = await apiCall<{ approved: number }>('/admin/team/approve-address', {
+        method: 'POST',
+        body: { user_ids: held.map((r) => r.id) },
+      });
+      setFlash({
+        type: 'success',
+        message: _n('%s address approved.', '%s addresses approved.', approved, String(approved)),
+      });
+      refresh();
+    } catch (e) {
+      setFlash({ type: 'error', message: errorText(e) });
+    }
+  };
+
   const rowItems = (row: TeamRow): RowMenuItem[] => {
     const items: RowMenuItem[] = [];
+    if (row.address_hold) {
+      items.push({
+        key: 'approve',
+        label: __('Approve this address'),
+        icon: <MailCheck size={14} aria-hidden />,
+        onSelect: () => void approveAddresses([row]),
+      });
+    }
     const edit = editorUrl(config.urls.editor, row);
     if (edit) {
       items.push({
@@ -302,6 +339,7 @@ export const TeamPage: FC = () => {
     return items;
   };
 
+  const bulkHeld = rows.filter((r) => selected.has(r.id) && r.address_hold);
   const bulkGmail = gmailTargets(rows, selected);
   const bulkInvite = invitationTargets(rows, selected);
 
@@ -393,6 +431,32 @@ export const TeamPage: FC = () => {
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {data && data.summary.address_held > 0 && (
+            <div
+              role="status"
+              className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-[12.5px] text-amber-900"
+            >
+              <p className="min-w-0 flex-1">
+                <strong className="font-semibold">
+                  {_n(
+                    '%s email address to approve.',
+                    '%s email addresses to approve.',
+                    data.summary.address_held,
+                    String(data.summary.address_held),
+                  )}
+                </strong>{' '}
+                {__(
+                  'These people set their own address. Nothing is sent to Gmail or Outlook until you confirm it is really theirs.',
+                )}
+              </p>
+              {stateFilter !== 'address_held' && (
+                <Button size="sm" onClick={() => applyFilter('address_held')}>
+                  {__('Review')}
+                </Button>
+              )}
             </div>
           )}
 
@@ -489,6 +553,15 @@ export const TeamPage: FC = () => {
                   disabled={bulkGmail.length === 0}
                 >
                   {__('Push to Gmail')}
+                </Button>
+              )}
+              {bulkHeld.length > 0 && (
+                <Button
+                  size="sm"
+                  icon={<MailCheck size={13} />}
+                  onClick={() => void approveAddresses(bulkHeld)}
+                >
+                  {__('Approve addresses')}
                 </Button>
               )}
               <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
@@ -603,6 +676,13 @@ export const TeamPage: FC = () => {
                             <p className="truncate text-[11.5px] text-[var(--text-secondary)]">
                               {row.email}
                             </p>
+                            {row.address_hold && (
+                              <p className="mt-1 text-[11.5px] text-amber-800">
+                                {row.address_hold.from
+                                  ? __('Changed from %s — to approve', row.address_hold.from)
+                                  : __('Signed up with this address — to approve')}
+                              </p>
+                            )}
                             {row.groups.length > 0 && (
                               <p className="mt-1 flex flex-wrap gap-1">
                                 {row.groups.map((g) => (

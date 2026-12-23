@@ -62,22 +62,8 @@ final class AdminAppPage {
 		// it so there's no flicker / double-scroll. The chrome is still in
 		// the DOM (so plugins/admin-bar items keep working) but visually
 		// gone for the duration of this page.
+		CleanScreen::print_css();
 		?>
-		<style>
-			#wpadminbar,
-			#adminmenuwrap,
-			#adminmenuback,
-			#wpfooter,
-			#screen-meta,
-			#screen-meta-links,
-			.update-nag,
-			.notice { display: none !important; }
-			html.wp-toolbar { padding-top: 0 !important; }
-			#wpcontent,
-			#wpbody,
-			#wpbody-content { margin: 0 !important; padding: 0 !important; background: transparent !important; }
-			html, body { background: #f7f8fa !important; overflow: hidden; }
-		</style>
 		<div id="imagina-admin-root"></div>
 		<?php
 	}

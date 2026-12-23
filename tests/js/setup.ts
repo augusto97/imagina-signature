@@ -10,3 +10,10 @@ import '@testing-library/jest-dom/vitest';
   locale: 'en_US',
   pluginUrl: 'http://localhost/wp-content/plugins/imagina-signatures',
 };
+
+// ProseMirror (≥ 1.42) measures the DOM selection when a command scrolls
+// it into view; jsdom has no layout, so ranges report empty rectangles.
+if (typeof Range !== 'undefined' && !Range.prototype.getClientRects) {
+  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+  Range.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 0, 0);
+}

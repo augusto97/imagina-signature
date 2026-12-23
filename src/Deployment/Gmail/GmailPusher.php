@@ -9,8 +9,10 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Deployment\Gmail;
 
+use ImaginaSignatures\Deployment\DeployAddress;
 use ImaginaSignatures\Deployment\DeploymentStatus;
 use ImaginaSignatures\Services\SignatureService;
+use ImaginaSignatures\Setup\CapabilitiesInstaller;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -123,6 +125,14 @@ class GmailPusher {
 
 		if ( '' === $email ) {
 			return $this->skip( $user_id, $email, $name, PushResult::NO_EMAIL, __( 'This user has no valid email address.', 'imagina-signatures' ) );
+		}
+
+		if ( ! user_can( $user, CapabilitiesInstaller::CAP_USE ) ) {
+			return $this->skip( $user_id, $email, $name, PushResult::NO_ACCESS, __( 'This person can no longer use signatures, so nothing is sent to their mailbox.', 'imagina-signatures' ) );
+		}
+
+		if ( DeployAddress::is_held( $user_id ) ) {
+			return $this->skip( $user_id, $email, $name, PushResult::ADDRESS_HELD, __( 'This person changed their own email address. Approve it on the Team page before anything is sent to it.', 'imagina-signatures' ) );
 		}
 
 		if ( ! $this->settings->is_domain_allowed( $email ) ) {

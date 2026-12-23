@@ -58,6 +58,7 @@ final class AdminAssetEnqueuer {
 	public function boot(): void {
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue' ] );
 		add_filter( 'script_loader_tag', [ $this, 'tag_as_module' ], 10, 2 );
+		CleanScreen::register( array_keys( $this->hook_pages ) );
 	}
 
 	/**

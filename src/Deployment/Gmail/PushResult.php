@@ -37,6 +37,8 @@ final class PushResult {
 	public const NEEDS_RECOMPILE    = 'needs_recompile';
 	public const DOMAIN_NOT_ALLOWED = 'domain_not_allowed';
 	public const NO_EMAIL           = 'no_email';
+	public const ADDRESS_HELD       = 'address_held';
+	public const NO_ACCESS          = 'no_access';
 	public const USER_NOT_FOUND     = 'user_not_found';
 	public const NOT_CONFIGURED     = 'not_configured';
 	public const RETRY              = 'retry';

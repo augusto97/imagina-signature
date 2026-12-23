@@ -145,19 +145,35 @@ class SignatureService {
 	 *
 	 * @since 1.3.0
 	 *
-	 * @param int $user_id      Owner.
-	 * @param int $signature_id Signature to mark.
+	 * @param int  $user_id      Owner.
+	 * @param int  $signature_id Signature to mark.
+	 * @param bool $trusted      Server-side caller acting for an administrator (1.3.2).
 	 *
 	 * @return Signature
 	 *
-	 * @throws OwnershipException When the signature isn't the user's.
+	 * @throws OwnershipException  When the signature isn't the user's.
+	 * @throws ValidationException When the company manages the current one (1.3.2).
 	 */
-	public function set_primary( int $user_id, int $signature_id ): Signature {
+	public function set_primary( int $user_id, int $signature_id, bool $trusted = false ): Signature {
 		$signature = $this->repo->find_owned_by( $signature_id, $user_id );
 		if ( null === $signature ) {
 			throw new OwnershipException( __( 'Signature not found or not owned by the caller.', 'imagina-signatures' ) );
 		}
 		$previous = $this->primary_id_for_user( $user_id );
+		if ( ! $trusted && $previous !== $signature_id ) {
+			$current = $this->primary_for_user( $user_id );
+			if ( null !== $current && $this->is_company_managed( $current ) ) {
+				throw new ValidationException(
+					__( 'Your company manages your main signature, so it cannot be replaced by another one.', 'imagina-signatures' ),
+					[
+						[
+							'path'    => 'id',
+							'message' => __( 'Ask an administrator to change it.', 'imagina-signatures' ),
+						],
+					]
+				);
+			}
+		}
 		update_user_meta( $user_id, self::PRIMARY_META_KEY, $signature_id );
 
 		/**
@@ -516,8 +532,14 @@ class SignatureService {
 			return $prepared;
 		}
 
+		// Company-managed design: HTML compiled in the employee's browser is
+		// never trusted — a hand-made request could pair the right design
+		// with any HTML. The stored copy stays (outdated when the details
+		// changed) until it is rebuilt from the stored design. Its status is
+		// the administrator's too.
+		unset( $prepared['html_cache'], $prepared['html_hash'], $prepared['html_text'], $prepared['status'] );
+
 		if ( ! array_key_exists( 'json_content', $prepared ) ) {
-			unset( $prepared['html_cache'], $prepared['html_hash'], $prepared['html_text'] );
 			return $prepared;
 		}
 
@@ -525,14 +547,31 @@ class SignatureService {
 		$stored   = json_decode( $existing->json_content, true );
 		$enforced = TemplateLink::enforce( $template_schema, is_array( $incoming ) ? $incoming : [], is_array( $stored ) ? $stored : [] );
 
-		if ( ! TemplateLink::equivalent( $enforced, $incoming ) ) {
-			unset( $prepared['html_cache'], $prepared['html_hash'], $prepared['html_text'] );
-		}
-
 		$prepared['json_content']   = TemplateLink::encode( $enforced );
 		$prepared['schema_version'] = (string) ( $enforced['schema_version'] ?? SchemaMigration::CURRENT_VERSION );
 
 		return $prepared;
+	}
+
+	/**
+	 * Whether the company controls this signature: linked to a template
+	 * whose employee mode locks the design, and owned by someone who
+	 * can't bypass locks. Its owner fills in their details but can't
+	 * delete it, replace it as their main signature or supply its HTML.
+	 *
+	 * @since 1.3.2
+	 *
+	 * @param Signature $signature Candidate.
+	 *
+	 * @return bool
+	 */
+	public function is_company_managed( Signature $signature ): bool {
+		if ( ! $signature->is_linked() || TemplateLink::can_bypass_locks( $signature->user_id ) ) {
+			return false;
+		}
+		$template = null !== $this->templates ? $this->templates->find( (int) $signature->template_id ) : null;
+		$schema   = null !== $template ? json_decode( $template->json_content, true ) : null;
+		return is_array( $schema ) && TemplateLink::MODE_FREE !== TemplateLink::employee_mode( $schema );
 	}
 
 	/**
@@ -626,12 +665,25 @@ class SignatureService {
 	 *
 	 * @return void
 	 *
-	 * @throws OwnershipException When the row is missing or owned by someone else.
+	 * @throws OwnershipException  When the row is missing or owned by someone else.
+	 * @throws ValidationException When it is a company-managed signature (1.3.2).
 	 */
 	public function delete( int $signature_id, int $user_id ): void {
 		$existing = $this->repo->find_owned_by( $signature_id, $user_id );
 		if ( null === $existing ) {
 			throw new OwnershipException( __( 'Signature not found or not owned by the caller.', 'imagina-signatures' ) );
+		}
+
+		if ( $this->is_company_managed( $existing ) ) {
+			throw new ValidationException(
+				__( 'Your company manages this signature, so it cannot be deleted.', 'imagina-signatures' ),
+				[
+					[
+						'path'    => 'id',
+						'message' => __( 'Ask an administrator to remove it.', 'imagina-signatures' ),
+					],
+				]
+			);
 		}
 
 		do_action( 'imgsig/signature/before_delete', $existing );

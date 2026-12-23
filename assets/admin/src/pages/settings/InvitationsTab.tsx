@@ -52,6 +52,7 @@ const REASONS: Record<string, () => string> = {
   no_user: () => __('User no longer exists'),
   no_access: () => __('No access to signatures'),
   no_email: () => __('No valid email address'),
+  address_held: () => __('Address to approve'),
   no_signature: () => __('No signature yet'),
   not_ready: () => __('Signature not ready — open it in the editor and save it'),
   already_installed: () => __('Already installed'),

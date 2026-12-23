@@ -34,6 +34,7 @@ use ImaginaSignatures\Api\Controllers\TeamSignaturesController;
 use ImaginaSignatures\Api\Controllers\TemplatesController;
 use ImaginaSignatures\Api\Controllers\UploadController;
 use ImaginaSignatures\Api\RestRouter;
+use ImaginaSignatures\Deployment\DeployAddress;
 use ImaginaSignatures\Deployment\Gmail\GmailScheduler;
 use ImaginaSignatures\Deployment\OutlookWellKnown;
 use ImaginaSignatures\Directory\Groups;
@@ -156,6 +157,9 @@ final class Plugin {
 
 		// WP-Cron handlers (daily rate-limit purge).
 		Cron::boot();
+
+		// Hold deployment to addresses users set themselves (1.3.2).
+		DeployAddress::boot();
 
 		// Gmail push: auto-push listener, retries, daily sync (1.3.0).
 		$this->container->make( GmailScheduler::class )->boot();

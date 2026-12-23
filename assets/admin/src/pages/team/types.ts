@@ -19,7 +19,8 @@ export type TeamStateFilter =
   | 'up_to_date'
   | 'gmail_failed'
   | 'not_installed'
-  | 'install_outdated';
+  | 'install_outdated'
+  | 'address_held';
 
 export interface TeamPrimary {
   id: number;
@@ -44,6 +45,8 @@ export interface TeamRow {
   avatar: string;
   can_use: boolean;
   signature_count: number;
+  /** The person set this address themselves; nothing is deployed to it until approved (1.3.2). */
+  address_hold: { from: string; to: string; at: string } | null;
   primary: TeamPrimary | null;
   html: { state: HtmlState; compiled_at: string | null };
   gmail: { state: GmailState; at: string | null; message: string };
@@ -69,6 +72,8 @@ export interface TeamSummary {
   installed: number;
   install_outdated: number;
   not_installed: number;
+  /** People whose address awaits approval (1.3.2). */
+  address_held: number;
   /** Non-archived signatures (of anyone) whose HTML awaits a recompile. */
   stale_signatures: number;
 }

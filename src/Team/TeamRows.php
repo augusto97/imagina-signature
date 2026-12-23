@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Team;
 
+use ImaginaSignatures\Deployment\DeployAddress;
 use ImaginaSignatures\Deployment\DeploymentStatus;
 use ImaginaSignatures\Deployment\Install\InstallService;
 use ImaginaSignatures\Models\Signature;
@@ -55,6 +56,7 @@ final class TeamRows {
 	public const STATE_GMAIL_FAILED     = 'gmail_failed';
 	public const STATE_NOT_INSTALLED    = 'not_installed';
 	public const STATE_INSTALL_OUTDATED = 'install_outdated';
+	public const STATE_ADDRESS_HELD     = 'address_held';
 
 	/**
 	 * Values of the `state` filter.
@@ -69,12 +71,13 @@ final class TeamRows {
 		self::STATE_GMAIL_FAILED,
 		self::STATE_NOT_INSTALLED,
 		self::STATE_INSTALL_OUTDATED,
+		self::STATE_ADDRESS_HELD,
 	];
 
 	/**
 	 * Gmail skips that are not an error but explain why nothing was pushed.
 	 */
-	private const GMAIL_SKIPS = [ 'needs_recompile', 'domain_not_allowed', 'no_email', 'no_signature', 'user_not_found' ];
+	private const GMAIL_SKIPS = [ 'needs_recompile', 'domain_not_allowed', 'no_email', 'no_signature', 'user_not_found', 'address_held', 'no_access' ];
 
 	/**
 	 * The signature a user deploys — same rule as
@@ -115,16 +118,18 @@ final class TeamRows {
 	 * @param int                 $marked     Marked primary id (0 = none).
 	 * @param mixed               $deploy     `imgsig_deploy_status` meta value.
 	 * @param array<string, bool> $channels   `gmail` (configured), `outlook` (enabled).
+	 * @param mixed               $hold       `imgsig_address_hold` meta value (1.3.2).
 	 *
 	 * @return array<string, mixed>
 	 */
-	public static function state( int $user_id, array $signatures, int $marked, $deploy, array $channels ): array {
+	public static function state( int $user_id, array $signatures, int $marked, $deploy, array $channels, $hold = null ): array {
 		$primary = self::primary_of( $signatures, $marked );
 		$records = self::records( $deploy );
 
 		return [
 			'user_id'         => $user_id,
 			'signature_count' => count( $signatures ),
+			'address_hold'    => DeployAddress::parse( $hold ),
 			'primary'         => null === $primary ? null : [
 				'id'          => $primary->id,
 				'name'        => $primary->name,
@@ -302,6 +307,8 @@ final class TeamRows {
 				return $has && in_array( $row['install']['state'], [ 'none', 'invited', 'opened' ], true );
 			case self::STATE_INSTALL_OUTDATED:
 				return 'outdated' === $row['install']['state'];
+			case self::STATE_ADDRESS_HELD:
+				return null !== ( $row['address_hold'] ?? null );
 			default:
 				return true;
 		}
@@ -328,9 +335,13 @@ final class TeamRows {
 			'installed'         => 0,
 			'install_outdated'  => 0,
 			'not_installed'     => 0,
+			'address_held'      => 0,
 		];
 		foreach ( $rows as $row ) {
 			++$out['users'];
+			if ( null !== ( $row['address_hold'] ?? null ) ) {
+				++$out['address_held'];
+			}
 			if ( null === $row['primary'] ) {
 				++$out['without_signature'];
 				continue;

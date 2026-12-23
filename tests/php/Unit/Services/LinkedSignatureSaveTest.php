@@ -147,14 +147,27 @@ final class LinkedSignatureSaveTest extends TestCase {
 		$this->assertArrayNotHasKey( 'html_cache', $this->written );
 	}
 
-	public function test_a_compliant_fields_only_save_keeps_its_html(): void {
+	public function test_html_from_an_employee_is_never_trusted_for_a_company_managed_design(): void {
 		$service  = $this->service( TemplateLink::MODE_FIELDS_ONLY );
 		$incoming = TemplateLink::refresh( TemplateLinkTest::template( TemplateLink::MODE_FIELDS_ONLY ), [ 'variables' => [ 'tagline' => 'Mine' ] ] );
 
 		$service->update( 5, 3, [ 'json_content' => $incoming, 'html' => '<table><tr><td>Mine</td></tr></table>' ] );
 
-		$this->assertArrayHasKey( 'html_cache', (array) $this->written );
-		$this->assertStringContainsString( 'Mine', (string) $this->written['html_cache'] );
+		// The details are saved; the HTML is not — even for the right design,
+		// a hand-made request could have sent anything (1.3.2).
+		$this->assertSame( 'Mine', $this->written_schema()['variables']['tagline'] );
+		foreach ( [ 'html_cache', 'html_hash', 'html_text' ] as $key ) {
+			$this->assertArrayNotHasKey( $key, (array) $this->written );
+		}
+	}
+
+	public function test_a_company_managed_signature_cannot_be_deleted_or_change_status(): void {
+		$service = $this->service( TemplateLink::MODE_FIELDS_ONLY );
+		$service->update( 5, 3, [ 'status' => 'archived', 'name' => 'x' ] );
+		$this->assertArrayNotHasKey( 'status', (array) $this->written );
+
+		$this->expectException( ValidationException::class );
+		$service->delete( 5, 3 );
 	}
 
 	public function test_locked_design_reverts_locked_blocks_and_styles_but_keeps_text(): void {

@@ -12,6 +12,7 @@ namespace ImaginaSignatures\Tests\Unit\Deployment;
 use Brain\Monkey;
 use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
+use ImaginaSignatures\Deployment\DeployAddress;
 use ImaginaSignatures\Deployment\DeploymentStatus;
 use ImaginaSignatures\Deployment\OutlookSignatureService;
 use ImaginaSignatures\Models\Signature;
@@ -50,6 +51,8 @@ final class OutlookSignatureServiceTest extends TestCase {
 				]
 			),
 		];
+		// 1.3.2: only people who may use signatures, at an approved address.
+		Functions\when( 'user_can' )->justReturn( true );
 		Functions\when( 'get_user_by' )->alias(
 			function ( $field, $value ) {
 				$this->lookups[] = (string) $value;
@@ -61,6 +64,20 @@ final class OutlookSignatureServiceTest extends TestCase {
 	protected function tearDown(): void {
 		Monkey\tearDown();
 		parent::tearDown();
+	}
+
+	public function test_someone_who_lost_access_is_no_longer_served(): void {
+		Functions\when( 'user_can' )->justReturn( false );
+		$this->assertNull( $this->service( $this->fresh_row() )->resolve( 'ana@acme.example' ) );
+	}
+
+	public function test_an_address_on_hold_is_not_served(): void {
+		Functions\when( 'get_user_meta' )->alias(
+			static function ( $id, $key ) {
+				return 7 === (int) $id && DeployAddress::META_KEY === $key ? [ 'from' => 'mallory@acme.example', 'to' => 'ana@acme.example', 'at' => '2026-12-23 10:00:00' ] : '';
+			}
+		);
+		$this->assertNull( $this->service( $this->fresh_row() )->resolve( 'ana@acme.example' ) );
 	}
 
 	/**

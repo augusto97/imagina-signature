@@ -137,6 +137,8 @@ const PUSH_STATUS: Record<string, () => string> = {
   up_to_date: () => __('Already up to date'),
   no_signature: () => __('No signature'),
   needs_recompile: () => __('Needs recompile'),
+  address_held: () => __('Address to approve'),
+  no_access: () => __('No longer has access'),
   domain_not_allowed: () => __('Other domain'),
   no_email: () => __('No email'),
   user_not_found: () => __('Unknown user'),

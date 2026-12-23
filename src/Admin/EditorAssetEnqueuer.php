@@ -71,6 +71,7 @@ final class EditorAssetEnqueuer {
 	public function boot(): void {
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue' ] );
 		add_filter( 'script_loader_tag', [ $this, 'tag_as_module' ], 10, 2 );
+		CleanScreen::register( [ $this->hook_suffix ] );
 	}
 
 	/**

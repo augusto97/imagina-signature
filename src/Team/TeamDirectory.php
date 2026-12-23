@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace ImaginaSignatures\Team;
 
 use ImaginaSignatures\Api\Controllers\GroupsController;
+use ImaginaSignatures\Deployment\DeployAddress;
 use ImaginaSignatures\Deployment\DeploymentStatus;
 use ImaginaSignatures\Deployment\Gmail\GmailSettings;
 use ImaginaSignatures\Deployment\OutlookSettings;
@@ -113,7 +114,8 @@ class TeamDirectory {
 					$owned[ $user_id ] ?? [],
 					(int) ( $meta[ $user_id ][ SignatureService::PRIMARY_META_KEY ] ?? 0 ),
 					$meta[ $user_id ][ DeploymentStatus::META_KEY ] ?? null,
-					$flags
+					$flags,
+					$meta[ $user_id ][ DeployAddress::META_KEY ] ?? null
 				);
 			}
 		}
@@ -207,7 +209,7 @@ class TeamDirectory {
 	}
 
 	/**
-	 * The primary-signature and deployment-status meta of these users, in
+	 * The primary-signature, deployment-status and address-hold meta of these users, in
 	 * one query (no per-user `get_user_meta`, and no loading of every
 	 * other meta key of the whole team).
 	 *
@@ -224,7 +226,7 @@ class TeamDirectory {
 		$placeholders = implode( ',', array_fill( 0, count( $user_ids ), '%d' ) );
 		$table        = $this->wpdb->usermeta;
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders built above; core usermeta table.
-		$sql = $this->wpdb->prepare( "SELECT user_id, meta_key, meta_value FROM {$table} WHERE meta_key IN (%s, %s) AND user_id IN ({$placeholders})", SignatureService::PRIMARY_META_KEY, DeploymentStatus::META_KEY, ...$user_ids );
+		$sql = $this->wpdb->prepare( "SELECT user_id, meta_key, meta_value FROM {$table} WHERE meta_key IN (%s, %s, %s) AND user_id IN ({$placeholders})", SignatureService::PRIMARY_META_KEY, DeploymentStatus::META_KEY, DeployAddress::META_KEY, ...$user_ids );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
 		$rows = $this->wpdb->get_results( $sql, ARRAY_A );
 

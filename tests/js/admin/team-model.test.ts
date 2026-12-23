@@ -23,6 +23,7 @@ function row(overrides: Partial<TeamRow> = {}): TeamRow {
     avatar: '',
     can_use: true,
     signature_count: 1,
+    address_hold: null,
     primary: {
       id: 70,
       name: 'Main',
@@ -60,6 +61,7 @@ const summary: TeamSummary = {
   installed: 2,
   install_outdated: 1,
   not_installed: 5,
+  address_held: 0,
   stale_signatures: 4,
 };
 

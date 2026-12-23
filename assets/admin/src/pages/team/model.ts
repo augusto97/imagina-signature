@@ -159,6 +159,7 @@ export function stateFilters(): Array<{ value: TeamStateFilter; label: string }>
     { value: 'gmail_failed', label: __('Gmail push failed') },
     { value: 'not_installed', label: __('Not installed yet') },
     { value: 'install_outdated', label: __('Installed, but outdated') },
+    { value: 'address_held', label: __('Address to approve') },
   ];
 }
 

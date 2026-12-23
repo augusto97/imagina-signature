@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Admin\Pages;
 
+use ImaginaSignatures\Admin\CleanScreen;
 use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 use ImaginaSignatures\Team\OnBehalf;
@@ -74,22 +75,8 @@ final class EditorPage {
 			}
 		}
 
+		CleanScreen::print_css();
 		?>
-		<style>
-			#wpadminbar,
-			#adminmenuwrap,
-			#adminmenuback,
-			#wpfooter,
-			#screen-meta,
-			#screen-meta-links,
-			.update-nag,
-			.notice { display: none !important; }
-			html.wp-toolbar { padding-top: 0 !important; }
-			#wpcontent,
-			#wpbody,
-			#wpbody-content { margin: 0 !important; padding: 0 !important; background: transparent !important; }
-			html, body { background: #f7f8fa !important; overflow: hidden; }
-		</style>
 		<div id="imagina-editor-root"></div>
 		<?php
 	}
