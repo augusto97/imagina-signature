@@ -73,14 +73,24 @@ class TemplatePropagator {
 	private LinkedSignatures $linked;
 
 	/**
+	 * Draws the refreshed signatures (null during an upgrade: they are
+	 * drawn when served or by {@see HtmlRefresher}).
+	 *
+	 * @var SignatureService|null
+	 */
+	private ?SignatureService $service;
+
+	/**
 	 * @param SignatureRepository   $signatures Signature repository.
 	 * @param TemplateRepository    $templates  Template repository.
 	 * @param LinkedSignatures|null $linked     Refresher (built from the above when null).
+	 * @param SignatureService|null $service    Draws the refreshed signatures.
 	 */
-	public function __construct( SignatureRepository $signatures, TemplateRepository $templates, ?LinkedSignatures $linked = null ) {
+	public function __construct( SignatureRepository $signatures, TemplateRepository $templates, ?LinkedSignatures $linked = null, ?SignatureService $service = null ) {
 		$this->signatures = $signatures;
 		$this->templates  = $templates;
 		$this->linked     = $linked ?? new LinkedSignatures( $signatures, $templates );
+		$this->service    = $service;
 	}
 
 	/**
@@ -248,7 +258,7 @@ class TemplatePropagator {
 			foreach ( $rows as $signature ) {
 				$before = $signature->revision;
 				try {
-					$current = $this->linked->ensure_current( $signature );
+					$current = null !== $this->service ? $this->service->current( $signature ) : $this->linked->ensure_current( $signature );
 				} catch ( \Throwable $e ) {
 					continue; // One bad row must not stop everyone else's update.
 				}

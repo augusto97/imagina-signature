@@ -12,6 +12,7 @@ namespace ImaginaSignatures\Core;
 use ImaginaSignatures\Repositories\RevisionRepository;
 use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Repositories\TemplateRepository;
+use ImaginaSignatures\Services\HtmlRefresher;
 use ImaginaSignatures\Services\LinkedSignatures;
 use ImaginaSignatures\Services\TemplatePropagator;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
@@ -98,6 +99,15 @@ final class Installer {
 			$signatures = new SignatureRepository( $wpdb );
 			$linked     = new LinkedSignatures( $signatures, $templates, $revisions );
 			( new TemplatePropagator( $signatures, $templates, $linked ) )->propagate_many( array_keys( $refreshed ) );
+		}
+
+		// What the server drew with the previous version is drawn again: when
+		// served, and in the background for Gmail.
+		if ( IMGSIG_VERSION !== get_option( 'imgsig_version' ) ) {
+			( new SignatureRepository( $wpdb ) )->mark_html_outdated( null );
+			if ( false === wp_next_scheduled( HtmlRefresher::CRON_HOOK, [ 0 ] ) ) {
+				wp_schedule_single_event( time() + 60, HtmlRefresher::CRON_HOOK, [ 0 ] );
+			}
 		}
 
 		// Daily maintenance (rate-limit purge). No-op when scheduled.

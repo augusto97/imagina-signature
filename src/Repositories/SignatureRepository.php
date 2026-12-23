@@ -487,15 +487,14 @@ class SignatureRepository extends BaseRepository {
 
 	/**
 	 * Marks the stored HTML of every signature of `$user_ids` (null =
-	 * every user) as outdated, because something it was compiled from
+	 * every user) as outdated, because something it was drawn from
 	 * changed outside the signature itself: the owner's profile or WP
 	 * user fields, their groups, the brand kit, the compliance footer,
 	 * the banner campaigns or the profile field mapping (1.3.0).
 	 *
 	 * Clears `compiled_at` — {@see STALE_CONDITION} then holds — and
-	 * nothing else: `json_content`, `html_cache` (still served by the
-	 * install page and the Outlook add-in until recompiled) and
-	 * `updated_at` are untouched, so listing order and the implicit
+	 * nothing else: `json_content`, `html_cache` and `updated_at` are
+	 * untouched, so listing order and the implicit
 	 * primary signature ("most recently updated") never move.
 	 * Idempotent: rows that are already outdated are not rewritten.
 	 * One UPDATE (per {@see ID_CHUNK} users).
@@ -599,7 +598,7 @@ class SignatureRepository extends BaseRepository {
 	}
 
 	/**
-	 * Narrow rows (no LONGTEXT blobs, plus `html_hash`) of every signature
+	 * Narrow rows (no LONGTEXT blobs) of every signature
 	 * owned by `$user_ids`, newest first per user — what the team console
 	 * needs to resolve each user's primary signature and its deployment
 	 * state without one query per user. One SELECT per {@see ID_CHUNK}
@@ -613,7 +612,7 @@ class SignatureRepository extends BaseRepository {
 	 */
 	public function summaries_for_users( array $user_ids ): array {
 		$out     = [];
-		$columns = self::SUMMARY_COLUMNS . ', html_hash';
+		$columns = self::SUMMARY_COLUMNS;
 		foreach ( array_chunk( self::positive_ids( $user_ids ), self::ID_CHUNK ) as $chunk ) {
 			$placeholders = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
 			$rows         = $this->wpdb->get_results(
@@ -683,7 +682,7 @@ class SignatureRepository extends BaseRepository {
 	 * @return int[]
 	 */
 	public function stale_ids( int $after_id, int $limit ): array {
-		[ $where_sql, $values ] = $this->build_stale_where( [ 'after_id' => $after_id ] );
+		[ $where_sql, $values ] = $this->build_stale_where( $after_id );
 
 		$ids = $this->wpdb->get_col(
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
@@ -693,16 +692,14 @@ class SignatureRepository extends BaseRepository {
 	}
 
 	/**
-	 * Counts the rows {@see find_stale()} pages through.
+	 * How many signatures wait for their HTML to be drawn again.
 	 *
 	 * @since 1.3.0
 	 *
-	 * @param array<string, mixed> $args Same filters as find_stale().
-	 *
 	 * @return int
 	 */
-	public function count_stale( array $args = [] ): int {
-		[ $where_sql, $values ] = $this->build_stale_where( $args );
+	public function count_stale(): int {
+		[ $where_sql, $values ] = $this->build_stale_where( 0 );
 
 		return (int) $this->wpdb->get_var(
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
@@ -711,31 +708,15 @@ class SignatureRepository extends BaseRepository {
 	}
 
 	/**
-	 * WHERE clause + values for the stale listing.
+	 * WHERE clause + values of the signatures waiting to be drawn.
 	 *
-	 * @param array<string, mixed> $args Filters.
+	 * @param int $after_id Id to continue after.
 	 *
 	 * @return array{0: string, 1: array<int, mixed>}
 	 */
-	private function build_stale_where( array $args ): array {
-		// `1 = %d` keeps prepare() happy when no other value is bound.
-		$clauses = [ self::STALE_CONDITION, 'deleted_at IS NULL', '1 = %d' ];
-		$values  = [ 1 ];
-
-		if ( empty( $args['include_archived'] ) ) {
-			$clauses[] = 'status <> %s';
-			$values[]  = Signature::STATUS_ARCHIVED;
-		}
-
-		if ( ! empty( $args['template_id'] ) ) {
-			$clauses[] = 'template_id = %d';
-			$values[]  = (int) $args['template_id'];
-		}
-
-		if ( ! empty( $args['after_id'] ) ) {
-			$clauses[] = 'id > %d';
-			$values[]  = (int) $args['after_id'];
-		}
+	private function build_stale_where( int $after_id ): array {
+		$clauses = [ self::STALE_CONDITION, 'deleted_at IS NULL', 'status <> %s', 'id > %d' ];
+		$values  = [ Signature::STATUS_ARCHIVED, $after_id ];
 
 		return [ implode( ' AND ', $clauses ), $values ];
 	}

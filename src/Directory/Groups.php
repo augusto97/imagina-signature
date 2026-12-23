@@ -646,7 +646,7 @@ final class Groups {
 		);
 		$found = array_map( 'intval', is_array( $found ) ? $found : [] );
 		sort( $found );
-		return array_values( $found );
+		return $found;
 	}
 
 	/**

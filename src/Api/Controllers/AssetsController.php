@@ -231,7 +231,8 @@ final class AssetsController extends BaseController {
 			do_action( 'imgsig/asset/delete_backend_failed', $asset, $e );
 		}
 
-		do_action( 'imgsig/asset/deleted', $asset_id );
+		/** This action is documented in CLAUDE.md §26. */
+		do_action( 'imgsig/asset/deleted', $asset_id, $asset );
 
 		return rest_ensure_response( [ 'deleted' => true ] );
 	}

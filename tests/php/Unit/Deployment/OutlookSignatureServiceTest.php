@@ -85,7 +85,7 @@ final class OutlookSignatureServiceTest extends TestCase {
 	 */
 	private function service( ?array $row ): OutlookSignatureService {
 		$signatures = $this->createMock( SignatureService::class );
-		$signatures->method( 'primary_for_user' )->willReturn( null === $row ? null : Signature::from_row( $row ) );
+		$signatures->method( 'current_primary' )->willReturn( null === $row ? null : Signature::from_row( $row ) );
 		return new OutlookSignatureService(
 			$signatures,
 			function (): int {

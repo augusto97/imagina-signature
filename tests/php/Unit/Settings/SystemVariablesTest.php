@@ -29,9 +29,6 @@ final class SystemVariablesTest extends TestCase {
 		Monkey\setUp();
 		$this->stub_sanitizers();
 
-		if ( ! defined( 'IMGSIG_FILE' ) ) {
-			define( 'IMGSIG_FILE', '/var/www/wp-content/plugins/imagina-signatures/imagina-signatures.php' );
-		}
 		Functions\when( 'plugins_url' )->alias(
 			static function ( string $path = '', string $plugin = '' ): string {
 				return 'https://example.com/wp-content/plugins/' . basename( dirname( $plugin ) ) . ( '' !== $path ? '/' . ltrim( $path, '/' ) : '' );

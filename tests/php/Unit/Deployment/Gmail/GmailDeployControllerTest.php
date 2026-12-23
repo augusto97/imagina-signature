@@ -473,11 +473,10 @@ final class GmailDeployControllerTest extends TestCase {
 		$this->assertSame( [ 5, 6, 7 ], array_column( $items, 'user_id' ) );
 		$this->assertTrue( $items[0]['up_to_date'] );
 		$this->assertSame( '2026-11-05 10:00:00', $items[0]['gmail']['at'] );
-		$this->assertTrue( $items[1]['needs_recompile'] );
+		$this->assertNull( $items[1]['current_hash'], 'What couldn’t be drawn is never “up to date”.' );
 		$this->assertFalse( $items[1]['up_to_date'] );
 		$this->assertNull( $items[1]['gmail'] );
 		$this->assertNull( $items[2]['current_hash'] );
-		$this->assertFalse( $items[2]['needs_recompile'] );
 
 		$this->assertInstanceOf( \WP_Error::class, $this->controller()->status( $this->request( [] ) ) );
 	}

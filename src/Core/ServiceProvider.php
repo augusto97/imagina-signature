@@ -13,10 +13,10 @@ use ImaginaSignatures\Admin\SystemStatus;
 use ImaginaSignatures\Api\Controllers\ActivityController;
 use ImaginaSignatures\Api\Controllers\AssetsController;
 use ImaginaSignatures\Api\Controllers\DeployInvitationsController;
-use ImaginaSignatures\Api\Controllers\InstallController;
 use ImaginaSignatures\Api\Controllers\FrontendAccessController;
 use ImaginaSignatures\Api\Controllers\GroupsController;
 use ImaginaSignatures\Api\Controllers\HistoryController;
+use ImaginaSignatures\Api\Controllers\InstallController;
 use ImaginaSignatures\Api\Controllers\MeController;
 use ImaginaSignatures\Api\Controllers\OutlookController;
 use ImaginaSignatures\Api\Controllers\ProfileController;
@@ -27,7 +27,6 @@ use ImaginaSignatures\Api\Controllers\SiteSettingsController;
 use ImaginaSignatures\Api\Controllers\StatusController;
 use ImaginaSignatures\Api\Controllers\StorageController;
 use ImaginaSignatures\Api\Controllers\TeamConsoleController;
-use ImaginaSignatures\Api\Controllers\TeamSignaturesController;
 use ImaginaSignatures\Api\Controllers\TemplatesController;
 use ImaginaSignatures\Api\Controllers\UploadController;
 use ImaginaSignatures\Api\Middleware\RateLimiter;
@@ -35,13 +34,13 @@ use ImaginaSignatures\Deployment\Gmail\GmailScheduler;
 use ImaginaSignatures\Deployment\Gmail\GmailServiceProvider;
 use ImaginaSignatures\Deployment\Gmail\GmailSettings;
 use ImaginaSignatures\Deployment\Gmail\GmailUserDirectory;
-use ImaginaSignatures\Deployment\OutlookSignatureService;
-use ImaginaSignatures\Deployment\ReadinessReport;
 use ImaginaSignatures\Deployment\Install\InstallPage;
 use ImaginaSignatures\Deployment\Install\InstallReminders;
 use ImaginaSignatures\Deployment\Install\InstallService;
 use ImaginaSignatures\Deployment\Install\InvitationMailer;
 use ImaginaSignatures\Deployment\Install\InvitationQueue;
+use ImaginaSignatures\Deployment\OutlookSignatureService;
+use ImaginaSignatures\Deployment\ReadinessReport;
 use ImaginaSignatures\Privacy\UserDataManager;
 use ImaginaSignatures\Repositories\AssetRepository;
 use ImaginaSignatures\Repositories\RevisionRepository;
@@ -50,17 +49,20 @@ use ImaginaSignatures\Repositories\TemplateRepository;
 use ImaginaSignatures\Security\Encryption;
 use ImaginaSignatures\Security\RateLimitStore;
 use ImaginaSignatures\Services\ActivityRecorder;
+use ImaginaSignatures\Services\AssetUsage;
+use ImaginaSignatures\Services\HtmlRefresher;
 use ImaginaSignatures\Services\HtmlSanitizer;
 use ImaginaSignatures\Services\JsonSchemaValidator;
+use ImaginaSignatures\Services\LinkedSignatures;
 use ImaginaSignatures\Services\SchemaSanitizer;
+use ImaginaSignatures\Services\SignatureHtml;
 use ImaginaSignatures\Services\SignatureService;
 use ImaginaSignatures\Services\StaleHtmlMarker;
-use ImaginaSignatures\Services\AssetUsage;
-use ImaginaSignatures\Services\LinkedSignatures;
 use ImaginaSignatures\Services\TemplateAssignmentService;
 use ImaginaSignatures\Services\TemplatePropagator;
 use ImaginaSignatures\Services\TemplateService;
 use ImaginaSignatures\Services\VersionHistory;
+use ImaginaSignatures\Storage\AssetStore;
 use ImaginaSignatures\Storage\StorageManager;
 use ImaginaSignatures\Team\TeamDirectory;
 
@@ -184,7 +186,8 @@ final class ServiceProvider {
 					$c->make( SchemaSanitizer::class ),
 					$c->make( TemplateRepository::class ),
 					$c->make( LinkedSignatures::class ),
-					$c->make( VersionHistory::class )
+					$c->make( VersionHistory::class ),
+					$c->make( SignatureHtml::class )
 				);
 			}
 		);
@@ -196,17 +199,11 @@ final class ServiceProvider {
 					$c->make( SignatureRepository::class ),
 					$c->make( TemplateRepository::class ),
 					$c->make( LinkedSignatures::class ),
+					$c->make( SignatureService::class )
 				);
 			}
 		);
 		// Signatures that follow a template, kept on its current design (1.4.0).
-		$container->singleton(
-			RevisionRepository::class,
-			static function (): RevisionRepository {
-				global $wpdb;
-				return new RevisionRepository( $wpdb );
-			}
-		);
 		$container->singleton(
 			LinkedSignatures::class,
 			static function ( Container $c ): LinkedSignatures {
@@ -226,6 +223,25 @@ final class ServiceProvider {
 				);
 			}
 		);
+		// The server draws every signature itself (1.4.0).
+		$container->singleton(
+			AssetStore::class,
+			static function ( Container $c ): AssetStore {
+				return new AssetStore( $c->make( StorageManager::class ), $c->make( AssetRepository::class ) );
+			}
+		);
+		$container->singleton(
+			SignatureHtml::class,
+			static function ( Container $c ): SignatureHtml {
+				return new SignatureHtml( $c->make( SignatureRepository::class ), $c->make( AssetStore::class ) );
+			}
+		);
+		$container->singleton(
+			HtmlRefresher::class,
+			static function ( Container $c ): HtmlRefresher {
+				return new HtmlRefresher( $c->make( SignatureRepository::class ), $c->make( SignatureService::class ) );
+			}
+		);
 		// Stored HTML goes stale when profiles / groups / site inputs change (1.3.0).
 		$container->singleton(
 			StaleHtmlMarker::class,
@@ -237,7 +253,7 @@ final class ServiceProvider {
 		$container->singleton(
 			ReadinessReport::class,
 			static function ( Container $c ): ReadinessReport {
-				return new ReadinessReport( $c->make( SignatureRepository::class ), $c->make( GmailSettings::class ) );
+				return new ReadinessReport( $c->make( SignatureRepository::class ), $c->make( SignatureService::class ), $c->make( GmailSettings::class ) );
 			}
 		);
 		$container->singleton(
@@ -276,7 +292,8 @@ final class ServiceProvider {
 				return new BackgroundWork(
 					$c->make( InvitationQueue::class ),
 					$c->make( GmailScheduler::class ),
-					$c->make( TemplatePropagator::class )
+					$c->make( TemplatePropagator::class ),
+					$c->make( HtmlRefresher::class )
 				);
 			}
 		);
@@ -334,15 +351,6 @@ final class ServiceProvider {
 					$c->make( TemplateRepository::class ),
 					$c->make( TemplatePropagator::class ),
 					$c->make( RateLimiter::class )
-				);
-			}
-		);
-		$container->singleton(
-			TeamSignaturesController::class,
-			static function ( Container $c ): TeamSignaturesController {
-				return new TeamSignaturesController(
-					$c->make( SignatureRepository::class ),
-					$c->make( SignatureService::class )
 				);
 			}
 		);

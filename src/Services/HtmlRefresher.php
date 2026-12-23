@@ -124,26 +124,25 @@ class HtmlRefresher {
 		$drawn    = 0;
 
 		do {
-			$ids = $this->repo->stale_ids( $after_id, self::PAGE );
+			$ids  = $this->repo->stale_ids( $after_id, self::PAGE );
+			$more = self::PAGE === count( $ids );
 			foreach ( $ids as $after_id ) {
-				try {
-					$signature = $this->repo->find( $after_id );
-					if ( null !== $signature ) {
-						$this->signatures->current( $signature );
+				$signature = $this->repo->find( $after_id );
+				if ( null !== $signature ) {
+					if ( $this->signatures->current( $signature )->is_html_stale() ) {
+						// It can't be drawn (already in the error log): out of the
+						// queue until it changes, or it would block it for ever.
+						$this->repo->postpone_html( $after_id );
+					} else {
 						++$drawn;
 					}
-				} catch ( \Throwable $e ) {
-					// One broken signature must not hold up everyone else's.
-					$this->repo->postpone_html( $after_id );
-					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-					error_log( '[imagina-signatures] could not draw signature ' . $after_id . ': ' . $e->getMessage() );
 				}
 				if ( microtime( true ) >= $deadline ) {
 					$this->schedule( $after_id );
 					return $drawn;
 				}
 			}
-		} while ( self::PAGE === count( $ids ) );
+		} while ( $more );
 
 		return $drawn;
 	}

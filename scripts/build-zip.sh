@@ -75,6 +75,7 @@ rsync -a \
   --exclude='.prettierrc' \
   --exclude='phpcs.xml.dist' \
   --exclude='phpunit.xml.dist' \
+  --exclude='phpstan.neon.dist' \
   --exclude='.phpunit.cache' \
   --exclude='composer.json' \
   --exclude='composer.lock' \

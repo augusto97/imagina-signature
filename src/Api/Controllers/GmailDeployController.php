@@ -512,19 +512,13 @@ final class GmailDeployController extends BaseController {
 		foreach ( $ids as $user_id ) {
 			$record  = DeploymentStatus::get( $user_id )[ GmailPusher::CHANNEL ] ?? null;
 			$primary = $this->signatures->primary_for_user( $user_id );
-			$current = null;
-			if ( null !== $primary && $primary->has_html && ! $primary->is_html_stale() ) {
-				$current = null !== $primary->html_hash && '' !== $primary->html_hash
-					? $primary->html_hash
-					: hash( 'sha256', (string) $primary->html_cache );
-			}
+			$current = null !== $primary && ! $primary->is_html_stale() ? $primary->html_hash : null;
 
 			$items[] = [
-				'user_id'         => $user_id,
-				'gmail'           => $record,
-				'current_hash'    => $current,
-				'needs_recompile' => null !== $primary && null === $current,
-				'up_to_date'      => is_array( $record ) && null !== $current
+				'user_id'      => $user_id,
+				'gmail'        => $record,
+				'current_hash' => $current,
+				'up_to_date'   => is_array( $record ) && null !== $current
 					&& ( $record['hash'] ?? null ) === $current && empty( $record['error'] ),
 			];
 		}

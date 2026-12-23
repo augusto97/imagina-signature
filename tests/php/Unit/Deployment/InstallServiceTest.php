@@ -41,7 +41,7 @@ final class InstallServiceTest extends TestCase {
 
 	private function service( ?Signature $primary = null ): InstallService {
 		$signatures = $this->createMock( SignatureService::class );
-		$signatures->method( 'primary_for_user' )->willReturn( $primary );
+		$signatures->method( 'current_primary' )->willReturn( $primary );
 		return new InstallService(
 			$signatures,
 			function (): int {
@@ -85,32 +85,16 @@ final class InstallServiceTest extends TestCase {
 
 	public function test_any_compiled_server_html_is_deployable(): void {
 		$this->assertTrue( InstallService::is_deployable( self::signature( 3 ) ) );
-		// Outdated HTML keeps being served until a browser recompiles it.
+		// The last version beats an empty page when the new one can't be drawn.
 		$this->assertTrue( InstallService::is_deployable( self::signature( 3, false ) ), 'stale HTML' );
 		$this->assertFalse( InstallService::is_deployable( self::never_compiled( 3 ) ), 'never compiled' );
 		$this->assertFalse( InstallService::is_deployable( self::signature( 3, true, '   ' ) ), 'blank HTML' );
 		$this->assertFalse( InstallService::is_deployable( null ) );
 	}
 
-	public function test_is_fresh_also_requires_html_newer_than_the_last_change(): void {
-		$this->assertTrue( InstallService::is_fresh( self::signature( 3 ) ) );
-		$this->assertFalse( InstallService::is_fresh( self::signature( 3, false ) ) );
-		$this->assertFalse( InstallService::is_fresh( self::never_compiled( 3 ) ) );
-		$this->assertFalse( InstallService::is_fresh( null ) );
-	}
-
-	public function test_summary_flags_outdated_html_that_is_still_served(): void {
-		$summary = $this->service( self::signature( 3, false ) )->summary( 3 );
-		$this->assertTrue( $summary['ready'] );
-		$this->assertTrue( $summary['outdated'] );
-
-		$summary = $this->service( self::signature( 3 ) )->summary( 3 );
-		$this->assertTrue( $summary['ready'] );
-		$this->assertFalse( $summary['outdated'] );
-
-		$summary = $this->service( self::never_compiled( 3 ) )->summary( 3 );
-		$this->assertFalse( $summary['ready'] );
-		$this->assertFalse( $summary['outdated'] );
+	public function test_summary_says_whether_there_is_something_to_install(): void {
+		$this->assertTrue( $this->service( self::signature( 3 ) )->summary( 3 )['ready'] );
+		$this->assertFalse( $this->service( self::never_compiled( 3 ) )->summary( 3 )['ready'] );
 	}
 
 	public function test_mark_installed_records_hash_client_and_time(): void {

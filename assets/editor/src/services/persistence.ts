@@ -33,7 +33,6 @@ import {
 import { useToastStore } from '@/stores/toastStore';
 import { createEmptySchema, type SignatureSchema } from '@/core/schema/signature';
 import { findBlock } from '@/core/schema/tree';
-import { compileSignature } from '@/core/compiler/compile';
 import { mergeVersions, readSchema, sameContent } from '@/services/reconcile';
 import { __ } from '@/i18n/helpers';
 
@@ -106,16 +105,6 @@ export function conflictingRow(error: unknown): ConflictRow | null {
 
 export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
-}
-
-/** Fragment + plain text for the server copy, or null if compiling threw. */
-export function compileForServer(schema: SignatureSchema): { html: string; text: string } | null {
-  try {
-    const result = compileSignature(schema);
-    return { html: result.fragment, text: result.text };
-  } catch {
-    return null;
-  }
 }
 
 /** The name as it is stored. */
@@ -361,14 +350,6 @@ class Persistence {
     const isNew = this.signatureId === 0;
     const expected = options.expected ?? this.revision;
 
-    // The server keeps the compiled signature so it can deploy it on its
-    // own (Gmail, Outlook add-in, install links). A compile failure must
-    // never block saving the design itself.
-    const compiled = compileForServer(schema);
-    // 1.3.0: the fingerprint of the inputs this page compiled with — when
-    // the owner's details or the company settings changed since the page
-    // loaded, the server stores this HTML as outdated instead of fresh.
-    const inputsHash = getConfig().inputsHash;
     const body = {
       // Only what the user changed: this page may not know about a rename.
       ...(isNew || name !== this.savedName ? { name } : {}),
@@ -376,15 +357,6 @@ class Persistence {
       json_content: schema,
       ...(!isNew && expected > 0 ? { expected_revision: expected } : {}),
       ...(options.overwrite ? { overwrite: true } : {}),
-      ...(compiled
-        ? {
-            html: compiled.html,
-            text: compiled.text,
-            ...(typeof inputsHash === 'string' && inputsHash !== ''
-              ? { inputs_hash: inputsHash }
-              : {}),
-          }
-        : {}),
     };
 
     if (!isNew) {

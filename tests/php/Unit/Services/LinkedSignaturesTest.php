@@ -53,6 +53,7 @@ final class LinkedSignaturesTest extends TestCase {
 		Functions\when( 'wp_strip_all_tags' )->alias( 'strip_tags' );
 		Functions\when( 'get_user_meta' )->justReturn( '' );
 		Functions\when( 'user_can' )->justReturn( false );
+		Functions\when( 'get_option' )->alias( static fn( $name, $default = false ) => $default );
 	}
 
 	protected function tearDown(): void {
@@ -260,22 +261,9 @@ final class LinkedSignaturesTest extends TestCase {
 	public function test_texts_written_before_the_upgrade_survive_every_later_update(): void {
 		$this->linked_to( 'free', 0 );
 		$this->first_version = $this->template;
-		$design              = json_decode( $this->row['json_content'], true );
-		$write               = static function ( array $blocks ) use ( &$write ): array {
-			foreach ( $blocks as $i => $block ) {
-				if ( 'bio' === ( $block['id'] ?? '' ) ) {
-					$blocks[ $i ]['content'] = '<p>Written by me</p>';
-				}
-				foreach ( [ 'children' ] as $key ) {
-					if ( isset( $block[ $key ] ) ) {
-						$blocks[ $i ][ $key ] = $write( $block[ $key ] );
-					}
-				}
-			}
-			return $blocks;
-		};
+		$design = json_decode( $this->row['json_content'], true );
 		unset( $design['overrides'] );
-		$design['blocks']          = $write( $design['blocks'] );
+		$design['blocks'][1]['columns'][0]['children'][1]['content'] = '<p>Written by me</p>';
 		$this->row['json_content'] = (string) json_encode( $design );
 
 		foreach ( [ 480, 500 ] as $width ) {
@@ -289,7 +277,7 @@ final class LinkedSignaturesTest extends TestCase {
 			$current    = $linked->ensure_current( Signature::from_row( $this->row ) );
 			$this->assertTrue( $current->is_linked() );
 			$this->assertSame( $width, json_decode( $current->json_content, true )['canvas']['width'] );
-			$this->assertSame( '<p>Written by me</p>', $this->blocks()['bio']['content'] );
+			$this->assertSame( '<p>Written by me</p>', $this->blocks()['bio']['block']['content'] );
 		}
 	}
 

@@ -31,10 +31,9 @@ defined( 'ABSPATH' ) || exit;
  *  - `locale`           their locale (`lang` / `dir` of the output).
  *
  * Shared by the editor bootstrap (own signature or "edit on behalf") and
- * the team console's render context, so a signature recompiled by an
- * administrator matches what its owner's editor would produce.
- * {@see fingerprint()} lets a store request detect inputs that changed
- * while the browser was compiling.
+ * the server's own drawing ({@see SignatureHtml}), so what is sent matches
+ * what the editor shows. {@see fingerprint()} tells whether any of it
+ * changed since a signature was drawn.
  *
  * @since 1.3.0
  */

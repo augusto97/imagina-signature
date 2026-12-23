@@ -147,7 +147,7 @@ final class FrontendRouter {
 	 * @return void
 	 */
 	public static function register_rewrite_rules(): void {
-		$slug = FrontendAccess::slug();
+		$slug   = FrontendAccess::slug();
 		$quoted = preg_quote( $slug, '/' );
 
 		add_rewrite_rule(

@@ -87,7 +87,7 @@ final class Upgrader {
 			return false;
 		}
 
-		if ( ! add_option( self::LOCK_OPTION, time(), '', 'no' ) ) {
+		if ( ! add_option( self::LOCK_OPTION, time(), '', false ) ) {
 			if ( (int) get_option( self::LOCK_OPTION, 0 ) > time() - self::LOCK_TTL ) {
 				return false; // Another request is upgrading right now.
 			}

@@ -39,8 +39,6 @@ export interface AdminConfig {
   translations?: Record<string, string>;
   /** URL of the wp-admin home (so the breadcrumb back-link goes somewhere sensible). */
   wpAdminUrl: string;
-  /** Absolute URL of the plugin's folder (hosted icons and images). */
-  pluginUrl?: string;
   /** Every profile field key, custom ones included. */
   profileKeys?: string[];
   /**

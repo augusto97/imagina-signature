@@ -253,7 +253,7 @@ final class Actions {
 	 * @since 1.3.0
 	 *
 	 * @param int[]|null $user_ids Owners whose signatures were marked (null = everyone).
-	 * @param string     $reason   `profile` | `user` | `group` | `profile_fields` | `site_settings` | `campaign_window`.
+	 * @param string     $reason   `profile` | `user` | `group` | `profile_fields` | `site_settings` | `campaign_window` | `file`.
 	 * @param int        $rows     Rows that were fresh and are now outdated.
 	 */
 	public const SIGNATURE_HTML_OUTDATED = 'imgsig/signature/html_outdated';

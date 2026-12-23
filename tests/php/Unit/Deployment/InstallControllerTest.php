@@ -80,7 +80,7 @@ final class InstallControllerTest extends TestCase {
 
 	private function controller( ?RateLimiter $limiter = null ): InstallController {
 		$signatures = $this->createMock( SignatureService::class );
-		$signatures->method( 'primary_for_user' )->willReturnCallback(
+		$signatures->method( 'current_primary' )->willReturnCallback(
 			function (): ?Signature {
 				return $this->primary;
 			}

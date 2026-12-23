@@ -36,7 +36,6 @@ use ImaginaSignatures\Api\Controllers\SignaturesController;
 use ImaginaSignatures\Api\Controllers\StatusController;
 use ImaginaSignatures\Api\Controllers\StorageController;
 use ImaginaSignatures\Api\Controllers\TeamConsoleController;
-use ImaginaSignatures\Api\Controllers\TeamSignaturesController;
 use ImaginaSignatures\Api\Controllers\TemplatesController;
 use ImaginaSignatures\Api\Controllers\UploadController;
 use ImaginaSignatures\Api\RestRouter;
@@ -52,6 +51,7 @@ use ImaginaSignatures\Hooks\Actions;
 use ImaginaSignatures\Privacy\UserDataManager;
 use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Services\ActivityRecorder;
+use ImaginaSignatures\Services\HtmlRefresher;
 use ImaginaSignatures\Services\StaleHtmlMarker;
 use ImaginaSignatures\Services\TemplatePropagator;
 
@@ -178,6 +178,8 @@ final class Plugin {
 		// Stored HTML is marked outdated when profiles, groups or the
 		// brand kit / footer / campaigns change (1.3.0).
 		$this->container->make( StaleHtmlMarker::class )->register();
+		// …and drawn again in the background (1.4.0).
+		$this->container->make( HtmlRefresher::class )->register();
 
 		// Who did what, from the plugin's own actions (1.4.0).
 		$this->container->make( ActivityRecorder::class )->register();
@@ -321,7 +323,6 @@ final class Plugin {
 				$this->container->make( ProfileImportController::class ),
 				$this->container->make( InstallController::class ),
 				$this->container->make( DeployInvitationsController::class ),
-				$this->container->make( TeamSignaturesController::class ),
 				$this->container->make( TeamConsoleController::class ),
 				$this->container->make( ActivityController::class ),
 				$this->container->make( StatusController::class ),

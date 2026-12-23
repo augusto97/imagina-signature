@@ -12,6 +12,7 @@ namespace ImaginaSignatures\Core;
 use ImaginaSignatures\Security\RateLimitStore;
 use ImaginaSignatures\Services\ActivityLog;
 use ImaginaSignatures\Services\SignatureService;
+use ImaginaSignatures\Services\HtmlRefresher;
 use ImaginaSignatures\Services\TemplatePropagator;
 use ImaginaSignatures\Services\TemplateService;
 use ImaginaSignatures\Services\VersionHistory;
@@ -128,6 +129,7 @@ final class Cron {
 		// again after reactivation restarts its run.
 		if ( function_exists( 'wp_unschedule_hook' ) ) {
 			wp_unschedule_hook( TemplatePropagator::CRON_HOOK );
+			wp_unschedule_hook( HtmlRefresher::CRON_HOOK );
 		}
 	}
 

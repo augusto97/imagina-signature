@@ -58,11 +58,20 @@ class ReadinessReport {
 	private ?array $shared = null;
 
 	/**
-	 * @param SignatureRepository $signatures Signatures.
-	 * @param GmailSettings|null  $gmail      Google Workspace settings (allowed domains).
+	 * Brings each signature up to date before it is reviewed.
+	 *
+	 * @var SignatureService|null
 	 */
-	public function __construct( SignatureRepository $signatures, ?GmailSettings $gmail = null ) {
+	private ?SignatureService $service;
+
+	/**
+	 * @param SignatureRepository   $signatures Signatures.
+	 * @param SignatureService|null $service    Brings each one up to date before it is reviewed.
+	 * @param GmailSettings|null    $gmail      Google Workspace settings (allowed domains).
+	 */
+	public function __construct( SignatureRepository $signatures, ?SignatureService $service = null, ?GmailSettings $gmail = null ) {
 		$this->signatures = $signatures;
+		$this->service    = $service;
 		$this->gmail      = $gmail;
 	}
 
@@ -99,7 +108,10 @@ class ReadinessReport {
 			if ( ! $user instanceof \WP_User ) {
 				continue;
 			}
-			$signature       = $rows[ $primary[ $user_id ] ?? 0 ] ?? null;
+			$signature = $rows[ $primary[ $user_id ] ?? 0 ] ?? null;
+			if ( null !== $signature && null !== $this->service ) {
+				$signature = $this->service->current( $signature );
+			}
 			$out[ $user_id ] = [
 				'user'         => $user,
 				'signature_id' => null !== $signature ? $signature->id : 0,
@@ -134,8 +146,7 @@ class ReadinessReport {
 				'address_held' => DeployAddress::is_held( $user_id ),
 				'signature'    => null === $signature ? null : [
 					'status' => $signature->status,
-					'html'   => $signature->html_cache,
-					'stale'  => $signature->is_html_stale(),
+					'html'   => $signature->is_html_stale() ? '' : $signature->html_cache,
 					'schema' => (array) json_decode( $signature->json_content, true ),
 				],
 				'variables'    => SystemVariables::for_user( $user, $shared['kit'], ProfileFields::values_for( $user_id, $shared['config'] ) ),

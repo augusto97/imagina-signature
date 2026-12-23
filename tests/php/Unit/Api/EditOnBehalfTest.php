@@ -270,14 +270,13 @@ final class EditOnBehalfTest extends TestCase {
 			->willReturn( self::row() );
 		$service->method( 'last_sanitization_notes' )->willReturn( [] );
 		Actions\expectDone( 'imgsig/signature/edited_on_behalf' )->once()
-			->with( \Mockery::type( Signature::class ), self::MANAGER, [ 'json_content', 'html' ] );
+			->with( \Mockery::type( Signature::class ), self::MANAGER, [ 'json_content' ] );
 
 		$response = $this->controller( $service )->update(
 			new \WP_REST_Request(
 				[
 					'id'           => self::SIGNATURE,
 					'json_content' => [ 'schema_version' => '1.1' ],
-					'html'         => '<table></table>',
 				]
 			)
 		);
@@ -387,9 +386,6 @@ final class EditOnBehalfTest extends TestCase {
 	 * Stand-ins for what RenderInputs reads (no group, no campaign).
 	 */
 	private function stub_bootstrap_inputs(): void {
-		if ( ! defined( 'IMGSIG_FILE' ) ) {
-			define( 'IMGSIG_FILE', '/var/www/wp-content/plugins/imagina-signatures/imagina-signatures.php' );
-		}
 		Functions\when( 'get_option' )->alias(
 			static function ( $name, $default = false ) {
 				return $default;

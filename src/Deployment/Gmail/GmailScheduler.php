@@ -201,7 +201,7 @@ class GmailScheduler {
 	public function on_primary_html_changed( $user_id, $signature = null ): void {
 		unset( $signature );
 		$user_id = (int) $user_id;
-		if ( $user_id <= 0 || ! $this->settings->is_configured() || ! $this->settings->auto_push() ) {
+		if ( $user_id <= 0 || $this->pusher->is_pushing( $user_id ) || ! $this->settings->is_configured() || ! $this->settings->auto_push() ) {
 			return;
 		}
 		$this->schedule_push( $user_id, self::DEBOUNCE_SECONDS );

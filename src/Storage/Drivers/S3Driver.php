@@ -69,11 +69,6 @@ final class S3Driver implements StorageDriverInterface, ObjectInspectorInterface
 	private array $config;
 
 	/**
-	 * @var SigV4Signer
-	 */
-	private SigV4Signer $signer;
-
-	/**
 	 * @var S3Client
 	 */
 	private S3Client $client;
@@ -99,18 +94,15 @@ final class S3Driver implements StorageDriverInterface, ObjectInspectorInterface
 
 	/**
 	 * @param array<string, mixed> $config    Decrypted storage configuration.
-	 * @param SigV4Signer          $signer    Configured signer.
 	 * @param S3Client             $client    Configured HTTP client.
 	 * @param PresignedUrl         $presigner Configured presigned-URL builder.
 	 */
 	public function __construct(
 		array $config,
-		SigV4Signer $signer,
 		S3Client $client,
 		PresignedUrl $presigner
 	) {
 		$this->config    = $config;
-		$this->signer    = $signer;
 		$this->client    = $client;
 		$this->presigner = $presigner;
 
@@ -196,7 +188,7 @@ final class S3Driver implements StorageDriverInterface, ObjectInspectorInterface
 		// see the effective values.
 		$config['region'] = $region;
 
-		return new self( $config, $signer, $client, $presigner );
+		return new self( $config, $client, $presigner );
 	}
 
 	/**

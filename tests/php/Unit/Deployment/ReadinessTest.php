@@ -159,16 +159,13 @@ final class ReadinessTest extends TestCase {
 	}
 
 	public function test_what_blocks_each_channel(): void {
-		$stale = [ 'stale' => true ];
-		$long  = [ 'html' => str_repeat( 'ñ', 10001 ) ];
-		$mail  = [ 'channel' => Readiness::CHANNEL_INSTALL ];
+		$long = [ 'html' => str_repeat( 'ñ', 10001 ) ];
+		$mail = [ 'channel' => Readiness::CHANNEL_INSTALL ];
 
-		$this->assertSame( [ '!outdated' ], $this->codes( [], [], $stale ) );
-		$this->assertSame( [ 'outdated' ], $this->codes( [], $mail, $stale ) );
 		$this->assertSame( [ '!too_long' ], $this->codes( [], [], $long ) );
 		$this->assertSame( [], $this->codes( [], [], [ 'html' => str_repeat( 'ñ', 10000 ) ] ) );
 		$this->assertSame( [ 'too_long' ], $this->codes( [], $mail, $long ) );
-		$this->assertSame( [ '!not_compiled' ], $this->codes( [], [], [ 'html' => '' ] ) );
+		$this->assertSame( [ '!not_drawn' ], $this->codes( [], [], [ 'html' => '' ] ) );
 		$this->assertSame( [ '!draft' ], $this->codes( [], [], [ 'status' => 'draft' ] ) );
 		$this->assertSame( [ '!archived' ], $this->codes( [], [], [ 'status' => 'archived' ] ) );
 	}

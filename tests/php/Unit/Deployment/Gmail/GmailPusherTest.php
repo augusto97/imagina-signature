@@ -75,7 +75,7 @@ final class GmailPusherTest extends TestCase {
 	private function pusher( array $changes = [], ?ReadinessReport $readiness = null ): GmailPusher {
 		$settings   = $this->configured_settings( $changes );
 		$signatures = $this->createMock( SignatureService::class );
-		$signatures->method( 'primary_for_user' )->willReturnCallback(
+		$signatures->method( 'current_primary' )->willReturnCallback(
 			function ( int $user_id ): ?Signature {
 				return $this->primary[ $user_id ] ?? null;
 			}
@@ -202,10 +202,10 @@ final class GmailPusherTest extends TestCase {
 	/**
 	 * @return array<string, array{0: array<string, mixed>}>
 	 */
-	public function stale_signatures(): array {
+	public function undrawn_signatures(): array {
 		return [
-			'edited after compile' => [ [ 'updated_at' => '2026-11-05 10:00:01' ] ],
-			'never compiled'       => [
+			'could not be drawn'   => [ [ 'updated_at' => '2026-11-05 10:00:01' ] ],
+			'never drawn'          => [
 				[
 					'html_cache'  => null,
 					'html_hash'   => null,
@@ -217,17 +217,17 @@ final class GmailPusherTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider stale_signatures
+	 * @dataProvider undrawn_signatures
 	 *
 	 * @param array<string, mixed> $overrides Row overrides.
 	 */
-	public function test_skips_stale_or_missing_html_as_needs_recompile( array $overrides ): void {
+	public function test_never_pushes_an_empty_or_old_version( array $overrides ): void {
 		$this->primary = [ 5 => $this->signature( $overrides ) ];
 
 		$result = $this->pusher()->push_user( 5 );
 
-		$this->assertSame( PushResult::NEEDS_RECOMPILE, $result->status );
-		$this->assertStringContainsString( 'Needs recompile', $result->message );
+		$this->assertSame( PushResult::NOT_DRAWN, $result->status );
+		$this->assertStringContainsString( 'couldn’t be generated', $result->message );
 		$this->assertSame( [], $this->http_requests );
 	}
 

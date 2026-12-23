@@ -13,6 +13,7 @@ namespace ImaginaSignatures\Core;
 use ImaginaSignatures\Deployment\Gmail\GmailScheduler;
 use ImaginaSignatures\Deployment\Install\InvitationQueue;
 use ImaginaSignatures\Hooks\Actions;
+use ImaginaSignatures\Services\HtmlRefresher;
 use ImaginaSignatures\Services\TemplatePropagator;
 
 defined( 'ABSPATH' ) || exit;
@@ -41,6 +42,7 @@ final class BackgroundWork {
 	public const KIND_GMAIL_SYNC  = 'gmail_sync';
 	public const KIND_INVITATIONS = 'invitations';
 	public const KIND_TEMPLATES   = 'template_propagation';
+	public const KIND_HTML        = 'html_refresh';
 	public const KIND_MAINTENANCE = 'maintenance';
 
 	/**
@@ -49,6 +51,7 @@ final class BackgroundWork {
 	private const HOOKS = [
 		InvitationQueue::BATCH_HOOK   => self::KIND_INVITATIONS,
 		TemplatePropagator::CRON_HOOK => self::KIND_TEMPLATES,
+		HtmlRefresher::CRON_HOOK      => self::KIND_HTML,
 		GmailScheduler::PUSH_HOOK     => self::KIND_GMAIL_PUSH,
 		GmailScheduler::BATCH_HOOK    => self::KIND_GMAIL_SYNC,
 		GmailScheduler::DAILY_HOOK    => self::KIND_GMAIL_SYNC,
@@ -101,14 +104,21 @@ final class BackgroundWork {
 	private TemplatePropagator $templates;
 
 	/**
+	 * @var HtmlRefresher
+	 */
+	private HtmlRefresher $html;
+
+	/**
 	 * @param InvitationQueue    $invitations Invitations and reminders.
 	 * @param GmailScheduler     $gmail       Gmail pushes.
 	 * @param TemplatePropagator $templates   Template propagation.
+	 * @param HtmlRefresher      $html        Signatures drawn again after a company change.
 	 */
-	public function __construct( InvitationQueue $invitations, GmailScheduler $gmail, TemplatePropagator $templates ) {
+	public function __construct( InvitationQueue $invitations, GmailScheduler $gmail, TemplatePropagator $templates, HtmlRefresher $html ) {
 		$this->invitations = $invitations;
 		$this->gmail       = $gmail;
 		$this->templates   = $templates;
+		$this->html        = $html;
 	}
 
 	/**
@@ -330,6 +340,9 @@ final class BackgroundWork {
 		if ( ! $paused( self::KIND_TEMPLATES ) ) {
 			$this->templates->ensure_scheduled();
 		}
+		if ( ! $paused( self::KIND_HTML ) ) {
+			$this->html->ensure_scheduled();
+		}
 	}
 
 	/**
@@ -360,6 +373,15 @@ final class BackgroundWork {
 			$out[ self::KIND_TEMPLATES ] = [
 				'pending' => $left,
 				'since'   => $since,
+			];
+		}
+
+		$waiting = $this->html->pending();
+		if ( $waiting > 0 ) {
+			$next                   = wp_next_scheduled( HtmlRefresher::CRON_HOOK, [ 0 ] );
+			$out[ self::KIND_HTML ] = [
+				'pending' => $waiting,
+				'since'   => false === $next ? time() : (int) $next,
 			];
 		}
 

@@ -92,11 +92,12 @@ final class Row {
 	 * @param string               $inner Markup.
 	 * @param string               $align Alignment.
 	 * @param array<string, mixed> $style Declarations of the cell.
+	 * @param string               $layout `table-layout`, '' for the default.
 	 *
 	 * @return string
 	 */
-	public static function cell( string $inner, string $align, array $style ): string {
-		return self::TABLE . ' width="100%" style="border-collapse:collapse;width:100%"><tr><td align="' . $align . '" style="' . Css::style( $style ) . '">' . $inner . '</td></tr></table>';
+	public static function cell( string $inner, string $align, array $style, string $layout = '' ): string {
+		return self::TABLE . ' width="100%" style="border-collapse:collapse;width:100%' . ( '' === $layout ? '' : ';table-layout:' . $layout ) . '"><tr><td align="' . $align . '" style="' . Css::style( $style ) . '">' . $inner . '</td></tr></table>';
 	}
 
 	/**
@@ -104,8 +105,8 @@ final class Row {
 	 *
 	 * @since 1.4.0
 	 *
-	 * @param array<int, array{0: string, 1: float}> $items Markup and the space after it.
-	 * @param string                                 $dir   Direction.
+	 * @param array<int, array{0: string, 1: float|int}> $items Markup and the space after it.
+	 * @param string                                     $dir   Direction.
 	 *
 	 * @return string
 	 */

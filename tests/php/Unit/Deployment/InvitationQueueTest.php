@@ -75,7 +75,7 @@ final class InvitationQueueTest extends TestCase {
 
 	private function queue( ?ReadinessReport $readiness = null ): InvitationQueue {
 		$signatures = $this->createMock( SignatureService::class );
-		$signatures->method( 'primary_for_user' )->willReturnCallback(
+		$signatures->method( 'current_primary' )->willReturnCallback(
 			function ( int $user_id ): ?Signature {
 				return $this->primaries[ $user_id ] ?? null;
 			}

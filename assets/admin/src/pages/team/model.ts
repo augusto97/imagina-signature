@@ -38,33 +38,6 @@ export function linkLabel(primary: TeamPrimary): string {
   return __('Own design');
 }
 
-/** The HTML the server holds for the primary signature. */
-export function htmlPill(row: TeamRow): Pill {
-  if (!row.primary) return { tone: 'muted', label: '—', detail: '' };
-  switch (row.html.state) {
-    case 'fresh':
-      return {
-        tone: 'success',
-        label: __('Up to date'),
-        detail: when(__('Compiled'), row.html.compiled_at),
-      };
-    case 'outdated':
-      return {
-        tone: 'warning',
-        label: __('Outdated'),
-        detail: __(
-          'The design, the person’s details or the company settings changed after it was compiled.',
-        ),
-      };
-    default:
-      return {
-        tone: 'danger',
-        label: __('Not compiled'),
-        detail: __('Never saved from the editor — recompile it or open and save it.'),
-      };
-  }
-}
-
 export function gmailPill(row: TeamRow): Pill {
   if (row.gmail.state === 'not_configured') {
     return { tone: 'muted', label: __('Not connected'), detail: '' };
@@ -154,8 +127,6 @@ export function stateFilters(): Array<{ value: TeamStateFilter; label: string }>
   return [
     { value: 'all', label: __('Everyone') },
     { value: 'no_signature', label: __('Without a signature') },
-    { value: 'outdated', label: __('Outdated HTML') },
-    { value: 'up_to_date', label: __('HTML up to date') },
     { value: 'gmail_failed', label: __('Gmail push failed') },
     { value: 'not_installed', label: __('Not installed yet') },
     { value: 'install_outdated', label: __('Installed, but outdated') },
@@ -191,13 +162,6 @@ export function counters(summary: TeamSummary, channels: TeamChannels): Counter[
       value: String(summary.without_signature),
       filter: 'no_signature',
       tone: summary.without_signature > 0 ? 'warning' : 'success',
-    },
-    {
-      key: 'outdated',
-      label: __('Outdated HTML'),
-      value: String(summary.outdated_html),
-      filter: 'outdated',
-      tone: summary.outdated_html > 0 ? 'warning' : 'success',
     },
     {
       key: 'gmail',
@@ -239,11 +203,9 @@ export function gmailTargets(rows: TeamRow[], selected: ReadonlySet<number>): nu
   return rows.filter((r) => selected.has(r.id) && r.primary !== null).map((r) => r.id);
 }
 
-/** Users an invitation makes sense for: they have a signature with compiled HTML. */
+/** Users an invitation makes sense for: they have a signature. */
 export function invitationTargets(rows: TeamRow[], selected: ReadonlySet<number>): number[] {
-  return rows
-    .filter((r) => selected.has(r.id) && r.primary !== null && r.html.state !== 'none')
-    .map((r) => r.id);
+  return rows.filter((r) => selected.has(r.id) && r.primary !== null).map((r) => r.id);
 }
 
 /** Editor URL of the user's primary signature, or null. */

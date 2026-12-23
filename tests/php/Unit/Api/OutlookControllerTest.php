@@ -98,7 +98,7 @@ final class OutlookControllerTest extends TestCase {
 
 	private function controller( ?Signature $primary = null ): OutlookController {
 		$signatures = $this->createMock( SignatureService::class );
-		$signatures->method( 'primary_for_user' )->willReturn(
+		$signatures->method( 'current_primary' )->willReturn(
 			$primary ?? Signature::from_row(
 				[
 					'id'          => 3,

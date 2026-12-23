@@ -43,7 +43,8 @@ final class Rule {
 		if ( 'px' === ( $block['width_unit'] ?? null ) ) {
 			$available = max( 1, (int) floor( $ctx->available - Css::horizontal_padding( $padding ) ) );
 			$attribute = (string) min( Css::int_px( $block['width_px'] ?? null, 1, 4000, $available ), $available );
-			$width     = $attribute . 'px';
+			// A line longer than a phone's screen shrinks with it.
+			$width = ( (int) $attribute > $ctx->narrow_width() ? '100%;max-width:' : '' ) . $attribute . 'px';
 		} else {
 			$attribute = Css::int_px( $block['width_percent'] ?? null, 1, 100, 100 ) . '%';
 			$width     = $attribute;

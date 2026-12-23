@@ -18,6 +18,9 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 // hints / return values. Brain Monkey patches functions but not
 // classes, so the controllers need these to even autoload.
 require_once __DIR__ . '/wp-stubs.php';
+require_once __DIR__ . '/fixtures/wp-user-stub.php';
+defined( 'ARRAY_A' ) || define( 'ARRAY_A', 'ARRAY_A' );
+defined( 'IMGSIG_FILE' ) || define( 'IMGSIG_FILE', '/srv/wp/wp-content/plugins/imagina-signatures/imagina-signatures.php' );
 
 // The plugin's own PSR-4 autoloader.
 require_once __DIR__ . '/../../src/Core/Autoloader.php';

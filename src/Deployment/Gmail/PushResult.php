@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  *  - `up_to_date`         same HTML already pushed — skipped.
  *  - `no_signature`       the user has no signature.
  *  - `draft`              the signature isn't marked as ready (1.4.0).
- *  - `needs_recompile`    no server-side HTML, or it predates the last edit.
+ *  - `not_drawn`          the signature is empty, or the server couldn't draw it (1.4.0).
  *  - `not_ready`          the review found a problem recipients would see
  *                         ({@see \ImaginaSignatures\Deployment\Readiness}, 1.4.0) — `reason` says which.
  *  - `domain_not_allowed` the user's address is outside the allowed domains.
@@ -38,7 +38,7 @@ final class PushResult {
 	public const UP_TO_DATE         = 'up_to_date';
 	public const NO_SIGNATURE       = 'no_signature';
 	public const DRAFT              = 'draft';
-	public const NEEDS_RECOMPILE    = 'needs_recompile';
+	public const NOT_DRAWN          = 'not_drawn';
 	public const NOT_READY          = 'not_ready';
 	public const DOMAIN_NOT_ALLOWED = 'domain_not_allowed';
 	public const NO_EMAIL           = 'no_email';

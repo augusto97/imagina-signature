@@ -217,13 +217,15 @@ final class Picture {
 	 * @return string
 	 */
 	private static function row( string $html, array $block, string $align ): string {
+		// Fixed layout: a picture that isn't loaded can't widen the page on a phone.
 		return Row::cell(
 			$html,
 			$align,
 			[
 				'padding'    => Css::padding( $block['padding'] ?? null ),
 				'text-align' => $align,
-			]
+			],
+			'fixed'
 		);
 	}
 

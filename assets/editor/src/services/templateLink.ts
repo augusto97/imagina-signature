@@ -12,7 +12,6 @@ import { usePersistenceStore } from '@/stores/persistenceStore';
 import { useSchemaStore } from '@/stores/schemaStore';
 import { useToastStore } from '@/stores/toastStore';
 import {
-  compileForServer,
   conflictingRow,
   errorMessage,
   persistence,
@@ -32,7 +31,6 @@ export async function detachFromTemplate(): Promise<boolean> {
   if (id <= 0) return false;
 
   const schema = detachedSchema(useSchemaStore.getState().schema);
-  const compiled = compileForServer(schema);
   const revision = persistence.currentRevision();
 
   try {
@@ -42,7 +40,6 @@ export async function detachFromTemplate(): Promise<boolean> {
         link_mode: 'detached',
         json_content: schema,
         ...(revision > 0 ? { expected_revision: revision } : {}),
-        ...(compiled ? { html: compiled.html, text: compiled.text } : {}),
       },
     });
     persistence.open({ json_content: schema, link_mode: 'detached', ...row });

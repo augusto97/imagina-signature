@@ -6,7 +6,6 @@ import {
   Mail,
   MailCheck,
   Pencil,
-  RefreshCw,
   Search,
   Send,
   Users,
@@ -18,7 +17,7 @@ import { Modal } from '@admin/components/Modal';
 import { Spinner } from '@admin/components/Spinner';
 import { ProfileForm } from '@admin/components/ProfileForm';
 import { AssignTemplateDialog } from '@admin/components/AssignTemplateDialog';
-import { apiCall, apiCallWithHeaders, ApiError, getConfig } from '@admin/api';
+import { apiCall, ApiError, getConfig } from '@admin/api';
 import { __, _n } from '@admin/i18n';
 import { cn } from '@admin/utils/cn';
 import { Banner, type Flash } from '@admin/pages/settings/_shared';
@@ -28,7 +27,6 @@ import {
   editorUrl,
   gmailPill,
   gmailTargets,
-  htmlPill,
   installPill,
   invitationTargets,
   linkLabel,
@@ -38,17 +36,8 @@ import {
 } from './team/model';
 import { StatePill } from './team/StatePill';
 import { RowMenu, type RowMenuItem } from './team/RowMenu';
-import { RecompilePanel } from './team/RecompilePanel';
 import { GmailPushDialog, InviteDialog } from './team/DeployDialogs';
-import { compileWithContext, loadCompiler } from './team/compileWithContext';
-import { runRecompile, type RecompileProgress } from './team/recompile';
-import type {
-  RenderContext,
-  StaleSignature,
-  TeamResponse,
-  TeamRow,
-  TeamStateFilter,
-} from './team/types';
+import type { TeamResponse, TeamRow, TeamStateFilter } from './team/types';
 
 const PER_PAGE = 25;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -96,14 +85,11 @@ function stateFromUrl(): TeamStateFilter {
 
 /**
  * Team console (`imgsig_manage_team`, 1.3.0): everyone who can use
- * signatures with their primary signature, the state of its server-held
- * HTML and where it is deployed (Gmail, Outlook add-in, install link) —
- * one `GET /admin/team` call per page, with counters for the whole
- * scope. Row and bulk actions: assign a template, send install
+ * signatures with their primary signature and where it is deployed
+ * (Gmail, Outlook add-in, install link) — one `GET /admin/team` call per
+ * page, with counters for the whole scope. Row and bulk actions: assign a template, send install
  * invitations, push to Gmail, copy an install link, edit the profile,
- * and edit the signature on the person's behalf. "Recompile N outdated"
- * rebuilds every outdated signature in this browser with its owner's
- * details ({@link runRecompile}).
+ * and edit the signature on the person's behalf.
  */
 export const TeamPage: FC = () => {
   const config = getConfig();
@@ -129,8 +115,6 @@ export const TeamPage: FC = () => {
     return id ? { id, name: '' } : null;
   });
 
-  const [recompile, setRecompile] = useState<RecompileProgress | null>(null);
-  const abort = useRef<AbortController | null>(null);
   const toolbar = useRef<HTMLDivElement>(null);
   const selectAll = useRef<HTMLInputElement>(null);
 
@@ -177,63 +161,16 @@ export const TeamPage: FC = () => {
     };
   }, [query, group, stateFilter, page, reload]);
 
-  useEffect(() => () => abort.current?.abort(), []);
-
   const rows = useMemo(() => data?.items ?? [], [data]);
   const channels = data?.channels ?? {
     gmail: { configured: false, auto_push: false },
     outlook: { enabled: false },
   };
-  const staleCount = data?.summary.stale_signatures ?? 0;
-  const recompiling = recompile?.running === true;
+  const updating = data?.summary.updating ?? 0;
 
   const applyFilter = (next: TeamStateFilter): void => {
     setStateFilter(next);
     setPage(1);
-  };
-
-  const startRecompile = async (): Promise<void> => {
-    if (recompiling) return;
-    const controller = new AbortController();
-    abort.current = controller;
-    setFlash(null);
-    setRecompile({
-      total: staleCount,
-      processed: 0,
-      succeeded: 0,
-      failed: 0,
-      errors: [],
-      running: true,
-      cancelled: false,
-    });
-    try {
-      const compiler = await loadCompiler();
-      await runRecompile(
-        {
-          listStale: async (afterId, perPage) => {
-            const { data: items, headers } = await apiCallWithHeaders<StaleSignature[]>(
-              `/admin/signatures/stale?after_id=${afterId}&per_page=${perPage}`,
-            );
-            return {
-              items: Array.isArray(items) ? items : [],
-              total: Number(headers.get('X-WP-Total') ?? 0),
-            };
-          },
-          loadContext: (id) => apiCall<RenderContext>(`/admin/signatures/${id}/render-context`),
-          compile: (context) => compileWithContext(compiler, context),
-          store: (id, body) => apiCall(`/admin/signatures/${id}/html`, { method: 'POST', body }),
-          isConflict: (e) => e instanceof ApiError && e.status === 409,
-          describe: errorText,
-        },
-        { signal: controller.signal, onProgress: setRecompile },
-      );
-    } catch (e) {
-      setFlash({ type: 'error', message: __('The recompile stopped: %s', errorText(e)) });
-      setRecompile((prev) => (prev ? { ...prev, running: false } : prev));
-    } finally {
-      abort.current = null;
-      refresh();
-    }
   };
 
   const copyInstallLink = async (row: TeamRow): Promise<void> => {
@@ -327,7 +264,7 @@ export const TeamPage: FC = () => {
         key: 'invite',
         label: __('Send install invitation'),
         icon: <Send size={14} aria-hidden />,
-        disabled: row.primary === null || row.html.state === 'none',
+        disabled: row.primary === null,
         onSelect: () => setInviteFor([row.id]),
       },
       {
@@ -358,23 +295,8 @@ export const TeamPage: FC = () => {
       <Topbar
         title={__('Team')}
         description={__(
-          'Everyone who can use signatures: their primary signature, whether its HTML is up to date and where it is deployed.',
+          'Everyone who can use signatures: their primary signature and where it is deployed.',
         )}
-        actions={
-          <Button
-            variant="primary"
-            icon={<RefreshCw size={14} className={recompiling ? 'animate-spin' : undefined} />}
-            onClick={() => void startRecompile()}
-            disabled={recompiling || staleCount === 0}
-            title={__(
-              'Rebuild every outdated signature in this browser, with each owner’s details.',
-            )}
-          >
-            {staleCount === 1
-              ? __('Recompile 1 outdated')
-              : __('Recompile %s outdated', String(staleCount))}
-          </Button>
-        }
       />
 
       <div className="flex-1 overflow-auto p-6">
@@ -383,12 +305,15 @@ export const TeamPage: FC = () => {
             <Banner type={flash.type} message={flash.message} onDismiss={() => setFlash(null)} />
           )}
 
-          {recompile && (
-            <RecompilePanel
-              progress={recompile}
-              onCancel={() => abort.current?.abort()}
-              onDismiss={() => setRecompile(null)}
-            />
+          {updating > 0 && (
+            <p role="status" className="text-[12.5px] text-[var(--text-secondary)]">
+              {_n(
+                '%s signature is being updated with the latest changes.',
+                '%s signatures are being updated with the latest changes.',
+                updating,
+                String(updating),
+              )}
+            </p>
           )}
 
           {data && (
@@ -621,7 +546,7 @@ export const TeamPage: FC = () => {
                 loading && 'opacity-60',
               )}
             >
-              <table className="w-full min-w-[64rem] border-collapse text-left text-[12.5px]">
+              <table className="w-full min-w-[56rem] border-collapse text-left text-[12.5px]">
                 <thead>
                   <tr className="border-b border-[var(--border-default)] bg-[var(--bg-panel-soft)] text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
                     <th scope="col" className="w-10 px-3 py-2.5">
@@ -639,9 +564,6 @@ export const TeamPage: FC = () => {
                     </th>
                     <th scope="col" className="px-3 py-2.5 font-semibold">
                       {__('Primary signature')}
-                    </th>
-                    <th scope="col" className="px-3 py-2.5 font-semibold">
-                      {__('HTML')}
                     </th>
                     <th scope="col" className="px-3 py-2.5 font-semibold">
                       {__('Gmail')}
@@ -744,9 +666,6 @@ export const TeamPage: FC = () => {
                         )}
                       </td>
                       <td className="px-3 py-3 align-top">
-                        <StatePill pill={htmlPill(row)} />
-                      </td>
-                      <td className="px-3 py-3 align-top">
                         <StatePill pill={gmailPill(row)} />
                       </td>
                       <td className="px-3 py-3 align-top">
@@ -845,7 +764,7 @@ export const TeamPage: FC = () => {
               setFlash({
                 type: 'success',
                 message: changed
-                  ? __('Profile saved. Their signatures need a recompile to show the new details.')
+                  ? __('Profile saved. Their signatures show the new details.')
                   : __('Profile saved.'),
               });
               refresh();

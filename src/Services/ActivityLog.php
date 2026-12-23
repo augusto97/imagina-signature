@@ -177,9 +177,9 @@ final class ActivityLog {
 	public static function query( array $args = [] ): array {
 		global $wpdb;
 
-		$table  = $wpdb->prefix . 'imgsig_activity';
-		$where  = [ '1 = %d' ];
-		$values = [ 1 ];
+		$table    = $wpdb->prefix . 'imgsig_activity';
+		$where    = [ '1 = %d' ];
+		$values   = [ 1 ];
 		$prefixes = array_values( array_filter( (array) ( $args['action'] ?? [] ), 'strlen' ) );
 		if ( ! empty( $prefixes ) ) {
 			$where[] = '(' . implode( ' OR ', array_fill( 0, count( $prefixes ), 'action LIKE %s' ) ) . ')';

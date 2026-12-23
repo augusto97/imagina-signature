@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
  *    → app page `profile`;
  *  - "Team" (`imagina-signatures-team`, `imgsig_manage_team`, 1.3.0)
  *    → app page `team` (team console: every user's signature and
- *    deployment state, recompile, bulk actions);
+ *    deployment state, bulk actions);
  *  - "Groups" (`imagina-signatures-groups`, `imgsig_manage_team`)
  *    → app page `groups` (groups + CSV profile import).
  *

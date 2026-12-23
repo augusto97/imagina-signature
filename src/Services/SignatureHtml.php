@@ -113,7 +113,7 @@ class SignatureHtml {
 	 */
 	public function draw( Signature $signature, array $inputs ): array {
 		$design = json_decode( $signature->json_content, true );
-		$design = is_array( $design ) ? SchemaMigration::migrate( $design ) : [];
+		$design = is_array( $design ) ? SchemaMigration::to_current( $design ) : [];
 		$files  = new SignatureFiles( $this->store, $signature->user_id );
 
 		// "QR code", "Save my contact"… in the owner's language, not in the

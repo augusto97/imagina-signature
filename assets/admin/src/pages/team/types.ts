@@ -1,12 +1,7 @@
 /**
- * REST shapes of the team console (1.3.0) — `GET /admin/team` and the
- * recompile endpoints under `/admin/signatures/`.
+ * REST shapes of the team console (1.3.0) — `GET /admin/team`.
  */
 
-import type { ProfileFieldDefinition } from '@shared/profileFields';
-import type { BannerCampaign } from '@admin/types';
-
-export type HtmlState = 'none' | 'outdated' | 'fresh';
 export type GmailState = 'not_configured' | 'never' | 'pushed' | 'outdated' | 'failed' | 'skipped';
 export type OutlookState = 'not_configured' | 'never' | 'delivered' | 'outdated';
 export type InstallState = 'none' | 'invited' | 'opened' | 'installed' | 'outdated';
@@ -15,8 +10,6 @@ export type InstallState = 'none' | 'invited' | 'opened' | 'installed' | 'outdat
 export type TeamStateFilter =
   | 'all'
   | 'no_signature'
-  | 'outdated'
-  | 'up_to_date'
   | 'gmail_failed'
   | 'not_installed'
   | 'install_outdated'
@@ -30,7 +23,6 @@ export interface TeamPrimary {
   template_name?: string;
   link: 'linked' | 'copy' | 'none';
   updated_at: string;
-  compiled_at: string | null;
   /** Chosen with "Make primary" (else the most recently updated). */
   marked: boolean;
 }
@@ -48,7 +40,6 @@ export interface TeamRow {
   /** The person set this address themselves; nothing is deployed to it until approved (1.3.2). */
   address_hold: { from: string; to: string; at: string } | null;
   primary: TeamPrimary | null;
-  html: { state: HtmlState; compiled_at: string | null };
   gmail: { state: GmailState; at: string | null; message: string };
   outlook: { state: OutlookState; at: string | null };
   install: {
@@ -65,7 +56,6 @@ export interface TeamSummary {
   users: number;
   with_signature: number;
   without_signature: number;
-  outdated_html: number;
   gmail_pushed: number;
   gmail_failed: number;
   outlook_delivered: number;
@@ -74,8 +64,8 @@ export interface TeamSummary {
   not_installed: number;
   /** People whose address awaits approval (1.3.2). */
   address_held: number;
-  /** Non-archived signatures (of anyone) whose HTML awaits a recompile. */
-  stale_signatures: number;
+  /** Signatures (of anyone) the server is about to draw again. */
+  updating: number;
 }
 
 export interface TeamChannels {
@@ -92,37 +82,4 @@ export interface TeamResponse {
   total_pages: number;
   summary: TeamSummary;
   channels: TeamChannels;
-}
-
-/** One row of `GET /admin/signatures/stale`. */
-export interface StaleSignature {
-  id: number;
-  user_id: number;
-  name: string;
-  template_id: number | null;
-  link_mode: 'linked' | 'detached';
-  status: string;
-  updated_at: string;
-  compiled_at: string | null;
-}
-
-/** `GET /admin/signatures/:id/render-context` — everything the owner's editor would compile with. */
-export interface RenderContext {
-  id: number;
-  user_id: number;
-  name: string;
-  template_id: number | null;
-  link_mode: string;
-  updated_at: string;
-  compiled_at: string | null;
-  /** The owner's locale (`lang` / `dir` of the output). */
-  locale: string;
-  json_content: unknown;
-  systemVariables: Record<string, string>;
-  complianceFooter: { enabled: boolean; html: string };
-  bannerCampaigns: BannerCampaign[];
-  profileFields?: ProfileFieldDefinition[];
-  pluginUrl?: string;
-  /** Fingerprint of the owner's inputs — sent back as `expected_inputs_hash`. */
-  inputs_hash?: string;
 }

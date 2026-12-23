@@ -80,7 +80,6 @@ final class SchemaMigrator {
 				continue;
 			}
 
-			/** @var object{up: callable} $migration */
 			$migration = new $migration_class();
 			$errors    = self::logged_db_errors();
 			$migration->up();

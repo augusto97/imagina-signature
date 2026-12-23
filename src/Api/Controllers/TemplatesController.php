@@ -65,11 +65,6 @@ final class TemplatesController extends BaseController {
 	private TemplateRepository $repo;
 
 	/**
-	 * @var SignatureService
-	 */
-	private SignatureService $signature_service;
-
-	/**
 	 * @var SignatureRepository
 	 */
 	private SignatureRepository $signature_repo;
@@ -100,12 +95,11 @@ final class TemplatesController extends BaseController {
 		?TemplateAssignmentService $assignment = null,
 		?TemplatePropagator $propagator = null
 	) {
-		$this->service           = $service;
-		$this->repo              = $repo;
-		$this->signature_service = $signature_service;
-		$this->signature_repo    = $signature_repo;
-		$this->assignment        = $assignment ?? new TemplateAssignmentService( $signature_service, $signature_repo );
-		$this->propagator        = $propagator ?? new TemplatePropagator( $signature_repo, $repo );
+		$this->service        = $service;
+		$this->repo           = $repo;
+		$this->signature_repo = $signature_repo;
+		$this->assignment     = $assignment ?? new TemplateAssignmentService( $signature_service, $signature_repo );
+		$this->propagator     = $propagator ?? new TemplatePropagator( $signature_repo, $repo );
 	}
 
 	/**

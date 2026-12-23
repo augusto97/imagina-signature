@@ -42,7 +42,7 @@ function count(entry: ActivityEntry, key: string): number {
  */
 const REASONS: Record<string, () => string> = {
   has_problems: () => __('the signature has something to fix'),
-  needs_recompile: () => __('the latest version isn’t generated yet'),
+  not_drawn: () => __('the signature is empty or couldn’t be generated'),
   no_signature: () => __('no signature'),
   draft: () => __('the signature is still a draft'),
   no_email: () => __('no valid email address'),
@@ -73,7 +73,7 @@ const REASONS: Record<string, () => string> = {
 function reasonText(entry: ActivityEntry, code: string): string | undefined {
   if (code === 'not_ready') {
     return entry.action.startsWith('invitations.')
-      ? REASONS.needs_recompile?.()
+      ? REASONS.not_drawn?.()
       : REASONS.has_problems?.();
   }
   return REASONS[code]?.();
@@ -85,6 +85,7 @@ const TASKS: Record<string, () => string> = {
   invitations: () => __('sending invitations'),
   reminders: () => __('sending reminders'),
   template_propagation: () => __('updating signatures with their template'),
+  html_refresh: () => __('updating signatures with the latest details'),
   upgrade: () => __('updating the database'),
 };
 

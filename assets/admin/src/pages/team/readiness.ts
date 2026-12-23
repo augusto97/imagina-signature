@@ -43,12 +43,11 @@ export interface Readiness {
 const NEVER_SENT = new Set([
   'no_email',
   'no_signature',
-  'not_compiled',
+  'not_drawn',
   'address_held',
   'draft',
   'archived',
   'domain_not_allowed',
-  'outdated',
   'too_long',
 ]);
 

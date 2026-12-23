@@ -19,15 +19,15 @@ use ImaginaSignatures\Setup\CapabilitiesInstaller;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Writes one user's primary signature (`html_cache`, compiled and
- * sanitised by the server) into their Gmail send-as settings.
+ * Writes one user's primary signature, drawn by the server from its
+ * design and their current details, into their Gmail send-as settings.
  *
  * Skip rules, in order:
  *  1. no service account stored              → `not_configured`
  *  2. no such user / no valid email          → `user_not_found` / `no_email`
  *  3. address outside the allowed domains    → `domain_not_allowed`
  *  4. no signature                           → `no_signature`
- *  5. no HTML, or it predates the last edit  → `needs_recompile`
+ *  5. empty, or it couldn't be drawn         → `not_drawn`
  *  6. same `html_hash` already pushed OK     → `up_to_date` (unless forced)
  *
  * Then the HTML is PATCHed onto the user's own address (the primary
@@ -74,6 +74,13 @@ class GmailPusher {
 	private ?ReadinessReport $readiness;
 
 	/**
+	 * User being pushed right now (0 = none).
+	 *
+	 * @var int
+	 */
+	private int $pushing = 0;
+
+	/**
 	 * @param GmailSettings        $settings   Settings.
 	 * @param GmailApi             $api        Gmail API client.
 	 * @param SignatureService     $signatures Resolves each user's primary signature.
@@ -99,7 +106,12 @@ class GmailPusher {
 	 * @return PushResult
 	 */
 	public function push_user( int $user_id, bool $force = false, bool $include_problems = false ): PushResult {
-		$result = $this->run( $user_id, $force, $include_problems );
+		$this->pushing = $user_id;
+		try {
+			$result = $this->run( $user_id, $force, $include_problems );
+		} finally {
+			$this->pushing = 0;
+		}
 
 		/**
 		 * Fires after every Gmail push attempt (including skips).
@@ -111,6 +123,20 @@ class GmailPusher {
 		do_action( 'imgsig/gmail/push_completed', $result );
 
 		return $result;
+	}
+
+	/**
+	 * Whether this user's signature is on its way right now: drawing it
+	 * for the push announces that it changed, which needn't queue another.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $user_id User.
+	 *
+	 * @return bool
+	 */
+	public function is_pushing( int $user_id ): bool {
+		return $user_id > 0 && $user_id === $this->pushing;
 	}
 
 	/**
@@ -161,7 +187,7 @@ class GmailPusher {
 			);
 		}
 
-		$signature = $this->signatures->primary_for_user( $user_id );
+		$signature = $this->signatures->current_primary( $user_id );
 		if ( null === $signature ) {
 			return $this->skip( $user_id, $email, $name, PushResult::NO_SIGNATURE, __( 'This user has no signature yet.', 'imagina-signatures' ) );
 		}
@@ -170,14 +196,8 @@ class GmailPusher {
 		}
 
 		$html = (string) $signature->html_cache;
-		if ( ! $signature->has_html || '' === trim( $html ) || $signature->is_html_stale() ) {
-			return $this->skip(
-				$user_id,
-				$email,
-				$name,
-				PushResult::NEEDS_RECOMPILE,
-				__( 'Needs recompile: the signature changed after its HTML was last generated. Open and save it in the editor.', 'imagina-signatures' )
-			);
+		if ( '' === trim( $html ) || $signature->is_html_stale() ) {
+			return $this->skip( $user_id, $email, $name, PushResult::NOT_DRAWN, __( 'The signature is empty or couldn’t be generated. Open it in the editor to check it.', 'imagina-signatures' ) );
 		}
 
 		$hash    = null !== $signature->html_hash && '' !== $signature->html_hash ? $signature->html_hash : hash( 'sha256', $html );

@@ -192,13 +192,6 @@ final class NobodyLosesWorkTest extends TestCase {
 		$this->assertSame( 'Renamed', $again->name );
 	}
 
-	public function test_html_of_an_older_version_is_not_stored_for_the_new_one(): void {
-		$signature = $this->create();
-		$this->service->update( $signature->id, self::OWNER, [ 'json_content' => self::design( 'two' ) ] );
-		$this->expectException( ConflictException::class );
-		$this->service->update( $signature->id, self::OWNER, [ 'html' => '<table><tr><td>one</td></tr></table>', 'expected_revision' => 1 ] );
-	}
-
 	public function test_a_save_without_a_revision_still_works_and_records_the_version_it_really_replaced(): void {
 		$signature = $this->create( 'one' );
 		// Another request saves between our read and our write.
@@ -246,13 +239,6 @@ final class NobodyLosesWorkTest extends TestCase {
 
 		$this->expectException( ValidationException::class );
 		$this->service->set_aside( $signature->id, self::OWNER, [ 'json_content' => [ 'nope' => true ] ] );
-	}
-
-	public function test_a_new_design_without_html_marks_the_stored_html_outdated(): void {
-		$signature = $this->create( 'one' );
-		$compiled  = $this->service->update( $signature->id, self::OWNER, [ 'html' => '<table><tr><td>one</td></tr></table>' ] );
-		$this->assertFalse( $compiled->is_html_stale() );
-		$this->assertTrue( $this->service->update( $signature->id, self::OWNER, [ 'json_content' => self::design( 'two' ) ] )->is_html_stale() );
 	}
 
 	// --- Restoring versions ----------------------------------------------
@@ -356,7 +342,7 @@ final class NobodyLosesWorkTest extends TestCase {
 		$this->assertSame( [ $other->id ], array_column( $this->signatures->find_by_user( self::OWNER ), 'id' ) );
 		$this->assertSame( 1, $this->signatures->count_by_user( self::OWNER ) );
 		$this->assertSame( 1, $this->signatures->count_stale() );
-		$this->assertCount( 1, $this->signatures->find_stale() );
+		$this->assertSame( [ $other->id ], $this->signatures->stale_ids( 0, 10 ) );
 		$this->assertCount( 1, $this->signatures->summaries_for_users( [ self::OWNER ] )[ self::OWNER ] );
 		$this->assertSame( $other->id, $this->service->primary_id_for_user( self::OWNER ) );
 

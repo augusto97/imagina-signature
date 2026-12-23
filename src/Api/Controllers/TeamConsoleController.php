@@ -25,18 +25,18 @@ defined( 'ABSPATH' ) || exit;
  * `?search&group&state&page&per_page` (≤ 100) →
  * ```
  * { items: [ { id, display_name, email, roles, groups, avatar, can_use,
- *              signature_count, primary, html, gmail, outlook, install } ],
+ *              signature_count, primary, gmail, outlook, install } ],
  *   total, page, per_page, total_pages,
- *   summary: { users, with_signature, without_signature, outdated_html,
+ *   summary: { users, with_signature, without_signature,
  *              gmail_pushed, gmail_failed, outlook_delivered, installed,
- *              install_outdated, not_installed, stale_signatures },
+ *              install_outdated, not_installed, updating },
  *   channels: { gmail: { configured, auto_push }, outlook: { enabled } } }
  * ```
  * plus `X-WP-Total` / `X-WP-TotalPages`. Every user who can use
  * signatures is listed (display-name order); `summary` counts the whole
  * `search` / `group` scope regardless of `state` and the page.
- * `stale_signatures` counts every non-archived signature with outdated
- * HTML (what "Recompile" walks through `/admin/signatures/stale`). Row
+ * `updating` counts the signatures (of anyone) the server is about to
+ * draw again ({@see \ImaginaSignatures\Services\HtmlRefresher}). Row
  * shape: {@see TeamRows}.
  *
  * @since 1.3.0

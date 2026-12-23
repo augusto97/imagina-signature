@@ -15,6 +15,7 @@ use ImaginaSignatures\Core\BackgroundWork;
 use ImaginaSignatures\Core\Cron;
 use ImaginaSignatures\Deployment\Gmail\GmailScheduler;
 use ImaginaSignatures\Deployment\Install\InvitationQueue;
+use ImaginaSignatures\Services\HtmlRefresher;
 use ImaginaSignatures\Services\TemplatePropagator;
 use PHPUnit\Framework\TestCase;
 
@@ -164,7 +165,7 @@ final class BackgroundWorkTest extends TestCase {
 		$gmail->method( 'sync_state' )->willReturn( [ 'running' => false, 'started_at' => '' ] );
 		$templates = $this->createMock( TemplatePropagator::class );
 		$templates->method( 'unfinished' )->willReturn( [] );
-		return new BackgroundWork( $queue, $gmail, $templates );
+		return new BackgroundWork( $queue, $gmail, $templates, $this->createMock( HtmlRefresher::class ) );
 	}
 
 	public function test_cron_counts_as_running_while_its_heartbeat_is_on_time(): void {

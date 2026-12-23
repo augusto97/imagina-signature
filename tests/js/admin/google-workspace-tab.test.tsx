@@ -222,7 +222,7 @@ describe('GoogleWorkspaceTab', () => {
       return json({
         results: [
           row(21),
-          { ...row(22, 'needs_recompile'), message: 'Needs recompile: open and save it.' },
+          { ...row(22, 'not_drawn'), message: 'The signature is empty.' },
           {
             ...row(23, 'error'),
             error: 'Gmail API not enabled.',
@@ -247,7 +247,7 @@ describe('GoogleWorkspaceTab', () => {
       { all: true, force: true, offset: 20 },
     ]);
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
-    expect(screen.getByText('Needs recompile: open and save it.')).toBeInTheDocument();
+    expect(screen.getByText('The signature is empty.')).toBeInTheDocument();
     expect(screen.getByText('Gmail API not enabled.')).toBeInTheDocument();
     expect(screen.getByText('Google said: SERVICE_DISABLED')).toBeInTheDocument();
     expect(screen.getByText('User 23')).toBeInTheDocument();

@@ -146,20 +146,20 @@ final class UploadController extends BaseController {
 					'callback'            => [ $this, 'init' ],
 					'permission_callback' => $require_use,
 					'args'                => [
-						'filename'    => [
+						'filename'     => [
 							'type'     => 'string',
 							'required' => true,
 						],
-						'mime_type'   => [
+						'mime_type'    => [
 							'type'     => 'string',
 							'required' => true,
 						],
-						'size_bytes'  => [
+						'size_bytes'   => [
 							'type'     => 'integer',
 							'required' => true,
 							'minimum'  => 1,
 						],
-						'hash_sha256' => [ 'type' => 'string' ],
+						'hash_sha256'  => [ 'type' => 'string' ],
 						'signature_id' => [ 'type' => 'integer' ],
 					],
 				],
@@ -187,25 +187,25 @@ final class UploadController extends BaseController {
 					'callback'            => [ $this, 'finalize' ],
 					'permission_callback' => $require_use,
 					'args'                => [
-						'key'         => [
+						'key'          => [
 							'type'     => 'string',
 							'required' => true,
 						],
-						'mime_type'   => [
+						'mime_type'    => [
 							'type'     => 'string',
 							'required' => true,
 						],
-						'size_bytes'  => [
+						'size_bytes'   => [
 							'type'     => 'integer',
 							'required' => true,
 							'minimum'  => 1,
 						],
-						'hash_sha256' => [
+						'hash_sha256'  => [
 							'type'     => 'string',
 							'required' => true,
 						],
-						'width'       => [ 'type' => 'integer' ],
-						'height'      => [ 'type' => 'integer' ],
+						'width'        => [ 'type' => 'integer' ],
+						'height'       => [ 'type' => 'integer' ],
 						'signature_id' => [ 'type' => 'integer' ],
 					],
 				],

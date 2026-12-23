@@ -181,7 +181,7 @@ final class Migration151Test extends TestCase {
 		$this->assertCount( 230, $wpdb->updates );
 	}
 
-	public function test_migrator_targets_1_5_1(): void {
-		$this->assertSame( '1.5.1', ( new SchemaMigrator() )->target_version() );
+	public function test_migrator_runs_it(): void {
+		$this->assertTrue( version_compare( ( new SchemaMigrator() )->target_version(), '1.5.1', '>=' ) );
 	}
 }

@@ -67,8 +67,8 @@ final class Readiness {
 	 *  - `display_name`, `login`, `email` (string): who it is; an empty email = none valid.
 	 *  - `address_held` (bool): the address waits for approval.
 	 *  - `domain_ok` (bool, default true): false when Google Workspace doesn't manage the address.
-	 *  - `signature` (array|null): `status`, `html` (string|null), `stale` (bool),
-	 *    `schema` (array). Null = this person has none.
+	 *  - `signature` (array|null): `status`, `html` (string|null), `schema` (array).
+	 *    Null = this person has none.
 	 *  - `variables` (array): the owner's system variables.
 	 *  - `profile` (array): profile field key => label.
 	 *  - `samples` (array): profile field key => example values of the shipped templates.
@@ -113,9 +113,7 @@ final class Readiness {
 		self::check_design( $issues, $schema, $input );
 
 		// The stored HTML also holds the legal footer and the campaigns.
-		if ( empty( $signature['stale'] ) ) {
-			self::check_markup( $issues, (string) ( $signature['html'] ?? '' ), $input );
-		}
+		self::check_markup( $issues, (string) ( $signature['html'] ?? '' ), $input );
 
 		$is_error = static function ( array $issue ): bool {
 			return self::LEVEL_ERROR === $issue['level'];
@@ -209,14 +207,9 @@ final class Readiness {
 	private static function check_html( array &$issues, array $signature, bool $gmail, int $max ): void {
 		$html = trim( (string) ( $signature['html'] ?? '' ) );
 		if ( '' === $html ) {
-			self::add( $issues, 'not_compiled', self::LEVEL_ERROR, __( 'The signature has never been generated. Open it in the editor and save it once.', 'imagina-signatures' ), 'signature' );
+			self::add( $issues, 'not_drawn', self::LEVEL_ERROR, __( 'The signature is empty or couldn’t be generated. Open it in the editor to check it.', 'imagina-signatures' ), 'signature' );
 			return;
 		}
-		if ( ! empty( $signature['stale'] ) ) {
-			// Gmail waits for the new HTML; the install page serves the last one.
-			self::add( $issues, 'outdated', $gmail ? self::LEVEL_ERROR : self::LEVEL_WARNING, __( 'The signature changed and its latest version hasn’t been generated yet.', 'imagina-signatures' ), 'signature' );
-		}
-
 		$length = function_exists( 'mb_strlen' ) ? mb_strlen( $html, 'UTF-8' ) : strlen( $html );
 		if ( $max > 0 && $length > $max ) {
 			self::add(
