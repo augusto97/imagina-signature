@@ -130,7 +130,7 @@ class ReadinessReport {
 				'display_name' => (string) $user->display_name,
 				'login'        => (string) $user->user_login,
 				'email'        => $email,
-				'domain_ok'    => ! $gmail || null === $this->gmail || '' === $email || $this->gmail->is_domain_allowed( $email ),
+				'domain_ok'    => ! $gmail || null === $this->gmail || ! $this->gmail->is_configured() || $this->gmail->is_domain_allowed( $email ),
 				'address_held' => DeployAddress::is_held( $user_id ),
 				'signature'    => null === $signature ? null : [
 					'status' => $signature->status,

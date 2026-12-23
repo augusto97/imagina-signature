@@ -600,7 +600,11 @@ final class Readiness {
 	 * @return void
 	 */
 	private static function check_image( array &$issues, string $src, string $assets_url, bool $sample_ok ): void {
-		$src = trim( $src );
+		$src        = trim( $src );
+		$is_example = '' !== $assets_url && 0 === strpos( $src, $assets_url . '/templates/' );
+		if ( $is_example && $sample_ok ) {
+			return;
+		}
 		if ( 0 === stripos( $src, 'data:' ) ) {
 			self::add( $issues, 'data_image', self::LEVEL_ERROR, __( 'An image is embedded in the signature instead of uploaded: Gmail and Outlook don’t show it. Upload it in the editor.', 'imagina-signatures' ), 'signature' );
 			return;
@@ -624,7 +628,7 @@ final class Readiness {
 			self::add( $issues, 'insecure_image', self::LEVEL_WARNING, __( 'An image is loaded without https, and some email programs block it.', 'imagina-signatures' ), 'signature', '', $host );
 		}
 
-		if ( ! $sample_ok && '' !== $assets_url && 0 === strpos( $src, $assets_url . '/templates/' ) ) {
+		if ( $is_example ) {
 			self::add( $issues, 'sample_image', self::LEVEL_ERROR, __( 'The signature still shows the template’s example image.', 'imagina-signatures' ), 'signature' );
 		}
 	}

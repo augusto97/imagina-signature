@@ -169,7 +169,7 @@ final class ActivityLog {
 	 *
 	 * @since 1.4.0
 	 *
-	 * @param array<string, mixed> $args `action` (prefix), `actor_id`, `subject_id`, `person_id` (either of the two),
+	 * @param array<string, mixed> $args `action` (prefix, or a list of them), `actor_id`, `subject_id`, `person_id` (either of the two),
 	 *                                   `page`, `per_page` (≤ 100).
 	 *
 	 * @return array{items: array<int, array<string, mixed>>, total: int}
@@ -180,9 +180,12 @@ final class ActivityLog {
 		$table  = $wpdb->prefix . 'imgsig_activity';
 		$where  = [ '1 = %d' ];
 		$values = [ 1 ];
-		if ( ! empty( $args['action'] ) ) {
-			$where[]  = 'action LIKE %s';
-			$values[] = $wpdb->esc_like( (string) $args['action'] ) . '%';
+		$prefixes = array_values( array_filter( (array) ( $args['action'] ?? [] ), 'strlen' ) );
+		if ( ! empty( $prefixes ) ) {
+			$where[] = '(' . implode( ' OR ', array_fill( 0, count( $prefixes ), 'action LIKE %s' ) ) . ')';
+			foreach ( $prefixes as $prefix ) {
+				$values[] = $wpdb->esc_like( (string) $prefix ) . '%';
+			}
 		}
 		foreach ( [ 'actor_id', 'subject_id' ] as $column ) {
 			if ( ! empty( $args[ $column ] ) ) {

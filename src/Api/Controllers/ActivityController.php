@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
  * { id, action, created_at, actor, subject, object: { type, id }, context }
  * ```
  * plus `X-WP-Total` / `X-WP-TotalPages`. `action` is a prefix
- * (`gmail.` = everything about Gmail); `person_id` matches whoever did it
+ * or several (`gmail.` = everything about Gmail, `group.,profile.`); `person_id` matches whoever did it
  * or it was about. `actor` / `subject` are `{ id, name }` — `name` is ''
  * for a deleted account — or null: nobody signed in, or somebody whose
  * data was erased (`context.actor_erased` / `subject_erased`).
@@ -53,7 +53,7 @@ final class ActivityController extends BaseController {
 					'args'                => [
 						'action'     => [
 							'type'    => 'string',
-							'pattern' => '^[a-z_.]{0,60}$',
+							'pattern' => '^[a-z_.,]{0,120}$',
 						],
 						'actor_id'   => $id,
 						'subject_id' => $id,
@@ -88,7 +88,7 @@ final class ActivityController extends BaseController {
 		$per_page = (int) $request->get_param( 'per_page' );
 		$found    = ActivityLog::query(
 			[
-				'action'     => (string) $request->get_param( 'action' ),
+				'action'     => explode( ',', (string) $request->get_param( 'action' ) ),
 				'actor_id'   => (int) $request->get_param( 'actor_id' ),
 				'subject_id' => (int) $request->get_param( 'subject_id' ),
 				'person_id'  => (int) $request->get_param( 'person_id' ),
