@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FC } from 'react';
 import { useSchemaStore } from '@/stores/schemaStore';
 import { useSelectionStore } from '@/stores/selectionStore';
 import { useEditorStore } from '@/stores/editorStore';
+import { usePersistenceStore } from '@/stores/persistenceStore';
 import { useToastStore } from '@/stores/toastStore';
 import {
   useTemplateLibraryStore,
@@ -62,6 +63,7 @@ export const TemplatePicker: FC = () => {
       }
       const current = useSchemaStore.getState().schema;
       replaceSchema(mergeTemplateIntoSchema(current, template.json_content), { undoable: true });
+      if (current.blocks.length === 0) usePersistenceStore.getState().markNewSignatureReady();
       clearSelection();
       setPending(null);
       closeModal();

@@ -15,6 +15,7 @@ use ImaginaSignatures\Setup\Migrations\Migration_1_2_0;
 use ImaginaSignatures\Setup\Migrations\Migration_1_3_0;
 use ImaginaSignatures\Setup\Migrations\Migration_1_5_0;
 use ImaginaSignatures\Setup\Migrations\Migration_1_5_1;
+use ImaginaSignatures\Setup\Migrations\Migration_1_6_0;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -52,12 +53,13 @@ final class SchemaMigrator {
 		'1.3.0' => Migration_1_3_0::class,
 		'1.5.0' => Migration_1_5_0::class,
 		'1.5.1' => Migration_1_5_1::class,
+		'1.6.0' => Migration_1_6_0::class,
 	];
 
 	/**
 	 * The option key that stores the currently-applied schema version.
 	 */
-	private const VERSION_OPTION = 'imgsig_schema_version';
+	public const VERSION_OPTION = 'imgsig_schema_version';
 
 	/**
 	 * Runs every pending migration in order.
@@ -78,13 +80,67 @@ final class SchemaMigrator {
 				continue;
 			}
 
-			/** @var object{up: callable} $migration */
 			$migration = new $migration_class();
+			$errors    = self::logged_db_errors();
 			$migration->up();
+			$this->assert_applied( $migration, $version, array_slice( self::logged_db_errors(), count( $errors ) ) );
 
 			update_option( self::VERSION_OPTION, $version );
 			$current = $version;
 		}
+	}
+
+	/**
+	 * Checks that the migration really changed the database. dbDelta
+	 * swallows errors (a user without ALTER, a full disk, a lock timeout),
+	 * and recording the version anyway would skip the migration for good
+	 * while every save fails on the missing column.
+	 *
+	 * Migrations opt in with `expected_columns()`.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param object   $migration Applied migration.
+	 * @param string   $version   Its version.
+	 * @param string[] $errors    What the database said while it ran.
+	 *
+	 * @return void
+	 *
+	 * @throws \RuntimeException When a table or column is missing.
+	 */
+	private function assert_applied( $migration, string $version, array $errors ): void {
+		if ( ! method_exists( $migration, 'expected_columns' ) ) {
+			return;
+		}
+		global $wpdb;
+
+		$missing = [];
+		foreach ( $migration::expected_columns() as $table => $columns ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed plugin table name.
+			$existing = (array) $wpdb->get_col( "SHOW COLUMNS FROM {$wpdb->prefix}{$table}" );
+			foreach ( array_diff( $columns, $existing ) as $column ) {
+				$missing[] = $table . '.' . $column;
+			}
+		}
+		if ( ! empty( $missing ) ) {
+			throw new \RuntimeException(
+				sprintf( 'Schema %1$s was not applied, missing: %2$s. Database said: %3$s', $version, implode( ', ', $missing ), empty( $errors ) ? 'nothing' : implode( ' | ', array_slice( array_unique( $errors ), 0, 3 ) ) )
+			);
+		}
+	}
+
+	/**
+	 * Every database error of this request, oldest first. `$wpdb->last_error`
+	 * is reset by the next query, so it is empty by the time we look.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return string[]
+	 */
+	private static function logged_db_errors(): array {
+		global $EZSQL_ERROR; // phpcs:ignore WordPress.NamingConventions.ValidVariableName -- WordPress core's name.
+		// phpcs:ignore WordPress.NamingConventions.ValidVariableName
+		return array_map( 'strval', array_column( is_array( $EZSQL_ERROR ) ? $EZSQL_ERROR : [], 'error_str' ) );
 	}
 
 	/**

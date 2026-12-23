@@ -14,6 +14,7 @@ use ImaginaSignatures\Api\Middleware\CapabilityCheck;
 use ImaginaSignatures\Api\Middleware\OwnershipCheck;
 use ImaginaSignatures\Exceptions\ImaginaSignaturesException;
 use ImaginaSignatures\Repositories\AssetRepository;
+use ImaginaSignatures\Services\AssetUsage;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 use ImaginaSignatures\Storage\StorageManager;
 
@@ -48,12 +49,19 @@ final class AssetsController extends BaseController {
 	private StorageManager $storage;
 
 	/**
+	 * @var AssetUsage
+	 */
+	private AssetUsage $usage;
+
+	/**
 	 * @param AssetRepository $repo    Asset repository.
 	 * @param StorageManager  $storage Storage manager (active driver delete).
+	 * @param AssetUsage|null $usage   Where an asset is shown.
 	 */
-	public function __construct( AssetRepository $repo, StorageManager $storage ) {
+	public function __construct( AssetRepository $repo, StorageManager $storage, ?AssetUsage $usage = null ) {
 		$this->repo    = $repo;
 		$this->storage = $storage;
+		$this->usage   = $usage ?? new AssetUsage();
 	}
 
 	/**
@@ -99,6 +107,12 @@ final class AssetsController extends BaseController {
 					'methods'             => 'DELETE',
 					'callback'            => [ $this, 'delete' ],
 					'permission_callback' => $ownership,
+					'args'                => [
+						'force' => [
+							'type'    => 'boolean',
+							'default' => false,
+						],
+					],
 				],
 			]
 		);
@@ -152,6 +166,11 @@ final class AssetsController extends BaseController {
 	/**
 	 * `DELETE /assets/:id` — delete an asset.
 	 *
+	 * One that something still shows answers 409 `imgsig_asset_in_use`
+	 * with `used_by` and `can_force`. The owner may insist (`force=1`)
+	 * when only their own signatures use it; when templates, company
+	 * settings or colleagues do, only a team manager may (1.4.0).
+	 *
 	 * Removes the DB row first, then asks the active driver to drop
 	 * the underlying object. A driver failure does NOT roll back the
 	 * row deletion: the user-visible state (the asset is gone from
@@ -176,6 +195,25 @@ final class AssetsController extends BaseController {
 			);
 		}
 
+		$uses = $this->usage->of( $asset );
+		if ( $uses['company'] || $uses['others'] > 0 || $uses['own'] > 0 ) {
+			$shared    = $uses['company'] || $uses['others'] > 0;
+			$can_force = ! $shared || current_user_can( CapabilitiesInstaller::CAP_MANAGE_TEAM );
+			if ( ! $can_force || ! rest_sanitize_boolean( $request->get_param( 'force' ) ) ) {
+				return new \WP_Error(
+					'imgsig_asset_in_use',
+					$shared
+						? __( 'This image is used by company templates, settings or other people\'s signatures. Deleting it would break it in emails already sent.', 'imagina-signatures' )
+						: __( 'Your signatures use this image. Deleting it would break it there and in emails already sent.', 'imagina-signatures' ),
+					[
+						'status'    => 409,
+						'used_by'   => $uses,
+						'can_force' => $can_force,
+					]
+				);
+			}
+		}
+
 		$this->repo->delete( $asset_id );
 
 		// Best-effort: ask the active driver to drop the bytes. We
@@ -193,7 +231,8 @@ final class AssetsController extends BaseController {
 			do_action( 'imgsig/asset/delete_backend_failed', $asset, $e );
 		}
 
-		do_action( 'imgsig/asset/deleted', $asset_id );
+		/** This action is documented in CLAUDE.md §26. */
+		do_action( 'imgsig/asset/deleted', $asset_id, $asset );
 
 		return rest_ensure_response( [ 'deleted' => true ] );
 	}

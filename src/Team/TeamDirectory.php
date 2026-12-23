@@ -120,8 +120,9 @@ class TeamDirectory {
 			}
 		}
 
-		$summary                     = TeamRows::summarize( $rows );
-		$summary['stale_signatures'] = $this->signatures->count_stale();
+		$summary = TeamRows::summarize( $rows );
+		// Signatures (of anyone) the server is about to draw again.
+		$summary['updating'] = $this->signatures->count_stale();
 
 		$matching = TeamRows::STATE_ALL === $state
 			? $rows

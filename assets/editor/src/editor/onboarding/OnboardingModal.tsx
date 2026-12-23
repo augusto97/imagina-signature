@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FC } from 'react';
 import { ArrowLeft, Plus, Sparkles } from 'lucide-react';
 import { systemVariables } from '@/core/compiler/variables';
 import { useEditorStore } from '@/stores/editorStore';
+import { usePersistenceStore } from '@/stores/persistenceStore';
 import { useSchemaStore } from '@/stores/schemaStore';
 import { useSelectionStore } from '@/stores/selectionStore';
 import { useToastStore } from '@/stores/toastStore';
@@ -205,6 +206,7 @@ const DetailsStep: FC<DetailsStepProps> = ({ template, onBack, onDone }) => {
     for (const { key, readOnly } of fields) if (!readOnly) delete next.variables[key];
     next.variables = { ...next.variables, ...variables };
     replaceSchema(next, { undoable: true });
+    usePersistenceStore.getState().markNewSignatureReady();
     clearSelection();
     onDone();
     showToast(__('Your signature is ready. Click any block to fine-tune it.'), 'success');

@@ -28,7 +28,7 @@ export const YourDetailsModal: FC = () => {
 const YourDetailsBody: FC<{ onClose: () => void }> = ({ onClose }) => {
   // A snapshot: the form edits a copy and saves on demand.
   const [schema] = useState<SignatureSchema>(() => useSchemaStore.getState().schema);
-  const replaceSchema = useSchemaStore((s) => s.replaceSchema);
+  const setVariables = useSchemaStore((s) => s.setVariables);
   const showToast = useToastStore((s) => s.show);
 
   const base = useMemo(() => ({ ...(schema.variables ?? {}) }), [schema]);
@@ -44,8 +44,9 @@ const YourDetailsBody: FC<{ onClose: () => void }> = ({ onClose }) => {
 
   const save = (): void => {
     if (JSON.stringify(variables) !== JSON.stringify(base)) {
-      const latest = useSchemaStore.getState().schema;
-      replaceSchema({ ...latest, variables }, { undoable: true });
+      // Not `replaceSchema`: that one is refused when the signature
+      // follows a company template, and these are the employee's own data.
+      setVariables(variables);
       showToast(__('Details updated. Press Ctrl+Z to undo.'), 'success');
     }
     onClose();

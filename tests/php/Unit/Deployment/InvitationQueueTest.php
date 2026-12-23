@@ -14,11 +14,14 @@ use Brain\Monkey\Functions;
 use ImaginaSignatures\Deployment\Install\InstallService;
 use ImaginaSignatures\Deployment\Install\InvitationMailer;
 use ImaginaSignatures\Deployment\Install\InvitationQueue;
+use ImaginaSignatures\Deployment\ReadinessReport;
 use ImaginaSignatures\Models\Signature;
 use ImaginaSignatures\Services\SignatureService;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/DeploymentStubs.php';
+
+require_once dirname( __DIR__, 2 ) . '/fixtures/lock-wpdb.php';
 
 /**
  * @covers \ImaginaSignatures\Deployment\Install\InvitationQueue
@@ -45,6 +48,7 @@ final class InvitationQueueTest extends TestCase {
 		parent::setUp();
 		Monkey\setUp();
 		$this->stub_wordpress();
+		$GLOBALS['wpdb'] = new \Imgsig_Lock_Wpdb();
 		$this->scheduled = [];
 		$this->sent      = [];
 		$this->primaries = [];
@@ -68,13 +72,14 @@ final class InvitationQueueTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		unset( $GLOBALS['wpdb'] );
 		Monkey\tearDown();
 		parent::tearDown();
 	}
 
-	private function queue(): InvitationQueue {
+	private function queue( ?ReadinessReport $readiness = null ): InvitationQueue {
 		$signatures = $this->createMock( SignatureService::class );
-		$signatures->method( 'primary_for_user' )->willReturnCallback(
+		$signatures->method( 'current_primary' )->willReturnCallback(
 			function ( int $user_id ): ?Signature {
 				return $this->primaries[ $user_id ] ?? null;
 			}
@@ -92,7 +97,27 @@ final class InvitationQueueTest extends TestCase {
 			}
 		);
 
-		return new InvitationQueue( $service, $mailer, $clock );
+		return new InvitationQueue( $service, $mailer, $clock, $readiness );
+	}
+
+	public function test_people_with_problems_are_left_out_unless_included(): void {
+		$this->ready_users( 1, 2 );
+		$report = $this->createMock( ReadinessReport::class );
+		$report->method( 'first_error' )->willReturnCallback(
+			static function ( $user ): ?array {
+				return 2 === (int) $user->ID ? [ 'code' => 'sample_data' ] : null;
+			}
+		);
+		$queue = $this->queue( $report );
+
+		$queue->start( [ 1, 2 ], InvitationMailer::KIND_INVITE, '', 1 );
+		$this->run_scheduled( $queue );
+		$this->assertSame( [ 1 ], array_column( $this->sent, 0 ) );
+		$this->assertSame( InvitationQueue::REASON_PROBLEMS, $queue->progress()['report'][0]['reason'] );
+
+		$queue->start( [ 2 ], InvitationMailer::KIND_INVITE, '', 1, true );
+		$this->run_scheduled( $queue );
+		$this->assertSame( [ 1, 2 ], array_column( $this->sent, 0 ) );
 	}
 
 	private function ready_users( int $from, int $to ): array {
@@ -286,14 +311,15 @@ final class InvitationQueueTest extends TestCase {
 		$queue->run_batch( 'j-some-old-job' );
 		$this->assertSame( [], $this->sent );
 
-		$this->options[ InvitationQueue::LOCK_OPTION ] = $this->now - 30;
+		$db        = $GLOBALS['wpdb'];
+		$db->table = [ 'imgsig_lock_invitations' => ( time() + 60 ) . ':other' ];
 		$queue->run_batch( $this->options[ InvitationQueue::OPTION ]['id'] );
 		$this->assertSame( [], $this->sent, 'another runner holds the lock' );
 
-		$this->options[ InvitationQueue::LOCK_OPTION ] = $this->now - 3600;
+		$db->table = [ 'imgsig_lock_invitations' => ( time() - 1 ) . ':dead' ];
 		$queue->run_batch( $this->options[ InvitationQueue::OPTION ]['id'] );
 		$this->assertCount( 3, $this->sent, 'an abandoned lock is taken over' );
-		$this->assertArrayNotHasKey( InvitationQueue::LOCK_OPTION, $this->options, 'the lock is released' );
+		$this->assertSame( [], $db->table, 'the lock is released' );
 	}
 
 	public function test_ensure_scheduled_rearms_a_broken_chain(): void {

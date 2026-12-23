@@ -48,7 +48,7 @@ class GmailUserDirectory {
 	public function owner_ids_after( int $after_id, int $limit ): array {
 		$table = $this->table();
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
-		$sql = $this->wpdb->prepare( "SELECT DISTINCT user_id FROM {$table} WHERE user_id > %d ORDER BY user_id ASC LIMIT %d", $after_id, max( 1, $limit ) );
+		$sql = $this->wpdb->prepare( "SELECT DISTINCT user_id FROM {$table} WHERE user_id > %d AND deleted_at IS NULL ORDER BY user_id ASC LIMIT %d", $after_id, max( 1, $limit ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
 		$ids = $this->wpdb->get_col( $sql );
 		return array_map( 'intval', (array) $ids );
@@ -67,7 +67,7 @@ class GmailUserDirectory {
 	public function owner_ids_page( int $offset, int $limit ): array {
 		$table = $this->table();
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
-		$sql = $this->wpdb->prepare( "SELECT DISTINCT user_id FROM {$table} ORDER BY user_id ASC LIMIT %d OFFSET %d", max( 1, $limit ), max( 0, $offset ) );
+		$sql = $this->wpdb->prepare( "SELECT DISTINCT user_id FROM {$table} WHERE deleted_at IS NULL ORDER BY user_id ASC LIMIT %d OFFSET %d", max( 1, $limit ), max( 0, $offset ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
 		$ids = $this->wpdb->get_col( $sql );
 		return array_map( 'intval', (array) $ids );
@@ -83,7 +83,7 @@ class GmailUserDirectory {
 	public function count_owners(): int {
 		$table = $this->table();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- plugin table, no user input.
-		return (int) $this->wpdb->get_var( "SELECT COUNT(DISTINCT user_id) FROM {$table}" );
+		return (int) $this->wpdb->get_var( "SELECT COUNT(DISTINCT user_id) FROM {$table} WHERE deleted_at IS NULL" );
 	}
 
 	/**

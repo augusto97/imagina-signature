@@ -1,0 +1,684 @@
+{
+	"variables": {
+		"name": "Lucía Peña",
+		"title": "Directora",
+		"company": "Acme & Co.",
+		"city": "Madrid",
+		"phone": "+34 910 555 210",
+		"email": "lucia@acme.test",
+		"site": "https://acme.test",
+		"mobile": "",
+		"dept": "  ",
+		"ext": "",
+		"fax": "",
+		"web": "",
+		"imgsig_assets_url": "https://acme.test/assets"
+	},
+	"text": [
+		[
+			"Tel. {{phone}} · Móvil: {{mobile}} · {{email}}",
+			"Tel. {{phone}} · {{email}}"
+		],
+		[
+			"{{mobile}} | {{phone}}",
+			"{{phone}}"
+		],
+		[
+			"• {{mobile}} • {{phone}}",
+			"• {{phone}}"
+		],
+		[
+			"{{title}} at {{dept}}",
+			"{{title}}"
+		],
+		[
+			"{{title}} en {{company}}",
+			"{{title}} en {{company}}"
+		],
+		[
+			"{{dept}} de {{company}}",
+			"{{company}}"
+		],
+		[
+			"{{dept}} FÜR {{company}}",
+			"{{company}}"
+		],
+		[
+			"{{title}}, {{dept}}, {{company}} / {{city}}",
+			"{{title}}, {{company}} / {{city}}"
+		],
+		[
+			"{{title}} — {{dept}} — {{company}}",
+			"{{title}} — {{company}}"
+		],
+		[
+			"{{name}} ({{dept}})",
+			"{{name}}"
+		],
+		[
+			"{{name}} ({{dept}}, {{city}}) «{{mobile}}» \"{{fax}}\"",
+			"{{name}} ({{city}}) "
+		],
+		[
+			"{{name}} (unclosed {{dept}}",
+			"{{name}} (unclosed"
+		],
+		[
+			"We are open. Phone: {{mobile}}. Visit us 24/7",
+			"We are open.. Visit us 24/7"
+		],
+		[
+			"Phone: {{mobile}} Fax: {{fax}} Mail: {{email}}",
+			"Mail: {{email}}"
+		],
+		[
+			"Tel.{{mobile}} Ext. {{ext}}",
+			""
+		],
+		[
+			"co-founder - {{dept}}",
+			"co-founder"
+		],
+		[
+			"1,000 clients, {{dept}}",
+			"1,000 clients"
+		],
+		[
+			"{{mobile}}\n{{phone}}\n\n{{fax}}\nend",
+			"{{phone}}\n\nend"
+		],
+		[
+			"{{mobile}} {{fax}}",
+			""
+		],
+		[
+			"Nothing to do {{phone}} {{unknown}}",
+			"Nothing to do {{phone}} {{unknown}}"
+		],
+		[
+			"{{unknown}} · {{mobile}}",
+			"{{unknown}}"
+		],
+		[
+			"This is a very long introduction that nobody would call a label at all: {{mobile}}",
+			"This is a very long introduction that nobody would call a label at all:"
+		],
+		[
+			"{{phone}} (!) {{mobile}} !",
+			"{{phone}} (!) !"
+		],
+		[
+			"田中 | {{mobile}} | {{city}}",
+			"田中 | {{city}}"
+		]
+	],
+	"html": [
+		[
+			"<p>Tel. {{phone}} · <strong>Móvil:</strong> {{mobile}}</p><p>{{fax}}</p><p>{{email}}</p>",
+			"<p>Tel. {{phone}}</p><p>{{email}}</p>"
+		],
+		[
+			"<p><strong>{{mobile}}</strong> | <em>{{phone}}</em></p>",
+			"<p><em>{{phone}}</em></p>"
+		],
+		[
+			"<p>{{name}}<br>{{dept}}<br><span style=\"color:#111\">{{title}}</span><br>{{fax}}</p>",
+			"<p>{{name}}<br><span style=\"color:#111\">{{title}}</span></p>"
+		],
+		[
+			"<p><a href=\"https://wa.me/{{mobile}}\">WhatsApp</a> · <a href=\"{{site}}\">{{company}}</a></p>",
+			"<p><a href=\"{{site}}\">{{company}}</a></p>"
+		],
+		[
+			"<p><a href=\"{{web}}\">{{company}}</a> | <a href=\"{{web}}\">Visit us</a></p>",
+			"<p>{{company}}</p>"
+		],
+		[
+			"<p><a href=\"#\">typed</a> <a href=\"https://\">dead</a> {{phone}}</p>",
+			"<p>typed dead {{phone}}</p>"
+		],
+		[
+			"<p><a href=\"{{web}}\"><img src=\"{{imgsig_assets_url}}/a.png\"></a></p>",
+			""
+		],
+		[
+			"<p><a href=\"tel:{{mobile}}\">{{mobile}}</a>&nbsp;&middot;&nbsp;<a href=\"mailto:{{email}}\">{{email}}</a></p>",
+			"<p><a href=\"mailto:{{email}}\">{{email}}</a></p>"
+		],
+		[
+			"<p>&laquo;{{dept}}&raquo; {{city}} &amp; {{mobile}}</p>",
+			"<p>{{city}}</p>"
+		],
+		[
+			"<div><b><i>{{mobile}}</i></b></div><ul><li>{{fax}}</li><li>ok</li></ul>",
+			"<ul><li>ok</li></ul>"
+		],
+		[
+			"{{company}}, {{city}}. {{mobile}}<br/>{{web}}",
+			"{{company}}, {{city}}."
+		],
+		[
+			"<p>{{mobile}}</p>",
+			""
+		]
+	],
+	"blank_url": [
+		[
+			"",
+			true
+		],
+		[
+			"#",
+			true
+		],
+		[
+			"https://",
+			true
+		],
+		[
+			"mailto:",
+			true
+		],
+		[
+			"tel:?x",
+			true
+		],
+		[
+			"//",
+			true
+		],
+		[
+			"{{web}}",
+			true
+		],
+		[
+			"{{site}}",
+			false
+		],
+		[
+			"https://wa.me/{{mobile}}",
+			true
+		],
+		[
+			"https://x.y/{{mobile}}/",
+			true
+		],
+		[
+			"https://x.y/{{phone}}",
+			false
+		],
+		[
+			"https://x.y/?m={{mobile}}",
+			false
+		],
+		[
+			"mailto:{{email}}",
+			false
+		]
+	],
+	"shows_filled": [
+		[
+			"Tel. {{phone}} · Móvil: {{mobile}} · {{email}}",
+			true
+		],
+		[
+			"{{mobile}} | {{phone}}",
+			true
+		],
+		[
+			"• {{mobile}} • {{phone}}",
+			true
+		],
+		[
+			"{{title}} at {{dept}}",
+			true
+		],
+		[
+			"{{title}} en {{company}}",
+			true
+		],
+		[
+			"{{dept}} de {{company}}",
+			true
+		],
+		[
+			"{{dept}} FÜR {{company}}",
+			true
+		],
+		[
+			"{{title}}, {{dept}}, {{company}} / {{city}}",
+			true
+		],
+		[
+			"{{title}} — {{dept}} — {{company}}",
+			true
+		],
+		[
+			"{{name}} ({{dept}})",
+			true
+		],
+		[
+			"{{name}} ({{dept}}, {{city}}) «{{mobile}}» \"{{fax}}\"",
+			true
+		],
+		[
+			"{{name}} (unclosed {{dept}}",
+			true
+		],
+		[
+			"We are open. Phone: {{mobile}}. Visit us 24/7",
+			false
+		],
+		[
+			"Phone: {{mobile}} Fax: {{fax}} Mail: {{email}}",
+			true
+		],
+		[
+			"Tel.{{mobile}} Ext. {{ext}}",
+			false
+		],
+		[
+			"co-founder - {{dept}}",
+			false
+		],
+		[
+			"1,000 clients, {{dept}}",
+			false
+		],
+		[
+			"{{mobile}}\n{{phone}}\n\n{{fax}}\nend",
+			true
+		],
+		[
+			"{{mobile}} {{fax}}",
+			false
+		],
+		[
+			"Nothing to do {{phone}} {{unknown}}",
+			true
+		],
+		[
+			"{{unknown}} · {{mobile}}",
+			true
+		],
+		[
+			"This is a very long introduction that nobody would call a label at all: {{mobile}}",
+			false
+		],
+		[
+			"{{phone}} (!) {{mobile}} !",
+			true
+		],
+		[
+			"田中 | {{mobile}} | {{city}}",
+			true
+		],
+		[
+			"<p>Tel. {{phone}} · <strong>Móvil:</strong> {{mobile}}</p><p>{{fax}}</p><p>{{email}}</p>",
+			true
+		],
+		[
+			"<p><strong>{{mobile}}</strong> | <em>{{phone}}</em></p>",
+			true
+		],
+		[
+			"<p>{{name}}<br>{{dept}}<br><span style=\"color:#111\">{{title}}</span><br>{{fax}}</p>",
+			true
+		],
+		[
+			"<p><a href=\"https://wa.me/{{mobile}}\">WhatsApp</a> · <a href=\"{{site}}\">{{company}}</a></p>",
+			true
+		],
+		[
+			"<p><a href=\"{{web}}\">{{company}}</a> | <a href=\"{{web}}\">Visit us</a></p>",
+			true
+		],
+		[
+			"<p><a href=\"#\">typed</a> <a href=\"https://\">dead</a> {{phone}}</p>",
+			true
+		],
+		[
+			"<p><a href=\"{{web}}\"><img src=\"{{imgsig_assets_url}}/a.png\"></a></p>",
+			false
+		],
+		[
+			"<p><a href=\"tel:{{mobile}}\">{{mobile}}</a>&nbsp;&middot;&nbsp;<a href=\"mailto:{{email}}\">{{email}}</a></p>",
+			true
+		],
+		[
+			"<p>&laquo;{{dept}}&raquo; {{city}} &amp; {{mobile}}</p>",
+			true
+		],
+		[
+			"<div><b><i>{{mobile}}</i></b></div><ul><li>{{fax}}</li><li>ok</li></ul>",
+			false
+		],
+		[
+			"{{company}}, {{city}}. {{mobile}}<br/>{{web}}",
+			true
+		],
+		[
+			"<p>{{mobile}}</p>",
+			false
+		]
+	],
+	"isolate": [
+		[
+			"<p>Tel. {{phone}} · <strong>Móvil:</strong> {{mobile}}</p><p>{{fax}}</p><p>{{email}}</p>",
+			"<p>Tel. <span dir=\"ltr\">{{phone}}</span> · <strong>Móvil:</strong> {{mobile}}</p><p>{{fax}}</p><p><span dir=\"ltr\">{{email}}</span></p>"
+		],
+		[
+			"<p><strong>{{mobile}}</strong> | <em>{{phone}}</em></p>",
+			"<p><strong>{{mobile}}</strong> | <em><span dir=\"ltr\">{{phone}}</span></em></p>"
+		],
+		[
+			"<p>{{name}}<br>{{dept}}<br><span style=\"color:#111\">{{title}}</span><br>{{fax}}</p>",
+			"<p>{{name}}<br>{{dept}}<br><span style=\"color:#111\">{{title}}</span><br>{{fax}}</p>"
+		],
+		[
+			"<p><a href=\"https://wa.me/{{mobile}}\">WhatsApp</a> · <a href=\"{{site}}\">{{company}}</a></p>",
+			"<p><a href=\"https://wa.me/{{mobile}}\">WhatsApp</a> · <a href=\"{{site}}\">{{company}}</a></p>"
+		],
+		[
+			"<p><a href=\"{{web}}\">{{company}}</a> | <a href=\"{{web}}\">Visit us</a></p>",
+			"<p><a href=\"{{web}}\">{{company}}</a> | <a href=\"{{web}}\">Visit us</a></p>"
+		],
+		[
+			"<p><a href=\"#\">typed</a> <a href=\"https://\">dead</a> {{phone}}</p>",
+			"<p><a href=\"#\">typed</a> <a href=\"https://\">dead</a> <span dir=\"ltr\">{{phone}}</span></p>"
+		],
+		[
+			"<p><a href=\"{{web}}\"><img src=\"{{imgsig_assets_url}}/a.png\"></a></p>",
+			"<p><a href=\"{{web}}\"><img src=\"{{imgsig_assets_url}}/a.png\"></a></p>"
+		],
+		[
+			"<p><a href=\"tel:{{mobile}}\">{{mobile}}</a>&nbsp;&middot;&nbsp;<a href=\"mailto:{{email}}\">{{email}}</a></p>",
+			"<p><a href=\"tel:{{mobile}}\">{{mobile}}</a>&nbsp;&middot;&nbsp;<a href=\"mailto:{{email}}\"><span dir=\"ltr\">{{email}}</span></a></p>"
+		],
+		[
+			"<p>&laquo;{{dept}}&raquo; {{city}} &amp; {{mobile}}</p>",
+			"<p>&laquo;{{dept}}&raquo; {{city}} &amp; {{mobile}}</p>"
+		],
+		[
+			"<div><b><i>{{mobile}}</i></b></div><ul><li>{{fax}}</li><li>ok</li></ul>",
+			"<div><b><i>{{mobile}}</i></b></div><ul><li>{{fax}}</li><li>ok</li></ul>"
+		],
+		[
+			"{{company}}, {{city}}. {{mobile}}<br/>{{web}}",
+			"{{company}}, {{city}}. {{mobile}}<br/>{{web}}"
+		],
+		[
+			"<p>{{mobile}}</p>",
+			"<p>{{mobile}}</p>"
+		]
+	],
+	"dial": [
+		[
+			"+34 910 555 210 ext. 12",
+			"+34910555210"
+		],
+		[
+			"+44 (0)20 7946 0018 x3",
+			"+442079460018"
+		],
+		[
+			"910 555 210 / 655 210 480",
+			"910555210"
+		],
+		[
+			"0034 910 555 210",
+			"0034910555210"
+		],
+		[
+			"(0) 30 123456",
+			"030123456"
+		],
+		[
+			"089 / 123 456",
+			"089123456"
+		],
+		[
+			"+57 300 123 4567 o +57 1 234 5678",
+			"+573001234567"
+		],
+		[
+			"int. 12",
+			""
+		],
+		[
+			"Max 12",
+			"12"
+		],
+		[
+			"",
+			""
+		],
+		[
+			"n/a",
+			""
+		],
+		[
+			"+1 (555) 010-9999 #44",
+			"+15550109999"
+		],
+		[
+			"01 40 00 00 00 poste 5",
+			"0140000000"
+		],
+		[
+			"#12 555 0100",
+			""
+		]
+	],
+	"whatsapp": [
+		[
+			"+34 910 555 210 ext. 12",
+			"34910555210"
+		],
+		[
+			"+44 (0)20 7946 0018 x3",
+			"442079460018"
+		],
+		[
+			"910 555 210 / 655 210 480",
+			"910555210"
+		],
+		[
+			"0034 910 555 210",
+			"34910555210"
+		],
+		[
+			"(0) 30 123456",
+			"030123456"
+		],
+		[
+			"089 / 123 456",
+			"089123456"
+		],
+		[
+			"+57 300 123 4567 o +57 1 234 5678",
+			"573001234567"
+		],
+		[
+			"int. 12",
+			""
+		],
+		[
+			"Max 12",
+			"12"
+		],
+		[
+			"",
+			""
+		],
+		[
+			"n/a",
+			""
+		],
+		[
+			"+1 (555) 010-9999 #44",
+			"15550109999"
+		],
+		[
+			"01 40 00 00 00 poste 5",
+			"0140000000"
+		],
+		[
+			"#12 555 0100",
+			""
+		]
+	],
+	"language": [
+		[
+			"es_ES",
+			"es-ES"
+		],
+		[
+			"es",
+			"es"
+		],
+		[
+			"en_US",
+			"en-US"
+		],
+		[
+			"ar",
+			"ar"
+		],
+		[
+			"he_IL",
+			"he-IL"
+		],
+		[
+			"fa_IR",
+			"fa-IR"
+		],
+		[
+			"zh_Hant",
+			"zh-Hant"
+		],
+		[
+			"sr_Latn_RS",
+			"sr-Latn"
+		],
+		[
+			"de_DE_formal",
+			"de-DE"
+		],
+		[
+			"pt_PT_ao90",
+			"pt-PT"
+		],
+		[
+			"ckb",
+			"ckb"
+		],
+		[
+			"",
+			""
+		],
+		[
+			"x",
+			""
+		],
+		[
+			"es_419",
+			"es-419"
+		],
+		[
+			"ca@valencia",
+			"ca"
+		]
+	],
+	"direction": [
+		[
+			"es_ES",
+			"ltr"
+		],
+		[
+			"es",
+			"ltr"
+		],
+		[
+			"en_US",
+			"ltr"
+		],
+		[
+			"ar",
+			"rtl"
+		],
+		[
+			"he_IL",
+			"rtl"
+		],
+		[
+			"fa_IR",
+			"rtl"
+		],
+		[
+			"zh_Hant",
+			"ltr"
+		],
+		[
+			"sr_Latn_RS",
+			"ltr"
+		],
+		[
+			"de_DE_formal",
+			"ltr"
+		],
+		[
+			"pt_PT_ao90",
+			"ltr"
+		],
+		[
+			"ckb",
+			"rtl"
+		],
+		[
+			"",
+			"ltr"
+		],
+		[
+			"x",
+			"ltr"
+		],
+		[
+			"es_419",
+			"ltr"
+		],
+		[
+			"ca@valencia",
+			"ltr"
+		]
+	],
+	"resolved": [
+		[
+			{
+				"name": "Own name",
+				"phone": "mine",
+				"greeting": "Hi {{company}} {{nope}}",
+				"count": 3
+			},
+			{
+				"name": "Own name",
+				"title": "Directora",
+				"company": "Acme & Co.",
+				"city": "Madrid",
+				"phone": "+34 910 555 210",
+				"email": "lucia@acme.test",
+				"site": "https://acme.test",
+				"mobile": "",
+				"dept": "  ",
+				"ext": "",
+				"fax": "",
+				"web": "",
+				"imgsig_assets_url": "https://acme.test/assets",
+				"greeting": "Hi Acme & Co. {{nope}}",
+				"count": 3,
+				"job_title": "",
+				"custom": ""
+			}
+		]
+	]
+}

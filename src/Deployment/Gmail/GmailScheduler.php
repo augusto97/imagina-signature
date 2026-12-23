@@ -9,6 +9,9 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Deployment\Gmail;
 
+use ImaginaSignatures\Core\BackgroundWork;
+use ImaginaSignatures\Core\WorkLock;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -70,6 +73,10 @@ class GmailScheduler {
 	/** Wall-clock budget of one sync batch, in seconds. */
 	public const TIME_BUDGET = 20;
 
+	/** Lock held while a sync batch runs, and its lifetime in seconds (1.4.0). */
+	private const LOCK     = 'gmail_sync';
+	private const LOCK_TTL = 120;
+
 	/** A pass still "running" after this long is considered abandoned. */
 	private const STALE_PASS_SECONDS = 6 * HOUR_IN_SECONDS;
 
@@ -109,11 +116,76 @@ class GmailScheduler {
 	public function boot(): void {
 		add_action( 'imgsig/deploy/primary_html_changed', [ $this, 'on_primary_html_changed' ], 10, 2 );
 		add_action( 'imgsig/gmail/push_completed', [ $this, 'maybe_schedule_retry' ] );
-		add_action( self::PUSH_HOOK, [ $this, 'run_scheduled_push' ] );
-		add_action( self::DAILY_HOOK, [ $this, 'run_daily_sync' ] );
-		add_action( self::BATCH_HOOK, [ $this, 'run_sync_batch' ] );
+		add_action( self::PUSH_HOOK, [ $this, 'handle_push_event' ] );
+		add_action( self::DAILY_HOOK, [ $this, 'handle_daily_event' ] );
+		add_action( self::BATCH_HOOK, [ $this, 'handle_batch_event' ] );
 		// Re-adds the daily event after a deactivate / activate cycle.
 		add_action( 'admin_init', [ $this, 'ensure_daily_schedule' ] );
+	}
+
+	/**
+	 * `imgsig_gmail_push_user` event.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param mixed $user_id User.
+	 *
+	 * @return void
+	 */
+	public function handle_push_event( $user_id = 0 ): void {
+		BackgroundWork::guard(
+			BackgroundWork::KIND_GMAIL_PUSH,
+			function () use ( $user_id ): void {
+				$this->run_scheduled_push( $user_id );
+			}
+		);
+	}
+
+	/**
+	 * `imgsig_gmail_daily_sync` event. The lock keeps WP-Cron and an open
+	 * admin page from walking the same people twice.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return void
+	 */
+	public function handle_daily_event(): void {
+		BackgroundWork::guard(
+			BackgroundWork::KIND_GMAIL_SYNC,
+			function (): void {
+				WorkLock::run( self::LOCK, self::LOCK_TTL, [ $this, 'run_daily_sync' ] );
+			}
+		);
+	}
+
+	/**
+	 * `imgsig_gmail_sync_batch` event, same lock.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return void
+	 */
+	public function handle_batch_event(): void {
+		BackgroundWork::guard(
+			BackgroundWork::KIND_GMAIL_SYNC,
+			function (): void {
+				WorkLock::run( self::LOCK, self::LOCK_TTL, [ $this, 'run_sync_batch' ] );
+			}
+		);
+	}
+
+	/**
+	 * Schedules the next batch of a pass whose chain broke (killed PHP
+	 * process, cleared cron list).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return void
+	 */
+	public function ensure_batch_scheduled(): void {
+		if ( $this->sync_state()['running'] && ! WorkLock::is_held( self::LOCK ) ) {
+			$this->schedule_next_batch();
+		}
 	}
 
 	/**
@@ -129,7 +201,7 @@ class GmailScheduler {
 	public function on_primary_html_changed( $user_id, $signature = null ): void {
 		unset( $signature );
 		$user_id = (int) $user_id;
-		if ( $user_id <= 0 || ! $this->settings->is_configured() || ! $this->settings->auto_push() ) {
+		if ( $user_id <= 0 || $this->pusher->is_pushing( $user_id ) || ! $this->settings->is_configured() || ! $this->settings->auto_push() ) {
 			return;
 		}
 		$this->schedule_push( $user_id, self::DEBOUNCE_SECONDS );
@@ -292,7 +364,7 @@ class GmailScheduler {
 			return;
 		}
 
-		$deadline  = microtime( true ) + self::TIME_BUDGET;
+		$deadline  = BackgroundWork::deadline( self::TIME_BUDGET );
 		$ids       = $this->users->owner_ids_after( (int) $state['after'], self::BATCH_SCAN );
 		$processed = 0;
 		$calls     = 0;
@@ -301,11 +373,19 @@ class GmailScheduler {
 			if ( $calls >= self::BATCH_PUSHES || microtime( true ) >= $deadline ) {
 				break;
 			}
-			$result = $this->pusher->push_user( $user_id );
-
 			++$processed;
 			$state['after'] = $user_id;
 			++$state['scanned'];
+			try {
+				$result = $this->pusher->push_user( $user_id );
+			} catch ( \Throwable $e ) {
+				// One broken signature (or a third-party filter) must not
+				// stop the pass for everyone after it.
+				++$state['failed'];
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+				error_log( '[imagina-signatures] Gmail push failed for user ' . $user_id . ': ' . $e->getMessage() );
+				continue;
+			}
 			if ( PushResult::PUSHED === $result->status ) {
 				++$state['pushed'];
 			} elseif ( $result->attempted() ) {

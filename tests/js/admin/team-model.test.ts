@@ -4,7 +4,6 @@ import {
   editorUrl,
   gmailPill,
   gmailTargets,
-  htmlPill,
   installPill,
   invitationTargets,
   linkLabel,
@@ -32,10 +31,8 @@ function row(overrides: Partial<TeamRow> = {}): TeamRow {
       template_name: 'Corporate',
       link: 'linked',
       updated_at: '2026-11-05 10:00:00',
-      compiled_at: '2026-11-05 10:00:00',
       marked: true,
     },
-    html: { state: 'fresh', compiled_at: '2026-11-05 10:00:00' },
     gmail: { state: 'never', at: null, message: '' },
     outlook: { state: 'never', at: null },
     install: {
@@ -54,7 +51,6 @@ const summary: TeamSummary = {
   users: 10,
   with_signature: 8,
   without_signature: 2,
-  outdated_html: 3,
   gmail_pushed: 5,
   gmail_failed: 1,
   outlook_delivered: 4,
@@ -62,7 +58,7 @@ const summary: TeamSummary = {
   install_outdated: 1,
   not_installed: 5,
   address_held: 0,
-  stale_signatures: 4,
+  updating: 4,
 };
 
 describe('team console row model', () => {
@@ -71,20 +67,6 @@ describe('team console row model', () => {
     expect(linkLabel({ ...row().primary!, link: 'copy' })).toBe('Copy of Corporate');
     expect(linkLabel({ ...row().primary!, link: 'none', template_id: null })).toBe('Own design');
     expect(linkLabel({ ...row().primary!, template_name: '' })).toBe('Linked to a template');
-  });
-
-  it('shows the HTML state with its compile time', () => {
-    expect(htmlPill(row())).toMatchObject({ tone: 'success', label: 'Up to date' });
-    expect(htmlPill(row()).detail).toMatch(/^Compiled /);
-    expect(htmlPill(row({ html: { state: 'outdated', compiled_at: null } }))).toMatchObject({
-      tone: 'warning',
-      label: 'Outdated',
-    });
-    expect(htmlPill(row({ html: { state: 'none', compiled_at: null } }))).toMatchObject({
-      tone: 'danger',
-      label: 'Not compiled',
-    });
-    expect(htmlPill(row({ primary: null })).label).toBe('—');
   });
 
   it('shows every Gmail state, with the failure message', () => {
@@ -99,8 +81,8 @@ describe('team console row model', () => {
       gmailPill(row({ gmail: { state: 'failed', at: null, message: 'Delegation is missing.' } })),
     ).toEqual({ tone: 'danger', label: 'Failed', detail: 'Delegation is missing.' });
     expect(
-      gmailPill(row({ gmail: { state: 'outdated', at: null, message: 'Needs recompile' } })).detail,
-    ).toBe('Needs recompile');
+      gmailPill(row({ gmail: { state: 'outdated', at: null, message: 'Has a problem' } })).detail,
+    ).toBe('Has a problem');
     expect(
       gmailPill(row({ gmail: { state: 'skipped', at: null, message: 'Other domain' } })),
     ).toMatchObject({
@@ -151,7 +133,6 @@ describe('team console row model', () => {
 
     expect(byKey.users).toMatchObject({ value: '10', filter: 'all' });
     expect(byKey.without).toMatchObject({ value: '2', filter: 'no_signature', tone: 'warning' });
-    expect(byKey.outdated).toMatchObject({ value: '3', filter: 'outdated' });
     expect(byKey.gmail).toMatchObject({ value: '5 of 8', filter: 'gmail_failed', tone: 'danger' });
     expect(byKey.outlook).toMatchObject({ value: 'Off', filter: null, tone: 'muted' });
     expect(byKey.installed).toMatchObject({ value: '2 of 8', filter: 'not_installed' });
@@ -173,7 +154,6 @@ describe('team console row model', () => {
     expect(values).toEqual(
       expect.arrayContaining([
         'no_signature',
-        'outdated',
         'gmail_failed',
         'not_installed',
         'install_outdated',
@@ -185,13 +165,13 @@ describe('team console row model', () => {
     const rows = [
       row({ id: 1 }),
       row({ id: 2, primary: null }),
-      row({ id: 3, html: { state: 'none', compiled_at: null } }),
+      row({ id: 3 }),
       row({ id: 4 }),
     ];
     const selected = new Set([1, 2, 3]);
 
     expect(gmailTargets(rows, selected)).toEqual([1, 3]);
-    expect(invitationTargets(rows, selected)).toEqual([1]);
+    expect(invitationTargets(rows, selected)).toEqual([1, 3]);
   });
 
   it('links to the editor for the primary signature', () => {

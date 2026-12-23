@@ -102,11 +102,15 @@ final class AdminAssetEnqueuer {
 			);
 		}
 
+		// No `?ver=`: chunks loaded on demand import this file by its bare
+		// name. With a query string the browser takes that for another
+		// module, runs the app a second time and mounts it over the first
+		// one. The hash in the name already defeats caches.
 		wp_enqueue_script(
 			self::HANDLE,
 			plugins_url( 'build/' . $js_file, IMGSIG_FILE ),
 			[],
-			$version,
+			null, // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- See above.
 			true
 		);
 
@@ -178,7 +182,7 @@ final class AdminAssetEnqueuer {
 			'translations'     => I18n::js_translations( get_user_locale( $user_id ) ),
 			'wpAdminUrl'       => esc_url_raw( admin_url() ),
 			// 1.3.2: hosted icons and the fields whose template values are
-			// only examples, for the Exchange rule generator.
+			// only examples, for the Exchange rule generator and template previews.
 			'pluginUrl'        => esc_url_raw( plugins_url( '', IMGSIG_FILE ) ),
 			'profileKeys'      => ProfileFields::keys(),
 			'urls'             => [
@@ -197,6 +201,7 @@ final class AdminAssetEnqueuer {
 				'profile'    => DirectoryPages::profile_url(),
 				'groups'     => DirectoryPages::groups_url(),
 				'team'       => DirectoryPages::team_url(),
+				'status'     => DirectoryPages::status_url(),
 			],
 			'brandPalette'     => $site_opts['brand_palette'],
 			'complianceFooter' => $site_opts['compliance_footer'],

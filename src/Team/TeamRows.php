@@ -28,8 +28,7 @@ defined( 'ABSPATH' ) || exit;
  * {
  *   user_id, signature_count,
  *   primary: null | { id, name, status, template_id, link: linked|copy|none,
- *                     updated_at, compiled_at, marked },
- *   html:    { state: none|outdated|fresh, compiled_at },
+ *                     updated_at, marked },
  *   gmail:   { state: not_configured|never|pushed|outdated|failed|skipped, at, message },
  *   outlook: { state: not_configured|never|delivered|outdated, at },
  *   install: { state: none|invited|opened|installed|outdated, invited_at,
@@ -38,21 +37,14 @@ defined( 'ABSPATH' ) || exit;
  * ```
  *
  * "Deployed" states compare the hash a channel recorded with the
- * primary signature's current `html_hash` (the HTML the server holds,
- * even while it is outdated).
+ * `html_hash` of the primary signature's stored HTML.
  *
  * @since 1.3.0
  */
 final class TeamRows {
 
-	public const HTML_NONE     = 'none';
-	public const HTML_OUTDATED = 'outdated';
-	public const HTML_FRESH    = 'fresh';
-
 	public const STATE_ALL              = 'all';
 	public const STATE_NO_SIGNATURE     = 'no_signature';
-	public const STATE_OUTDATED         = 'outdated';
-	public const STATE_UP_TO_DATE       = 'up_to_date';
 	public const STATE_GMAIL_FAILED     = 'gmail_failed';
 	public const STATE_NOT_INSTALLED    = 'not_installed';
 	public const STATE_INSTALL_OUTDATED = 'install_outdated';
@@ -66,8 +58,6 @@ final class TeamRows {
 	public const STATES = [
 		self::STATE_ALL,
 		self::STATE_NO_SIGNATURE,
-		self::STATE_OUTDATED,
-		self::STATE_UP_TO_DATE,
 		self::STATE_GMAIL_FAILED,
 		self::STATE_NOT_INSTALLED,
 		self::STATE_INSTALL_OUTDATED,
@@ -77,13 +67,13 @@ final class TeamRows {
 	/**
 	 * Gmail skips that are not an error but explain why nothing was pushed.
 	 */
-	private const GMAIL_SKIPS = [ 'needs_recompile', 'domain_not_allowed', 'no_email', 'no_signature', 'user_not_found', 'address_held', 'no_access' ];
+	private const GMAIL_SKIPS = [ 'not_drawn', 'not_ready', 'domain_not_allowed', 'no_email', 'no_signature', 'user_not_found', 'address_held', 'no_access', 'draft' ];
 
 	/**
 	 * The signature a user deploys — same rule as
 	 * {@see \ImaginaSignatures\Services\SignatureService::primary_for_user()}:
-	 * the marked one if it still exists, else the most recently updated
-	 * "ready" one, else the most recently updated one.
+	 * the marked one, else the most recently updated "ready" one, else the
+	 * most recent draft; never an archived one.
 	 *
 	 * @since 1.3.0
 	 *
@@ -95,17 +85,19 @@ final class TeamRows {
 	public static function primary_of( array $signatures, int $marked ): ?Signature {
 		if ( $marked > 0 ) {
 			foreach ( $signatures as $signature ) {
-				if ( $signature->id === $marked ) {
+				if ( $signature->id === $marked && Signature::STATUS_ARCHIVED !== $signature->status ) {
 					return $signature;
 				}
 			}
 		}
-		foreach ( $signatures as $signature ) {
-			if ( Signature::STATUS_READY === $signature->status ) {
-				return $signature;
+		foreach ( [ Signature::STATUS_READY, Signature::STATUS_DRAFT ] as $status ) {
+			foreach ( $signatures as $signature ) {
+				if ( $status === $signature->status ) {
+					return $signature;
+				}
 			}
 		}
-		return $signatures[0] ?? null;
+		return null;
 	}
 
 	/**
@@ -137,35 +129,11 @@ final class TeamRows {
 				'template_id' => $primary->template_id,
 				'link'        => null === $primary->template_id ? 'none' : ( $primary->is_linked() ? 'linked' : 'copy' ),
 				'updated_at'  => $primary->updated_at,
-				'compiled_at' => $primary->compiled_at,
 				'marked'      => $marked > 0 && $primary->id === $marked,
 			],
-			'html'            => self::html_state( $primary ),
 			'gmail'           => self::gmail_state( $records['gmail'] ?? null, $primary, ! empty( $channels['gmail'] ) ),
 			'outlook'         => self::outlook_state( $records['outlook'] ?? null, $primary, ! empty( $channels['outlook'] ) ),
 			'install'         => self::install_state( $records['install'] ?? null, $primary ),
-		];
-	}
-
-	/**
-	 * State of the HTML the server holds for the primary signature.
-	 *
-	 * @since 1.3.0
-	 *
-	 * @param Signature|null $primary Primary signature.
-	 *
-	 * @return array{state: string, compiled_at: string|null}
-	 */
-	public static function html_state( ?Signature $primary ): array {
-		if ( null === $primary || ! $primary->has_html ) {
-			return [
-				'state'       => self::HTML_NONE,
-				'compiled_at' => null,
-			];
-		}
-		return [
-			'state'       => $primary->is_html_stale() ? self::HTML_OUTDATED : self::HTML_FRESH,
-			'compiled_at' => $primary->compiled_at,
 		];
 	}
 
@@ -206,7 +174,7 @@ final class TeamRows {
 			$current      = null !== $primary ? $primary->html_hash : null;
 			$out['state'] = null !== $current && hash_equals( $hash, (string) $current ) ? 'pushed' : 'outdated';
 			$out['at']    = self::text_or_null( $record['at'] ?? null );
-			// A skip recorded after the last push (e.g. needs_recompile) explains why it is behind.
+			// A skip recorded after the last push (e.g. not_ready) explains why it is behind.
 			if ( 'outdated' === $out['state'] && in_array( $record['status'] ?? '', self::GMAIL_SKIPS, true ) ) {
 				$out['message'] = (string) ( $record['message'] ?? '' );
 			}
@@ -297,10 +265,6 @@ final class TeamRows {
 		switch ( $state ) {
 			case self::STATE_NO_SIGNATURE:
 				return ! $has;
-			case self::STATE_OUTDATED:
-				return $has && self::HTML_FRESH !== $row['html']['state'];
-			case self::STATE_UP_TO_DATE:
-				return $has && self::HTML_FRESH === $row['html']['state'];
 			case self::STATE_GMAIL_FAILED:
 				return 'failed' === $row['gmail']['state'];
 			case self::STATE_NOT_INSTALLED:
@@ -328,7 +292,6 @@ final class TeamRows {
 			'users'             => 0,
 			'with_signature'    => 0,
 			'without_signature' => 0,
-			'outdated_html'     => 0,
 			'gmail_pushed'      => 0,
 			'gmail_failed'      => 0,
 			'outlook_delivered' => 0,
@@ -347,9 +310,6 @@ final class TeamRows {
 				continue;
 			}
 			++$out['with_signature'];
-			if ( self::HTML_FRESH !== $row['html']['state'] ) {
-				++$out['outdated_html'];
-			}
 			if ( 'pushed' === $row['gmail']['state'] ) {
 				++$out['gmail_pushed'];
 			} elseif ( 'failed' === $row['gmail']['state'] ) {

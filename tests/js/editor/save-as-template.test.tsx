@@ -98,4 +98,40 @@ describe('Save as template — employee mode and updating a template', () => {
       employee_mode: 'fields_only',
     });
   });
+
+  it('warns before replacing a template somebody changed meanwhile', async () => {
+    let revision = 3;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init: RequestInit = {}) => {
+        calls.push({ url: String(url), init });
+        if (init.method !== 'PATCH') return json([{ id: 4, name: 'Corporate', revision }]);
+        revision = 4;
+        if (body(calls.at(-1)!).expected_revision === 4) return json({ id: 4 });
+        return new Response(
+          JSON.stringify({
+            code: 'imgsig_conflict',
+            message: 'Changed',
+            data: {
+              status: 409,
+              current: { id: 4, revision: 4, changed_by: { id: 2, name: 'Luz', is_you: false } },
+            },
+          }),
+          { status: 409, headers: { 'Content-Type': 'application/json' } },
+        );
+      }),
+    );
+    useLinkStore.setState({ mode: 'linked', templateId: 4, employeeMode: 'free' });
+    render(<SaveAsTemplateModal open onClose={() => {}} />);
+    await waitFor(() => expect(screen.getByDisplayValue('Corporate')).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Update template' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Luz saved it');
+    fireEvent.click(screen.getByRole('button', { name: 'Replace it anyway' }));
+    await waitFor(() =>
+      expect(useToastStore.getState().toasts.map((t) => t.message)).toContain('Template updated.'),
+    );
+    const sent = calls.filter((c) => c.init.method === 'PATCH');
+    expect(sent.map((c) => body(c).expected_revision)).toEqual([3, 4]);
+  });
 });

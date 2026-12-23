@@ -322,39 +322,6 @@ final class TemplateLinkTest extends TestCase {
 		$this->assertSame( '<p>Mine</p>', TemplateLink::index_blocks( $out['blocks'] )['bio']['block']['content'] );
 	}
 
-	public function test_only_changes_of_the_owner_make_a_signature_customised(): void {
-		$template  = [
-			'schema_version' => '1.1',
-			'canvas'         => [ 'width' => 480, 'background_color' => '#ffffff' ],
-			'blocks'         => [
-				[ 'id' => 'q', 'type' => 'qr_code', 'data' => 'https://example.com' ],
-				[ 'id' => 'a', 'type' => 'avatar', 'src' => 'https://example.com/a.png' ],
-				[ 'id' => 't', 'type' => 'text', 'content' => 'Hello' ],
-			],
-			'variables'      => [ 'job_title' => 'Example', 'campaign' => 'Spring' ],
-		];
-		$untouched = TemplateLink::refresh( $template, [ 'variables' => [ 'job_title' => 'Mine' ] ] );
-		$this->assertFalse( TemplateLink::is_customised( $template, $untouched ), 'Their own data is not a design change.' );
-
-		// What the editor fills in by itself.
-		$rendered = $untouched;
-		$rendered['blocks'][0] += [ 'image_url' => 'https://example.com/qr.png', 'image_hash' => 'x', 'link' => null ];
-		$rendered['blocks'][1]  = [ 'id' => 'a', 'type' => 'avatar', 'src' => 'https://example.com/round.png', 'source_url' => 'https://example.com/a.png', 'processed' => [ 'shape' => 'circle' ] ];
-		$this->assertFalse( TemplateLink::is_customised( $template, $rendered ) );
-
-		$texts                           = $untouched;
-		$texts['blocks'][2]['content'] = 'Hello from me';
-		$this->assertTrue( TemplateLink::is_customised( $template, $texts ) );
-
-		$colour                               = $untouched;
-		$colour['canvas']['background_color'] = '#ffeecc';
-		$this->assertTrue( TemplateLink::is_customised( $template, $colour ) );
-
-		$fewer = $untouched;
-		array_pop( $fewer['blocks'] );
-		$this->assertTrue( TemplateLink::is_customised( $template, $fewer ) );
-	}
-
 	public function test_equivalent_ignores_key_order_and_empty_object_shape(): void {
 		$this->assertTrue( TemplateLink::equivalent( [ 'a' => 1, 'b' => [] ], [ 'b' => new \stdClass(), 'a' => 1.0 ] ) );
 		$this->assertFalse( TemplateLink::equivalent( [ 'a' => [ 1, 2 ] ], [ 'a' => [ 2, 1 ] ] ) );

@@ -6,6 +6,7 @@ import { SettingsPage } from '@admin/pages/SettingsPage';
 import { ProfilePage } from '@admin/pages/ProfilePage';
 import { GroupsPage } from '@admin/pages/GroupsPage';
 import { TeamPage } from '@admin/pages/TeamPage';
+import { StatusPage } from '@admin/pages/StatusPage';
 import { getConfig } from '@admin/api';
 
 export const App: FC = () => {
@@ -19,6 +20,7 @@ export const App: FC = () => {
       {page === 'profile' && <ProfilePage />}
       {page === 'groups' && <GroupsPage />}
       {page === 'team' && <TeamPage />}
+      {page === 'status' && <StatusPage />}
     </Layout>
   );
 };

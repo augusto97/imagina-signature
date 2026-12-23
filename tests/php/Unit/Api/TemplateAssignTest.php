@@ -171,6 +171,7 @@ final class TemplateAssignTest extends TestCase {
 
 		$template_repo = $this->createMock( TemplateRepository::class );
 		$template_repo->method( 'find' )->willReturn( $this->template() );
+		$template_repo->method( 'update' )->willReturn( $this->template() );
 
 		$signatures = new SignatureService( $signature_repo, new JsonSchemaValidator(), new SchemaSanitizer( new HtmlSanitizer() ), $template_repo );
 

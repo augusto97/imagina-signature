@@ -78,17 +78,6 @@ final class TeamRowsTest extends TestCase {
 		$this->assertFalse( TeamRows::state( 7, [ $copy ], 0, null, [] )['primary']['marked'] );
 	}
 
-	public function test_html_state_is_none_outdated_or_fresh(): void {
-		$this->assertSame( 'none', TeamRows::html_state( null )['state'] );
-		$this->assertSame( 'none', TeamRows::html_state( self::sig( [ 'id' => 1, 'has_html' => 0 ] ) )['state'] );
-		$this->assertSame( 'outdated', TeamRows::html_state( self::sig( [ 'id' => 1, 'compiled_at' => null ] ) )['state'], 'Marked outdated by an input change.' );
-		$this->assertSame( 'outdated', TeamRows::html_state( self::sig( [ 'id' => 1, 'updated_at' => '2026-11-05 11:00:00' ] ) )['state'], 'Edited after the compile.' );
-
-		$fresh = TeamRows::html_state( self::sig( [ 'id' => 1 ] ) );
-		$this->assertSame( 'fresh', $fresh['state'] );
-		$this->assertSame( '2026-11-05 10:00:00', $fresh['compiled_at'] );
-	}
-
 	public function test_gmail_column(): void {
 		$primary = self::sig( [ 'id' => 1 ] );
 
@@ -110,14 +99,14 @@ final class TeamRowsTest extends TestCase {
 			[
 				'hash'    => 'h-old',
 				'at'      => '2026-11-01 10:05:00',
-				'status'  => 'needs_recompile',
-				'message' => 'Needs recompile',
+				'status'  => 'not_ready',
+				'message' => 'Has a problem',
 			],
 			$primary,
 			true
 		);
 		$this->assertSame( 'outdated', $behind['state'] );
-		$this->assertSame( 'Needs recompile', $behind['message'] );
+		$this->assertSame( 'Has a problem', $behind['message'] );
 
 		$failed = TeamRows::gmail_state(
 			[
@@ -229,7 +218,7 @@ final class TeamRowsTest extends TestCase {
 		$rows     = [
 			// No signature.
 			TeamRows::state( 1, [], 0, null, $channels ),
-			// Fresh, pushed, installed.
+			// Pushed, installed.
 			TeamRows::state(
 				2,
 				[ self::sig( [ 'id' => 20 ] ) ],
@@ -244,7 +233,7 @@ final class TeamRowsTest extends TestCase {
 				],
 				$channels
 			),
-			// Outdated HTML, Gmail failed, install outdated.
+			// Gmail failed, install outdated.
 			TeamRows::state(
 				3,
 				[ self::sig( [ 'id' => 30, 'compiled_at' => null ] ) ],
@@ -273,8 +262,6 @@ final class TeamRowsTest extends TestCase {
 
 		$this->assertSame( [ 1, 2, 3, 4 ], $ids( 'all' ) );
 		$this->assertSame( [ 1 ], $ids( 'no_signature' ) );
-		$this->assertSame( [ 3 ], $ids( 'outdated' ) );
-		$this->assertSame( [ 2, 4 ], $ids( 'up_to_date' ) );
 		$this->assertSame( [ 3 ], $ids( 'gmail_failed' ) );
 		$this->assertSame( [ 4 ], $ids( 'not_installed' ) );
 		$this->assertSame( [ 3 ], $ids( 'install_outdated' ) );
@@ -284,7 +271,6 @@ final class TeamRowsTest extends TestCase {
 				'users'             => 4,
 				'with_signature'    => 3,
 				'without_signature' => 1,
-				'outdated_html'     => 1,
 				'gmail_pushed'      => 1,
 				'gmail_failed'      => 1,
 				'outlook_delivered' => 1,

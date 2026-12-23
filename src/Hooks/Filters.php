@@ -210,6 +210,111 @@ final class Filters {
 	public const ADMIN_KEEP_ASSETS = 'imgsig/admin/keep_assets';
 
 	/**
+	 * Filters what the review before deploying found for one person. An
+	 * entry with `level: error` keeps them out of automatic pushes and
+	 * invitations.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param array<int, array<string, string>> $issues  `code`, `level` (error|warning), `message`, `fix`, `field?`, `value?`.
+	 * @param int                               $user_id Person.
+	 * @param string                            $channel `gmail` | `install`.
+	 */
+	public const DEPLOY_READINESS_ISSUES = 'imgsig/deploy/readiness_issues';
+
+	/**
+	 * Filters the values of a signature right before they are stored
+	 * (already validated and sanitised).
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array<string, mixed> $data    Values.
+	 * @param string               $context `create` or `update`.
+	 */
+	public const SIGNATURE_DATA_BEFORE_SAVE = 'imgsig/signature/data_before_save';
+
+	/**
+	 * Filters the HTML the server draws for a signature: what the install
+	 * page, Gmail, Outlook and test emails use. Runs on every draw (1.4.0),
+	 * so it must be fast and give the same result for the same signature.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string                              $html      Email-safe HTML.
+	 * @param \ImaginaSignatures\Models\Signature $signature Signature.
+	 */
+	public const SIGNATURE_COMPILED_HTML = 'imgsig/signature/compiled_html';
+
+	/**
+	 * Filters the block types a stored design may have.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string[] $types Block types.
+	 */
+	public const SCHEMA_ALLOWED_BLOCK_TYPES = 'imgsig/schema/allowed_block_types';
+
+	/**
+	 * Filters how many invitations one background run sends.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param int $size Default 50.
+	 */
+	public const DEPLOY_INVITATION_BATCH_SIZE = 'imgsig/deploy/invitation_batch_size';
+
+	/**
+	 * Filters which user an Outlook mailbox belongs to (aliases, shared
+	 * mailboxes).
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param \WP_User|null $user  User with that address, if any.
+	 * @param string        $email Mailbox, in lower case.
+	 */
+	public const OUTLOOK_USER_FOR_EMAIL = 'imgsig/outlook/user_for_email';
+
+	/**
+	 * Filters the origins that may ask for signatures from a browser.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param string[] $origins Origins (`https://host`).
+	 */
+	public const OUTLOOK_CORS_ORIGINS = 'imgsig/outlook/cors_origins';
+
+	/**
+	 * Filters the address used to limit requests of the Outlook add-in, for
+	 * sites behind a proxy.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param string $ip Address of the connection.
+	 */
+	public const OUTLOOK_CLIENT_IP = 'imgsig/outlook/client_ip';
+
+	/**
+	 * Filters the lowest Mailbox requirement set of the add-in manifest.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param string $version E.g. `1.10`.
+	 */
+	public const OUTLOOK_MANIFEST_MIN_MAILBOX = 'imgsig/outlook/manifest_min_mailbox';
+
+	/**
+	 * Filters the values of the system variables (`wp_display_name`,
+	 * `company_name`…) of the person a signature belongs to. They fill
+	 * `{{name}}` in the editor and in what the server draws.
+	 *
+	 * @since 1.0.13
+	 *
+	 * @param array<string, string> $variables Name => value.
+	 * @param int                   $user_id   Owner of the signature.
+	 */
+	public const EDITOR_SYSTEM_VARIABLES = 'imgsig/editor/system_variables';
+
+	/**
 	 * Constructor is private — this class is a static registry.
 	 */
 	private function __construct() {}

@@ -33,11 +33,9 @@ defined( 'ABSPATH' ) || exit;
  *    `sandbox` blocks scripts on top;
  *  - `noindex` (meta + `X-Robots-Tag`), `Referrer-Policy: no-referrer`
  *    (the token never leaks through a Referer), `Cache-Control: no-store`;
- *  - the signature HTML is the server copy (`html_cache`), sanitised to
- *    the email-safe subset on save. The last compiled copy is served
- *    even while it is outdated (a newer design or profile awaits a
- *    recompile); only a signature that was never compiled shows "your
- *    signature is being prepared" instead;
+ *  - the signature HTML is drawn by the server from the latest design and
+ *    details, and sanitised to the email-safe subset; a draft or an empty
+ *    signature shows "your signature is being prepared" instead;
  *  - every string is escaped for its context; the data the script needs
  *    travels in a JSON block encoded with `JSON_HEX_TAG | JSON_HEX_AMP`.
  *
@@ -137,6 +135,9 @@ final class InstallPage {
 
 		try {
 			$signature = $this->service->primary( $user_id );
+			if ( null !== $signature && ! $signature->is_ready() && get_current_user_id() === $user_id ) {
+				return $this->response( 200, $nonce, $this->message_page( $kit, __( 'Your signature is still a draft', 'imagina-signatures' ), __( 'Open it in the editor and change its status from Draft to Ready. Then this page will show you how to install it.', 'imagina-signatures' ), $locale ) );
+			}
 			if ( null === $signature || ! InstallService::is_deployable( $signature ) ) {
 				return $this->response( 200, $nonce, $this->message_page( $kit, __( 'Your signature is being prepared', 'imagina-signatures' ), __( 'Your administrator is still finishing your email signature. Come back to this link in a little while — it will be ready here.', 'imagina-signatures' ), $locale ) );
 			}
@@ -331,8 +332,8 @@ final class InstallPage {
 			],
 		];
 
-		$scripts  = '<script type="application/json" id="imgsig-install-data">' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>';
-		$script   = add_query_arg( 'ver', defined( 'IMGSIG_VERSION' ) ? IMGSIG_VERSION : '0', plugins_url( self::SCRIPT, IMGSIG_FILE ) );
+		$scripts = '<script type="application/json" id="imgsig-install-data">' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>';
+		$script  = add_query_arg( 'ver', defined( 'IMGSIG_VERSION' ) ? IMGSIG_VERSION : '0', plugins_url( self::SCRIPT, IMGSIG_FILE ) );
 		// data-cfasync: Cloudflare Rocket Loader would re-create the script without its CSP nonce.
 		$scripts .= '<script data-cfasync="false" src="' . esc_url( $script ) . '" nonce="' . esc_attr( $nonce ) . '" defer></script>'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- Standalone page without wp_head().
 

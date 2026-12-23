@@ -288,7 +288,7 @@ final class TeamConsoleTest extends TestCase {
 		return new TeamDirectory( $signatures, $templates, $gmail, $this->wpdb );
 	}
 
-	public function test_rows_carry_user_signature_html_and_channel_state_in_constant_queries(): void {
+	public function test_rows_carry_user_signature_and_channel_state_in_constant_queries(): void {
 		$result = $this->directory()->query( [] );
 
 		$this->assertSame( 4, $result['total'] );
@@ -307,13 +307,11 @@ final class TeamConsoleTest extends TestCase {
 		$this->assertSame( 21, $bea['primary']['id'], 'The marked primary, not the newest draft.' );
 		$this->assertSame( 'linked', $bea['primary']['link'] );
 		$this->assertSame( 'Corporate', $bea['primary']['template_name'] );
-		$this->assertSame( 'fresh', $bea['html']['state'] );
 		$this->assertSame( 'pushed', $bea['gmail']['state'] );
 		$this->assertSame( 'never', $bea['outlook']['state'] );
 		$this->assertSame( 'installed', $bea['install']['state'] );
 
 		$carlos = $result['items'][2];
-		$this->assertSame( 'outdated', $carlos['html']['state'] );
 		$this->assertSame( 'failed', $carlos['gmail']['state'] );
 		$this->assertSame( 'Delegation is missing.', $carlos['gmail']['message'] );
 
@@ -321,10 +319,9 @@ final class TeamConsoleTest extends TestCase {
 
 		$this->assertSame( 4, $result['summary']['users'] );
 		$this->assertSame( 2, $result['summary']['without_signature'] );
-		$this->assertSame( 1, $result['summary']['outdated_html'] );
 		$this->assertSame( 1, $result['summary']['gmail_pushed'] );
 		$this->assertSame( 1, $result['summary']['installed'] );
-		$this->assertSame( 5, $result['summary']['stale_signatures'] );
+		$this->assertSame( 5, $result['summary']['updating'] );
 		$this->assertTrue( $result['channels']['gmail']['configured'] );
 		$this->assertTrue( $result['channels']['outlook']['enabled'] );
 	}

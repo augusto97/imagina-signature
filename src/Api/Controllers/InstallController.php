@@ -139,8 +139,10 @@ final class InstallController extends BaseController {
 	}
 
 	/**
-	 * Permission callback of the public endpoint: per-IP rate limit, then
-	 * the token must belong to a user who can use signatures.
+	 * Permission callback of the public endpoint: the token must belong to
+	 * a user who can use signatures. Valid links are limited per person
+	 * ({@see installed()}); only wrong ones count against the IP, which a
+	 * whole office may share (1.4.0).
 	 *
 	 * @since 1.3.0
 	 *
@@ -149,15 +151,14 @@ final class InstallController extends BaseController {
 	 * @return bool|\WP_Error
 	 */
 	public function check_token( \WP_REST_Request $request ) {
-		try {
-			$this->rate_limiter->check_site( self::RL_INSTALLED_IP . '_' . self::client_fingerprint(), self::RL_MAX_PER_IP, self::RL_WINDOW_SECONDS );
-		} catch ( ImaginaSignaturesException $e ) {
-			return $this->exception_to_wp_error( $e );
-		}
-
 		$user_id = InstallTokens::resolve_user_id( (string) $request->get_param( 'token' ) );
 		$user    = $user_id > 0 ? get_userdata( $user_id ) : false;
 		if ( ! $user || ! user_can( $user, CapabilitiesInstaller::CAP_USE ) ) {
+			try {
+				$this->rate_limiter->check_site( self::RL_INSTALLED_IP . '_' . self::client_fingerprint(), self::RL_MAX_PER_IP, self::RL_WINDOW_SECONDS );
+			} catch ( ImaginaSignaturesException $e ) {
+				return $this->exception_to_wp_error( $e );
+			}
 			return new \WP_Error(
 				'imgsig_invalid_install_link',
 				__( 'This install link is not valid.', 'imagina-signatures' ),

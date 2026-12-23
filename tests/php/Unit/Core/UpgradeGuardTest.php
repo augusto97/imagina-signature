@@ -12,11 +12,16 @@ namespace ImaginaSignatures\Tests\Unit\Core;
 use Brain\Monkey;
 use Brain\Monkey\Functions;
 use ImaginaSignatures\Core\Plugin;
+use ImaginaSignatures\Core\Upgrader;
+use ImaginaSignatures\Core\WorkLock;
 use PHPUnit\Framework\TestCase;
+
+require_once dirname( __DIR__, 2 ) . '/fixtures/lock-wpdb.php';
 
 /**
  * @covers \ImaginaSignatures\Core\Plugin::maybe_upgrade
- * @covers \ImaginaSignatures\Core\Plugin::maybe_upgrade_for_rest
+ * @covers \ImaginaSignatures\Core\Upgrader
+ * @covers \ImaginaSignatures\Core\Plugin::maybe_upgrade_in_background
  */
 final class UpgradeGuardTest extends TestCase {
 
@@ -28,6 +33,8 @@ final class UpgradeGuardTest extends TestCase {
 
 	private int $install_attempts = 0;
 
+	private \Imgsig_Lock_Wpdb $db;
+
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
@@ -37,6 +44,9 @@ final class UpgradeGuardTest extends TestCase {
 		}
 
 		$this->options          = [ 'imgsig_schema_version' => '99.0.0' ];
+		$this->db               = new \Imgsig_Lock_Wpdb();
+		$GLOBALS['wpdb']        = $this->db;
+		Functions\when( 'wp_cache_delete' )->justReturn( true );
 		$this->transients       = [];
 		$this->install_attempts = 0;
 
@@ -88,6 +98,7 @@ final class UpgradeGuardTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		unset( $GLOBALS['wpdb'] );
 		Monkey\tearDown();
 		parent::tearDown();
 	}
@@ -105,38 +116,82 @@ final class UpgradeGuardTest extends TestCase {
 		Plugin::instance()->maybe_upgrade();
 
 		$this->assertSame( 1, $this->install_attempts );
-		$this->assertArrayHasKey( 'imgsig_upgrade_backoff', $this->transients );
-		$this->assertArrayNotHasKey( 'imgsig_upgrade_lock', $this->options, 'Lock is released.' );
+		$this->assertSame( 'simulated install failure', $this->options[ Upgrader::ERROR_OPTION ]['message'] );
+		$this->assertFalse( WorkLock::is_held( Upgrader::LOCK ), 'Lock is released.' );
 
 		// Backed off: no retry on the next request.
 		Plugin::instance()->maybe_upgrade();
 		$this->assertSame( 1, $this->install_attempts );
+
+		// The button in the status screen doesn't wait.
+		$this->assertFalse( Upgrader::run( true ) );
+		$this->assertSame( 2, $this->install_attempts );
+
+		// Ten minutes later it is tried again.
+		$this->options[ Upgrader::ERROR_OPTION ]['at'] = time() - Upgrader::RETRY_SECONDS - 1;
+		Plugin::instance()->maybe_upgrade();
+		$this->assertSame( 3, $this->install_attempts );
 	}
 
-	public function test_fresh_lock_held_by_another_request_skips(): void {
-		$this->options['imgsig_version']      = '1.0.0';
-		$this->options['imgsig_upgrade_lock'] = time();
+	public function test_the_error_is_forgotten_once_nothing_is_pending(): void {
+		$this->options['imgsig_version'] = IMGSIG_VERSION;
+		$this->options[ Upgrader::ERROR_OPTION ] = [
+			'version' => '1.0.0',
+			'message' => 'old',
+			'at'      => time(),
+		];
 
-		Plugin::instance()->maybe_upgrade();
+		$this->assertTrue( Upgrader::run( true ) );
+		$this->assertNull( Upgrader::last_error() );
+	}
 
+	public function test_a_request_that_comes_during_an_upgrade_waits_for_it(): void {
+		$this->options['imgsig_version'] = '1.0.0';
+		WorkLock::acquire( Upgrader::LOCK, 600 );
+		$reads                 = 0;
+		$this->db->before_read = function () use ( &$reads ): void {
+			if ( 3 === ++$reads ) { // The other one finishes.
+				$this->options['imgsig_version'] = IMGSIG_VERSION;
+				$this->db->table                 = [];
+			}
+		};
+
+		$this->assertTrue( Upgrader::run() );
 		$this->assertSame( 0, $this->install_attempts );
-		$this->assertArrayHasKey( 'imgsig_upgrade_lock', $this->options, 'Foreign lock untouched.' );
+	}
+
+	public function test_the_upgrade_another_request_just_finished_is_not_repeated(): void {
+		$this->options['imgsig_version'] = '1.0.0';
+		// This request read the old version before; the lock is free again.
+		Functions\when( 'wp_cache_delete' )->alias(
+			function (): bool {
+				$this->options['imgsig_version'] = IMGSIG_VERSION;
+				return true;
+			}
+		);
+
+		$this->assertTrue( Upgrader::run() );
+		$this->assertSame( 0, $this->install_attempts );
+		$this->assertFalse( WorkLock::is_held( Upgrader::LOCK ) );
 	}
 
 	public function test_stale_lock_is_taken_over(): void {
-		$this->options['imgsig_version']      = '1.0.0';
-		$this->options['imgsig_upgrade_lock'] = time() - 3600;
+		$this->options['imgsig_version']         = '1.0.0';
+		$this->db->table['imgsig_lock_upgrade'] = ( time() - 1 ) . ':dead';
 
 		Plugin::instance()->maybe_upgrade();
 
 		$this->assertSame( 1, $this->install_attempts );
 	}
 
-	public function test_anonymous_rest_requests_never_upgrade(): void {
-		Functions\when( 'is_user_logged_in' )->justReturn( false );
-
-		Plugin::instance()->maybe_upgrade_for_rest();
-
+	public function test_scheduled_tasks_upgrade_and_ordinary_visits_do_not(): void {
+		$this->options['imgsig_version'] = '1.0.0';
+		Functions\when( 'wp_doing_cron' )->justReturn( false );
+		Plugin::instance()->maybe_upgrade_in_background();
 		$this->assertSame( 0, $this->install_attempts );
+
+		Functions\when( 'wp_doing_cron' )->justReturn( true );
+		Plugin::instance()->maybe_upgrade_in_background();
+		$this->assertSame( 1, $this->install_attempts );
 	}
 }

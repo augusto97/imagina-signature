@@ -14,10 +14,6 @@ use Brain\Monkey\Functions;
 require_once __DIR__ . '/../../fixtures/wp-user-stub.php';
 require_once __DIR__ . '/../Settings/BrandKitStubs.php';
 
-if ( ! defined( 'IMGSIG_FILE' ) ) {
-	define( 'IMGSIG_FILE', '/tmp/wordpress/wp-content/plugins/imagina-signatures/imagina-signatures.php' );
-}
-
 /**
  * `WP_REST_Request` double with headers, method and route — the shared
  * stub only carries params.

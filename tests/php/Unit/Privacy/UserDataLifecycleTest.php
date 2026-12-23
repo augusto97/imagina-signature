@@ -16,7 +16,9 @@ use ImaginaSignatures\Models\Asset;
 use ImaginaSignatures\Models\Signature;
 use ImaginaSignatures\Privacy\UserDataManager;
 use ImaginaSignatures\Repositories\AssetRepository;
+use ImaginaSignatures\Repositories\RevisionRepository;
 use ImaginaSignatures\Repositories\SignatureRepository;
+use ImaginaSignatures\Services\AssetUsage;
 use ImaginaSignatures\Storage\StorageManager;
 use Imgsig_Fake_Wpdb;
 use PHPUnit\Framework\TestCase;
@@ -30,10 +32,14 @@ final class UserDataLifecycleTest extends TestCase {
 	/** @var array<int, int> */
 	private array $deleted_attachments = [];
 
+	/** @var string[] */
+	private array $deleted_meta = [];
+
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
 		$this->deleted_attachments = [];
+		$GLOBALS['wpdb']           = new \Imgsig_Fake_Wpdb();
 
 		Functions\when( '__' )->returnArg( 1 );
 		Functions\when( 'wp_delete_attachment' )->alias(
@@ -47,13 +53,38 @@ final class UserDataLifecycleTest extends TestCase {
 				return 'jane@example.com' === $value ? (object) [ 'ID' => 7 ] : false;
 			}
 		);
-		Functions\when( 'delete_user_meta' )->justReturn( true );
+		Functions\when( 'delete_user_meta' )->alias(
+			function ( $user_id, $key ): bool {
+				$this->deleted_meta[] = (string) $key;
+				return true;
+			}
+		);
+		Functions\when( 'get_user_meta' )->alias(
+			static function ( $user_id, $key ) {
+				return 'imgsig_profile' === $key ? [ 'phone' => '+1 555' ] : '';
+			}
+		);
 	}
 
 	protected function tearDown(): void {
 		Monkey\tearDown();
 		unset( $GLOBALS['wpdb'] );
 		parent::tearDown();
+	}
+
+	/**
+	 * Manager whose assets with an id in `$shared` are used by others.
+	 *
+	 * @param int[] $shared Asset ids.
+	 */
+	private function manager( SignatureRepository $signatures, AssetRepository $assets, array $shared = [] ): UserDataManager {
+		$usage = $this->createMock( AssetUsage::class );
+		$usage->method( 'is_shared' )->willReturnCallback(
+			static function ( Asset $asset ) use ( $shared ): bool {
+				return in_array( $asset->id, $shared, true );
+			}
+		);
+		return new UserDataManager( $signatures, $assets, $this->createMock( StorageManager::class ), $usage );
 	}
 
 	/**
@@ -81,9 +112,21 @@ final class UserDataLifecycleTest extends TestCase {
 		$signatures->expects( $this->never() )->method( 'delete_by_user' );
 		$assets->expects( $this->never() )->method( 'delete' );
 
-		( new UserDataManager( $signatures, $assets, $this->createMock( StorageManager::class ) ) )->on_delete_user( 7, 1 );
+		$this->manager( $signatures, $assets )->on_delete_user( 7, 1 );
 
 		$this->assertSame( [], $this->deleted_attachments );
+	}
+
+	public function test_deleting_a_user_also_deletes_the_history_of_their_signatures(): void {
+		$signatures = $this->createMock( SignatureRepository::class );
+		$signatures->method( 'ids_by_user' )->with( 7 )->willReturn( [ 11, 12 ] );
+		$signatures->expects( $this->once() )->method( 'delete_by_user' )->with( 7 );
+		$revisions = $this->createMock( RevisionRepository::class );
+		$revisions->expects( $this->once() )->method( 'delete_for_many' )->with( 'signature', [ 11, 12 ] );
+		$assets = $this->createMock( AssetRepository::class );
+		$assets->method( 'find_batch_by_user' )->willReturn( [] );
+
+		( new UserDataManager( $signatures, $assets, $this->createMock( StorageManager::class ), null, $revisions ) )->on_delete_user( 7, null );
 	}
 
 	public function test_delete_user_without_reassign_purges_rows_and_files(): void {
@@ -93,7 +136,7 @@ final class UserDataLifecycleTest extends TestCase {
 		$assets->expects( $this->exactly( 2 ) )->method( 'delete' );
 		$signatures->expects( $this->once() )->method( 'delete_by_user' )->with( 7 );
 
-		( new UserDataManager( $signatures, $assets, $this->createMock( StorageManager::class ) ) )->on_delete_user( 7, null );
+		$this->manager( $signatures, $assets )->on_delete_user( 7, null );
 
 		$this->assertSame( [ 101, 102 ], $this->deleted_attachments );
 	}
@@ -116,12 +159,13 @@ final class UserDataLifecycleTest extends TestCase {
 		$assets = $this->createMock( AssetRepository::class );
 		$assets->method( 'find_batch_by_user' )->willReturn( [ $this->asset( 1 ) ] );
 
-		$manager = new UserDataManager( $signatures, $assets, $this->createMock( StorageManager::class ) );
+		$manager = $this->manager( $signatures, $assets );
 
 		$first = $manager->export( 'jane@example.com', 1 );
 		$this->assertFalse( $first['done'] );
-		$this->assertSame( 'imgsig-signature-3', $first['data'][0]['item_id'] );
-		$this->assertContains( '{"variables":{"phone":"+1 555"}}', array_column( $first['data'][0]['data'], 'value' ) );
+		$this->assertSame( 'imgsig-profile-7', $first['data'][0]['item_id'] );
+		$this->assertSame( 'imgsig-signature-3', $first['data'][1]['item_id'] );
+		$this->assertContains( '{"variables":{"phone":"+1 555"}}', array_column( $first['data'][1]['data'], 'value' ) );
 
 		$second = $manager->export( 'jane@example.com', 2 );
 		$this->assertTrue( $second['done'] );
@@ -137,17 +181,54 @@ final class UserDataLifecycleTest extends TestCase {
 	}
 
 	public function test_eraser_removes_assets_files_and_signatures(): void {
+		$db              = new Imgsig_Fake_Wpdb();
+		$GLOBALS['wpdb'] = $db;
 		$signatures = $this->createMock( SignatureRepository::class );
 		$signatures->method( 'delete_by_user' )->willReturn( 2 );
 		$assets = $this->createMock( AssetRepository::class );
 		$assets->method( 'find_batch_by_user' )->willReturn( [ $this->asset( 5 ) ] );
 
-		$result = ( new UserDataManager( $signatures, $assets, $this->createMock( StorageManager::class ) ) )->erase( 'jane@example.com', 1 );
+		$result = $this->manager( $signatures, $assets )->erase( 'jane@example.com', 1 );
 
 		$this->assertTrue( $result['items_removed'] );
 		$this->assertFalse( $result['items_retained'] );
 		$this->assertTrue( $result['done'] );
 		$this->assertSame( [ 105 ], $this->deleted_attachments );
+
+		// The activity log no longer says who they were.
+		$log = array_values( preg_grep( '/imgsig_activity/', $db->queries ) );
+		$this->assertCount( 2, $log );
+		$this->assertStringContainsString( 'SET subject_id = 0', $log[0] );
+		$this->assertStringContainsString( 'SET actor_id = 0', $log[1] );
+	}
+
+	public function test_eraser_also_forgets_the_profile_install_link_and_delivery_status(): void {
+		$signatures = $this->createMock( SignatureRepository::class );
+		$assets     = $this->createMock( AssetRepository::class );
+		$assets->method( 'find_batch_by_user' )->willReturn( [] );
+
+		$this->manager( $signatures, $assets )->erase( 'jane@example.com', 1 );
+
+		foreach ( [ 'imgsig_profile', 'imgsig_install_token', 'imgsig_deploy_status', 'imgsig_primary_signature' ] as $key ) {
+			$this->assertContains( $key, $this->deleted_meta );
+		}
+		$this->assertNotContains( 'imgsig_address_hold', $this->deleted_meta, 'Erasing must not approve an address.' );
+	}
+
+	public function test_files_others_use_survive_their_uploader(): void {
+		$signatures = $this->createMock( SignatureRepository::class );
+		$assets     = $this->createMock( AssetRepository::class );
+		$assets->method( 'find_batch_by_user' )->willReturnOnConsecutiveCalls( [ $this->asset( 1 ), $this->asset( 2 ) ], [ $this->asset( 1 ) ] );
+		$assets->expects( $this->exactly( 2 ) )->method( 'release' )->with( 1 );
+		$assets->expects( $this->once() )->method( 'delete' )->with( 2 );
+		$manager = $this->manager( $signatures, $assets, [ 1 ] );
+
+		$manager->on_delete_user( 7, null );
+		$this->assertSame( [ 102 ], $this->deleted_attachments, 'The company logo stays.' );
+
+		$result = $manager->erase( 'jane@example.com', 1 );
+		$this->assertTrue( $result['items_retained'] );
+		$this->assertCount( 1, $result['messages'] );
 	}
 
 	/**
@@ -204,7 +285,7 @@ final class UserDataLifecycleTest extends TestCase {
 				}
 			)
 		);
-		$this->assertCount( 4, $drops );
+		$this->assertCount( 6, $drops );
 		$this->assertStringContainsString( 'wp_imgsig_rate_limits', implode( "\n", $drops ) );
 	}
 }

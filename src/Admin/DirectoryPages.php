@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
  *    → app page `profile`;
  *  - "Team" (`imagina-signatures-team`, `imgsig_manage_team`, 1.3.0)
  *    → app page `team` (team console: every user's signature and
- *    deployment state, recompile, bulk actions);
+ *    deployment state, bulk actions);
  *  - "Groups" (`imagina-signatures-groups`, `imgsig_manage_team`)
  *    → app page `groups` (groups + CSV profile import).
  *
@@ -35,6 +35,9 @@ final class DirectoryPages {
 	public const PROFILE_SLUG = 'imagina-signatures-profile';
 	public const TEAM_SLUG    = 'imagina-signatures-team';
 	public const GROUPS_SLUG  = 'imagina-signatures-groups';
+
+	/** Activity log and system status (1.4.0). */
+	public const STATUS_SLUG = 'imagina-signatures-status';
 
 	/**
 	 * Hooks the menu registration.
@@ -82,6 +85,15 @@ final class DirectoryPages {
 			[ new AdminAppPage( CapabilitiesInstaller::CAP_MANAGE_TEAM ), 'render' ]
 		);
 
+		$status_hook = add_submenu_page(
+			AdminMenu::MENU_SLUG,
+			__( 'Activity & status', 'imagina-signatures' ),
+			__( 'Activity & status', 'imagina-signatures' ),
+			CapabilitiesInstaller::CAP_MANAGE_TEAM,
+			self::STATUS_SLUG,
+			[ new AdminAppPage( CapabilitiesInstaller::CAP_MANAGE_TEAM ), 'render' ]
+		);
+
 		$hook_pages = [];
 		if ( is_string( $profile_hook ) && '' !== $profile_hook ) {
 			$hook_pages[ $profile_hook ] = 'profile';
@@ -91,6 +103,9 @@ final class DirectoryPages {
 		}
 		if ( is_string( $groups_hook ) && '' !== $groups_hook ) {
 			$hook_pages[ $groups_hook ] = 'groups';
+		}
+		if ( is_string( $status_hook ) && '' !== $status_hook ) {
+			$hook_pages[ $status_hook ] = 'status';
 		}
 
 		if ( ! empty( $hook_pages ) ) {
@@ -135,5 +150,16 @@ final class DirectoryPages {
 	 */
 	public static function groups_url(): string {
 		return esc_url_raw( admin_url( 'admin.php?page=' . self::GROUPS_SLUG ) );
+	}
+
+	/**
+	 * URL of the wp-admin "Activity & status" page.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return string
+	 */
+	public static function status_url(): string {
+		return esc_url_raw( admin_url( 'admin.php?page=' . self::STATUS_SLUG ) );
 	}
 }

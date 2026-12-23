@@ -1,20 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { TeamPage } from '@admin/pages/TeamPage';
-import { createEmptySchema } from '@/core/schema/signature';
-import type { TextBlock } from '@/core/schema/blocks';
 import type { TeamResponse, TeamRow } from '@admin/pages/team/types';
 
 const API = 'http://localhost/wp-json/imagina-signatures/v1';
 
 type Call = { url: string; init: RequestInit };
 let calls: Call[] = [];
-let stalePending: number[] = [];
+let updating = 0;
 
-function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
+function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json', ...headers },
+    headers: { 'Content-Type': 'application/json' },
   });
 }
 
@@ -41,10 +39,8 @@ function person(id: number, name: string, overrides: Partial<TeamRow> = {}): Tea
       template_name: 'Corporate',
       link: 'linked',
       updated_at: '2026-11-05 10:00:00',
-      compiled_at: null,
       marked: true,
     },
-    html: { state: 'outdated', compiled_at: null },
     gmail: { state: 'failed', at: null, message: 'Delegation is missing.' },
     outlook: { state: 'not_configured', at: null },
     install: {
@@ -63,7 +59,7 @@ function team(): TeamResponse {
   return {
     items: [
       person(3, 'Ana Souza'),
-      person(4, 'Bruno Díaz', { primary: null, html: { state: 'none', compiled_at: null } }),
+      person(4, 'Bruno Díaz', { primary: null }),
     ],
     total: 2,
     page: 1,
@@ -73,7 +69,6 @@ function team(): TeamResponse {
       users: 2,
       with_signature: 1,
       without_signature: 1,
-      outdated_html: 1,
       gmail_pushed: 0,
       gmail_failed: 1,
       outlook_delivered: 0,
@@ -81,16 +76,10 @@ function team(): TeamResponse {
       install_outdated: 0,
       not_installed: 1,
       address_held: 0,
-      stale_signatures: stalePending.length,
+      updating,
     },
     channels: { gmail: { configured: true, auto_push: false }, outlook: { enabled: false } },
   };
-}
-
-function signatureSchema() {
-  const s = createEmptySchema();
-  s.blocks = [{ id: 't', type: 'text', content: '<p>{{wp_display_name}}</p>' } as TextBlock];
-  return s;
 }
 
 beforeEach(() => {
@@ -111,7 +100,7 @@ beforeEach(() => {
     },
   };
   calls = [];
-  stalePending = [30];
+  updating = 0;
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init: RequestInit = {}) => {
@@ -119,52 +108,18 @@ beforeEach(() => {
       calls.push(call);
       const u = call.url;
       if (u.includes('/admin/groups')) return json([]);
+      if (u.includes('/admin/readiness')) {
+        return json({
+          people: [],
+          ready: 1,
+          warnings: 0,
+          errors: 0,
+          processed: 1,
+          total: 1,
+          next_offset: null,
+        });
+      }
       if (u.includes('/admin/team')) return json(team());
-      if (u.includes('/admin/signatures/stale')) {
-        const after = Number(new URL(u).searchParams.get('after_id') ?? 0);
-        const items = stalePending
-          .filter((id) => id > after)
-          .map((id) => ({
-            id,
-            user_id: 3,
-            name: 'Main',
-            template_id: 9,
-            link_mode: 'linked',
-            status: 'ready',
-            updated_at: '2026-11-05 10:00:00',
-            compiled_at: null,
-          }));
-        return json(items, 200, { 'X-WP-Total': String(stalePending.length) });
-      }
-      if (u.includes('/render-context')) {
-        return json({
-          id: 30,
-          user_id: 3,
-          name: 'Main',
-          template_id: 9,
-          link_mode: 'linked',
-          updated_at: '2026-11-05 10:00:00',
-          compiled_at: null,
-          locale: 'pt_BR',
-          json_content: signatureSchema(),
-          systemVariables: { wp_display_name: 'Ana Souza' },
-          complianceFooter: { enabled: false, html: '' },
-          bannerCampaigns: [],
-          profileFields: [],
-          pluginUrl: 'http://localhost/wp-content/plugins/imagina-signatures',
-          inputs_hash: 'inputs-1',
-        });
-      }
-      if (u.includes('/admin/signatures/30/html')) {
-        stalePending = [];
-        return json({
-          id: 30,
-          user_id: 3,
-          compiled_at: '2026-11-05 11:00:00',
-          updated_at: '2026-11-05 11:00:00',
-          html_stale: false,
-        });
-      }
       if (u.includes('/admin/deploy/install-links/3')) {
         return json({ user_id: 3, url: 'https://acme.test/signatures/install/abc/' });
       }
@@ -183,7 +138,7 @@ afterEach(() => {
 });
 
 describe('Team page', () => {
-  it('lists people with their signature, HTML and channel states, and the counters', async () => {
+  it('lists people with their signature and channel states, and the counters', async () => {
     render(<TeamPage />);
 
     expect(await screen.findByText('Ana Souza')).toBeInTheDocument();
@@ -192,7 +147,7 @@ describe('Team page', () => {
     expect(screen.getByText('No signature yet')).toBeInTheDocument();
     expect(screen.getByText('Delegation is missing.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Without a signature/ })).toHaveTextContent('1');
-    expect(screen.getByRole('button', { name: 'Recompile 1 outdated' })).toBeEnabled();
+    expect(screen.queryByText(/being updated/)).toBeNull();
 
     const listing = calls.find((c) => c.url.includes('/admin/team'))!;
     expect(new URL(listing.url).searchParams.get('state')).toBe('all');
@@ -202,30 +157,22 @@ describe('Team page', () => {
     render(<TeamPage />);
     await screen.findByText('Ana Souza');
 
-    fireEvent.change(screen.getByLabelText('State'), { target: { value: 'outdated' } });
+    fireEvent.change(screen.getByLabelText('State'), { target: { value: 'gmail_failed' } });
 
     await waitFor(() =>
       expect(
-        calls.some((c) => c.url.includes('/admin/team') && c.url.includes('state=outdated')),
+        calls.some((c) => c.url.includes('/admin/team') && c.url.includes('state=gmail_failed')),
       ).toBe(true),
     );
   });
 
-  it('recompiles outdated signatures with the owner’s render context', async () => {
+  it('says when the server is still updating signatures', async () => {
+    updating = 3;
     render(<TeamPage />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Recompile 1 outdated' }));
 
-    expect(await screen.findByText('Done: 1 signature recompiled.')).toBeInTheDocument();
-    const store = calls.find((c) => c.url.includes('/admin/signatures/30/html'))!;
-    const sent = body(store);
-    expect(String(sent.html)).toContain('Ana Souza');
-    expect(String(sent.html)).toContain('lang="pt-BR"');
-    expect(sent.expected_updated_at).toBe('2026-11-05 10:00:00');
-    expect(sent.expected_inputs_hash).toBe('inputs-1');
-    // The listing reloads afterwards.
-    await waitFor(() =>
-      expect(calls.filter((c) => c.url.includes('/admin/team')).length).toBeGreaterThan(1),
-    );
+    expect(
+      await screen.findByText('3 signatures are being updated with the latest changes.'),
+    ).toBeInTheDocument();
   });
 
   it('copies a person’s install link from the row menu', async () => {
@@ -249,7 +196,7 @@ describe('Team page', () => {
     expect(await screen.findByText(/Install link of Ana Souza copied/)).toBeInTheDocument();
   });
 
-  it('invites the selected people who have a compiled signature', async () => {
+  it('invites the selected people who have a signature', async () => {
     render(<TeamPage />);
     await screen.findByText('Ana Souza');
 
@@ -257,7 +204,7 @@ describe('Team page', () => {
     const toolbar = screen.getByRole('toolbar', { name: 'Selected people' });
     expect(within(toolbar).getByText('2 people selected')).toBeInTheDocument();
     fireEvent.click(within(toolbar).getByRole('button', { name: /Send invitations/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Send to 1 person' }));
 
     await waitFor(() =>
       expect(calls.some((c) => c.url.endsWith('/admin/deploy/invitations'))).toBe(true),

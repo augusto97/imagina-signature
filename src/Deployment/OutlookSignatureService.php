@@ -16,15 +16,11 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Maps the add-in's `userProfile.emailAddress` to a WordPress user and
- * returns that user's deployable HTML: the primary signature
- * ({@see SignatureService::primary_for_user()}) when its server-held
- * compiled HTML (`html_cache`) exists. Outdated HTML (compiled before
- * the last edit or before the owner's profile / a site-wide input
- * changed) is still served — the last compiled copy beats inserting
- * nothing — and is replaced as soon as a browser recompiles it.
+ * returns that user's deployable HTML: the primary signature, up to date
+ * with its design and the person's details
+ * ({@see SignatureService::current_primary()}).
  *
- * Anything else — unknown email, no signature, never-compiled, empty or
- * oversized HTML —
+ * Anything else — unknown email, no signature, empty or oversized HTML —
  * resolves to null, which the controller turns into the same 404, so
  * the endpoint never tells a caller more than "there is a signature for
  * this address" or not.
@@ -43,6 +39,11 @@ class OutlookSignatureService {
 
 	/** `setSignatureAsync()` rejects signatures longer than this (UTF-16 code units). */
 	public const MAX_SIGNATURE_CHARS = 30000;
+
+	/**
+	 * Option with the last time an add-in asked for a signature (1.4.0).
+	 */
+	public const LAST_FETCH_OPTION = 'imgsig_outlook_last_fetch';
 
 	/** Minimum seconds between two status writes for the same HTML. */
 	public const STATUS_THROTTLE = 3600;
@@ -128,8 +129,8 @@ class OutlookSignatureService {
 			return null;
 		}
 
-		$signature = $this->signatures->primary_for_user( (int) $user->ID );
-		if ( null === $signature || null === $signature->html_cache ) {
+		$signature = $this->signatures->current_primary( (int) $user->ID );
+		if ( null === $signature || ! $signature->is_ready() || null === $signature->html_cache ) {
 			return null;
 		}
 
@@ -147,6 +148,31 @@ class OutlookSignatureService {
 			'html'    => $html,
 			'hash'    => $hash,
 		];
+	}
+
+	/**
+	 * Remembers, to the hour, that an installed add-in asked for a
+	 * signature: one write per hour at most, whatever the traffic.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return void
+	 */
+	public static function record_fetch(): void {
+		if ( time() - self::last_fetch() >= HOUR_IN_SECONDS ) {
+			update_option( self::LAST_FETCH_OPTION, time(), false );
+		}
+	}
+
+	/**
+	 * When an add-in last asked for a signature, to the hour.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return int Unix time, 0 = never.
+	 */
+	public static function last_fetch(): int {
+		return (int) get_option( self::LAST_FETCH_OPTION, 0 );
 	}
 
 	/**

@@ -13,6 +13,7 @@ use ImaginaSignatures\Api\Controllers\SiteSettingsController;
 use ImaginaSignatures\Core\Cron;
 use ImaginaSignatures\Directory\Groups;
 use ImaginaSignatures\Directory\ProfileFields;
+use ImaginaSignatures\Models\Asset;
 use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Settings\BrandKit;
 
@@ -20,13 +21,13 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * The HTML the server keeps for each signature (`html_cache`) is
- * compiled in a browser from the design AND from inputs that live
+ * drawn from the design AND from inputs that live
  * outside the signature: the owner's profile fields and WordPress user
  * fields (`{{job_title}}`, `{{wp_display_name}}`…), their groups (footer
  * override, campaign targeting), the brand kit (`{{company_*}}`), the
  * compliance footer, the banner campaigns and the profile field mapping.
  * When one of those changes, the stored HTML no longer matches what the
- * owner's editor would compile, so this listener marks it outdated
+ * owner's editor shows, so this listener marks it outdated
  * ({@see SignatureRepository::mark_html_outdated()}, one cheap UPDATE).
  *
  * What it listens to:
@@ -41,11 +42,12 @@ defined( 'ABSPATH' ) || exit;
  *  | `imgsig/profile/fields_changed`                | everyone's               |
  *  | `imgsig/site_settings/changed`: compliance footer, campaigns, company data of the brand kit | everyone's |
  *  | the set of campaigns inside their dates changed (daily cron) | everyone's |
+ *  | `imgsig/asset/deleted`                         | the file's owner's (QR codes and contact cards are made again) |
  *
  * Marking is idempotent and never touches the design or `updated_at`;
- * a recompile (the owner's editor, or the team console) makes the HTML
- * fresh again. The install page and the Outlook add-in keep serving the
- * last compiled HTML meanwhile; Gmail push waits for the recompile.
+ * {@see HtmlRefresher} draws the marked ones again in the background, and
+ * every channel draws the one it is about to serve
+ * ({@see SignatureService::current()}).
  *
  * Not `final` so PHPUnit 9 can double it.
  *
@@ -59,6 +61,7 @@ class StaleHtmlMarker {
 	public const REASON_PROFILE_FIELDS  = 'profile_fields';
 	public const REASON_SITE_SETTINGS   = 'site_settings';
 	public const REASON_CAMPAIGN_WINDOW = 'campaign_window';
+	public const REASON_FILE            = 'file';
 
 	/**
 	 * Option holding a fingerprint of the campaigns that were inside their
@@ -113,6 +116,7 @@ class StaleHtmlMarker {
 		add_action( 'pre_delete_term', [ $this, 'on_term_deleting' ], 10, 2 );
 		add_action( 'imgsig/profile/fields_changed', [ $this, 'on_profile_fields_changed' ], 10, 0 );
 		add_action( 'imgsig/site_settings/changed', [ $this, 'on_site_settings_changed' ], 10, 3 );
+		add_action( 'imgsig/asset/deleted', [ $this, 'on_asset_deleted' ], 10, 2 );
 		add_action( Cron::DAILY_HOOK, [ $this, 'check_campaign_window' ] );
 	}
 
@@ -268,6 +272,24 @@ class StaleHtmlMarker {
 			return;
 		}
 		$this->mark_users( Groups::members( (int) $term_id ), self::REASON_GROUP );
+	}
+
+	/**
+	 * `imgsig/asset/deleted` — the HTML may show the QR code or link to the
+	 * contact card that is gone: they are made again.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param mixed $asset_id Deleted asset.
+	 * @param mixed $asset    The asset it was.
+	 *
+	 * @return void
+	 */
+	public function on_asset_deleted( $asset_id, $asset = null ): void {
+		unset( $asset_id );
+		if ( $asset instanceof Asset ) {
+			$this->mark_users( [ $asset->user_id ], self::REASON_FILE );
+		}
 	}
 
 	/**

@@ -597,9 +597,6 @@ html, body { margin:0; padding:0; height:100%; font-family:-apple-system,BlinkMa
 			'profileUrl'       => self::profile_url(),
 			'bannerCampaigns'  => $inputs['bannerCampaigns'],
 			'signatureLocale'  => $inputs['locale'],
-			// 1.3.0: sent back with each save; HTML compiled from inputs
-			// that changed since this page loaded is stored as outdated.
-			'inputsHash'       => RenderInputs::fingerprint( $inputs ),
 			// 1.3.0: whether the signature follows a template and what its
 			// employee mode lets this user change (see SignatureLinkConfig).
 			'signatureLink'    => SignatureLinkConfig::for_signature( $signature_id, $user_id ),

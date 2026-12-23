@@ -29,9 +29,13 @@ defined( 'ABSPATH' ) || exit;
  *  - `GET    /signatures`             — list owned by caller
  *  - `POST   /signatures`             — create
  *  - `GET    /signatures/:id`         — read (ownership-gated)
- *  - `PATCH  /signatures/:id`         — update
- *  - `DELETE /signatures/:id`         — delete
+ *  - `PATCH  /signatures/:id`         — update; `expected_revision` makes it
+ *    answer 409 `imgsig_conflict` instead of replacing a newer design (1.4.0)
+ *  - `DELETE /signatures/:id`         — move to the trash; `?force=true` deletes for good (1.4.0)
+ *  - `POST   /signatures/:id/restore` — take out of the trash (1.4.0)
  *  - `POST   /signatures/:id/duplicate`
+ *
+ * The version history lives in {@see HistoryController}.
  *
  * Every gate goes through {@see OwnershipCheck} for routes carrying
  * an `id` parameter, so by the time the handler runs we know the row
@@ -173,6 +177,24 @@ final class SignaturesController extends BaseController {
 					'methods'             => 'DELETE',
 					'callback'            => [ $this, 'delete' ],
 					'permission_callback' => $ownership,
+					'args'                => [
+						'force' => [
+							'type'    => 'boolean',
+							'default' => false,
+						],
+					],
+				],
+			]
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/signatures/(?P<id>\d+)/restore',
+			[
+				[
+					'methods'             => 'POST',
+					'callback'            => [ $this, 'restore' ],
+					'permission_callback' => $ownership,
 				],
 			]
 		);
@@ -210,7 +232,7 @@ final class SignaturesController extends BaseController {
 					'callback'            => [ $this, 'test_send' ],
 					'permission_callback' => $require_use,
 					'args'                => [
-						'html' => [
+						'html'    => [
 							'type'     => 'string',
 							'required' => true,
 						],
@@ -226,7 +248,8 @@ final class SignaturesController extends BaseController {
 
 	/**
 	 * Ownership probe for {@see OwnershipCheck}. Returns true when the
-	 * given signature belongs to the user.
+	 * given signature belongs to the user — also in the trash (1.4.0):
+	 * each handler decides what can be done with it there.
 	 *
 	 * @since 1.0.0
 	 *
@@ -238,7 +261,7 @@ final class SignaturesController extends BaseController {
 	public function owns_signature( int $signature_id, int $user_id ): bool {
 		// `SELECT 1` — the permission callback only needs a yes/no; the
 		// handler fetches the row it actually uses.
-		return $this->repo->exists_owned_by( $signature_id, $user_id );
+		return $this->repo->exists_owned_by( $signature_id, $user_id, true );
 	}
 
 	/**
@@ -254,25 +277,7 @@ final class SignaturesController extends BaseController {
 	 */
 	public function may_edit_on_behalf( int $signature_id, int $user_id ): bool {
 		unset( $user_id );
-		return OnBehalf::current_user_can_edit( $this->repo->owner_of( $signature_id ) );
-	}
-
-	/**
-	 * Owner id the caller acts for on `$signature_id`: their own id when
-	 * they own it, the owner's when they may edit it on their behalf,
-	 * else 0.
-	 *
-	 * @param int $signature_id Signature primary key.
-	 *
-	 * @return int
-	 */
-	private function acting_owner( int $signature_id ): int {
-		$me = get_current_user_id();
-		if ( $this->repo->exists_owned_by( $signature_id, $me ) ) {
-			return $me;
-		}
-		$owner = $this->repo->owner_of( $signature_id );
-		return OnBehalf::current_user_can_edit( $owner ) ? $owner : 0;
+		return OnBehalf::current_user_can_edit( $this->repo->owner_of( $signature_id, true ) );
 	}
 
 	/**
@@ -302,6 +307,9 @@ final class SignaturesController extends BaseController {
 			'order'    => $request->get_param( 'order' ),
 			'fields'   => $full ? 'all' : 'summary',
 		];
+		if ( $request->get_param( 'trash' ) ) {
+			$args['trash'] = SignatureRepository::TRASH_ONLY;
+		}
 
 		$items = $this->repo->find_by_user( $user_id, $args );
 		$total = $this->repo->count_by_user( $user_id, $args );
@@ -399,7 +407,7 @@ final class SignaturesController extends BaseController {
 	 */
 	public function show( \WP_REST_Request $request ) {
 		$signature_id = (int) $request['id'];
-		$owner        = $this->acting_owner( $signature_id );
+		$owner        = OnBehalf::acting_owner( $this->repo, $signature_id );
 		// Served from the repository's request cache when the service
 		// already loaded this row.
 		$signature = $owner > 0 ? $this->repo->find_owned_by( $signature_id, $owner ) : null;
@@ -411,7 +419,7 @@ final class SignaturesController extends BaseController {
 			);
 		}
 
-		$payload = $signature->to_array();
+		$payload = $this->service->current( $signature )->to_array();
 		if ( get_current_user_id() !== $owner ) {
 			$payload['on_behalf'] = true;
 		}
@@ -430,7 +438,7 @@ final class SignaturesController extends BaseController {
 	public function update( \WP_REST_Request $request ) {
 		$signature_id = (int) $request['id'];
 		$editor_id    = get_current_user_id();
-		$owner        = $this->acting_owner( $signature_id );
+		$owner        = OnBehalf::acting_owner( $this->repo, $signature_id );
 		$on_behalf    = $owner > 0 && $owner !== $editor_id;
 		$payload      = $this->read_payload( $request );
 
@@ -454,6 +462,7 @@ final class SignaturesController extends BaseController {
 
 		$response = $this->with_notes( $signature->to_array() );
 		if ( $on_behalf ) {
+			unset( $payload['expected_revision'], $payload['overwrite'] );
 			OnBehalf::announce( $signature, $editor_id, array_keys( $payload ) );
 			$response['on_behalf'] = true;
 		}
@@ -462,7 +471,8 @@ final class SignaturesController extends BaseController {
 	}
 
 	/**
-	 * `DELETE /signatures/:id`.
+	 * `DELETE /signatures/:id` — moves it to the trash; with `force=true`,
+	 * deletes it for good (1.4.0).
 	 *
 	 * @since 1.0.0
 	 *
@@ -471,13 +481,43 @@ final class SignaturesController extends BaseController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function delete( \WP_REST_Request $request ) {
+		$signature_id = (int) $request['id'];
+		$force        = (bool) $request->get_param( 'force' );
 		try {
-			$this->service->delete( (int) $request['id'], get_current_user_id() );
+			if ( $force ) {
+				$this->service->delete( $signature_id, get_current_user_id() );
+			} else {
+				$this->service->trash( $signature_id, get_current_user_id() );
+			}
 		} catch ( ImaginaSignaturesException $e ) {
 			return $this->exception_to_wp_error( $e );
 		}
 
-		return rest_ensure_response( [ 'deleted' => true ] );
+		return rest_ensure_response(
+			[
+				'deleted' => $force,
+				'trashed' => ! $force,
+			]
+		);
+	}
+
+	/**
+	 * `POST /signatures/:id/restore` — takes it out of the trash.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param \WP_REST_Request $request Inbound.
+	 *
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function restore( \WP_REST_Request $request ) {
+		try {
+			$signature = $this->service->restore( (int) $request['id'], get_current_user_id() );
+		} catch ( ImaginaSignaturesException $e ) {
+			return $this->exception_to_wp_error( $e );
+		}
+
+		return rest_ensure_response( $signature->to_array() );
 	}
 
 	/**
@@ -694,15 +734,12 @@ final class SignaturesController extends BaseController {
 			$payload['link_mode'] = (string) $request->get_param( 'link_mode' );
 		}
 
-		if ( is_string( $request->get_param( 'html' ) ) ) {
-			$payload['html'] = (string) $request->get_param( 'html' );
-			if ( is_string( $request->get_param( 'text' ) ) ) {
-				$payload['text'] = (string) $request->get_param( 'text' );
-			}
-			// 1.3.0: fingerprint of the bootstrap inputs the HTML was compiled with.
-			if ( is_string( $request->get_param( 'inputs_hash' ) ) ) {
-				$payload['inputs_hash'] = (string) $request->get_param( 'inputs_hash' );
-			}
+		// 1.4.0: the version the design is based on, and "replace the newer one anyway".
+		if ( null !== $request->get_param( 'expected_revision' ) ) {
+			$payload['expected_revision'] = (int) $request->get_param( 'expected_revision' );
+		}
+		if ( $request->get_param( 'overwrite' ) ) {
+			$payload['overwrite'] = true;
 		}
 
 		return $payload;
@@ -745,6 +782,11 @@ final class SignaturesController extends BaseController {
 				'type' => 'string',
 				'enum' => [ 'asc', 'desc' ],
 			],
+			// 1.4.0: only what is in the trash.
+			'trash'    => [
+				'type'    => 'boolean',
+				'default' => false,
+			],
 			'context'  => [
 				'type'    => 'string',
 				'enum'    => [ 'view', 'edit' ],
@@ -764,38 +806,36 @@ final class SignaturesController extends BaseController {
 	 */
 	private function write_args( bool $is_create ): array {
 		return [
-			'name'         => [
+			'name'              => [
 				'type'              => 'string',
 				'required'          => $is_create,
 				'sanitize_callback' => 'sanitize_text_field',
 			],
-			'status'       => [
+			'status'            => [
 				'type' => 'string',
 				'enum' => [ 'draft', 'ready', 'archived' ],
 			],
-			'template_id'  => [
+			'template_id'       => [
 				'type'    => 'integer',
 				'minimum' => 1,
 			],
-			'json_content' => [
+			'json_content'      => [
 				'type' => 'object',
 			],
-			'link_mode'    => [
+			'link_mode'         => [
 				'type' => 'string',
 				'enum' => [ 'linked', 'detached' ],
 			],
-			// Compiled signature fragment + plain text (1.3.0). The
-			// service sanitises them with the email-safe allowlist.
-			'html'         => [
-				'type' => 'string',
+			// 1.4.0: `revision` of the version the design is based on; a
+			// different stored one answers 409 `imgsig_conflict`.
+			'expected_revision' => [
+				'type'    => 'integer',
+				'minimum' => 1,
 			],
-			'text'         => [
-				'type' => 'string',
-			],
-			// 1.3.0: `IMGSIG_EDITOR_CONFIG.inputsHash` of the page that compiled `html`.
-			'inputs_hash'  => [
-				'type'              => 'string',
-				'sanitize_callback' => 'sanitize_text_field',
+			// 1.4.0: the user chose to replace a newer version, which must
+			// stay in the history.
+			'overwrite'         => [
+				'type' => 'boolean',
 			],
 		];
 	}

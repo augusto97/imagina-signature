@@ -11,21 +11,23 @@ namespace ImaginaSignatures\Deployment\Gmail;
 
 use ImaginaSignatures\Deployment\DeployAddress;
 use ImaginaSignatures\Deployment\DeploymentStatus;
+use ImaginaSignatures\Deployment\Readiness;
+use ImaginaSignatures\Deployment\ReadinessReport;
 use ImaginaSignatures\Services\SignatureService;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Writes one user's primary signature (`html_cache`, compiled and
- * sanitised by the server) into their Gmail send-as settings.
+ * Writes one user's primary signature, drawn by the server from its
+ * design and their current details, into their Gmail send-as settings.
  *
  * Skip rules, in order:
  *  1. no service account stored              → `not_configured`
  *  2. no such user / no valid email          → `user_not_found` / `no_email`
  *  3. address outside the allowed domains    → `domain_not_allowed`
  *  4. no signature                           → `no_signature`
- *  5. no HTML, or it predates the last edit  → `needs_recompile`
+ *  5. empty, or it couldn't be drawn         → `not_drawn`
  *  6. same `html_hash` already pushed OK     → `up_to_date` (unless forced)
  *
  * Then the HTML is PATCHed onto the user's own address (the primary
@@ -67,14 +69,28 @@ class GmailPusher {
 	private SignatureService $signatures;
 
 	/**
-	 * @param GmailSettings    $settings   Settings.
-	 * @param GmailApi         $api        Gmail API client.
-	 * @param SignatureService $signatures Resolves each user's primary signature.
+	 * @var ReadinessReport|null
 	 */
-	public function __construct( GmailSettings $settings, GmailApi $api, SignatureService $signatures ) {
+	private ?ReadinessReport $readiness;
+
+	/**
+	 * User being pushed right now (0 = none).
+	 *
+	 * @var int
+	 */
+	private int $pushing = 0;
+
+	/**
+	 * @param GmailSettings        $settings   Settings.
+	 * @param GmailApi             $api        Gmail API client.
+	 * @param SignatureService     $signatures Resolves each user's primary signature.
+	 * @param ReadinessReport|null $readiness  Review made before each push (null: none).
+	 */
+	public function __construct( GmailSettings $settings, GmailApi $api, SignatureService $signatures, ?ReadinessReport $readiness = null ) {
 		$this->settings   = $settings;
 		$this->api        = $api;
 		$this->signatures = $signatures;
+		$this->readiness  = $readiness;
 	}
 
 	/**
@@ -82,13 +98,20 @@ class GmailPusher {
 	 *
 	 * @since 1.3.0
 	 *
-	 * @param int  $user_id User.
-	 * @param bool $force   Push even when the same HTML was already pushed.
+	 * @param int  $user_id          User.
+	 * @param bool $force            Push even when the same HTML was already pushed.
+	 * @param bool $include_problems Push even when the review finds errors (1.4.0): only when
+	 *                               an administrator saw them and chose to.
 	 *
 	 * @return PushResult
 	 */
-	public function push_user( int $user_id, bool $force = false ): PushResult {
-		$result = $this->run( $user_id, $force );
+	public function push_user( int $user_id, bool $force = false, bool $include_problems = false ): PushResult {
+		$this->pushing = $user_id;
+		try {
+			$result = $this->run( $user_id, $force, $include_problems );
+		} finally {
+			$this->pushing = 0;
+		}
 
 		/**
 		 * Fires after every Gmail push attempt (including skips).
@@ -103,14 +126,29 @@ class GmailPusher {
 	}
 
 	/**
+	 * Whether this user's signature is on its way right now: drawing it
+	 * for the push announces that it changed, which needn't queue another.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $user_id User.
+	 *
+	 * @return bool
+	 */
+	public function is_pushing( int $user_id ): bool {
+		return $user_id > 0 && $user_id === $this->pushing;
+	}
+
+	/**
 	 * Push implementation.
 	 *
-	 * @param int  $user_id User.
-	 * @param bool $force   Ignore the same-hash rule.
+	 * @param int  $user_id          User.
+	 * @param bool $force            Ignore the same-hash rule.
+	 * @param bool $include_problems Ignore the review.
 	 *
 	 * @return PushResult
 	 */
-	private function run( int $user_id, bool $force ): PushResult {
+	private function run( int $user_id, bool $force, bool $include_problems ): PushResult {
 		if ( ! $this->settings->is_configured() ) {
 			return new PushResult( $user_id, PushResult::NOT_CONFIGURED, __( 'Google Workspace is not connected.', 'imagina-signatures' ) );
 		}
@@ -120,7 +158,7 @@ class GmailPusher {
 			return new PushResult( $user_id, PushResult::USER_NOT_FOUND, __( 'This user no longer exists.', 'imagina-signatures' ) );
 		}
 
-		$email = $this->email_for( $user );
+		$email = self::email_for( $user );
 		$name  = (string) $user->display_name;
 
 		if ( '' === $email ) {
@@ -149,20 +187,17 @@ class GmailPusher {
 			);
 		}
 
-		$signature = $this->signatures->primary_for_user( $user_id );
+		$signature = $this->signatures->current_primary( $user_id );
 		if ( null === $signature ) {
 			return $this->skip( $user_id, $email, $name, PushResult::NO_SIGNATURE, __( 'This user has no signature yet.', 'imagina-signatures' ) );
 		}
+		if ( ! $signature->is_ready() ) {
+			return $this->skip( $user_id, $email, $name, PushResult::DRAFT, __( 'The signature is still a draft. Mark it as ready to send it.', 'imagina-signatures' ) );
+		}
 
 		$html = (string) $signature->html_cache;
-		if ( ! $signature->has_html || '' === trim( $html ) || $signature->is_html_stale() ) {
-			return $this->skip(
-				$user_id,
-				$email,
-				$name,
-				PushResult::NEEDS_RECOMPILE,
-				__( 'Needs recompile: the signature changed after its HTML was last generated. Open and save it in the editor.', 'imagina-signatures' )
-			);
+		if ( '' === trim( $html ) || $signature->is_html_stale() ) {
+			return $this->skip( $user_id, $email, $name, PushResult::NOT_DRAWN, __( 'The signature is empty or couldn’t be generated. Open it in the editor to check it.', 'imagina-signatures' ) );
 		}
 
 		$hash    = null !== $signature->html_hash && '' !== $signature->html_hash ? $signature->html_hash : hash( 'sha256', $html );
@@ -172,6 +207,15 @@ class GmailPusher {
 			$result        = new PushResult( $user_id, PushResult::UP_TO_DATE, __( 'Already up to date in Gmail.', 'imagina-signatures' ) );
 			$result->email = $email;
 			$result->name  = $name;
+			return $result;
+		}
+
+		// Nobody gets a signature with sample data or broken links in it
+		// unless an administrator insists.
+		$problem = $include_problems || null === $this->readiness ? null : $this->readiness->first_error( $user, $signature, Readiness::CHANNEL_GMAIL );
+		if ( null !== $problem ) {
+			$result         = $this->skip( $user_id, $email, $name, PushResult::NOT_READY, (string) $problem['message'] );
+			$result->reason = (string) $problem['code'];
 			return $result;
 		}
 
@@ -287,11 +331,13 @@ class GmailPusher {
 	/**
 	 * Address used for Gmail ('' when invalid).
 	 *
+	 * @since 1.4.0 Public and static: the review needs it too.
+	 *
 	 * @param \WP_User $user User.
 	 *
 	 * @return string
 	 */
-	private function email_for( $user ): string {
+	public static function email_for( $user ): string {
 		/**
 		 * Filters the Google Workspace address a user's signature is
 		 * pushed to (default: their WordPress email). Useful when
@@ -307,6 +353,25 @@ class GmailPusher {
 	}
 
 	/**
+	 * Longest signature sent to Gmail, in characters (0 = no limit).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return int
+	 */
+	public static function max_signature_length(): int {
+		/**
+		 * Filters the longest signature (characters, HTML included) the
+		 * plugin sends to Gmail. Return 0 to disable the check.
+		 *
+		 * @since 1.3.0
+		 *
+		 * @param int $max Default 10000 (Gmail's limit).
+		 */
+		return max( 0, (int) apply_filters( 'imgsig/gmail/max_signature_length', self::MAX_SIGNATURE_LENGTH ) );
+	}
+
+	/**
 	 * Refuses HTML longer than Gmail accepts.
 	 *
 	 * @param string $html Signature HTML.
@@ -316,15 +381,7 @@ class GmailPusher {
 	 * @throws GmailException When too long.
 	 */
 	private function assert_length( string $html ): void {
-		/**
-		 * Filters the longest signature (characters, HTML included) the
-		 * plugin sends to Gmail. Return 0 to disable the check.
-		 *
-		 * @since 1.3.0
-		 *
-		 * @param int $max Default 10000 (Gmail's limit).
-		 */
-		$max    = (int) apply_filters( 'imgsig/gmail/max_signature_length', self::MAX_SIGNATURE_LENGTH );
+		$max    = self::max_signature_length();
 		$length = function_exists( 'mb_strlen' ) ? mb_strlen( $html, 'UTF-8' ) : strlen( $html );
 
 		if ( $max > 0 && $length > $max ) {

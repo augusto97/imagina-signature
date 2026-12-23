@@ -14,6 +14,9 @@ import { TemplatePicker } from './modals/TemplatePicker';
 import { ExportModal } from './modals/ExportModal';
 import { PreviewModal } from './modals/PreviewModal';
 import { SaveAsTemplateModal } from './modals/SaveAsTemplateModal';
+import { VersionHistoryModal } from './modals/VersionHistoryModal';
+import { ConflictDialog } from './modals/ConflictDialog';
+import { LoadErrorDialog } from './modals/LoadErrorDialog';
 import { BackgroundAssetSync } from './BackgroundAssetSync';
 import { OnboardingHost } from './onboarding/OnboardingHost';
 import { OnboardingModal } from './onboarding/OnboardingModal';
@@ -101,6 +104,10 @@ export const EditorShell: FC = () => {
       <ExportModal />
       <PreviewModal />
       <SaveAsTemplateModalHost />
+      <VersionHistoryModal />
+      {/* Last: these go on top of whatever is open. */}
+      <ConflictDialog />
+      <LoadErrorDialog />
     </div>
   );
 };

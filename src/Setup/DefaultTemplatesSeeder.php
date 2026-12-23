@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Setup;
 
+use ImaginaSignatures\Models\Template;
 use ImaginaSignatures\Repositories\TemplateRepository;
 
 defined( 'ABSPATH' ) || exit;
@@ -781,9 +782,9 @@ final class DefaultTemplatesSeeder {
 	 * @since 1.0.0
 	 * @since 1.2.0 Refreshes unmodified system rows; records seeded hashes.
 	 *
-	 * @return array<int, string> Rows that were refreshed (id => the JSON
-	 *                            they had): signatures linked to them still
-	 *                            have the previous design.
+	 * @return array<int, Template> Rows that were refreshed, as they were
+	 *                              before (by id): signatures linked to
+	 *                              them still have the previous design.
 	 */
 	public function seed(): array {
 		$base_dir = $this->templates_dir ?? trailingslashit( IMGSIG_PATH ) . 'templates';
@@ -854,7 +855,7 @@ final class DefaultTemplatesSeeder {
 			}
 
 			$this->repo->update( $existing->id, $row );
-			$refreshed[ $existing->id ] = $existing->json_content;
+			$refreshed[ $existing->id ] = $existing;
 			$hashes[ $slug ]            = $hash;
 			$changed                    = true;
 		}

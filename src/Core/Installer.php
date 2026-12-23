@@ -9,8 +9,11 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Core;
 
+use ImaginaSignatures\Repositories\RevisionRepository;
 use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Repositories\TemplateRepository;
+use ImaginaSignatures\Services\HtmlRefresher;
+use ImaginaSignatures\Services\LinkedSignatures;
 use ImaginaSignatures\Services\TemplatePropagator;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 use ImaginaSignatures\Setup\DefaultTemplatesSeeder;
@@ -73,13 +76,38 @@ final class Installer {
 
 		$this->seed_default_options();
 
-		// Seed shipped templates (idempotent — edited rows are kept) and
-		// bring the signatures linked to a refreshed one up to date, except
-		// those whose owner changed the design.
+		// Seed shipped templates (idempotent — edited rows are kept). The
+		// version each refreshed one had goes to its history: signatures are
+		// compared with it, so those whose owner changed the design keep it.
 		$templates = new TemplateRepository( $wpdb );
+		$revisions = new RevisionRepository( $wpdb );
 		$refreshed = ( new DefaultTemplatesSeeder( $templates ) )->seed();
+		foreach ( $refreshed as $template_id => $before ) {
+			$revisions->record(
+				RevisionRepository::TYPE_TEMPLATE,
+				$template_id,
+				[
+					'name'         => $before->name,
+					'json_content' => $before->json_content,
+					'revision'     => $before->revision,
+				],
+				0,
+				true
+			);
+		}
 		if ( [] !== $refreshed ) {
-			( new TemplatePropagator( new SignatureRepository( $wpdb ), $templates ) )->propagate_many( $refreshed );
+			$signatures = new SignatureRepository( $wpdb );
+			$linked     = new LinkedSignatures( $signatures, $templates, $revisions );
+			( new TemplatePropagator( $signatures, $templates, $linked ) )->propagate_many( array_keys( $refreshed ) );
+		}
+
+		// What the server drew with the previous version is drawn again: when
+		// served, and in the background for Gmail.
+		if ( IMGSIG_VERSION !== get_option( 'imgsig_version' ) ) {
+			( new SignatureRepository( $wpdb ) )->mark_html_outdated( null );
+			if ( false === wp_next_scheduled( HtmlRefresher::CRON_HOOK, [ 0 ] ) ) {
+				wp_schedule_single_event( time() + 60, HtmlRefresher::CRON_HOOK, [ 0 ] );
+			}
 		}
 
 		// Daily maintenance (rate-limit purge). No-op when scheduled.

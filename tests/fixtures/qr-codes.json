@@ -1,0 +1,142 @@
+[
+	{
+		"text": "A",
+		"modules": 21,
+		"sha1": "d5da4c352b8ba0cb2a696fcb63102a45af525812"
+	},
+	{
+		"text": "https://example.com",
+		"modules": 25,
+		"sha1": "073028336a0f391bc57dbc0d6112002ec2040a02"
+	},
+	{
+		"text": "https://www.imaginawp.com/es/contacto?utm_source=firma",
+		"modules": 33,
+		"sha1": "10cf51facd1d80275d5fcb92d17735dbb972fb64"
+	},
+	{
+		"text": "tel:+573001234567",
+		"modules": 25,
+		"sha1": "adeaaa2bd84304f5d7d25e1b47463d668751512f"
+	},
+	{
+		"text": "Peña & Muñoz — «Niño»",
+		"modules": 29,
+		"sha1": "ae510e3983cd94f8d0ccc0fe519f68558bf614fd"
+	},
+	{
+		"text": "名刺 田中太郎",
+		"modules": 25,
+		"sha1": "bd84ca48396083b4f95e1f920e6ad7212c2dd302"
+	},
+	{
+		"text": "👋 hola",
+		"modules": 21,
+		"sha1": "9e9b104dac7d0be04f10f5a2532e7c6be0520212"
+	},
+	{
+		"text": "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:María Fernanda Ñáñez\r\nORG:Compañía Eléctrica del Caribe S.A.\r\nTEL;TYPE=CELL:+57 300 123 4567\r\nEMAIL:maria@example.com\r\nURL:https://example.com\r\nEND:VCARD",
+		"modules": 57,
+		"sha1": "ac44b8e964b0615646cdd4a809632121f317a6e3"
+	},
+	{
+		"text": "x*14",
+		"modules": 21,
+		"sha1": "0a7f744149086d9d09d8928f4ab5dec907d17aeb"
+	},
+	{
+		"text": "x*15",
+		"modules": 25,
+		"sha1": "5455fd2375879bafba756a267575e0248e47b413"
+	},
+	{
+		"text": "x*26",
+		"modules": 25,
+		"sha1": "c8f0bf9f0c9947edd86ec514fcc37e2ebb315c99"
+	},
+	{
+		"text": "x*27",
+		"modules": 29,
+		"sha1": "19950f81ff18d47600e749d09e91c15eb5cca3e7"
+	},
+	{
+		"text": "x*84",
+		"modules": 37,
+		"sha1": "0f1dfd15522ad94b22b493bd9a20dfed69cc15ed"
+	},
+	{
+		"text": "x*85",
+		"modules": 41,
+		"sha1": "7585511a78e0a769d054ad19fdd9ca74fcd4f8a3"
+	},
+	{
+		"text": "x*122",
+		"modules": 45,
+		"sha1": "f0bda9d573d50347a77be9435bf3c49c24dcdeaf"
+	},
+	{
+		"text": "x*123",
+		"modules": 49,
+		"sha1": "0b1af8cf6050a397a722398ca155c5c115db627d"
+	},
+	{
+		"text": "x*180",
+		"modules": 53,
+		"sha1": "dee61bb0cd6f6cff9f214709b22ec3b25aacf99f"
+	},
+	{
+		"text": "x*181",
+		"modules": 57,
+		"sha1": "fef9a847bf6c2e7ad54dee8145f7a8f39407c3d6"
+	},
+	{
+		"text": "x*213",
+		"modules": 57,
+		"sha1": "ec4887ee171dc8f39f90e6864be2511bc53e2f9e"
+	},
+	{
+		"text": "x*214",
+		"modules": 61,
+		"sha1": "da85f9ac5f9bd97caefe14c9389d52171d6ec999"
+	},
+	{
+		"text": "x*287",
+		"modules": 65,
+		"sha1": "379127ed30864582289ce079e5d73f56f098eac0"
+	},
+	{
+		"text": "x*331",
+		"modules": 69,
+		"sha1": "c29ca6d0b482dcdc14fd39ea206b55a6e0aabac4"
+	},
+	{
+		"text": "x*412",
+		"modules": 77,
+		"sha1": "293d1b9b94ee5dc756eae53ad63d83b657ecc008"
+	},
+	{
+		"text": "x*504",
+		"modules": 85,
+		"sha1": "76fc522ee7dda8df67d56ae9308ca09d60f6b442"
+	},
+	{
+		"text": "x*666",
+		"modules": 97,
+		"sha1": "b41ae464544b7f2cc505fce05cae2b89da44c386"
+	},
+	{
+		"text": "x*1000",
+		"modules": 121,
+		"sha1": "683b0364cb6e2f7fed625f2698237191bfacf4b4"
+	},
+	{
+		"text": "x*1500",
+		"modules": 145,
+		"sha1": "0379ad0f0c236b739a55974ffebf0836883c785c"
+	},
+	{
+		"text": "x*2331",
+		"modules": 177,
+		"sha1": "de20d44636df9f049af4ba6f3a686574b7b8a613"
+	}
+]

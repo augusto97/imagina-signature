@@ -58,11 +58,6 @@ final class TemplateLink {
 	public const MODE_FIELDS_ONLY   = 'fields_only';
 
 	/**
-	 * Block fields the editor works out from the others.
-	 */
-	private const DERIVED_FIELDS = [ 'image_url', 'image_hash', 'vcf_url', 'vcf_hash', 'processed' ];
-
-	/**
 	 * Every employee mode.
 	 *
 	 * @var string[]
@@ -249,11 +244,88 @@ final class TemplateLink {
 			);
 		}
 
-		$template_index   = self::index_blocks( $template['blocks'] );
-		$incoming_index   = self::index_blocks( isset( $incoming['blocks'] ) && is_array( $incoming['blocks'] ) ? $incoming['blocks'] : [] );
-		$listed           = self::as_array( $incoming['overrides'] ?? [] );
-		$stored_overrides = self::as_array( $stored['overrides'] ?? [] );
-		$overrides        = [];
+		$overrides = self::text_changes( $template, $incoming, self::as_array( $stored['overrides'] ?? [] ) );
+
+		return self::refresh(
+			$template,
+			[
+				'variables' => $variables,
+				'meta'      => $meta,
+				'overrides' => $overrides,
+			]
+		);
+	}
+
+	/**
+	 * The template's design with the signature's variables and the texts
+	 * its owner changed — what a signature looks like when nothing but
+	 * texts and details differ from the template (1.4.0).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param mixed $template  Template schema.
+	 * @param mixed $signature Signature schema.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function with_text_changes( $template, $signature ): array {
+		$template  = SchemaMigration::to_current( self::as_array( $template ) );
+		$signature = self::as_array( $signature );
+		return self::refresh(
+			$template,
+			[
+				'variables' => $signature['variables'] ?? [],
+				'meta'      => $signature['meta'] ?? [],
+				'overrides' => self::text_changes( $template, $signature, self::as_array( $signature['overrides'] ?? [] ) ),
+			]
+		);
+	}
+
+	/**
+	 * Moves changes made on an earlier version of the design onto the
+	 * template's current one: the template was updated while the owner had
+	 * the editor open. Only what they really changed counts as theirs, so
+	 * texts the template itself rewrote come through (1.4.0).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param mixed $template Current template schema.
+	 * @param mixed $loaded   The signature as the owner loaded it.
+	 * @param mixed $incoming The signature as they saved it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function rebase( $template, $loaded, $incoming ): array {
+		$loaded    = SchemaMigration::to_current( self::as_array( $loaded ) );
+		$incoming  = self::as_array( $incoming );
+		$previous  = self::as_array( $loaded['overrides'] ?? [] );
+		$overrides = self::text_changes( $loaded, $incoming, $previous ) + $previous;
+
+		return self::refresh(
+			$template,
+			[
+				'variables' => $incoming['variables'] ?? ( $loaded['variables'] ?? [] ),
+				'meta'      => $incoming['meta'] ?? ( $loaded['meta'] ?? [] ),
+				'overrides' => $overrides,
+			]
+		);
+	}
+
+	/**
+	 * Texts of unlocked text blocks that differ from the template, as an
+	 * `overrides` map.
+	 *
+	 * @param array<string, mixed>     $template         Template schema (current version).
+	 * @param array<string, mixed>     $incoming         Signature schema sent by its owner.
+	 * @param array<int|string, mixed> $stored_overrides Overrides stored before.
+	 *
+	 * @return array<string, array<string, string>>
+	 */
+	private static function text_changes( array $template, array $incoming, array $stored_overrides ): array {
+		$template_index = self::index_blocks( $template['blocks'] );
+		$incoming_index = self::index_blocks( isset( $incoming['blocks'] ) && is_array( $incoming['blocks'] ) ? $incoming['blocks'] : [] );
+		$listed         = self::as_array( $incoming['overrides'] ?? [] );
+		$overrides      = [];
 
 		foreach ( $template_index as $id => $entry ) {
 			$type = (string) ( $entry['block']['type'] ?? '' );
@@ -288,14 +360,7 @@ final class TemplateLink {
 			}
 		}
 
-		return self::refresh(
-			$template,
-			[
-				'variables' => $variables,
-				'meta'      => $meta,
-				'overrides' => $overrides,
-			]
-		);
+		return $overrides;
 	}
 
 	/**
@@ -367,62 +432,6 @@ final class TemplateLink {
 			}
 		}
 		return $variables;
-	}
-
-	/**
-	 * Whether a linked signature's owner changed its design: rebuilding it
-	 * from the template version it follows would give another one. Values
-	 * the editor derives (hosted QR image, rounded photo…) don't count.
-	 *
-	 * @since 1.3.3
-	 *
-	 * @param array<string, mixed>|object $template  Template version the signature was built from.
-	 * @param array<string, mixed>|object $signature Signature schema.
-	 *
-	 * @return bool
-	 */
-	public static function is_customised( $template, $signature ): bool {
-		$signature = SchemaMigration::to_current( self::as_array( $signature ) );
-		$original  = self::refresh( $template, $signature );
-		return ! self::equivalent( self::design_of( $original ), self::design_of( $signature ) );
-	}
-
-	/**
-	 * What makes up the look of a schema: canvas and blocks, without the
-	 * fields the editor derives nor empty optional values.
-	 *
-	 * @param array<string, mixed> $schema Schema.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function design_of( array $schema ): array {
-		return [
-			'canvas' => $schema['canvas'] ?? [],
-			'blocks' => self::without_derived( self::as_array( $schema['blocks'] ?? [] ) ),
-		];
-	}
-
-	/**
-	 * Drops derived fields and nulls at any depth.
-	 *
-	 * @param array<int|string, mixed> $value Blocks.
-	 *
-	 * @return array<int|string, mixed>
-	 */
-	private static function without_derived( array $value ): array {
-		// A rendered avatar: `src` is the masked copy of `source_url`.
-		if ( 'avatar' === ( $value['type'] ?? '' ) && ! empty( $value['processed'] ) && ! empty( $value['source_url'] ) ) {
-			$value['src'] = $value['source_url'];
-			unset( $value['source_url'] );
-		}
-		$out = [];
-		foreach ( $value as $key => $item ) {
-			if ( null === $item || ( is_string( $key ) && in_array( $key, self::DERIVED_FIELDS, true ) ) ) {
-				continue;
-			}
-			$out[ $key ] = is_array( $item ) ? self::without_derived( $item ) : $item;
-		}
-		return $out;
 	}
 
 	/**

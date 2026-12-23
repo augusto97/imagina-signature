@@ -146,8 +146,8 @@ final class SiteSettingsController extends BaseController {
 		// from the path. If THIS write doesn't persist, it's at
 		// the DB layer (broken connection, permission, replication
 		// lag) and we surface that exception directly.
-		$payload    = [];
-		$persist_ok = true;
+		$payload        = [];
+		$persist_ok     = true;
 		$persist_errors = [];
 
 		// 1.3.0: what the compiled signatures contain, before the save —
@@ -170,7 +170,7 @@ final class SiteSettingsController extends BaseController {
 				'enabled' => ! empty( $raw['enabled'] ),
 				'html'    => isset( $raw['html'] ) ? self::sanitize_compliance_html( (string) $raw['html'] ) : '',
 			];
-			$ok = self::force_save_option( self::OPT_COMPLIANCE_FOOTER, $footer );
+			$ok     = self::force_save_option( self::OPT_COMPLIANCE_FOOTER, $footer );
 			if ( ! $ok ) {
 				$persist_ok       = false;
 				$persist_errors[] = 'compliance_footer';
@@ -242,7 +242,7 @@ final class SiteSettingsController extends BaseController {
 				self::OPT_COMPLIANCE_FOOTER,
 				[
 					'enabled' => false,
-					'html' => '',
+					'html'    => '',
 				]
 			),
 			'banner_campaigns'  => self::read_option_uncached( self::OPT_BANNER_CAMPAIGNS, [] ),
@@ -467,38 +467,6 @@ final class SiteSettingsController extends BaseController {
 		}
 
 		return maybe_unserialize( $raw );
-	}
-
-	/**
-	 * Diagnostic log for `update_option` calls. Only fires when
-	 * `WP_DEBUG` is on — keeps production logs clean while giving us
-	 * a paper trail when a user reports "the colours don't save".
-	 *
-	 * Logs every save with: option name, whether the value actually
-	 * changed, and `update_option`'s raw return value. The combination
-	 * tells us which of the three failure modes we're in:
-	 *
-	 *  - no-op (previous === next, update_option returned false): fine.
-	 *  - write succeeded (previous !== next, returned true): fine.
-	 *  - write failed (previous !== next, returned false): bug to find.
-	 *
-	 * @since 1.0.23
-	 *
-	 * @param string $name     Short option name for the log line.
-	 * @param mixed  $previous Stored value before the write attempt.
-	 * @param mixed  $next     Value we tried to write.
-	 * @param bool   $updated  Return value of `update_option`.
-	 *
-	 * @return void
-	 */
-	private static function log_update( string $name, $previous, $next, bool $updated ): void {
-		if ( ! ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ) {
-			return;
-		}
-		$changed = $previous !== $next;
-		$status  = $updated ? 'WRITTEN' : ( $changed ? 'FAILED' : 'NOOP' );
-		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-		error_log( sprintf( '[imgsig] site-settings.%s %s', $name, $status ) );
 	}
 
 	/**

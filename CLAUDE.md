@@ -20,24 +20,31 @@
 
 **Qué es:** Plugin WordPress que añade un editor visual moderno de firmas de correo dentro de wp-admin y en una ruta pública (`/signatures/`) para usuarios sin acceso a wp-admin. Cada usuario WordPress ve solo sus propias firmas. Soporta storage en Media Library nativa, S3-compatible externo o "solo URLs". El editor es una app React 18 con dnd-kit y Tiptap, con UX tipo Framer/Webflow.
 
-### 0.1. Estado real de la arquitectura (1.1.0) — prevalece sobre secciones antiguas
+### 0.1. Estado real de la arquitectura — prevalece sobre secciones antiguas
 
 Varias secciones de este documento describen el diseño original del MVP. Donde choquen con esta lista, **manda esta lista**:
 
 - **No hay iframe.** El editor se monta directamente en una página oculta de wp-admin (`src/Admin/Pages/EditorPage.php` + `src/Admin/EditorAssetEnqueuer.php`, que oculta el chrome de wp-admin) y en la ruta pública (`src/Frontend/FrontendRouter.php` + `FrontendPage.php`, HTML propio sin tema, CSP con nonce). Las secciones 3.3 y 14.1–14.3 quedan como histórico.
 - **Bundles con hash.** Vite emite `editor.[hash].js` / `admin.[hash].js` y `build/.vite/manifest.json`; `src/Admin/ManifestReader.php` resuelve los nombres. `__BUNDLE_VERSION__` se compara con `IMGSIG_VERSION` en el topbar.
-- **Compilación en el navegador** (`assets/editor/src/core/compiler/`). Todo valor que entra al HTML pasa por `core/compiler/css.ts` (escape/validación). `CompileContext.availableWidth` propaga el ancho disponible a cada bloque. Los avisos son `issues` con nivel `error` / `warning`.
+- **Dos dibujantes, un mismo HTML (1.4.0).** El editor compila en el navegador (`assets/editor/src/core/compiler/`) para el lienzo, la vista previa y la exportación; el **servidor dibuja el que se envía** con `src/Render/` (port en PHP del compilador). Deben dar el mismo resultado byte a byte: **todo cambio en un bloque o en el compilador se hace en los dos lados** y se comprueba con `npx vitest run tests/js/render` y `vendor/bin/phpunit tests/php/Unit/Render` (mismos casos, `tests/fixtures/render/*.json`; se regeneran con `UPDATE_FIXTURES=1`). Todo valor que entra al HTML pasa por `core/compiler/css.ts` / `Render/Css.php`. `CompileContext.availableWidth` propaga el ancho disponible a cada bloque. Los avisos del editor son `issues` con nivel `error` / `warning`.
+- **HTML siempre al día (1.4.0).** `Services/SignatureHtml` dibuja cada firma con los datos de su dueño (variables, pie de su grupo, campañas, idioma) al guardarla y siempre que algo cambió desde el último dibujo; el HTML que envía un navegador se ignora. `Services/StaleHtmlMarker` marca lo que un cambio de perfil, grupo, kit de marca, pie, campaña o archivo deja atrás y `Services/HtmlRefresher` lo redibuja en segundo plano. Quien sirva o envíe una firma la pide con `SignatureService::current()` / `current_primary()`, que la ponen al día antes. `SignatureRepository::store_html()` es lo único que escribe `html_cache`. `Render/SignatureFiles` genera en el servidor los códigos QR y las tarjetas de contacto (`Storage/AssetStore`).
+- **Plantillas vinculadas por versión (1.4.0).** Una plantilla tiene `revision` y cada firma vinculada guarda la que sigue (`template_revision`; 0 = vinculada antes de 1.4.0). `Services/LinkedSignatures::ensure_current()` la pone en el diseño actual al leerla; `TemplatePropagator` hace lo mismo con todas en segundo plano. Conserva variables, textos y lo que el dueño puede cambiar; una firma que su dueño rediseñó queda desvinculada con su diseño, nunca se reemplaza.
 - **Assets alojados, nunca `data:`.** QR, recortes y vCard se suben por `/upload/*` (`assets/editor/src/services/uploads.ts`); `editor/BackgroundAssetSync.tsx` sube los de bloques no seleccionados.
 - **Saneado en servidor.** `src/Services/SchemaSanitizer.php` recorre todo el árbol en cada guardado (kses email-safe, protocolos permitidos, límites 256 KB / profundidad 4 / 200 bloques). `SchemaShape::restore_objects()` evita que `{}` vuelva como `[]`.
 - **Límites atómicos.** Tabla `imgsig_rate_limits` (ventanas fijas, `Retry-After`). El autoguardado se pausa ante un 429.
 - **i18n real.** Pipeline `npm run i18n:pot` / `i18n:build` / `i18n:check`; PHP carga el text domain con fallback de cualquier `es_*` a `es_ES`; los bootstraps JS inyectan `translations`.
-- **Pruebas.** Vitest (compilador, sanitizador, stores), PHPUnit con kses real de WordPress, y `tests/e2e/smoke.cjs` (Playwright contra un WordPress vivo).
-- **Complemento de Outlook (1.3.0).** Microsoft no ofrece API de Graph para firmas: el despliegue es un complemento con activación por eventos que el admin del tenant sube una vez (Centro de administración → Configuración → Aplicaciones integradas). `src/Deployment/Outlook*` + `src/Api/Controllers/OutlookController.php` generan el manifiesto XML (`GET /outlook/manifest.xml?key=…`) y sirven `GET /outlook/signature?email=` (cabecera `X-Imgsig-Deploy-Key`, `hash_equals`, límites por IP y por clave, CORS propio sin credenciales) con el último `html_cache` compilado de la firma principal (también mientras está desactualizado; solo responde 404 si nunca se compiló — igual que la página de instalación). Opción `imgsig_outlook` {enabled, deploy_key, replace_client_signature, add_in_id, revision}; regenerar la clave invalida el manifiesto anterior. El runtime vive en `assets/outlook/` (sin build, se distribuye tal cual): `launchevent.js` (ES2017 plano, también corre en el runtime solo-JavaScript de Outlook clásico) y `commands.html`. **Excepción documentada a la regla "cero CDNs":** `commands.html` carga Office.js desde `https://appsforoffice.microsoft.com/lib/1/hosted/office.js`, porque Office exige la biblioteca alojada por Microsoft; no se carga nada más desde fuera. Office exige HTTPS. Mientras está activo, WordPress sirve `/.well-known/microsoft-officeaddins-allowed.json` (CORS del runtime de Outlook clásico). Hooks: `imgsig/outlook/user_for_email`, `imgsig/outlook/cors_origins`, `imgsig/outlook/client_ip`, `imgsig/outlook/manifest_min_mailbox` (filtros) y `imgsig/outlook/key_regenerated` (acción). La alternativa sin complemento (regla de flujo de correo de Exchange en PowerShell) se genera en el navegador del admin: Ajustes → Microsoft 365.
-- **Consola de equipo (1.3.0).** Página wp-admin "Equipo" (`imgsig_manage_team`, app `team`) sobre `GET /admin/team`: cada usuario con `imgsig_use_signatures`, su firma principal, el estado del HTML del servidor y de cada canal (Gmail / complemento de Outlook / enlace de instalación), contadores y acciones (asignar plantilla, invitar, enviar a Gmail, copiar enlace, editar perfil, **editar en su nombre**). `src/Team/` (`TeamDirectory` con consultas en lote — nunca N+1 —, `TeamRows` modelo puro, `OnBehalf`). **HTML desactualizado:** `Services/StaleHtmlMarker` limpia `compiled_at` (una UPDATE, sin tocar `json_content` ni `updated_at`) cuando cambian perfil, campos WP del usuario, grupos, mapeo de campos, pie legal, campañas o datos de empresa del kit de marca. La página de instalación y Outlook siguen sirviendo el último HTML; Gmail espera a la recompilación. **Recompilar** corre en el navegador del admin (`assets/admin/src/pages/team/`): recorre `/admin/signatures/stale` con `after_id`, compila con el contexto del DUEÑO (`Services/RenderInputs`: variables, pie de su grupo, campañas dirigidas, idioma) y guarda con `expected_updated_at` + `expected_inputs_hash` (409 → reintenta una vez). Los editores envían `inputs_hash` (bootstrap `inputsHash`): HTML compilado con entradas que cambiaron desde que se abrió la página se guarda pero queda desactualizado. **Editar en su nombre:** `GET`/`PATCH /signatures/:id` aceptan a un `imgsig_manage_team` que no es el dueño (borrar / duplicar / principal siguen siendo solo del dueño); el bootstrap del editor usa las entradas del dueño (`onBehalfOf`, `signatureLocale`) y cada guardado dispara `imgsig/signature/edited_on_behalf`.
+- **Pruebas.** Vitest (compilador, sanitizador, stores), PHPUnit con kses real de WordPress, PHPStan nivel 5 (`composer run analyse`), y `tests/e2e/smoke.cjs` (Playwright contra un WordPress vivo).
+- **Complemento de Outlook (1.3.0).** Microsoft no ofrece API de Graph para firmas: el despliegue es un complemento con activación por eventos que el admin del tenant sube una vez (Centro de administración → Configuración → Aplicaciones integradas). `src/Deployment/Outlook*` + `src/Api/Controllers/OutlookController.php` generan el manifiesto XML (`GET /outlook/manifest.xml?key=…`) y sirven `GET /outlook/signature?email=` (cabecera `X-Imgsig-Deploy-Key`, `hash_equals`, límites por IP y por clave, CORS propio sin credenciales) con el HTML al día de la firma principal (404 si no se puede dibujar o sigue en borrador — igual que la página de instalación). Opción `imgsig_outlook` {enabled, deploy_key, replace_client_signature, add_in_id, revision}; regenerar la clave invalida el manifiesto anterior. El runtime vive en `assets/outlook/` (sin build, se distribuye tal cual): `launchevent.js` (ES2017 plano, también corre en el runtime solo-JavaScript de Outlook clásico) y `commands.html`. **Excepción documentada a la regla "cero CDNs":** `commands.html` carga Office.js desde `https://appsforoffice.microsoft.com/lib/1/hosted/office.js`, porque Office exige la biblioteca alojada por Microsoft; no se carga nada más desde fuera. Office exige HTTPS. Mientras está activo, WordPress sirve `/.well-known/microsoft-officeaddins-allowed.json` (CORS del runtime de Outlook clásico). Hooks: `imgsig/outlook/user_for_email`, `imgsig/outlook/cors_origins`, `imgsig/outlook/client_ip`, `imgsig/outlook/manifest_min_mailbox` (filtros) y `imgsig/outlook/key_regenerated` (acción). La alternativa sin complemento (regla de flujo de correo de Exchange en PowerShell) se genera en el navegador del admin: Ajustes → Microsoft 365.
+- **Consola de equipo (1.3.0).** Página wp-admin "Equipo" (`imgsig_manage_team`, app `team`) sobre `GET /admin/team`: cada usuario con `imgsig_use_signatures`, su firma principal, el estado de cada canal (Gmail / complemento de Outlook / enlace de instalación), contadores y acciones (asignar plantilla, invitar, enviar a Gmail, copiar enlace, editar perfil, **editar en su nombre**). `src/Team/` (`TeamDirectory` con consultas en lote — nunca N+1 —, `TeamRows` modelo puro, `OnBehalf`). (Hasta 1.3.x el navegador del admin tenía que «recompilar» las firmas desactualizadas; desde 1.4.0 lo hace el servidor.) **Editar en su nombre:** `GET`/`PATCH /signatures/:id` aceptan a un `imgsig_manage_team` que no es el dueño (borrar / duplicar / principal siguen siendo solo del dueño); el bootstrap del editor usa las entradas del dueño (`onBehalfOf`, `signatureLocale`) y cada guardado dispara `imgsig/signature/edited_on_behalf`.
 
 - **Dirección aprobada para desplegar (1.3.2).** Gmail y Outlook encuentran el buzón por el correo de la cuenta de WordPress, que cada usuario puede cambiar (la REST de WordPress ni siquiera pide confirmación). `src/Deployment/DeployAddress.php` retiene (`imgsig_address_hold`) toda dirección que alguien se pone a sí mismo — o con la que se registra — hasta que un `imgsig_manage_team` la aprueba en Equipo (`POST /admin/team/approve-address`). Los cambios hechos por administradores, WP-CLI o cron, y los confirmados con el enlace que WordPress envía al buzón nuevo, no se retienen. Todo canal nuevo de despliegue debe consultar `DeployAddress::is_held()` y `user_can( …, CAP_USE )`.
 - **Firma gestionada por la empresa (1.3.2).** `SignatureService::is_company_managed()`: vinculada a una plantilla con `employee_mode` distinto de `free` y dueño sin privilegios. El HTML que envía el empleado se descarta, y no puede borrarla, cambiar su estado ni elegir otra principal (`set_primary( …, $trusted = true )` solo desde código de administración). El listado la marca con `company_managed`.
 - **Páginas a pantalla completa sin recursos ajenos (1.3.2).** `src/Admin/CleanScreen.php` retira de nuestras páginas de wp-admin todo script o estilo que no empiece por `imgsig-` (WordPress ≥ 6.9 carga ahí el editor de bloques entero). Excepciones con `imgsig/admin/keep_assets`.
+- **Nadie pierde trabajo (1.4.0).** Cada guardado del editor lleva `expected_revision`; si el diseño guardado ya es otro, `SignatureService` / `TemplateService` lanzan `ConflictException` → 409 `imgsig_conflict` con `current` (fila actual + `changed_by`, `changed_at`). `revision` solo sube cuando cambia el diseño (se compara el contenido, no los bytes ni `meta`), así que nombre, estado y HTML nunca chocan. En el editor (`services/persistence.ts` + `services/reconcile.ts`) un 409 se resuelve solo cuando no hay nada que elegir (mismo diseño, o la plantilla de la empresa se actualizó y las ediciones propias se pueden volver a aplicar); si no, `ConflictDialog` ofrece "mantener mi versión" (`overwrite`) o "usar la otra" (la mía queda en el historial). **Historial:** `Services/VersionHistory` + `Repositories/RevisionRepository` guardan la versión que cada guardado reemplaza (20 por objeto; una por sesión de edición de la misma persona, siempre al restaurar o sobrescribir; `revision` 0 = trabajo que no se llegó a guardar). Restaurar pasa por `SignatureService::update()` con las reglas del dueño: en una firma gestionada solo vuelven sus datos sobre el diseño actual de la plantilla. **Papelera:** `deleted_at`; toda consulta nueva sobre `imgsig_signatures` / `imgsig_templates` debe filtrar `deleted_at IS NULL` (los repositorios lo hacen salvo que se pida). Se vacía a los 30 días en `Cron::run_daily()`. Una plantilla en la papelera libera su slug, y sus firmas vinculadas siguen igual y con sus bloqueos hasta el borrado definitivo.
+- **Actividad y estado (1.4.0).** Página "Activity & status" (`imagina-signatures-status`, app `status`, `imgsig_manage_team`; lo técnico y los comandos solo con `imgsig_manage_storage`). `Services/ActivityRecorder` escucha las acciones del plugin y escribe en `imgsig_activity` con `Services/ActivityLog` (`record_merged()` agrupa lo repetido en 10 min). **Nunca** se guarda contenido de firmas, credenciales, tokens ni valores de ajustes: solo qué cambió y cuántos. `Admin/SystemStatus` produce las comprobaciones (también en Salud del sitio con `Admin/SiteHealth`); las lentas (bucle REST, storage) solo corren con el botón y se guardan en `imgsig_status_checks`.
+- **Trabajo pendiente sin WP-Cron (1.4.0).** `Core/Cron` deja un latido cada hora (`imgsig_cron_heartbeat`); con más de 3 h de retraso se considera parado. `Core/BackgroundWork` ejecuta los eventos atrasados (Gmail, invitaciones, plantillas) por `POST /admin/work/run` mientras alguien con `imgsig_manage_team` tiene abierta una página nuestra. Todo lote nuevo debe tomar su `Core/WorkLock` y pasar por `BackgroundWork::guard()`, que recuerda el fallo (`imgsig_work_failures`) y avisa con `imgsig/background/failed`.
+- **Actualizaciones de base de datos fallidas (1.4.0).** `Core/Upgrader` captura el error, lo guarda en `imgsig_migration_error`, reintenta cada 10 min (o con el botón) y avisa a quien puede arreglarlo. Corre en la primera petición que lo necesita (wp-admin, REST, ruta pública, página de instalación, cron), una sola a la vez: las demás esperan unos segundos. Nunca llames a `SchemaMigrator::migrate()` directamente en una petición. Los candados se toman con `Core/WorkLock` (INSERT IGNORE); `add_option()` **no** es exclusivo.
+- **Revisión antes de desplegar (1.4.0).** `Deployment/Readiness::check()` es una función pura sobre arrays; `ReadinessReport` la alimenta en lote. Un `error` deja a la persona fuera de Gmail (`PushResult::NOT_READY`) y de las invitaciones (`has_problems`), también en los envíos automáticos; `include_problems` lo salta a mano, salvo lo que nunca se envía (borrador, archivada, dirección retenida, sin HTML…). Los avisos no bloquean.
 
 ### 0.2. Alcance (actualizado con la hoja de ruta de noviembre 2026)
 
@@ -726,9 +733,6 @@ $trusted = apply_filters( 'imgsig/deploy/address_is_trusted', bool $trusted, int
 $handles = apply_filters( 'imgsig/admin/keep_assets', string[] $handles, string $hook_suffix );     // 1.3.2
 $keys    = apply_filters( 'imgsig/signature/stale_meta_keys', string[] $keys ); // 1.3.0: user meta que desactualiza el HTML
 $drivers = apply_filters( 'imgsig/storage/available_drivers', array $drivers );
-$blocks  = apply_filters( 'imgsig/editor/registered_blocks', array $blocks );
-$networks = apply_filters( 'imgsig/social/networks', array $networks );
-$fonts   = apply_filters( 'imgsig/canvas/font_families', array $fonts );
 ```
 
 Documentar todos en `src/Hooks/Actions.php` y `src/Hooks/Filters.php`.
@@ -1133,7 +1137,7 @@ Minify (whitespace, comments)
 HTML final + warnings
 ```
 
-**Toda la compilación corre en el browser (TypeScript).** El backend solo guarda JSON. NO usamos MJML — escribimos un compilador propio que genera tablas anidadas + inline CSS directamente.
+**1.4.0:** el compilador existe en TypeScript (editor) y en PHP (`src/Render/`, lo que se envía); ver §0.1. NO usamos MJML — escribimos un compilador propio que genera tablas anidadas + inline CSS directamente.
 
 ### 9.2. Función principal
 
@@ -1939,21 +1943,31 @@ Los assets siguen la misma regla. Las plantillas son globales (cualquiera con `i
 ```
 === Signatures (user-scoped) ===
 
-GET    /signatures                      Lista firmas del usuario actual
+GET    /signatures                      Lista firmas del usuario actual (`?trash=1`: las de la papelera, 1.4.0)
 POST   /signatures                      Crear nueva firma
 GET    /signatures/:id                  Obtener (valida ownership; 1.3.0: también [manage_team] en nombre del dueño → `on_behalf: true`)
-PATCH  /signatures/:id                  Actualizar (ídem; `html` + `inputs_hash` del bootstrap: si las entradas del dueño cambiaron, el HTML queda desactualizado)
-DELETE /signatures/:id                  Borrar
+PATCH  /signatures/:id                  Actualizar (ídem; el HTML lo dibuja el servidor y lo devuelve en `html`; el que envíe el cliente se ignora, 1.4.0).
+                                        1.4.0: `expected_revision` → 409 `imgsig_conflict` {current} si el diseño guardado es otro; `overwrite` guarda la reemplazada en el historial
+DELETE /signatures/:id                  A la papelera (1.4.0); `?force=true` borra definitivamente → {deleted, trashed}
+POST   /signatures/:id/restore          Sacar de la papelera (1.4.0)
+GET    /signatures/:id/revisions        Historial, lo más nuevo primero (1.4.0; mismo acceso que GET /signatures/:id)
+                                        → [{id, author: {id, name, is_you}|null, name, revision, unsaved, created_at}] (autor y fecha de quien la reemplazó)
+POST   /signatures/:id/revisions        {json_content, name?} Guarda en el historial un trabajo que no se pudo guardar (1.4.0)
+GET    /signatures/:id/revisions/:rid   Una versión con `json_content` (lo que restauraría) y `partial` (solo los datos del dueño) (1.4.0)
+POST   /signatures/:id/revisions/:rid/restore  Restaurar esa versión → la firma guardada (1.4.0)
 POST   /signatures/:id/duplicate        Duplicar
-GET    /signatures/:id/export           HTML compilado
+POST   /signatures/:id/primary          Marcar como principal
+POST   /signatures/test-send            Enviarse un correo de prueba
 
 === Templates (read open, write admin) ===
 
-GET    /templates                       Lista plantillas
+GET    /templates                       Lista plantillas (`?trash=1`: papelera, solo quien las gestiona, 1.4.0)
 GET    /templates/:id                   Obtener
 POST   /templates                       [admin] Crear
-PATCH  /templates/:id                   [admin] Editar (json_content nuevo → propaga a las firmas vinculadas)
-DELETE /templates/:id                   [admin] Borrar (sus firmas vinculadas pasan a `detached`)
+PATCH  /templates/:id                   [admin] Editar (json_content nuevo → propaga a las firmas vinculadas; 1.4.0: `expected_revision` → 409 `imgsig_conflict`)
+DELETE /templates/:id                   [admin] A la papelera (1.4.0); `?force=true` borra definitivamente (sus firmas vinculadas pasan a `detached`)
+POST   /templates/:id/restore           [admin] Sacar de la papelera (1.4.0)
+GET    /templates/:id/revisions         [admin] Historial (1.4.0; `/:rid` y `/:rid/restore` como en las firmas; restaurar también propaga)
 
 === Plantillas vinculadas / consola de equipo (1.3.0) ===
 
@@ -1961,13 +1975,8 @@ POST   /admin/templates/:id/assign            [manage_team] {user_ids?, group_id
                                               → {processed, created, updated, skipped, failed, total, next_offset|null} (≤ 50 usuarios)
 GET    /admin/templates/:id/propagation       [manage_templates] Progreso de la propagación (opción imgsig_template_propagation)
 GET    /admin/team                            [manage_team] ?search&group&state&page&per_page(≤100) → {items, total, page, per_page, total_pages,
-                                              summary, channels} (+ X-WP-Total). state: all|no_signature|outdated|up_to_date|gmail_failed|not_installed|install_outdated|address_held
+                                              summary, channels} (+ X-WP-Total). state: all|no_signature|gmail_failed|not_installed|install_outdated|address_held
 POST   /admin/team/approve-address            [manage_team] {user_ids[]} → {approved}: confirma direcciones retenidas (1.3.2)
-GET    /admin/signatures/stale                [manage_team] Firmas con HTML desactualizado (?page&per_page&template_id&after_id)
-GET    /admin/signatures/:id/render-context   [manage_team] json_content + systemVariables, footer (override de su grupo), campañas dirigidas,
-                                              profileFields y locale del usuario DESTINO + pluginUrl + inputs_hash
-POST   /admin/signatures/:id/html             [manage_team] {html, text?, expected_updated_at?, expected_inputs_hash?} → guarda el HTML compilado
-                                              (409 imgsig_conflict si cambió el diseño o las entradas del dueño; reason: inputs_changed)
 
 === Assets / Upload (user-scoped) ===
 
@@ -1999,6 +2008,19 @@ GET    /outlook/signature?email=...     {html, hash, replace_client_signature} �
 GET    /admin/outlook                   [manage_team] Estado de la integración
 POST   /admin/outlook                   [manage_team] enabled, replace_client_signature
 POST   /admin/outlook/regenerate-key    [manage_team] Nueva clave (invalida el manifiesto anterior)
+
+=== Actividad, estado y revisión (1.4.0) ===
+
+GET    /admin/activity                  [manage_team] ?action (prefijos separados por comas)&actor_id&subject_id&person_id&page&per_page
+                                        → entradas con nombres resueltos (+ X-WP-Total / X-WP-TotalPages)
+GET    /admin/status                    [manage_team] {checks, checked_at, cron}; comprobaciones técnicas solo con manage_storage
+POST   /admin/status/run                [manage_storage] Comprobaciones lentas (bucle REST, storage)
+POST   /admin/status/retry-upgrade      [manage_storage] Reintenta la actualización de la base de datos
+GET    /status/echo                     [pública] Solo dice si llegó la cabecera `X-Imgsig-Deploy-Key` (la que necesita Outlook); la usa la comprobación REST
+GET    /admin/work                      [manage_team] Trabajo en cola: pendiente, desde cuándo, atrasado
+POST   /admin/work/run                  [manage_team] Un lote de lo atrasado (≤ ~10 s); `busy: true` si otra pestaña o cron ya trabaja
+POST   /admin/readiness                 [manage_team] {user_ids[] | group_id | all, channel: gmail|install, offset}
+                                        → {ready, warnings, errors, total, next_offset|null, people[]}
 ```
 
 ### 16.3. Estructura de Controller
@@ -2448,6 +2470,7 @@ npm run lint
 npm run typecheck
 npm test
 composer run lint
+composer run analyse     # PHPStan
 composer run test
 ```
 
@@ -2591,37 +2614,44 @@ do_action( 'imgsig/signature/created', Signature $signature );
 do_action( 'imgsig/signature/before_update', Signature $old, array $changes );
 do_action( 'imgsig/signature/updated', Signature $signature );
 do_action( 'imgsig/signature/before_delete', Signature $signature );
-do_action( 'imgsig/signature/deleted', int $signature_id );
+do_action( 'imgsig/signature/trashed', Signature $signature, int $actor_id );                           // 1.4.0
+do_action( 'imgsig/signature/restored', Signature $signature, int $actor_id );                          // 1.4.0
+do_action( 'imgsig/signature/deleted', int $signature_id, Signature $signature, int $actor_id );        // solo borrado definitivo; 1.4.0: + firma y autor (0 = cron)
 do_action( 'imgsig/signature/edited_on_behalf', Signature $signature, int $editor_id, string[] $fields ); // 1.3.0
 do_action( 'imgsig/signature/html_outdated', ?int[] $user_ids, string $reason, int $rows );            // 1.3.0
 do_action( 'imgsig/deploy/address_held', int $user_id, string $from, string $to );                     // 1.3.2
 do_action( 'imgsig/deploy/address_approved', int $user_id, array $held );                              // 1.3.2
 do_action( 'imgsig/site_settings/changed', string[] $changed, array $before, array $after );            // 1.3.0
+do_action( 'imgsig/gmail/settings_changed', array $before, array $after );                              // 1.4.0: sin la clave
+do_action( 'imgsig/outlook/toggled', bool $enabled );                                                  // 1.4.0
+do_action( 'imgsig/frontend_access/changed', array $before, array $after );                            // 1.4.0
+do_action( 'imgsig/profile/imported', array $result );                                                 // 1.4.0: un bloque del CSV
+do_action( 'imgsig/background/failed', string $task, string $message );                                // 1.4.0
 
 do_action( 'imgsig/template/created', Template $template );
-do_action( 'imgsig/template/deleted', int $template_id );
+do_action( 'imgsig/template/updated', Template $updated, Template $previous );                          // 1.4.0
+do_action( 'imgsig/template/trashed', Template $template, int $actor_id );                              // 1.4.0
+do_action( 'imgsig/template/restored', Template $template, int $actor_id );                             // 1.4.0
+do_action( 'imgsig/template/deleted', int $template_id, Template $template, int $actor_id );            // solo borrado definitivo; 1.4.0: + plantilla y autor
 do_action( 'imgsig/template/assigned', int $template_id, array $user_ids, string $mode, array $result );
 
 do_action( 'imgsig/asset/uploaded', Asset $asset );
-do_action( 'imgsig/asset/deleted', int $asset_id );
+do_action( 'imgsig/asset/deleted', int $asset_id, Asset $asset );                                       // 1.4.0: + archivo
 
 do_action( 'imgsig/storage/driver_changed', string $old, string $new );
+do_action( 'imgsig/storage/config_saved', string $driver_id, string $previous_id );                     // 1.4.0: sin la configuración
 ```
+
+Hay más, menos usadas (`imgsig/deploy/*`, `imgsig/gmail/*`, `imgsig/group/*`, `imgsig/install/*`, `imgsig/profile/*`…): la lista completa y comprobada por una prueba está en `src/Hooks/Actions.php` y `src/Hooks/Filters.php`.
 
 ### 26.2. Filters
 
 ```php
 $data    = apply_filters( 'imgsig/signature/data_before_save', array $data, string $context );
-$html    = apply_filters( 'imgsig/signature/compiled_html', string $html, Signature $signature );
+$html    = apply_filters( 'imgsig/signature/compiled_html', string $html, Signature $signature );      // 1.4.0: cada dibujo del servidor
 
 $drivers = apply_filters( 'imgsig/storage/available_drivers', array $drivers );
-$config  = apply_filters( 'imgsig/storage/config', array $config, string $driver );
-
-$blocks  = apply_filters( 'imgsig/editor/registered_blocks', array $blocks );
-$networks = apply_filters( 'imgsig/social/networks', array $networks );
-$fonts   = apply_filters( 'imgsig/canvas/font_families', array $fonts );
-
-$capabilities = apply_filters( 'imgsig/capabilities', array $caps, string $role );
+$issues  = apply_filters( 'imgsig/deploy/readiness_issues', array $issues, int $user_id, string $channel ); // 1.4.0
 ```
 
 Documentar todos en `src/Hooks/Actions.php` y `src/Hooks/Filters.php`.

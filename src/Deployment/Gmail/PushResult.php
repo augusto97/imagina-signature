@@ -19,7 +19,10 @@ defined( 'ABSPATH' ) || exit;
  *  - `pushed`             signature written to Gmail.
  *  - `up_to_date`         same HTML already pushed — skipped.
  *  - `no_signature`       the user has no signature.
- *  - `needs_recompile`    no server-side HTML, or it predates the last edit.
+ *  - `draft`              the signature isn't marked as ready (1.4.0).
+ *  - `not_drawn`          the signature is empty, or the server couldn't draw it (1.4.0).
+ *  - `not_ready`          the review found a problem recipients would see
+ *                         ({@see \ImaginaSignatures\Deployment\Readiness}, 1.4.0) — `reason` says which.
  *  - `domain_not_allowed` the user's address is outside the allowed domains.
  *  - `no_email`           the user has no valid email address.
  *  - `user_not_found`     no such WordPress user.
@@ -34,7 +37,9 @@ final class PushResult {
 	public const PUSHED             = 'pushed';
 	public const UP_TO_DATE         = 'up_to_date';
 	public const NO_SIGNATURE       = 'no_signature';
-	public const NEEDS_RECOMPILE    = 'needs_recompile';
+	public const DRAFT              = 'draft';
+	public const NOT_DRAWN          = 'not_drawn';
+	public const NOT_READY          = 'not_ready';
 	public const DOMAIN_NOT_ALLOWED = 'domain_not_allowed';
 	public const NO_EMAIL           = 'no_email';
 	public const ADDRESS_HELD       = 'address_held';
@@ -62,6 +67,15 @@ final class PushResult {
 	 * @var string
 	 */
 	public string $message = '';
+
+	/**
+	 * Readiness issue code behind `not_ready` ('' otherwise).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @var string
+	 */
+	public string $reason = '';
 
 	/**
 	 * User's address ('' when unknown).
@@ -149,7 +163,7 @@ final class PushResult {
 	}
 
 	/**
-	 * Wire shape: `{user_id, status, email, name, message, error?, error_code?, google?, help_url?, send_as?}`.
+	 * Wire shape: `{user_id, status, email, name, message, reason?, error?, error_code?, google?, help_url?, send_as?}`.
 	 *
 	 * @since 1.3.0
 	 *
@@ -163,6 +177,9 @@ final class PushResult {
 			'name'    => $this->name,
 			'message' => $this->message,
 		];
+		if ( '' !== $this->reason ) {
+			$out['reason'] = $this->reason;
+		}
 		if ( null !== $this->exception ) {
 			$out['error']      = $this->exception->getMessage();
 			$out['error_code'] = $this->exception->reason();

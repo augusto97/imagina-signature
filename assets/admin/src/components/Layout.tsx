@@ -1,6 +1,7 @@
 import type { FC, ReactNode } from 'react';
 import { SidebarNav } from './SidebarNav';
 import { getConfig } from '@admin/api';
+import { BackgroundWork } from './BackgroundWork';
 
 interface Props {
   children: ReactNode;
@@ -19,7 +20,8 @@ export const Layout: FC<Props> = ({ children }) => {
   return (
     <div className="flex h-full w-full overflow-hidden">
       <SidebarNav page={page} />
-      <main className="flex flex-1 flex-col overflow-hidden bg-[var(--bg-primary)]">
+      <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--bg-primary)]">
+        <BackgroundWork />
         {children}
       </main>
     </div>

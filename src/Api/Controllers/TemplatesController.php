@@ -32,6 +32,13 @@ defined( 'ABSPATH' ) || exit;
  * (`POST /templates`, `PATCH /templates/:id`, `DELETE /templates/:id`)
  * are admin-only (`imgsig_manage_templates`).
  *
+ * 1.4.0: `DELETE /templates/:id` moves the template to the trash
+ * (`?force=true` deletes it for good), `POST /templates/:id/restore`
+ * takes it out, `GET /templates?trash=1` lists it (managers only), and
+ * `PATCH` with `expected_revision` answers 409 `imgsig_conflict` when the
+ * design changed meanwhile. The version history lives in
+ * {@see HistoryController}.
+ *
  * 1.3.0 (linked signatures):
  *  - `PATCH /templates/:id` with a new `json_content` propagates the
  *    design to every signature linked to the template (synchronously up
@@ -56,11 +63,6 @@ final class TemplatesController extends BaseController {
 	 * @var TemplateRepository
 	 */
 	private TemplateRepository $repo;
-
-	/**
-	 * @var SignatureService
-	 */
-	private SignatureService $signature_service;
 
 	/**
 	 * @var SignatureRepository
@@ -93,12 +95,11 @@ final class TemplatesController extends BaseController {
 		?TemplateAssignmentService $assignment = null,
 		?TemplatePropagator $propagator = null
 	) {
-		$this->service           = $service;
-		$this->repo              = $repo;
-		$this->signature_service = $signature_service;
-		$this->signature_repo    = $signature_repo;
-		$this->assignment        = $assignment ?? new TemplateAssignmentService( $signature_service, $signature_repo );
-		$this->propagator        = $propagator ?? new TemplatePropagator( $signature_repo, $repo );
+		$this->service        = $service;
+		$this->repo           = $repo;
+		$this->signature_repo = $signature_repo;
+		$this->assignment     = $assignment ?? new TemplateAssignmentService( $signature_service, $signature_repo );
+		$this->propagator     = $propagator ?? new TemplatePropagator( $signature_repo, $repo );
 	}
 
 	/**
@@ -148,6 +149,24 @@ final class TemplatesController extends BaseController {
 					'methods'             => 'DELETE',
 					'callback'            => [ $this, 'delete' ],
 					'permission_callback' => $require_manage,
+					'args'                => [
+						'force' => [
+							'type'    => 'boolean',
+							'default' => false,
+						],
+					],
+				],
+			]
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/templates/(?P<id>\d+)/restore',
+			[
+				[
+					'methods'             => 'POST',
+					'callback'            => [ $this, 'restore' ],
+					'permission_callback' => $require_manage,
 				],
 			]
 		);
@@ -161,7 +180,7 @@ final class TemplatesController extends BaseController {
 					'callback'            => [ $this, 'bulk_apply' ],
 					'permission_callback' => $require_manage,
 					'args'                => [
-						'scope' => [
+						'scope'         => [
 							'type'              => 'string',
 							'required'          => true,
 							'sanitize_callback' => 'sanitize_text_field',
@@ -256,6 +275,8 @@ final class TemplatesController extends BaseController {
 		// whose `visible_to_roles` is empty OR overlaps with their roles.
 		if ( ! current_user_can( CapabilitiesInstaller::CAP_MANAGE_TEMPLATES ) ) {
 			$args['visible_to_roles'] = self::current_user_roles();
+		} elseif ( $request->get_param( 'trash' ) ) {
+			$args['trash'] = true;
 		}
 
 		$items = $this->repo->list( $args );
@@ -363,6 +384,14 @@ final class TemplatesController extends BaseController {
 			$template = $this->service->update( (int) $request['id'], $payload );
 		} catch ( ImaginaSignaturesException $e ) {
 			return $this->exception_to_wp_error( $e );
+		} catch ( \RuntimeException $e ) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			error_log( '[imagina-signatures] template update failed: ' . $e->getMessage() );
+			return new \WP_Error(
+				'imgsig_persistence_failed',
+				__( 'The template could not be saved because of a server error. Please try again; if it keeps failing, check the site\'s error log.', 'imagina-signatures' ),
+				[ 'status' => 500 ]
+			);
 		}
 
 		$response = $this->with_notes( DefaultTemplatesSeeder::localize( $template->to_array() ) );
@@ -465,7 +494,8 @@ final class TemplatesController extends BaseController {
 	}
 
 	/**
-	 * `DELETE /templates/:id`.
+	 * `DELETE /templates/:id` — moves it to the trash; with `force=true`,
+	 * deletes it for good (1.4.0).
 	 *
 	 * @since 1.0.0
 	 *
@@ -474,12 +504,40 @@ final class TemplatesController extends BaseController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function delete( \WP_REST_Request $request ) {
+		$force = (bool) $request->get_param( 'force' );
 		try {
-			$this->service->delete( (int) $request['id'] );
+			if ( $force ) {
+				$this->service->delete( (int) $request['id'] );
+			} else {
+				$this->service->trash( (int) $request['id'] );
+			}
 		} catch ( ImaginaSignaturesException $e ) {
 			return $this->exception_to_wp_error( $e );
 		}
-		return rest_ensure_response( [ 'deleted' => true ] );
+		return rest_ensure_response(
+			[
+				'deleted' => $force,
+				'trashed' => ! $force,
+			]
+		);
+	}
+
+	/**
+	 * `POST /templates/:id/restore` — takes it out of the trash.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param \WP_REST_Request $request Inbound.
+	 *
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function restore( \WP_REST_Request $request ) {
+		try {
+			$template = $this->service->restore( (int) $request['id'] );
+		} catch ( ImaginaSignaturesException $e ) {
+			return $this->exception_to_wp_error( $e );
+		}
+		return rest_ensure_response( DefaultTemplatesSeeder::localize( $template->to_array() ) );
 	}
 
 	/**
@@ -631,6 +689,11 @@ final class TemplatesController extends BaseController {
 			$payload['visible_to_roles'] = (array) $request->get_param( 'visible_to_roles' );
 		}
 
+		// 1.4.0: the version the design is based on.
+		if ( null !== $request->get_param( 'expected_revision' ) ) {
+			$payload['expected_revision'] = (int) $request->get_param( 'expected_revision' );
+		}
+
 		return $payload;
 	}
 
@@ -658,6 +721,11 @@ final class TemplatesController extends BaseController {
 				'maximum' => 100,
 				'default' => 50,
 			],
+			// 1.4.0: only what is in the trash (template managers).
+			'trash'    => [
+				'type'    => 'boolean',
+				'default' => false,
+			],
 			'order_by' => [
 				'type' => 'string',
 				'enum' => [ 'sort_order', 'created_at', 'name' ],
@@ -680,37 +748,43 @@ final class TemplatesController extends BaseController {
 	 */
 	private function write_args( bool $is_create ): array {
 		return [
-			'slug'         => [
+			'slug'              => [
 				'type'              => 'string',
 				'required'          => $is_create,
 				'sanitize_callback' => 'sanitize_title',
 			],
-			'name'         => [
+			'name'              => [
 				'type'              => 'string',
 				'required'          => $is_create,
 				'sanitize_callback' => 'sanitize_text_field',
 			],
-			'category'     => [
+			'category'          => [
 				'type'              => 'string',
 				'sanitize_callback' => 'sanitize_text_field',
 			],
-			'description'  => [
+			'description'       => [
 				'type'              => 'string',
 				'sanitize_callback' => 'sanitize_textarea_field',
 			],
-			'preview_url'  => [
+			'preview_url'       => [
 				'type'              => 'string',
 				'sanitize_callback' => 'esc_url_raw',
 			],
-			'sort_order'   => [
+			'sort_order'        => [
 				'type' => 'integer',
 			],
-			'json_content' => [
+			'json_content'      => [
 				'type' => 'object',
 			],
-			'visible_to_roles' => [
+			'visible_to_roles'  => [
 				'type'  => 'array',
 				'items' => [ 'type' => 'string' ],
+			],
+			// 1.4.0: `revision` of the version the design is based on; a
+			// different stored one answers 409 `imgsig_conflict`.
+			'expected_revision' => [
+				'type'    => 'integer',
+				'minimum' => 1,
 			],
 		];
 	}

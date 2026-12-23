@@ -7,7 +7,7 @@ import type { BrandKit } from '@shared/brandKit';
 /** Bootstrap config injected by PHP as `window.IMGSIG_ADMIN_CONFIG`. */
 export interface AdminConfig {
   /** Initial page slug — selected by which wp-admin URL the user opened. */
-  page: 'signatures' | 'templates' | 'settings' | 'profile' | 'groups' | 'team';
+  page: 'signatures' | 'templates' | 'settings' | 'profile' | 'groups' | 'team' | 'status';
   /** Logged-in user info. */
   userId: number;
   /** Map of plugin caps the user holds. */
@@ -30,6 +30,8 @@ export interface AdminConfig {
   ajaxUrl?: string;
   /** WP locale code. */
   locale: string;
+  /** Base URL of the plugin: icons and example images in previews (1.4.0). */
+  pluginUrl?: string;
   /**
    * `{ msgid: msgstr }` for the user's locale (empty for English).
    * Read by `__()` — see `assets/shared/i18n.ts`.
@@ -37,8 +39,6 @@ export interface AdminConfig {
   translations?: Record<string, string>;
   /** URL of the wp-admin home (so the breadcrumb back-link goes somewhere sensible). */
   wpAdminUrl: string;
-  /** Absolute URL of the plugin's folder (hosted icons and images). */
-  pluginUrl?: string;
   /** Every profile field key, custom ones included. */
   profileKeys?: string[];
   /**
@@ -73,6 +73,8 @@ export interface AdminConfig {
     groups?: string;
     /** Team console (1.3.0; wp-admin only, `imgsig_manage_team`). */
     team?: string;
+    /** Activity & status (1.4.0; wp-admin only, `imgsig_manage_team`). */
+    status?: string;
   };
 }
 
@@ -93,6 +95,10 @@ export interface SignatureRow {
   company_managed?: boolean;
   /** UTC time the server copy of the HTML was compiled (1.3.0). */
   compiled_at?: string | null;
+  /** Goes up every time the design changes (1.4.0). */
+  revision?: number;
+  /** UTC time it was moved to the trash (1.4.0). */
+  deleted_at?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -111,6 +117,10 @@ export interface TemplateRow {
   schema_version: string;
   /** Role slugs this template is visible to. Empty = visible to everyone. */
   visible_to_roles: string[];
+  /** Goes up every time the design changes. */
+  revision?: number;
+  /** UTC time it was moved to the trash (1.4.0). */
+  deleted_at?: string | null;
   created_at: string;
 }
 

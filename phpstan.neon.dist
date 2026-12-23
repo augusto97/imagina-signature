@@ -1,0 +1,23 @@
+# Static analysis: undefined functions, methods and constants, wrong
+# argument counts and types. Run with `composer run analyse`.
+includes:
+  - vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+  level: 5
+  paths:
+    - src
+    - uninstall.php
+  bootstrapFiles:
+    - tests/php/phpstan-bootstrap.php
+  phpVersion:
+    min: 70400
+    max: 80300
+  treatPhpDocTypesAsCertain: false
+  ignoreErrors:
+    # Defensive checks against what other plugins or old rows may hold.
+    - identifier: function.alreadyNarrowedType
+    - identifier: notIdentical.alwaysTrue
+    - identifier: isset.property
+    # 'strlen' as a filter is fine: every item is a string.
+    - message: '#array_filter expects .+ .strlen. given#'

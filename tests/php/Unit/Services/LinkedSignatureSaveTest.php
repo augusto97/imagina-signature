@@ -235,10 +235,9 @@ final class LinkedSignatureSaveTest extends TestCase {
 		$incoming   = TemplateLink::refresh( TemplateLinkTest::template( TemplateLink::MODE_FIELDS_ONLY ), [] );
 		$incoming['canvas']['width'] = 320;
 
-		$service->update( 5, 3, [ 'json_content' => $incoming, 'html' => '<table><tr><td>A</td></tr></table>' ] );
+		$service->update( 5, 3, [ 'json_content' => $incoming ] );
 
 		$this->assertSame( 320, $this->written_schema()['canvas']['width'] );
-		$this->assertArrayHasKey( 'html_cache', (array) $this->written );
 	}
 
 	public function test_create_only_links_for_trusted_callers(): void {

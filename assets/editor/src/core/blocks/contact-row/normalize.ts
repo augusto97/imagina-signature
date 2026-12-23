@@ -81,6 +81,11 @@ function clampInt(value: unknown, min: number, max: number, fallback: number): n
   return Math.round(num(value, min, max, fallback));
 }
 
+/** A padding side as a number, also when it was stored as text. */
+function side(value: unknown): number {
+  return num(value, -Infinity, Infinity, 0);
+}
+
 function normalizeStyle(style: Partial<ContactStyle> | undefined): ContactStyle {
   const s = style ?? {};
   const weight = Number(s.font_weight);
@@ -132,7 +137,7 @@ export function normalizeContactRow(block: ContactRowBlock): NormalizedContactRo
       ),
       label_mode: 'none',
       link_color: undefined,
-      row_gap: pad ? clampInt(pad.top + pad.bottom, 0, 24, 4) : 0,
+      row_gap: pad ? clampInt(side(pad.top) + side(pad.bottom), 0, 24, 4) : 0,
       style,
     };
   }

@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Core;
 
+use ImaginaSignatures\Admin\SystemStatus;
 use ImaginaSignatures\Api\Controllers\SiteSettingsController;
 use ImaginaSignatures\Deployment\Gmail\GmailScheduler;
 use ImaginaSignatures\Deployment\Gmail\GmailSettings;
@@ -17,6 +18,7 @@ use ImaginaSignatures\Directory\ProfileFields;
 use ImaginaSignatures\Deployment\DeployAddress;
 use ImaginaSignatures\Deployment\DeploymentStatus;
 use ImaginaSignatures\Deployment\Install\InstallTokens;
+use ImaginaSignatures\Deployment\OutlookSignatureService;
 use ImaginaSignatures\Services\SignatureService;
 use ImaginaSignatures\Hooks\Actions;
 use ImaginaSignatures\Models\Asset;
@@ -62,6 +64,8 @@ final class Uninstaller {
 		'imgsig_templates',
 		'imgsig_assets',
 		'imgsig_rate_limits',
+		'imgsig_revisions',
+		'imgsig_activity',
 	];
 
 	/**
@@ -89,8 +93,14 @@ final class Uninstaller {
 		'imgsig_frontend_access',
 		GmailSettings::OPTION,
 		GmailScheduler::SYNC_OPTION,
+		OutlookSignatureService::LAST_FETCH_OPTION,
+		Cron::HEARTBEAT_OPTION,
+		Upgrader::ERROR_OPTION,
+		BackgroundWork::FAILURES_OPTION,
+		SystemStatus::REMOTE_OPTION,
 		'imgsig_delete_data_on_uninstall',
-		'imgsig_upgrade_lock',
+		'imgsig_upgrade_lock', // Until 1.3.3.
+		'imgsig_install_invitations_lock', // Until 1.3.3.
 		'imgsig_template_hashes',
 		'imgsig_template_previous',
 	];
@@ -158,6 +168,7 @@ final class Uninstaller {
 		// Always: plugin wiring that is meaningless without the plugin.
 		self::remove_capabilities();
 		wp_clear_scheduled_hook( Cron::DAILY_HOOK );
+		wp_clear_scheduled_hook( Cron::HEARTBEAT_HOOK );
 		GmailScheduler::unschedule_all();
 		self::delete_transients( $wpdb );
 
@@ -206,7 +217,7 @@ final class Uninstaller {
 			$last_id = 0;
 			do {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE id > %d ORDER BY id ASC LIMIT %d", $last_id, self::BATCH ), ARRAY_A );
+				$rows       = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE id > %d ORDER BY id ASC LIMIT %d", $last_id, self::BATCH ), ARRAY_A );
 				$rows       = is_array( $rows ) ? $rows : [];
 				$batch_size = count( $rows );
 

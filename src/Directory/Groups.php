@@ -342,7 +342,8 @@ final class Groups {
 	 * @return true|\WP_Error
 	 */
 	public static function delete( int $group_id ) {
-		if ( null === self::term( $group_id ) ) {
+		$term = self::term( $group_id );
+		if ( null === $term ) {
 			return self::not_found();
 		}
 		$result = wp_delete_term( $group_id, self::TAXONOMY );
@@ -358,9 +359,10 @@ final class Groups {
 		 *
 		 * @since 1.3.0
 		 *
-		 * @param int $group_id Deleted group.
+		 * @param int    $group_id Deleted group.
+		 * @param string $name     Its name (1.4.0).
 		 */
-		do_action( 'imgsig/group/deleted', $group_id );
+		do_action( 'imgsig/group/deleted', $group_id, (string) $term->name );
 
 		return true;
 	}
@@ -644,7 +646,7 @@ final class Groups {
 		);
 		$found = array_map( 'intval', is_array( $found ) ? $found : [] );
 		sort( $found );
-		return array_values( $found );
+		return $found;
 	}
 
 	/**

@@ -13,7 +13,7 @@ interface Props {
  * title, generous vertical padding, actions group right-aligned.
  */
 export const Topbar: FC<Props> = ({ title, description, actions }) => (
-  <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-default)] bg-[var(--bg-panel)] px-7 py-6">
+  <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-default)] bg-[var(--bg-panel)] px-4 py-6 md:px-7">
     <div className="min-w-0">
       <h1 className="truncate text-[19px] font-semibold tracking-tight text-[var(--text-primary)]">
         {title}

@@ -48,6 +48,10 @@ const PLUGIN_VERSION = readPluginVersion();
 export default defineConfig({
   plugins: [react()],
 
+  // Chunks are preloaded relative to the file that asks for them. With
+  // the default `/` the browser looks for them at the root of the site.
+  base: './',
+
   define: {
     __BUNDLE_VERSION__: JSON.stringify(PLUGIN_VERSION),
   },

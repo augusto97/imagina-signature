@@ -41,9 +41,6 @@ final class InstallPageTest extends TestCase {
 		$this->stub_wordpress();
 		$this->stub_sanitizers();
 
-		if ( ! defined( 'IMGSIG_FILE' ) ) {
-			define( 'IMGSIG_FILE', '/srv/wp/wp-content/plugins/imagina-signatures/imagina-signatures.php' );
-		}
 
 		$this->token   = str_repeat( 'e', 64 );
 		$this->primary = null;
@@ -110,7 +107,7 @@ final class InstallPageTest extends TestCase {
 
 	private function page(): InstallPage {
 		$signatures = $this->createMock( SignatureService::class );
-		$signatures->method( 'primary_for_user' )->willReturnCallback(
+		$signatures->method( 'current_primary' )->willReturnCallback(
 			function (): ?Signature {
 				return $this->primary;
 			}
