@@ -9,6 +9,7 @@ import { BRAND_KIT_FONTS } from '@shared/brandKit';
 import {
   ASSETS_URL,
   MOCK_SYSTEM_VARIABLES,
+  PHOTO_URL,
   PLUGIN_URL,
   appliedTemplate,
   installMockSite,
@@ -285,7 +286,7 @@ describe('template library', () => {
       const doc = new DOMParser().parseFromString(result().fragment, 'text/html');
       for (const img of Array.from(doc.querySelectorAll('img'))) {
         const src = img.getAttribute('src') ?? '';
-        expect(src.startsWith(`${PLUGIN_URL}/`), src).toBe(true);
+        expect(src === PHOTO_URL || src.startsWith(`${PLUGIN_URL}/`), src).toBe(true);
         expect(Number(img.getAttribute('width'))).toBeGreaterThan(0);
         expect(img.hasAttribute('alt')).toBe(true);
         // Only the decorative contact icons may have an empty alt.

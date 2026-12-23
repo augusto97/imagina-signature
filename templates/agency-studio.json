@@ -111,7 +111,7 @@
               "separator": "  |  ",
               "show_icons": true,
               "icon_shape": "plain",
-              "icon_tone": "dark",
+              "icon_tone": "gray",
               "icon_size": 12,
               "label_mode": "none",
               "row_gap": 3,
@@ -199,7 +199,8 @@
         "width": 1,
         "style": "solid",
         "color": "#e5e7eb"
-      }
+      },
+      "stack_on_mobile": true
     }
   ]
 }

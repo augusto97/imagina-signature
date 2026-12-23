@@ -167,7 +167,8 @@
                   }
                 }
               ],
-              "gap": 12
+              "gap": 12,
+              "stack_on_mobile": true
             }
           ],
           "box": {
