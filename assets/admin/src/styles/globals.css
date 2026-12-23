@@ -25,16 +25,19 @@
 
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #94a3b8;
+  /* 4.5:1 or more on every background above. */
+  --text-muted: #5a687d;
   --text-on-accent: #ffffff;
 
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --accent-soft: #dbeafe;
 
-  --success: #16a34a;
-  --warning: #d97706;
-  --danger: #dc2626;
+  /* Also used for text: 4.5:1 or more on white and on their own tints. */
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #b91c1c;
+  --danger-hover: #991b1b;
 
   --shadow-xs: 0 1px 1px rgba(15, 23, 42, 0.03);
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -107,12 +110,27 @@
 :where(#imagina-admin-root) button:active {
   box-shadow: none;
   text-shadow: none;
-  outline: none;
 }
-/* Inside a dialog the keyboard is the only way around: show where it is. */
-:where(#imagina-admin-root) [aria-modal='true'] button:focus-visible {
+
+/*
+ * One visible focus for everything the keyboard reaches. Containers
+ * that only receive the focus from code (tabindex="-1": dialogs, the
+ * page after "Skip to content") are not controls and don't show it.
+ */
+:where(#imagina-admin-root) :where(a, button, summary, input, [tabindex='0'], label):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+:where(#imagina-admin-root) [tabindex='-1']:focus {
+  outline: none;
+}
+
+:where(#imagina-admin-root) :where(input[type='checkbox'], input[type='radio']) {
+  accent-color: var(--accent);
+  flex-shrink: 0;
+  height: 16px;
+  margin: 0;
+  width: 16px;
 }
 
 #imagina-admin-root input[type='text'],
@@ -131,7 +149,9 @@
   font-size: 13px;
   font-family: inherit;
   padding: 8px 10px;
-  transition: border-color 120ms ease, box-shadow 120ms ease;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
   width: 100%;
 }
 
@@ -144,7 +164,11 @@
   background-size: 16px;
   line-height: 1.5;
   min-height: 0;
-  padding-right: 30px;
+  padding-inline-end: 30px;
+  text-overflow: ellipsis;
+}
+[dir='rtl'] #imagina-admin-root select {
+  background-position: left 8px center;
 }
 
 #imagina-admin-root input:focus,
@@ -152,25 +176,109 @@
 #imagina-admin-root select:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
-  outline: none;
+  /* The border and the ring show the focus; Windows' high contrast mode
+     drops both and paints this outline instead. */
+  outline: 2px solid transparent;
+}
+#imagina-admin-root input[aria-invalid='true'],
+#imagina-admin-root textarea[aria-invalid='true'],
+#imagina-admin-root select[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+#imagina-admin-root ::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
 }
 
-#imagina-admin-root ::-webkit-scrollbar { width: 10px; height: 10px; }
-#imagina-admin-root ::-webkit-scrollbar-track { background: transparent; }
+/*
+ * Fingers: 40 px for buttons and fields. Text fields use 16 px because
+ * iOS zooms the whole page into anything smaller.
+ */
+@media (pointer: coarse) {
+  :where(#imagina-admin-root) .is-touch {
+    min-height: 40px;
+  }
+  :where(#imagina-admin-root) .is-touch-icon {
+    min-height: 40px;
+    min-width: 40px;
+  }
+  #imagina-admin-root input[type='text'],
+  #imagina-admin-root input[type='url'],
+  #imagina-admin-root input[type='email'],
+  #imagina-admin-root input[type='number'],
+  #imagina-admin-root input[type='password'],
+  #imagina-admin-root input[type='search'],
+  #imagina-admin-root input[type='date'],
+  #imagina-admin-root input[type='datetime-local'],
+  #imagina-admin-root textarea,
+  #imagina-admin-root select {
+    font-size: 16px;
+    min-height: 40px;
+  }
+  :where(#imagina-admin-root) :where(input[type='checkbox'], input[type='radio']) {
+    height: 20px;
+    width: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #imagina-admin-root *,
+  #imagina-admin-root *::before,
+  #imagina-admin-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+#imagina-admin-root ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+#imagina-admin-root ::-webkit-scrollbar-track {
+  background: transparent;
+}
 #imagina-admin-root ::-webkit-scrollbar-thumb {
   background: var(--border-default);
   border-radius: 8px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
-#imagina-admin-root ::-webkit-scrollbar-thumb:hover { background: var(--border-strong); background-clip: padding-box; }
+#imagina-admin-root ::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+  background-clip: padding-box;
+}
 
 @layer components {
   #imagina-admin-root .is-section-label {
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     color: var(--text-muted);
   }
+}
+
+/* A notice doesn't cover the bar of the selected people on phones. */
+body:has([data-bottom-bar]) .is-notice {
+  bottom: 5rem;
+}
+
+/* Menu drawer (phones and tablets): slides in from the start edge. */
+@keyframes imgsig-drawer {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes imgsig-drawer-rtl {
+  from {
+    transform: translateX(100%);
+  }
+}
+#imagina-admin-root .is-drawer {
+  animation: imgsig-drawer 180ms ease-out;
+}
+[dir='rtl'] #imagina-admin-root .is-drawer {
+  animation-name: imgsig-drawer-rtl;
 }

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { SidebarNav } from '@admin/components/SidebarNav';
 
 function config(extra: Record<string, unknown>): void {
@@ -25,6 +25,7 @@ function config(extra: Record<string, unknown>): void {
 }
 
 afterEach(() => {
+  cleanup();
   delete (globalThis as unknown as { IMGSIG_ADMIN_CONFIG?: unknown }).IMGSIG_ADMIN_CONFIG;
 });
 
@@ -53,6 +54,20 @@ describe('SidebarNav', () => {
     });
     render(<SidebarNav page="signatures" />);
     expect(labels()).toEqual(['My Signatures', 'Back to WP Admin']);
+  });
+
+  it.each([
+    ['es_CO', 'es'],
+    ['pt_BR', 'en'],
+  ])('opens the help in %s in a new tab', (locale, folder) => {
+    config({ locale, pluginUrl: 'http://localhost/wp-content/plugins/imagina-signatures/' });
+    render(<SidebarNav page="signatures" />);
+    const help = screen.getByRole('link', { name: /Help/ });
+    expect(help).toHaveAttribute(
+      'href',
+      `http://localhost/wp-content/plugins/imagina-signatures/docs/${folder}/index.html`,
+    );
+    expect(help).toHaveAttribute('target', '_blank');
   });
 
   it('keeps only My Signatures and My profile on the public route', () => {

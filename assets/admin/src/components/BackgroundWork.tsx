@@ -54,7 +54,7 @@ export const BackgroundWork: FC = () => {
   };
 
   return (
-    <div className="shrink-0 border-b border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-4 py-2.5 text-[12.5px] text-[var(--text-secondary)] md:px-7">
+    <div className="shrink-0 border-b border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-4 py-2.5 text-[12.5px] text-[var(--text-secondary)] min-[900px]:px-7">
       {working && pending > 0 && (
         <p role="status" className="flex items-center gap-2">
           <Spinner size={12} />
@@ -99,7 +99,7 @@ export const BackgroundWork: FC = () => {
             onClick={hide}
             aria-label={__('Hide this notice for a week')}
             title={__('Hide this notice for a week')}
-            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-[var(--bg-hover)]"
+            className="is-touch-icon inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-[var(--bg-hover)]"
           >
             <X size={13} aria-hidden />
           </button>

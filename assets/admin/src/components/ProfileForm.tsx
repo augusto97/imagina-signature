@@ -5,7 +5,7 @@ import { Spinner } from '@admin/components/Spinner';
 import { apiCall, ApiError } from '@admin/api';
 import { __ } from '@admin/i18n';
 import { AdminUploadError, isUploadEnabled, uploadImage } from '@admin/services/uploads';
-import { Banner, type Flash } from '@admin/pages/settings/_shared';
+import { Banner, Loading, type Flash } from '@admin/pages/settings/_shared';
 import type { ProfilePayload } from '@admin/directoryTypes';
 
 interface Props {
@@ -32,6 +32,15 @@ const PLACEHOLDERS: Record<string, () => string> = {
   website_url: () => 'https://',
   address_line: () => __('e.g. Gran Vía 1, Madrid'),
   pronouns: () => __('e.g. she/her'),
+};
+
+/** What the browser or the phone can fill in (WCAG 1.3.5); only on one's own profile. */
+const AUTOCOMPLETE: Record<string, string> = {
+  job_title: 'organization-title',
+  phone: 'tel',
+  mobile: 'tel',
+  website_url: 'url',
+  address_line: 'street-address',
 };
 
 /**
@@ -72,11 +81,7 @@ export const ProfileForm: FC<Props> = ({ endpoint, onSaved }) => {
     return <Banner type="error" message={loadError} onDismiss={() => setLoadError(null)} />;
   }
   if (!payload) {
-    return (
-      <div className="flex justify-center p-10">
-        <Spinner size={20} />
-      </div>
-    );
+    return <Loading />;
   }
 
   const editable = payload.fields.filter((f) => !f.readonly);
@@ -148,7 +153,7 @@ export const ProfileForm: FC<Props> = ({ endpoint, onSaved }) => {
       )}
 
       <div className="overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]">
-        <header className="flex items-center gap-4 border-b border-[var(--border-default)] px-5 py-4">
+        <header className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-[var(--border-default)] px-4 py-4 sm:px-5">
           <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--bg-hover)] text-[var(--text-muted)]">
             {photo || payload.user.avatar ? (
               <img
@@ -157,13 +162,13 @@ export const ProfileForm: FC<Props> = ({ endpoint, onSaved }) => {
                 className="h-full w-full object-cover"
               />
             ) : (
-              <UserRound size={22} />
+              <UserRound size={22} aria-hidden />
             )}
           </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[14px] font-semibold text-[var(--text-primary)]">
+          <div className="min-w-0 flex-[1_1_10rem]">
+            <h2 className="truncate text-[14px] font-semibold text-[var(--text-primary)]">
               {payload.user.display_name}
-            </p>
+            </h2>
             <p className="truncate text-[12px] text-[var(--text-secondary)]">
               {payload.user.email}
             </p>
@@ -172,7 +177,7 @@ export const ProfileForm: FC<Props> = ({ endpoint, onSaved }) => {
                 {payload.groups.map((g) => (
                   <span
                     key={g.id}
-                    className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-hover)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--text-secondary)]"
+                    className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-hover)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]"
                   >
                     <span
                       aria-hidden
@@ -199,7 +204,9 @@ export const ProfileForm: FC<Props> = ({ endpoint, onSaved }) => {
                 size="sm"
                 variant="secondary"
                 disabled={busy !== 'idle'}
-                icon={busy === 'uploading' ? <Spinner size={12} /> : <ImageUp size={14} />}
+                icon={
+                  busy === 'uploading' ? <Spinner size={12} /> : <ImageUp size={14} aria-hidden />
+                }
                 onClick={() => fileInput.current?.click()}
               >
                 {__('Upload photo')}
@@ -208,18 +215,19 @@ export const ProfileForm: FC<Props> = ({ endpoint, onSaved }) => {
           )}
         </header>
 
-        <div className="grid grid-cols-1 gap-4 px-5 py-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 px-4 py-5 sm:grid-cols-2 sm:px-5">
           {payload.fields.map((field) => (
             <ProfileInput
               key={field.key}
               field={field}
               value={draft[field.key] ?? ''}
+              own={endpoint.startsWith('/me/')}
               onChange={(v) => setValue(field.key, v)}
             />
           ))}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-5 py-4">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-4 py-3 sm:px-5 sm:py-4">
           {dirty && (
             <Button
               variant="ghost"
@@ -233,7 +241,7 @@ export const ProfileForm: FC<Props> = ({ endpoint, onSaved }) => {
             variant="primary"
             onClick={() => void onSave()}
             disabled={!dirty || busy !== 'idle'}
-            icon={busy === 'saving' ? <Spinner size={12} /> : <Save size={14} />}
+            icon={busy === 'saving' ? <Spinner size={12} /> : <Save size={14} aria-hidden />}
           >
             {__('Save profile')}
           </Button>
@@ -243,38 +251,52 @@ export const ProfileForm: FC<Props> = ({ endpoint, onSaved }) => {
   );
 };
 
-const ProfileInput: FC<{ field: Field; value: string; onChange: (value: string) => void }> = ({
-  field,
-  value,
-  onChange,
-}) => {
+interface InputProps {
+  field: Field;
+  value: string;
+  /** The person fills in their own details. */
+  own: boolean;
+  onChange: (value: string) => void;
+}
+
+const ProfileInput: FC<InputProps> = ({ field, value, own, onChange }) => {
   const id = `imgsig-profile-${field.key}`;
   const type = field.type === 'url' ? 'url' : field.type === 'email' ? 'email' : 'text';
 
   return (
     <div>
-      <label
-        htmlFor={id}
-        className="mb-1 flex items-center gap-1 text-[12px] font-medium text-[var(--text-secondary)]"
-      >
-        {field.readonly && <Lock size={11} className="shrink-0 text-[var(--text-muted)]" />}
-        {field.label}
-        <code className="ml-auto font-mono text-[10.5px] font-normal text-[var(--text-muted)]">
+      <span className="mb-1 flex items-center gap-2">
+        <label
+          htmlFor={id}
+          className="flex min-w-0 items-center gap-1 text-[12px] font-medium text-[var(--text-secondary)]"
+        >
+          {field.readonly && (
+            <Lock size={11} aria-hidden className="shrink-0 text-[var(--text-muted)]" />
+          )}
+          {field.label}
+        </label>
+        {/* Outside the label: a screen reader would spell it every time. */}
+        <code
+          aria-hidden
+          className="ms-auto truncate font-mono text-[11px] font-normal text-[var(--text-muted)]"
+        >
           {`{{${field.key}}}`}
         </code>
-      </label>
+      </span>
       <input
         id={id}
         type={type}
         inputMode={field.type === 'phone' ? 'tel' : undefined}
         value={value}
-        disabled={field.readonly}
+        readOnly={field.readonly}
+        aria-describedby={field.readonly ? `${id}-source` : undefined}
+        autoComplete={(own && AUTOCOMPLETE[field.key]) || 'off'}
         placeholder={PLACEHOLDERS[field.key]?.() ?? ''}
         onChange={(e) => onChange(e.target.value)}
-        className={field.readonly ? 'cursor-not-allowed opacity-70' : undefined}
+        className={field.readonly ? '!bg-[var(--bg-panel-soft)]' : undefined}
       />
       {field.readonly && (
-        <span className="mt-1 block text-[11px] text-[var(--text-muted)]">
+        <span id={`${id}-source`} className="mt-1 block text-[12px] text-[var(--text-secondary)]">
           {__('Synced from “%s” — edit it where that data is managed.', field.meta_key)}
         </span>
       )}

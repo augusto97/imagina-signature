@@ -33,7 +33,7 @@ const Command: FC<{ label: string; command: string }> = ({ label, command }) => 
           onClick={() => void copy()}
           icon={copied ? <Check size={13} aria-hidden /> : <Copy size={13} aria-hidden />}
         >
-          {copied ? __('Copied') : __('Copy command')}
+          <span role="status">{copied ? __('Copied') : __('Copy command')}</span>
         </Button>
       </div>
     </div>
@@ -43,14 +43,14 @@ const Command: FC<{ label: string; command: string }> = ({ label, command }) => 
 /** How to replace WP-Cron from the hosting panel, with this site's own commands. */
 export const CronHelp: FC<{ commands: CronCommands }> = ({ commands }) => (
   <div className="space-y-3 text-[12.5px]">
-    <ol className="list-decimal space-y-1 pl-5">
+    <ol className="list-decimal space-y-1 ps-5">
       <li>{__('Open your hosting panel and look for “Cron jobs” (or “Scheduled tasks”).')}</li>
       <li>{__('Add a task that runs every 5 minutes with this command.')}</li>
       <li>{__('That’s all: this notice disappears by itself in a few minutes.')}</li>
     </ol>
     <Command label={__('Command')} command={commands.url} />
     <details>
-      <summary className="cursor-pointer text-[12px] font-medium underline-offset-2 hover:underline">
+      <summary className="is-touch cursor-pointer py-0.5 text-[12px] font-medium underline-offset-2 hover:underline">
         {__('If your hosting asks for something else')}
       </summary>
       <div className="mt-2 space-y-3">

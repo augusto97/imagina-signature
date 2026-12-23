@@ -17,13 +17,12 @@ const VARIANT_CLASSES: Record<Variant, string> = {
     'bg-[var(--bg-panel)] text-[var(--text-primary)] border border-[var(--border-default)] hover:bg-[var(--bg-hover)]',
   ghost:
     'bg-transparent text-[var(--text-secondary)] border border-transparent hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
-  danger:
-    'bg-[var(--danger)] text-white border border-transparent hover:opacity-90',
+  danger: 'bg-[var(--danger)] text-white border border-transparent hover:bg-[var(--danger-hover)]',
 };
 
 const SIZE_CLASSES: Record<Size, string> = {
-  sm: 'h-8 px-3 text-[12.5px] gap-1.5',
-  md: 'h-9 px-4 text-[13.5px] gap-2',
+  sm: 'min-h-8 px-3 py-1 text-[12.5px] gap-1.5',
+  md: 'min-h-9 px-4 py-1.5 text-[13.5px] gap-2',
 };
 
 export const Button: FC<Props> = ({
@@ -37,7 +36,7 @@ export const Button: FC<Props> = ({
   <button
     {...rest}
     className={cn(
-      'inline-flex items-center justify-center rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+      'is-touch inline-flex items-center justify-center rounded-lg text-center font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
       VARIANT_CLASSES[variant],
       SIZE_CLASSES[size],
       className,

@@ -157,15 +157,15 @@ describe('signatures', () => {
     await waitFor(() => expect(screen.queryByText('Old')).not.toBeInTheDocument());
 
     press('Delete Older permanently');
-    const dialog = screen.getByRole('dialog', { name: 'Delete “Older” permanently?' });
+    const dialog = screen.getByRole('alertdialog', { name: 'Delete “Older” permanently?' });
     expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(requests.some((r) => r.startsWith('DELETE'))).toBe(false);
 
     press('Delete Older permanently');
     fireEvent.click(
-      within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete permanently' }),
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete permanently' }),
     );
     expect(await screen.findByText('The trash is empty')).toBeInTheDocument();
     expect(requests).toContain('DELETE /signatures/3?force=true');

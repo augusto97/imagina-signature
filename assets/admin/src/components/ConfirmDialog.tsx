@@ -8,6 +8,8 @@ interface Props {
   open: boolean;
   title: string;
   confirmLabel: string;
+  /** Red button for something that deletes or replaces (the default). */
+  tone?: 'danger' | 'primary';
   /** The action is running: nothing can be pressed. */
   busy?: boolean;
   onConfirm: () => void;
@@ -20,6 +22,7 @@ export const ConfirmDialog: FC<Props> = ({
   open,
   title,
   confirmLabel,
+  tone = 'danger',
   busy = false,
   onConfirm,
   onCancel,
@@ -27,6 +30,7 @@ export const ConfirmDialog: FC<Props> = ({
 }) => (
   <Modal
     open={open}
+    role="alertdialog"
     title={title}
     onClose={busy ? () => {} : onCancel}
     width={440}
@@ -38,7 +42,7 @@ export const ConfirmDialog: FC<Props> = ({
         <Button
           size="sm"
           type="button"
-          variant="danger"
+          variant={tone}
           icon={busy ? <Spinner size={12} /> : undefined}
           onClick={onConfirm}
           disabled={busy}
@@ -48,6 +52,8 @@ export const ConfirmDialog: FC<Props> = ({
       </>
     }
   >
-    <div className="text-[13px] leading-relaxed text-[var(--text-secondary)]">{children}</div>
+    <div className="space-y-2 text-[13px] leading-relaxed text-[var(--text-secondary)] [overflow-wrap:anywhere]">
+      {children}
+    </div>
   </Modal>
 );

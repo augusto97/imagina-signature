@@ -38,13 +38,13 @@ export const Notice: FC<Props> = ({ notice, onDismiss }) => {
   return (
     <div
       role={error ? 'alert' : 'status'}
-      className="pointer-events-none fixed inset-x-0 bottom-6 z-[90] flex justify-center px-4"
+      className="is-notice pointer-events-none fixed inset-x-0 bottom-4 z-[90] flex justify-center px-3 min-[900px]:bottom-6"
     >
       {notice && (
         <div
           ref={box}
           tabIndex={-1}
-          className="pointer-events-auto flex max-w-xl items-center gap-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-panel)] py-2.5 pl-4 pr-2 text-[13px] text-[var(--text-primary)] shadow-[var(--shadow-lg)] outline-none"
+          className="pointer-events-auto flex max-w-xl items-center gap-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-panel)] py-2.5 pe-2 ps-4 text-[13px] text-[var(--text-primary)] shadow-[var(--shadow-lg)] outline-none"
         >
           {error ? (
             <AlertCircle size={16} className="shrink-0 text-[var(--danger)]" aria-hidden />
@@ -63,7 +63,7 @@ export const Notice: FC<Props> = ({ notice, onDismiss }) => {
           <NoticeButton
             onClick={onDismiss}
             label={__('Close')}
-            className="w-8 text-[var(--text-muted)]"
+            className="min-w-8 text-[var(--text-muted)] [@media(pointer:coarse)]:min-w-10"
           >
             <X size={14} aria-hidden />
           </NoticeButton>
@@ -85,7 +85,7 @@ const NoticeButton: FC<{
     aria-label={label}
     title={label}
     className={cn(
-      'inline-flex h-8 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-[var(--bg-hover)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
+      'is-touch inline-flex h-8 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-[var(--bg-hover)]',
       className,
     )}
   >

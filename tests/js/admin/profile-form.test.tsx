@@ -111,7 +111,9 @@ describe('ProfileForm', () => {
     expect(title).toBeEnabled();
 
     const phone = screen.getByLabelText(/Phone/);
-    expect(phone).toBeDisabled();
+    // Read-only, not disabled: it can still be reached, read and copied.
+    expect(phone).toHaveAttribute('readonly');
+    expect(phone).toHaveAccessibleDescription(/Synced from “billing_phone”/);
     expect(phone).toHaveValue('+34 911 222 333');
     expect(screen.getByText(/Synced from “billing_phone”/)).toBeInTheDocument();
 

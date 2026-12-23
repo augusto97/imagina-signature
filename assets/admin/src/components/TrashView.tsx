@@ -110,7 +110,7 @@ export const TrashView: FC<Props> = ({ endpoint, deleteWarning, onNotice, onRest
 
   return (
     <>
-      <p className="border-b border-[var(--border-default)] px-5 py-3 text-[12.5px] text-[var(--text-secondary)]">
+      <p className="border-b border-[var(--border-default)] px-4 py-3 text-[12.5px] sm:px-5 text-[var(--text-secondary)]">
         {__('What you delete stays here for 30 days, in case you need it back.')}
       </p>
       <ul className="m-0 list-none p-0">
@@ -120,10 +120,12 @@ export const TrashView: FC<Props> = ({ endpoint, deleteWarning, onNotice, onRest
           return (
             <li
               key={row.id}
-              className="m-0 flex flex-wrap items-center gap-3 border-b border-[var(--border-subtle)] px-5 py-3.5 last:border-b-0"
+              className="m-0 flex flex-col gap-x-3 gap-y-2 border-b border-[var(--border-subtle)] px-4 py-3.5 sm:flex-row sm:items-center sm:px-5 last:border-b-0"
             >
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-medium text-[var(--text-primary)]">{name}</p>
+                <p className="text-[13px] font-medium text-[var(--text-primary)] [overflow-wrap:anywhere]">
+                  {name}
+                </p>
                 <p
                   className="mt-0.5 text-[12px] text-[var(--text-secondary)]"
                   title={absoluteTime(row.deleted_at, locale)}
@@ -137,25 +139,29 @@ export const TrashView: FC<Props> = ({ endpoint, deleteWarning, onNotice, onRest
                   )}
                 </p>
               </div>
-              <Button
-                size="sm"
-                icon={busyId === row.id ? <Spinner size={12} /> : <RotateCcw size={12} />}
-                disabled={busyId !== null}
-                onClick={() => void restore(row)}
-                aria-label={__('Restore %s', name)}
-              >
-                {__('Restore')}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                icon={<Trash2 size={12} />}
-                disabled={busyId !== null}
-                onClick={() => setDeleting(row)}
-                aria-label={__('Delete %s permanently', name)}
-              >
-                {__('Delete permanently')}
-              </Button>
+              <span className="flex flex-wrap items-center gap-1.5">
+                <Button
+                  size="sm"
+                  icon={
+                    busyId === row.id ? <Spinner size={12} /> : <RotateCcw size={12} aria-hidden />
+                  }
+                  disabled={busyId !== null}
+                  onClick={() => void restore(row)}
+                  aria-label={__('Restore %s', name)}
+                >
+                  {__('Restore')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<Trash2 size={12} aria-hidden />}
+                  disabled={busyId !== null}
+                  onClick={() => setDeleting(row)}
+                  aria-label={__('Delete %s permanently', name)}
+                >
+                  {__('Delete permanently')}
+                </Button>
+              </span>
             </li>
           );
         })}
@@ -191,9 +197,9 @@ export const TrashSwitch: FC<SwitchProps> = ({ label, trash, onChange }) => {
       aria-pressed={trash === on}
       onClick={() => onChange(on)}
       className={cn(
-        'inline-flex h-7 items-center gap-1.5 rounded px-3 text-[12.5px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
+        'is-touch inline-flex min-h-7 items-center gap-1.5 rounded px-3 text-[12.5px] font-medium transition-colors',
         trash === on
-          ? 'bg-[var(--bg-selected)] text-[var(--accent)]'
+          ? 'bg-[var(--bg-selected)] text-[var(--accent-hover)]'
           : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
       )}
     >
