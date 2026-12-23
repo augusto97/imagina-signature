@@ -14,6 +14,7 @@ use Brain\Monkey\Functions;
 use ImaginaSignatures\Deployment\Install\InstallService;
 use ImaginaSignatures\Deployment\Install\InvitationMailer;
 use ImaginaSignatures\Deployment\Install\InvitationQueue;
+use ImaginaSignatures\Deployment\ReadinessReport;
 use ImaginaSignatures\Models\Signature;
 use ImaginaSignatures\Services\SignatureService;
 use PHPUnit\Framework\TestCase;
@@ -72,7 +73,7 @@ final class InvitationQueueTest extends TestCase {
 		parent::tearDown();
 	}
 
-	private function queue(): InvitationQueue {
+	private function queue( ?ReadinessReport $readiness = null ): InvitationQueue {
 		$signatures = $this->createMock( SignatureService::class );
 		$signatures->method( 'primary_for_user' )->willReturnCallback(
 			function ( int $user_id ): ?Signature {
@@ -92,7 +93,27 @@ final class InvitationQueueTest extends TestCase {
 			}
 		);
 
-		return new InvitationQueue( $service, $mailer, $clock );
+		return new InvitationQueue( $service, $mailer, $clock, $readiness );
+	}
+
+	public function test_people_with_problems_are_left_out_unless_included(): void {
+		$this->ready_users( 1, 2 );
+		$report = $this->createMock( ReadinessReport::class );
+		$report->method( 'first_error' )->willReturnCallback(
+			static function ( $user ): ?array {
+				return 2 === (int) $user->ID ? [ 'code' => 'sample_data' ] : null;
+			}
+		);
+		$queue = $this->queue( $report );
+
+		$queue->start( [ 1, 2 ], InvitationMailer::KIND_INVITE, '', 1 );
+		$this->run_scheduled( $queue );
+		$this->assertSame( [ 1 ], array_column( $this->sent, 0 ) );
+		$this->assertSame( InvitationQueue::REASON_PROBLEMS, $queue->progress()['report'][0]['reason'] );
+
+		$queue->start( [ 2 ], InvitationMailer::KIND_INVITE, '', 1, true );
+		$this->run_scheduled( $queue );
+		$this->assertSame( [ 1, 2 ], array_column( $this->sent, 0 ) );
 	}
 
 	private function ready_users( int $from, int $to ): array {
