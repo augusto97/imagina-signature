@@ -7,7 +7,7 @@ This branch hosts the installable plugin ZIPs. The `main` development branch and
 | Version | URL |
 | ------- | --- |
 | **Latest** | [imagina-signatures-latest.zip](imagina-signatures-latest.zip) |
-| 1.3.1 | [imagina-signatures-1.3.1.zip](imagina-signatures-1.3.1.zip) |
+| 1.3.3 | [imagina-signatures-1.3.3.zip](imagina-signatures-1.3.3.zip) |
 
 Only the current release is kept on this branch; an older build can be rebuilt from the matching release commit on `main` (see below).
 
@@ -85,6 +85,12 @@ bash scripts/build-zip.sh
 ## Changelog
 
 See [CHANGELOG.md](https://github.com/augusto97/imagina-signature/blob/main/CHANGELOG.md) on the development branch for the full per-release history.
+
+### 1.3.3
+Upgrading keeps the designs people changed: only signatures nobody touched get the improved templates. Includes everything in 1.3.2, which was withdrawn within the hour because its upgrade replaced those designs.
+
+### 1.3.2 (withdrawn)
+Urgent fixes; recommended for every site. **Security:** an email address someone sets for themselves must be approved on the Team page before their signature is sent to it in Gmail or Outlook, and employees can no longer bypass, delete or replace a company-managed signature. **Data:** templates stop copying their example job title, phone, links and photo into people's signatures (the upgrade removes the ones copied before), and blank fields are left out. **Email output:** all 48 templates fit phone screens, columns stack in Gmail and Apple Mail, right-to-left signatures, phone and WhatsApp links, QR codes with accents, icons in dark mode, and an Exchange rule without example data that fits 47 of the 48 designs.
 
 ### 1.3.1
 **Fix for sites behind Cloudflare with Rocket Loader.** The public `/signatures/` page stayed blank ("IMGSIG_ADMIN_CONFIG is missing" and a Content-Security-Policy error in the console) because Rocket Loader re-creates scripts without their security nonce. Every script the plugin prints now opts out of Rocket Loader (`data-cfasync="false"`), so it can stay enabled for the rest of the site.
