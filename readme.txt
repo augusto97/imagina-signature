@@ -4,7 +4,7 @@ Tags: email, signature, signatures, editor, email-signature
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,13 @@ Yes. PHP 7.4+, MySQL 5.7+, no exec() or shell_exec(), no Node on the server.
 Yes. Pick "Custom S3-compatible" under Settings and supply your endpoint URL.
 
 == Changelog ==
+
+= 1.3.2 =
+* Security: an email address someone sets for themselves must be approved on the Team page before their signature is sent to it in Gmail or Outlook. Employees can no longer bypass, delete or replace a company-managed signature.
+* Fix: templates no longer copy their example job title, phone, links or photo into people's signatures; the upgrade removes the ones copied before. Blank fields are left out of the signature.
+* Fix: every template fits phone screens, columns stack in Gmail and Apple Mail, right-to-left signatures, phone and WhatsApp links, QR codes with accents, icons in dark mode.
+* Fix: the Exchange mail-flow rule has no example data and fits 47 of the 48 designs.
+* Fix: the plugin's full-screen pages load only their own scripts.
 
 = 1.3.1 =
 * Fix: on sites using Cloudflare Rocket Loader the public /signatures/ page stayed blank. The plugin's scripts now opt out of Rocket Loader, so it can stay enabled for the rest of the site.

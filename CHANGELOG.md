@@ -2,6 +2,32 @@
 
 All notable changes to Imagina Signatures are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.2] — 2026-12-23
+
+Urgent fixes from the December 2026 audit: security, example data that reached real signatures, and the email output on phones and in Outlook. Recommended for every site.
+
+### Security
+- **Nobody can receive someone else's signature by changing their own email address.** Gmail and Outlook find a mailbox by the address on the WordPress account, which every user can change. An address someone sets for themselves — or signs up with — now waits until a team manager approves it on the Team page; until then nothing is sent to it. Changes made by administrators, and those confirmed with the link WordPress sends to the new mailbox, need no approval.
+- **Company-managed signatures can't be bypassed.** An employee whose signature follows a "fields only" or "locked design" template could send their own HTML with a hand-made request, delete the signature or make another one their main signature. The server now refuses all of it, and the list shows "Managed by your company".
+- People who lose access to signatures stop receiving them in Gmail and Outlook.
+
+### Fixed — example data
+- Assigning a template no longer copies its example job title, phone, booking link or stock photo into people's signatures. The upgrade removes those that were copied before; anything a person really filled in stays.
+- Examples are shown as placeholders in "Your details". Blank fields are left out of the signature with their separator or label ("Phone: " without a number, a stray "·", an empty link…), the same way on the canvas, in the preview and in the exported HTML.
+
+### Fixed — email output
+- **Phones**: all 48 templates fit a 360 px screen without sideways scrolling (none did); columns stack in Gmail and Apple Mail, also while images are blocked.
+- Right-to-left signatures are mirrored properly in the output.
+- Phone and WhatsApp links are built from the number however it is written, with a warning when the country code is missing.
+- QR codes with accents or non-Latin text now scan as written.
+- Icons that disappeared in dark mode in several templates.
+- The copy of the signature stored on the server keeps the column structure Outlook for Windows needs.
+- Profile photos are cropped to a centred square instead of being squashed.
+- **Exchange mail-flow rule**: no example data, real images, and shorter HTML so 47 of the 48 designs fit in Exchange's 5,000 characters (28 before).
+
+### Fixed — other
+- Several full-screen pages loaded scripts and styles of the WordPress block editor and of other plugins (WordPress 6.9 and later); they now load only their own.
+
 ## [1.3.1] — 2026-11-05
 
 ### Fixed
