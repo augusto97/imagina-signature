@@ -734,17 +734,6 @@ final class SignaturesController extends BaseController {
 			$payload['link_mode'] = (string) $request->get_param( 'link_mode' );
 		}
 
-		if ( is_string( $request->get_param( 'html' ) ) ) {
-			$payload['html'] = (string) $request->get_param( 'html' );
-			if ( is_string( $request->get_param( 'text' ) ) ) {
-				$payload['text'] = (string) $request->get_param( 'text' );
-			}
-			// 1.3.0: fingerprint of the bootstrap inputs the HTML was compiled with.
-			if ( is_string( $request->get_param( 'inputs_hash' ) ) ) {
-				$payload['inputs_hash'] = (string) $request->get_param( 'inputs_hash' );
-			}
-		}
-
 		// 1.4.0: the version the design is based on, and "replace the newer one anyway".
 		if ( null !== $request->get_param( 'expected_revision' ) ) {
 			$payload['expected_revision'] = (int) $request->get_param( 'expected_revision' );
@@ -836,19 +825,6 @@ final class SignaturesController extends BaseController {
 			'link_mode'         => [
 				'type' => 'string',
 				'enum' => [ 'linked', 'detached' ],
-			],
-			// Compiled signature fragment + plain text (1.3.0). The
-			// service sanitises them with the email-safe allowlist.
-			'html'              => [
-				'type' => 'string',
-			],
-			'text'              => [
-				'type' => 'string',
-			],
-			// 1.3.0: `IMGSIG_EDITOR_CONFIG.inputsHash` of the page that compiled `html`.
-			'inputs_hash'       => [
-				'type'              => 'string',
-				'sanitize_callback' => 'sanitize_text_field',
 			],
 			// 1.4.0: `revision` of the version the design is based on; a
 			// different stored one answers 409 `imgsig_conflict`.

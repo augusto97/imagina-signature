@@ -57,13 +57,6 @@ class SignatureService {
 	private SchemaSanitizer $sanitizer;
 
 	/**
-	 * Email-safe sanitiser for compiled HTML sent by the editor.
-	 *
-	 * @var HtmlSanitizer
-	 */
-	private HtmlSanitizer $html_sanitizer;
-
-	/**
 	 * Notes produced by the sanitizer during the last create / update.
 	 *
 	 * @var array<int, array{path: string, message: string}>
@@ -101,6 +94,14 @@ class SignatureService {
 	private ?VersionHistory $history;
 
 	/**
+	 * Draws the HTML every channel hands out (1.4.0). Null draws none (unit
+	 * tests of other flows).
+	 *
+	 * @var SignatureHtml|null
+	 */
+	private ?SignatureHtml $html;
+
+	/**
 	 * Attempts to apply a save that isn't based on a known revision while
 	 * others are saving too.
 	 */
@@ -113,15 +114,16 @@ class SignatureService {
 	 * @param TemplateRepository|null $templates Template repository (linked-signature enforcement).
 	 * @param LinkedSignatures|null   $linked    Keeps linked signatures on their template's design (1.4.0).
 	 * @param VersionHistory|null     $history   Version history (1.4.0).
+	 * @param SignatureHtml|null      $html      Draws the HTML (1.4.0).
 	 */
-	public function __construct( SignatureRepository $repo, JsonSchemaValidator $validator, ?SchemaSanitizer $sanitizer = null, ?TemplateRepository $templates = null, ?LinkedSignatures $linked = null, ?VersionHistory $history = null ) {
-		$this->repo           = $repo;
-		$this->validator      = $validator;
-		$this->sanitizer      = $sanitizer ?? new SchemaSanitizer( new HtmlSanitizer() );
-		$this->html_sanitizer = new HtmlSanitizer();
-		$this->templates      = $templates;
-		$this->linked         = $linked;
-		$this->history        = $history;
+	public function __construct( SignatureRepository $repo, JsonSchemaValidator $validator, ?SchemaSanitizer $sanitizer = null, ?TemplateRepository $templates = null, ?LinkedSignatures $linked = null, ?VersionHistory $history = null, ?SignatureHtml $html = null ) {
+		$this->repo      = $repo;
+		$this->validator = $validator;
+		$this->sanitizer = $sanitizer ?? new SchemaSanitizer( new HtmlSanitizer() );
+		$this->templates = $templates;
+		$this->linked    = $linked;
+		$this->history   = $history;
+		$this->html      = $html;
 	}
 
 	/**
@@ -129,12 +131,6 @@ class SignatureService {
 	 * the one deployed to Gmail / Outlook and shown on install links.
 	 */
 	public const PRIMARY_META_KEY = 'imgsig_primary_signature';
-
-	/** Largest compiled HTML accepted on save, in bytes. */
-	public const MAX_HTML_BYTES = 200 * 1024;
-
-	/** Largest plain-text alternative accepted on save, in bytes. */
-	public const MAX_TEXT_BYTES = 20 * 1024;
 
 	/**
 	 * A user's main signature: the one they marked as primary, else their
@@ -226,11 +222,12 @@ class SignatureService {
 		 */
 		do_action( 'imgsig/signature/primary_changed', $user_id, $signature_id );
 
-		if ( $previous !== $signature_id ) {
-			$this->maybe_announce_primary_html( $signature );
+		$current = $this->current( $signature );
+		if ( $previous !== $signature_id && $current->html_hash === $signature->html_hash ) {
+			$this->maybe_announce_primary_html( $current );
 		}
 
-		return $signature;
+		return $current;
 	}
 
 	/**
@@ -263,16 +260,54 @@ class SignatureService {
 	}
 
 	/**
-	 * The signature on its template's current design (1.4.0).
+	 * The signature as it should be right now: on its template's current
+	 * design, with HTML drawn from that design and its owner's current
+	 * details. Whatever is behind is brought up to date and stored first,
+	 * so nobody ever receives an old version because some background job
+	 * hasn't run.
+	 *
+	 * Drawing never fails a request: the previous HTML stays then.
 	 *
 	 * @since 1.4.0
 	 *
-	 * @param Signature $signature Any signature.
+	 * @param Signature $signature Any signature (with its design loaded).
 	 *
 	 * @return Signature
 	 */
 	public function current( Signature $signature ): Signature {
-		return null !== $this->linked ? $this->linked->ensure_current( $signature ) : $signature;
+		if ( null !== $this->linked ) {
+			$signature = $this->linked->ensure_current( $signature );
+		}
+		if ( null === $this->html || null !== $signature->deleted_at ) {
+			return $signature;
+		}
+
+		try {
+			$drawn = $this->html->ensure_current( $signature );
+		} catch ( \Throwable $e ) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			error_log( '[imagina-signatures] could not draw signature ' . $signature->id . ': ' . $e->getMessage() );
+			return $signature;
+		}
+		if ( $drawn->html_hash !== $signature->html_hash ) {
+			$this->maybe_announce_primary_html( $drawn );
+		}
+		return $drawn;
+	}
+
+	/**
+	 * {@see primary_for_user()}, up to date ({@see current()}) — what every
+	 * deployment channel hands out.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $user_id Owner.
+	 *
+	 * @return Signature|null
+	 */
+	public function current_primary( int $user_id ): ?Signature {
+		$signature = $this->primary_for_user( $user_id );
+		return null === $signature ? null : $this->current( $signature );
 	}
 
 	/**
@@ -343,8 +378,6 @@ class SignatureService {
 			$prepared['template_revision'] = $this->linked->template_revision( (int) $prepared['template_id'] );
 		}
 
-		$prepared = $this->flag_html_from_old_inputs( $prepared, $data, $user_id );
-
 		do_action( 'imgsig/signature/before_create', $prepared, $user_id );
 
 		$signature = $this->repo->insert( $prepared );
@@ -361,11 +394,7 @@ class SignatureService {
 
 		do_action( 'imgsig/signature/created', $signature );
 
-		if ( isset( $prepared['html_hash'] ) ) {
-			$this->maybe_announce_primary_html( $signature );
-		}
-
-		return $signature;
+		return $this->current( $signature );
 	}
 
 	/**
@@ -420,13 +449,11 @@ class SignatureService {
 			$incoming   = $existing->is_linked() && $existing->revision !== $loaded->revision
 				? $this->rebase_on_template( $sanitized, $loaded, $existing )
 				: $sanitized;
-			$prepared   = $this->apply_save_rules( $existing, $incoming, $changes, $user_id, $trusted );
+			$prepared   = $this->apply_save_rules( $existing, $incoming, $user_id, $trusted );
 			$new_design = array_key_exists( 'json_content', $prepared )
 				&& ! VersionHistory::same_design( (string) $prepared['json_content'], $existing->json_content );
 
-			// HTML sent on its own belongs to the version it names, too.
-			$depends = $new_design || ( isset( $prepared['html_cache'] ) && ! array_key_exists( 'json_content', $prepared ) );
-			if ( $depends && $expected > 0 && $expected !== $loaded->revision ) {
+			if ( $new_design && $expected > 0 && $expected !== $loaded->revision ) {
 				throw $this->conflict( $existing );
 			}
 			if ( ! $new_design ) {
@@ -460,20 +487,20 @@ class SignatureService {
 
 		do_action( 'imgsig/signature/updated', $updated );
 
-		if ( array_key_exists( 'html_hash', $prepared ) && $prepared['html_hash'] !== $existing->html_hash ) {
-			$this->maybe_announce_primary_html( $updated );
+		$current = $this->current( $updated );
+		if ( $current->is_ready() && ! $existing->is_ready() && $current->html_hash === $existing->html_hash ) {
+			// Same HTML, but it may be sent now.
+			$this->maybe_announce_primary_html( $current );
 		}
-
-		return $updated;
+		return $current;
 	}
 
 	/**
-	 * What a sanitised change set may write on this row: the template's
-	 * rules for its owner, and HTML compiled from old inputs flagged.
+	 * What a sanitised change set may write on this row, by the rules of its
+	 * template.
 	 *
 	 * @param Signature            $existing Stored row.
 	 * @param array<string, mixed> $prepared Sanitised change set.
-	 * @param array<string, mixed> $changes  Raw input.
 	 * @param int                  $user_id  Owner the save is for.
 	 * @param bool                 $trusted  Server-side caller acting for an administrator.
 	 *
@@ -481,7 +508,7 @@ class SignatureService {
 	 *
 	 * @throws ValidationException When the template doesn't allow the change.
 	 */
-	private function apply_save_rules( Signature $existing, array $prepared, array $changes, int $user_id, bool $trusted ): array {
+	private function apply_save_rules( Signature $existing, array $prepared, int $user_id, bool $trusted ): array {
 		if (
 			! $trusted
 			&& ( $existing->is_linked() || array_key_exists( 'link_mode', $prepared ) )
@@ -498,8 +525,7 @@ class SignatureService {
 			unset( $prepared['link_mode'] );
 		}
 
-		$prepared = $this->track_template( $prepared, $existing, $trusted );
-		return $this->flag_html_from_old_inputs( $prepared, $changes, $existing->user_id );
+		return $this->track_template( $prepared, $existing, $trusted );
 	}
 
 	/**
@@ -629,84 +655,6 @@ class SignatureService {
 	}
 
 	/**
-	 * Stores compiled output for any user's signature — the team
-	 * console recompiling stale signatures in the administrator's
-	 * browser (1.3.0). Same sanitising / hashing path as a save from the
-	 * editor; only `html` and `text` are accepted. Callers check the
-	 * administrator's capability.
-	 *
-	 * @since 1.3.0
-	 *
-	 * @param int                  $signature_id Primary key.
-	 * @param array<string, mixed> $data         `html` (required) and `text`.
-	 *
-	 * @return Signature
-	 *
-	 * @throws OwnershipException  When the signature doesn't exist.
-	 * @throws ValidationException When no HTML is supplied or it is too large.
-	 */
-	public function store_html( int $signature_id, array $data ): Signature {
-		$signature = $this->repo->find( $signature_id );
-		if ( null === $signature ) {
-			throw new OwnershipException( __( 'Signature not found.', 'imagina-signatures' ) );
-		}
-
-		if ( ! isset( $data['html'] ) || ! is_string( $data['html'] ) ) {
-			throw new ValidationException(
-				__( 'No compiled HTML supplied.', 'imagina-signatures' ),
-				[
-					[
-						'path'    => 'html',
-						'message' => __( 'html is required.', 'imagina-signatures' ),
-					],
-				]
-			);
-		}
-
-		$payload = [ 'html' => $data['html'] ];
-		if ( isset( $data['text'] ) && is_string( $data['text'] ) ) {
-			$payload['text'] = $data['text'];
-		}
-
-		return $this->update( $signature->id, $signature->user_id, $payload, true );
-	}
-
-	/**
-	 * HTML sent with a save is compiled from the editor's bootstrap — the
-	 * owner's profile, groups, brand kit, footer and campaigns as they were
-	 * when the editor page loaded. When the save carries that bootstrap's
-	 * fingerprint (`inputs_hash`) and it no longer matches the owner's
-	 * current inputs ({@see RenderInputs}), the HTML is still stored (the
-	 * install page and the Outlook add-in can serve it) but flagged
-	 * `html_outdated`: the repository leaves `compiled_at` empty, so the
-	 * signature shows as outdated until it is recompiled. Without this, an
-	 * editor left open across a brand-kit or profile change would mark
-	 * stale HTML as fresh (1.3.0).
-	 *
-	 * @since 1.3.0
-	 *
-	 * @param array<string, mixed> $prepared Sanitised change set.
-	 * @param array<string, mixed> $data     Raw input (`inputs_hash`).
-	 * @param int                  $owner_id Signature owner.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function flag_html_from_old_inputs( array $prepared, array $data, int $owner_id ): array {
-		$sent = $data['inputs_hash'] ?? null;
-		if ( ! array_key_exists( 'html_cache', $prepared ) || ! is_string( $sent ) || '' === $sent ) {
-			return $prepared;
-		}
-		$owner = get_userdata( $owner_id );
-		if ( ! $owner instanceof \WP_User ) {
-			return $prepared;
-		}
-		if ( ! hash_equals( RenderInputs::fingerprint( RenderInputs::for_user( $owner ) ), $sent ) ) {
-			$prepared['html_outdated'] = true;
-		}
-		return $prepared;
-	}
-
-	/**
 	 * Applies the linked-signature rules to an employee's save (1.3.0):
 	 *
 	 *  - a detached signature can't be linked by its owner;
@@ -714,11 +662,7 @@ class SignatureService {
 	 *    are dropped) and can only be detached when the template's
 	 *    employee mode is `free`;
 	 *  - `fields_only` / `locked_design`: the design is rebuilt from the
-	 *    template ({@see TemplateLink::enforce()}). When that changes
-	 *    what was sent, the HTML compiled from it is not stored (the row
-	 *    becomes stale until it is recompiled from the stored design);
-	 *    an `html` sent without the design it was compiled from is never
-	 *    stored either.
+	 *    template ({@see TemplateLink::enforce()}).
 	 *
 	 * @since 1.3.0
 	 *
@@ -779,12 +723,8 @@ class SignatureService {
 			return $prepared;
 		}
 
-		// Company-managed design: HTML compiled in the employee's browser is
-		// never trusted — a hand-made request could pair the right design
-		// with any HTML. The stored copy stays (outdated when the details
-		// changed) until it is rebuilt from the stored design. Its status is
-		// the administrator's too.
-		unset( $prepared['html_cache'], $prepared['html_hash'], $prepared['html_text'], $prepared['status'] );
+		// Company-managed: its status is the administrator's decision.
+		unset( $prepared['status'] );
 
 		if ( ! array_key_exists( 'json_content', $prepared ) ) {
 			return $prepared;
@@ -827,8 +767,6 @@ class SignatureService {
 		$rebased                    = TemplateLink::rebase( $template, $before, $incoming );
 		$prepared['json_content']   = TemplateLink::encode( $rebased );
 		$prepared['schema_version'] = (string) ( $rebased['schema_version'] ?? SchemaMigration::CURRENT_VERSION );
-		// Compiled from the old design.
-		unset( $prepared['html_cache'], $prepared['html_hash'], $prepared['html_text'] );
 		return $prepared;
 	}
 
@@ -1051,7 +989,7 @@ class SignatureService {
 		 */
 		do_action( 'imgsig/signature/restored', $restored, get_current_user_id() );
 
-		return $restored;
+		return $this->current( $restored );
 	}
 
 	/**
@@ -1237,7 +1175,7 @@ class SignatureService {
 
 		do_action( 'imgsig/signature/created', $copy );
 
-		return $copy;
+		return $this->current( $copy );
 	}
 
 	/**
@@ -1297,38 +1235,6 @@ class SignatureService {
 				);
 			}
 			$prepared['link_mode'] = $link_mode;
-		}
-
-		// Compiled output from the editor (1.3.0). The browser is the only
-		// compiler; the server stores a sanitised copy so it can deploy
-		// the signature (Gmail, Outlook, install links) on its own.
-		if ( array_key_exists( 'html', $data ) && is_string( $data['html'] ) ) {
-			$raw_html = $data['html'];
-			if ( strlen( $raw_html ) > self::MAX_HTML_BYTES ) {
-				throw new ValidationException(
-					__( 'The compiled signature is too large to store.', 'imagina-signatures' ),
-					[
-						[
-							'path'    => 'html',
-							'message' => sprintf(
-								/* translators: %d: maximum size in KB. */
-								__( 'Maximum %d KB.', 'imagina-signatures' ),
-								(int) ( self::MAX_HTML_BYTES / 1024 )
-							),
-						],
-					]
-				);
-			}
-			$html                   = '' === trim( $raw_html ) ? '' : $this->html_sanitizer->sanitize_email_document( $raw_html );
-			$prepared['html_cache'] = $html;
-			$prepared['html_hash']  = '' === $html ? null : hash( 'sha256', $html );
-
-			$text = array_key_exists( 'text', $data ) && is_string( $data['text'] ) ? $data['text'] : $this->html_sanitizer->to_plain_text( $html );
-			$text = wp_strip_all_tags( $text );
-			if ( strlen( $text ) > self::MAX_TEXT_BYTES ) {
-				$text = substr( $text, 0, self::MAX_TEXT_BYTES );
-			}
-			$prepared['html_text'] = $text;
 		}
 
 		if ( array_key_exists( 'json_content', $data ) ) {

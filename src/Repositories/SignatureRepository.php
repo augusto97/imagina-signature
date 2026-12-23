@@ -673,46 +673,6 @@ class SignatureRepository extends BaseRepository {
 	}
 
 	/**
-	 * Signatures (of every user) whose stored HTML is missing or older
-	 * than their design — the team console recompiles these. Summary
-	 * projection (no LONGTEXT blobs), in id order.
-	 *
-	 * Supported `$args`:
-	 *  - `template_id`      int   Only rows of this template.
-	 *  - `include_archived` bool  Include archived rows (default false).
-	 *  - `after_id`         int   Cursor: only rows with a higher id.
-	 *  - `page`             int   1-indexed page (default 1).
-	 *  - `per_page`         int   Default 20, max 100.
-	 *
-	 * @since 1.3.0
-	 *
-	 * @param array<string, mixed> $args Filters / pagination.
-	 *
-	 * @return Signature[]
-	 */
-	public function find_stale( array $args = [] ): array {
-		[ $where_sql, $values ] = $this->build_stale_where( $args );
-
-		$per_page = max( 1, min( 100, (int) ( $args['per_page'] ?? 20 ) ) );
-		$page     = max( 1, (int) ( $args['page'] ?? 1 ) );
-		$columns  = self::SUMMARY_COLUMNS;
-
-		$rows = $this->wpdb->get_results(
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-			$this->wpdb->prepare(
-				"SELECT {$columns} FROM {$this->table()} WHERE {$where_sql} ORDER BY id ASC LIMIT %d OFFSET %d",
-				...array_merge( $values, [ $per_page, ( $page - 1 ) * $per_page ] )
-			),
-			ARRAY_A
-		);
-
-		if ( ! is_array( $rows ) ) {
-			return [];
-		}
-		return array_map( [ Signature::class, 'from_row' ], $rows );
-	}
-
-	/**
 	 * Ids of signatures whose HTML is outdated, in order.
 	 *
 	 * @since 1.4.0
@@ -887,20 +847,12 @@ class SignatureRepository extends BaseRepository {
 			'user_id'           => (int) ( $data['user_id'] ?? 0 ),
 			'name'              => (string) ( $data['name'] ?? '' ),
 			'json_content'      => (string) ( $data['json_content'] ?? '' ),
-			'html_cache'        => $data['html_cache'] ?? null,
 			'preview_url'       => $data['preview_url'] ?? null,
 			'template_id'       => isset( $data['template_id'] ) ? (int) $data['template_id'] : null,
 			'status'            => (string) ( $data['status'] ?? Signature::STATUS_DRAFT ),
 			'schema_version'    => (string) ( $data['schema_version'] ?? '1.0' ),
 			'created_at'        => $now,
 			'updated_at'        => $now,
-			'html_text'         => $data['html_text'] ?? null,
-			'html_hash'         => $data['html_hash'] ?? null,
-			// A compile sent with the create belongs to this exact row
-			// state, so it is stamped with the same instant as updated_at —
-			// unless it was compiled from inputs that changed since
-			// (`html_outdated`, 1.3.0): then it stays outdated.
-			'compiled_at'       => isset( $data['html_cache'] ) && empty( $data['html_outdated'] ) ? $now : null,
 			// 1.3.0: only a row with a template can follow it.
 			'link_mode'         => Signature::LINK_LINKED === ( $data['link_mode'] ?? '' ) && isset( $data['template_id'] )
 				? Signature::LINK_LINKED
@@ -911,7 +863,7 @@ class SignatureRepository extends BaseRepository {
 		$inserted = $this->wpdb->insert(
 			$this->table(),
 			$row,
-			[ '%d', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d' ]
+			[ '%d', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%d' ]
 		);
 
 		// `$wpdb->insert` returns false on actual SQL failure (vs zero
@@ -964,16 +916,12 @@ class SignatureRepository extends BaseRepository {
 		$updatable = [
 			'name'              => '%s',
 			'json_content'      => '%s',
-			'html_cache'        => '%s',
 			'preview_url'       => '%s',
 			'template_id'       => '%d',
 			'status'            => '%s',
 			'schema_version'    => '%s',
-			'html_text'         => '%s',
-			'html_hash'         => '%s',
 			'link_mode'         => '%s',
 			'template_revision' => '%d',
-			'inputs_hash'       => '%s',
 		];
 
 		$update  = [];
@@ -992,16 +940,9 @@ class SignatureRepository extends BaseRepository {
 		$update['updated_at'] = $this->now();
 		$formats[]            = '%s';
 
-		// HTML compiled alongside this write describes exactly this row
-		// state: stamp it with the same instant so it isn't seen as stale.
-		// HTML compiled from inputs that changed since (`html_outdated`,
-		// 1.3.0) is stored but stays outdated.
-		if ( array_key_exists( 'html_cache', $data ) ) {
-			$update['compiled_at'] = empty( $data['html_outdated'] ) ? $update['updated_at'] : null;
-			$formats[]             = '%s';
-		} elseif ( array_key_exists( 'json_content', $data ) ) {
-			// A new design without its HTML: outdated, also when the last
-			// compile happened within this same second (1.4.0).
+		if ( array_key_exists( 'json_content', $data ) ) {
+			// The HTML is of the old design now, also when it was drawn
+			// within this same second. See {@see store_html()}.
 			$update['compiled_at'] = null;
 			$formats[]             = '%s';
 		}
