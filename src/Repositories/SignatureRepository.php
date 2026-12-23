@@ -493,6 +493,77 @@ class SignatureRepository extends BaseRepository {
 	}
 
 	/**
+	 * Stores the HTML drawn for a signature — unless its design was saved
+	 * again since `$signature` was read.
+	 *
+	 * Not a change of the signature: `updated_at` and `revision` stay.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param Signature   $signature   The row the HTML was drawn from.
+	 * @param string      $html        HTML.
+	 * @param string      $text        Plain-text version.
+	 * @param string|null $inputs_hash Fingerprint of the owner's details, or null to draw it again
+	 *                                 the next time it is needed.
+	 *
+	 * @return Signature|null The signature with the new HTML, or null when the design moved on.
+	 *
+	 * @throws \RuntimeException When the UPDATE fails at the database layer.
+	 */
+	public function store_html( Signature $signature, string $html, string $text, ?string $inputs_hash ): ?Signature {
+		$this->forget( $signature->id );
+		$now  = max( $this->now(), $signature->updated_at );
+		$hash = hash( 'sha256', $html );
+		$rows = $this->wpdb->query(
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- plugin table.
+			$this->wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name.
+				"UPDATE {$this->table()} SET html_cache = %s, html_text = %s, html_hash = %s, inputs_hash = NULLIF( %s, '' ), compiled_at = %s WHERE id = %d AND revision = %d",
+				$html,
+				$text,
+				$hash,
+				(string) $inputs_hash,
+				$now,
+				$signature->id,
+				$signature->revision
+			)
+		);
+		if ( false === $rows ) {
+			throw new \RuntimeException( sprintf( 'Database UPDATE failed for signature %d: %s', $signature->id, $this->wpdb->last_error ) );
+		}
+		if ( 0 === $rows ) {
+			// Nothing matched, or everything was already like this.
+			$row = $this->find( $signature->id );
+			return null !== $row && $row->revision === $signature->revision ? $row : null;
+		}
+
+		$stored              = clone $signature;
+		$stored->html_cache  = $html;
+		$stored->html_text   = $text;
+		$stored->html_hash   = $hash;
+		$stored->has_html    = '' !== $html;
+		$stored->inputs_hash = $inputs_hash;
+		$stored->compiled_at = $now;
+		return $stored;
+	}
+
+	/**
+	 * Takes a signature that couldn't be drawn out of the queue of outdated
+	 * ones, keeping the HTML it had. It is tried again when it is needed.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $id Signature.
+	 *
+	 * @return void
+	 */
+	public function postpone_html( int $id ): void {
+		$this->forget( $id );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- plugin table.
+		$this->wpdb->query( $this->wpdb->prepare( "UPDATE {$this->table()} SET html_cache = COALESCE( html_cache, '' ), inputs_hash = NULL, compiled_at = updated_at WHERE id = %d", $id ) );
+	}
+
+	/**
 	 * Narrow rows (no LONGTEXT blobs, plus `html_hash`) of every signature
 	 * owned by `$user_ids`, newest first per user — what the team console
 	 * needs to resolve each user's primary signature and its deployment
@@ -579,6 +650,26 @@ class SignatureRepository extends BaseRepository {
 			return [];
 		}
 		return array_map( [ Signature::class, 'from_row' ], $rows );
+	}
+
+	/**
+	 * Ids of signatures whose HTML is outdated, in order.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $after_id Id to continue after.
+	 * @param int $limit    How many.
+	 *
+	 * @return int[]
+	 */
+	public function stale_ids( int $after_id, int $limit ): array {
+		[ $where_sql, $values ] = $this->build_stale_where( [ 'after_id' => $after_id ] );
+
+		$ids = $this->wpdb->get_col(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+			$this->wpdb->prepare( "SELECT id FROM {$this->table()} WHERE {$where_sql} ORDER BY id ASC LIMIT %d", ...array_merge( $values, [ max( 1, $limit ) ] ) )
+		);
+		return array_map( 'intval', (array) $ids );
 	}
 
 	/**

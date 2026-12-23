@@ -17,6 +17,7 @@ use ImaginaSignatures\Exceptions\StorageException;
 use ImaginaSignatures\Repositories\AssetRepository;
 use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
+use ImaginaSignatures\Storage\AssetStore;
 use ImaginaSignatures\Storage\Contracts\ObjectInspectorInterface;
 use ImaginaSignatures\Storage\Contracts\StorageDriverInterface;
 use ImaginaSignatures\Storage\Drivers\UrlOnlyDriver;
@@ -95,6 +96,11 @@ final class UploadController extends BaseController {
 	private AssetRepository $assets;
 
 	/**
+	 * @var AssetStore
+	 */
+	private AssetStore $store;
+
+	/**
 	 * @var RateLimiter
 	 */
 	private RateLimiter $rate_limiter;
@@ -119,6 +125,7 @@ final class UploadController extends BaseController {
 	public function __construct( StorageManager $storage, AssetRepository $assets, RateLimiter $rate_limiter, ?PendingUploads $pending = null, ?SignatureRepository $signatures = null ) {
 		$this->storage      = $storage;
 		$this->assets       = $assets;
+		$this->store        = new AssetStore( $storage, $assets );
 		$this->rate_limiter = $rate_limiter;
 		$this->pending      = $pending ?? new PendingUploads();
 		$this->signatures   = $signatures;
@@ -363,42 +370,10 @@ final class UploadController extends BaseController {
 		}
 
 		try {
-			$driver = $this->storage->active_driver();
-
-			// Media Library treats the key as a filename hint (it names
-			// files after their content hash); object stores get a fresh
-			// `u/{token}/{random}.{ext}` key — never the client filename.
-			$destination = $driver->supports_presigned_uploads()
-				? UploadPolicy::new_object_key( $user_id, $mime_type )
-				: UploadPolicy::hashed_filename( (string) hash_file( 'sha256', (string) $file['tmp_name'] ), $mime_type );
-
-			$upload_result = $driver->upload(
-				(string) $file['tmp_name'],
-				$destination,
-				[
-					'user_id'   => $user_id,
-					'mime_type' => $mime_type,
-				]
-			);
+			$asset = $this->store->store_file( (string) $file['tmp_name'], $mime_type, $user_id );
 		} catch ( ImaginaSignaturesException $e ) {
 			return $this->exception_to_wp_error( $e );
 		}
-
-		$asset = $this->assets->insert(
-			[
-				'user_id'        => $user_id,
-				'storage_driver' => $upload_result->driver,
-				'storage_key'    => $upload_result->storage_key,
-				'public_url'     => $upload_result->public_url,
-				'mime_type'      => $upload_result->mime_type,
-				'size_bytes'     => $upload_result->size_bytes,
-				'width'          => $upload_result->width,
-				'height'         => $upload_result->height,
-				'hash_sha256'    => $upload_result->hash_sha256,
-			]
-		);
-
-		do_action( 'imgsig/asset/uploaded', $asset );
 
 		$response = rest_ensure_response( $asset->to_array() );
 		$response->set_status( 201 );

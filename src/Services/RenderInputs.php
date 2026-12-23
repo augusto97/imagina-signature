@@ -24,7 +24,8 @@ defined( 'ABSPATH' ) || exit;
  *                       ({@see SystemVariables::for_user()});
  *  - `complianceFooter` the footer of their first group with an override,
  *                       else the site-wide one;
- *  - `bannerCampaigns`  campaigns active today and targeted at them;
+ *  - `bannerCampaigns`  the campaign they show today, or none (1.4.0: chosen
+ *                       here, so the editor and the server show the same one);
  *  - `profileFields`    the profile field definitions (which keys a
  *                       non-empty profile value wins for);
  *  - `locale`           their locale (`lang` / `dir` of the output).
@@ -56,10 +57,24 @@ final class RenderInputs {
 		return [
 			'systemVariables'  => SystemVariables::for_user( $owner, $site['brand_kit'] ?? null ),
 			'complianceFooter' => Groups::effective_compliance_footer( $user_id, $site['compliance_footer'] ?? null ),
-			'bannerCampaigns'  => SiteSettingsController::active_banner_campaigns( $user_id ),
+			'bannerCampaigns'  => self::campaign_for( $user_id, SiteSettingsController::active_banner_campaigns( $user_id ) ),
 			'profileFields'    => ProfileFields::public_definitions(),
 			'locale'           => (string) get_user_locale( $user_id ),
 		];
+	}
+
+	/**
+	 * The campaign a person shows. With several running at once they are
+	 * spread evenly over people, and each person keeps theirs.
+	 *
+	 * @param int                              $user_id   Person.
+	 * @param array<int, array<string, mixed>> $campaigns Campaigns running for them.
+	 *
+	 * @return array<int, array<string, mixed>> None or one.
+	 */
+	private static function campaign_for( int $user_id, array $campaigns ): array {
+		$campaigns = array_values( $campaigns );
+		return [] === $campaigns ? [] : [ $campaigns[ $user_id % count( $campaigns ) ] ];
 	}
 
 	/**
@@ -91,6 +106,7 @@ final class RenderInputs {
 					(string) ( $campaign['image_url'] ?? '' ),
 					(string) ( $campaign['link_url'] ?? '' ),
 					(string) ( $campaign['alt'] ?? '' ),
+					(string) ( $campaign['name'] ?? '' ),
 					(int) ( $campaign['width'] ?? 0 ),
 				];
 			}
