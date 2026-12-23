@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type FC } from 'react';
 import { BellRing, Save, Send, Users, X } from 'lucide-react';
 import { Button } from '@admin/components/Button';
+import { announce } from '@admin/utils/announce';
 import { Spinner } from '@admin/components/Spinner';
 import { apiCall, ApiError, getConfig } from '@admin/api';
 import { __, _n } from '@admin/i18n';
+import { InviteDialog } from '@admin/pages/team/DeployDialogs';
+import { everyone, type Target } from '@admin/pages/team/target';
 import { cn } from '@admin/utils/cn';
-import { Banner, Field, Section, type Flash } from './_shared';
+import { formatNumber } from '@admin/utils/format';
+import { Banner, Field, type Flash, Loading, Panel, Section } from './_shared';
 
 /** REST: GET/PATCH /admin/deploy/invitations/settings. */
 export interface ReminderSettings {
@@ -129,7 +133,8 @@ export const InvitationsTab: FC = () => {
   const [audience, setAudience] = useState<'all' | 'pick'>('all');
   const [picked, setPicked] = useState<UserOption[]>([]);
   const [message, setMessage] = useState('');
-  const [sending, setSending] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const [target, setTarget] = useState<Target | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
 
   const fail = useCallback((e: unknown): void => {
@@ -174,47 +179,26 @@ export const InvitationsTab: FC = () => {
   }
 
   if (settings === null && !error) {
-    return (
-      <div className="flex justify-center p-10">
-        <Spinner size={20} />
-      </div>
-    );
+    return <Loading />;
   }
 
-  const canSend = !sending && !running && (audience === 'all' || picked.length > 0);
+  const canSend = !preparing && !running && (audience === 'all' || picked.length > 0);
 
-  const send = async (): Promise<void> => {
+  /** Opens the review; nothing is sent until it is confirmed there. */
+  const review = async (): Promise<void> => {
     if (!canSend) return;
-    const count =
-      audience === 'all'
-        ? __('everyone with access to signatures')
-        : _n('%s person', '%s people', picked.length, String(picked.length));
-    if (!window.confirm(__('Email the install link to %s?', count))) return;
-
-    setSending(true);
     setFlash(null);
+    if (audience === 'pick') {
+      setTarget({ kind: 'people', ids: picked.map((u) => u.id) });
+      return;
+    }
+    setPreparing(true);
     try {
-      const body: Record<string, unknown> = { message: message.trim() };
-      if (audience === 'all') body.all = true;
-      else body.user_ids = picked.map((u) => u.id);
-      const next = await apiCall<InvitationProgress>('/admin/deploy/invitations', {
-        method: 'POST',
-        body,
-      });
-      setProgress(next);
-      setFlash({
-        type: 'success',
-        message: _n(
-          '%s invitation queued. It is sent in the background.',
-          '%s invitations queued. They are sent in batches in the background.',
-          next.total,
-          String(next.total),
-        ),
-      });
+      setTarget(await everyone());
     } catch (e) {
       setFlash({ type: 'error', message: e instanceof Error ? e.message : String(e) });
     } finally {
-      setSending(false);
+      setPreparing(false);
     }
   };
 
@@ -253,15 +237,15 @@ export const InvitationsTab: FC = () => {
       )}
       {error && <Banner type="error" message={error} onDismiss={() => setError(null)} />}
 
-      <div className="overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]">
+      <Panel>
         <Section
           title={__('Send invitations')}
           description={__(
             'Emails each person a personal link where they install their signature in about a minute. Only people whose signature is ready receive it; everyone else is listed in the report below.',
           )}
         >
-          <div className="space-y-1.5" role="radiogroup" aria-label={__('Recipients')}>
-            <label className="flex cursor-pointer items-center gap-2 text-[13px]">
+          <div role="radiogroup" aria-label={__('Recipients')}>
+            <label className="is-touch flex min-h-7 cursor-pointer items-center gap-2.5 text-[13px]">
               <input
                 type="radio"
                 name="imgsig-audience"
@@ -270,7 +254,7 @@ export const InvitationsTab: FC = () => {
               />
               {__('Everyone with access to signatures')}
             </label>
-            <label className="flex cursor-pointer items-center gap-2 text-[13px]">
+            <label className="is-touch flex min-h-7 cursor-pointer items-center gap-2.5 text-[13px]">
               <input
                 type="radio"
                 name="imgsig-audience"
@@ -299,11 +283,11 @@ export const InvitationsTab: FC = () => {
           <div className="flex items-center gap-2">
             <Button
               variant="primary"
-              icon={sending ? <Spinner size={14} /> : <Send size={14} />}
+              icon={preparing ? <Spinner size={14} /> : <Send size={14} />}
               disabled={!canSend}
-              onClick={() => void send()}
+              onClick={() => void review()}
             >
-              {__('Send invitations')}
+              {__('Review and send')}
             </Button>
             {running && (
               <span className="text-[12px] text-[var(--text-muted)]">
@@ -318,26 +302,26 @@ export const InvitationsTab: FC = () => {
             <ProgressView progress={progress} onCancel={() => void cancel()} />
           </Section>
         )}
-      </div>
+      </Panel>
 
       {settings && (
-        <div className="overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]">
+        <Panel>
           <Section
             title={__('Reminders')}
             description={__(
               'Once a day, people who were invited but have not pressed "I\'ve installed it" get a reminder.',
             )}
           >
-            <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[var(--text-primary)]">
+            <label className="is-touch flex cursor-pointer items-center gap-2.5 text-[13px] font-medium text-[var(--text-primary)]">
               <input
                 type="checkbox"
                 checked={settings.enabled}
                 onChange={(e) => setSettings({ ...settings, enabled: e.target.checked })}
               />
-              <BellRing size={14} className="text-[var(--text-muted)]" />
+              <BellRing size={14} aria-hidden className="text-[var(--text-muted)]" />
               {__('Send reminders automatically')}
             </label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <Field
                 label={__('Days between reminders')}
                 hint={__('Counted from the invitation, then from the last reminder.')}
@@ -373,8 +357,27 @@ export const InvitationsTab: FC = () => {
               </Button>
             </div>
           </Section>
-        </div>
+        </Panel>
       )}
+
+      <InviteDialog
+        target={target}
+        message={message}
+        onClose={() => setTarget(null)}
+        onQueued={(next, people) => {
+          setTarget(null);
+          setProgress(next);
+          setFlash({
+            type: 'success',
+            message: _n(
+              '%s invitation queued. It is sent in the background.',
+              '%s invitations queued. They are sent in batches in the background.',
+              people,
+              formatNumber(people),
+            ),
+          });
+        }}
+      />
     </div>
   );
 };
@@ -383,20 +386,22 @@ const ProgressView: FC<{ progress: InvitationProgress; onCancel: () => void }> =
   progress,
   onCancel,
 }) => {
+  const done = formatNumber(progress.processed);
+  const all = formatNumber(progress.total);
   const label =
     progress.status === 'running'
-      ? __('Sending… %s of %s', String(progress.processed), String(progress.total))
+      ? __('Sending… %s of %s', done, all)
       : progress.status === 'cancelled'
-        ? __('Cancelled after %s of %s', String(progress.processed), String(progress.total))
-        : __('Finished: %s of %s processed', String(progress.processed), String(progress.total));
+        ? __('Cancelled after %s of %s', done, all)
+        : __('Finished: %s of %s processed', done, all);
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between text-[12.5px] text-[var(--text-secondary)]">
-        <span>{label}</span>
+        <span role="status">{label}</span>
         {progress.running && (
-          <Button size="sm" variant="ghost" icon={<X size={12} />} onClick={onCancel}>
-            {__('Cancel')}
+          <Button size="sm" variant="ghost" icon={<X size={12} aria-hidden />} onClick={onCancel}>
+            {__('Stop sending')}
           </Button>
         )}
       </div>
@@ -411,39 +416,51 @@ const ProgressView: FC<{ progress: InvitationProgress; onCancel: () => void }> =
         <div
           className={cn(
             'h-full rounded-full transition-all',
-            progress.running ? 'bg-[var(--accent)]' : 'bg-emerald-500',
+            progress.running ? 'bg-[var(--accent)]' : 'bg-[var(--success)]',
           )}
           style={{ width: `${Math.max(0, Math.min(100, progress.percent))}%` }}
         />
       </div>
       <div className="flex flex-wrap gap-3 text-[12px]">
-        <span className="text-emerald-700">{__('Sent: %s', String(progress.sent))}</span>
-        <span className="text-amber-700">{__('Skipped: %s', String(progress.skipped))}</span>
-        <span className="text-red-700">{__('Failed: %s', String(progress.failed))}</span>
+        <span className="text-[var(--success)]">{__('Sent: %s', formatNumber(progress.sent))}</span>
+        <span className="text-[var(--warning)]">
+          {__('Skipped: %s', formatNumber(progress.skipped))}
+        </span>
+        <span className="text-[var(--danger)]">
+          {__('Failed: %s', formatNumber(progress.failed))}
+        </span>
       </div>
       {progress.warnings?.includes('groups_unavailable') && (
-        <p className="text-[12px] text-amber-700">
+        <p className="text-[12px] text-[var(--warning)]">
           {__('Groups are not available on this site; only people were invited.')}
         </p>
       )}
       {progress.report.length > 0 && (
         <details>
-          <summary className="cursor-pointer text-[12px] text-[var(--text-secondary)]">
+          <summary className="is-touch cursor-pointer py-1 text-[12.5px] text-[var(--text-secondary)]">
             {_n(
               '%s person not emailed',
               '%s people not emailed',
               progress.report.length,
-              String(progress.report.length),
+              formatNumber(progress.report.length),
             )}
           </summary>
-          <ul className="mt-2 max-h-64 space-y-1 overflow-auto text-[12px]">
+          <ul
+            tabIndex={0}
+            aria-label={__('People not emailed')}
+            className="mt-1 max-h-64 space-y-2 overflow-auto rounded-md border border-[var(--border-default)] p-3 text-[12.5px]"
+          >
             {progress.report.map((row) => (
               <li key={`${row.user_id}-${row.reason}`} className="flex flex-wrap gap-x-2">
                 <span className="font-medium text-[var(--text-primary)]">
                   {row.name || `#${row.user_id}`}
                 </span>
                 {row.email && <span className="text-[var(--text-muted)]">{row.email}</span>}
-                <span className={row.status === 'failed' ? 'text-red-700' : 'text-amber-700'}>
+                <span
+                  className={
+                    row.status === 'failed' ? 'text-[var(--danger)]' : 'text-[var(--warning)]'
+                  }
+                >
                   {(REASONS[row.reason] ?? (() => row.reason))()}
                 </span>
               </li>
@@ -461,14 +478,18 @@ const UserPicker: FC<{ picked: UserOption[]; onChange: (next: UserOption[]) => v
 }) => {
   const [term, setTerm] = useState('');
   const [results, setResults] = useState<UserOption[]>([]);
+  const [searched, setSearched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const seq = useRef(0);
 
   useEffect(() => {
     const q = term.trim();
+    setSearched(false);
     if (q.length < 2) {
+      seq.current += 1;
       setResults([]);
+      setBusy(false);
       return undefined;
     }
     const id = ++seq.current;
@@ -477,7 +498,14 @@ const UserPicker: FC<{ picked: UserOption[]; onChange: (next: UserOption[]) => v
       setError(null);
       searchUsers(q)
         .then((found) => {
-          if (id === seq.current) setResults(found);
+          if (id !== seq.current) return;
+          setResults(found);
+          setSearched(true);
+          announce(
+            found.length === 0
+              ? __('Nobody matches')
+              : _n('%s person found', '%s people found', found.length, formatNumber(found.length)),
+          );
         })
         .catch((e: Error) => {
           if (id === seq.current) setError(e.message);
@@ -499,11 +527,12 @@ const UserPicker: FC<{ picked: UserOption[]; onChange: (next: UserOption[]) => v
       <div className="relative">
         <Users
           size={14}
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+          aria-hidden
+          className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
         />
         <input
           type="search"
-          className="!pl-9"
+          className="!ps-9"
           value={term}
           onChange={(e) => setTerm(e.target.value)}
           placeholder={__('Search people by name or email…')}
@@ -511,7 +540,14 @@ const UserPicker: FC<{ picked: UserOption[]; onChange: (next: UserOption[]) => v
         />
       </div>
       {busy && <Spinner size={14} />}
-      {error && <p className="text-[12px] text-[var(--danger)]">{error}</p>}
+      {error && (
+        <p role="alert" className="text-[12px] text-[var(--danger)]">
+          {error}
+        </p>
+      )}
+      {!busy && !error && searched && results.length === 0 && (
+        <p className="text-[12.5px] text-[var(--text-secondary)]">{__('Nobody matches')}</p>
+      )}
       {results.length > 0 && (
         <ul className="max-h-48 overflow-auto rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)]">
           {results.map((user) => {
@@ -520,13 +556,20 @@ const UserPicker: FC<{ picked: UserOption[]; onChange: (next: UserOption[]) => v
               <li key={user.id}>
                 <button
                   type="button"
-                  disabled={chosen}
+                  aria-disabled={chosen || undefined}
                   onClick={() => add(user)}
-                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12.5px] hover:bg-[var(--bg-hover)] disabled:opacity-50"
+                  className="is-touch flex w-full items-center gap-2 px-3 py-1.5 text-start text-[12.5px] hover:bg-[var(--bg-hover)] focus-visible:outline-offset-[-2px]"
                 >
-                  <span className="font-medium text-[var(--text-primary)]">{user.name}</span>
-                  <span className="text-[var(--text-muted)]">{user.email}</span>
-                  <span className="ml-auto text-[11px] text-[var(--accent)]">
+                  <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:gap-2">
+                    <span className="font-medium text-[var(--text-primary)]">{user.name}</span>
+                    <span className="truncate text-[var(--text-secondary)]">{user.email}</span>
+                  </span>
+                  <span
+                    className={cn(
+                      'shrink-0 text-[12px] font-medium',
+                      chosen ? 'text-[var(--text-secondary)]' : 'text-[var(--accent)]',
+                    )}
+                  >
                     {chosen ? __('Added') : __('Add')}
                   </span>
                 </button>
@@ -540,16 +583,16 @@ const UserPicker: FC<{ picked: UserOption[]; onChange: (next: UserOption[]) => v
           {picked.map((user) => (
             <span
               key={user.id}
-              className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-selected)] px-2 py-0.5 text-[12px] text-[var(--text-primary)]"
+              className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-selected)] py-0.5 pe-0.5 ps-2.5 text-[12px] text-[var(--text-primary)]"
             >
               {user.name}
               <button
                 type="button"
                 onClick={() => remove(user.id)}
                 aria-label={__('Remove %s', user.name)}
-                className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                className="is-touch-icon inline-flex h-6 w-6 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
               >
-                <X size={11} />
+                <X size={13} aria-hidden />
               </button>
             </span>
           ))}

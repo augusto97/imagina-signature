@@ -92,7 +92,7 @@ const ColorField: FC<{
     <Field label={label}>
       <div className="flex items-center gap-2">
         <span
-          className="relative inline-flex h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-md ring-1 ring-inset ring-black/10"
+          className="relative is-touch-icon inline-flex h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-md ring-1 ring-inset ring-black/20 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--accent)]"
           style={{ backgroundColor: isBrandKitColor(value) ? value : '#ffffff' }}
         >
           <input
@@ -100,7 +100,7 @@ const ColorField: FC<{
             value={isBrandKitColor(value) ? toSixDigitHex(value) : '#000000'}
             onChange={(e) => onChange(e.target.value.toLowerCase())}
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-            aria-label={label}
+            aria-label={__('%s: pick it', label)}
           />
         </span>
         <input
@@ -114,22 +114,23 @@ const ColorField: FC<{
             if (isBrandKitColor(next)) onChange(next.toLowerCase());
           }}
           onBlur={() => setDraft(value)}
-          className={cn(
-            'font-mono uppercase',
-            !isBrandKitColor(draft) && '!border-[var(--danger)]',
-          )}
+          aria-label={__('%s: code', label)}
+          aria-invalid={isBrandKitColor(draft) ? undefined : true}
+          className="font-mono uppercase"
         />
       </div>
       {swatches.length > 0 && (
-        <span className="mt-1.5 flex flex-wrap gap-1">
+        <span className="mt-1.5 flex flex-wrap gap-1.5">
           {swatches.map((swatch) => (
             <button
               key={swatch}
               type="button"
               title={swatch}
+              aria-label={__('Use %s', swatch)}
+              aria-pressed={swatch.toLowerCase() === value.toLowerCase()}
               onClick={() => onChange(swatch.toLowerCase())}
               className={cn(
-                'h-4 w-4 rounded ring-1 ring-inset ring-black/10',
+                'h-6 w-6 rounded ring-1 ring-inset ring-black/20 [@media(pointer:coarse)]:h-8 [@media(pointer:coarse)]:w-8',
                 swatch.toLowerCase() === value.toLowerCase() &&
                   'ring-2 ring-[var(--accent)] ring-offset-1',
               )}
@@ -168,13 +169,9 @@ const SampleLine: FC<{ typography: BrandKitTypography; company: BrandKitCompany 
         </div>
         <div>{company.tagline || __('Your tagline goes here')}</div>
         <div>
-          <a
-            href={company.website || '#'}
-            onClick={(e) => e.preventDefault()}
-            style={{ color: typography.link_color, textDecoration: 'underline' }}
-          >
+          <span style={{ color: typography.link_color, textDecoration: 'underline' }}>
             {website || EXAMPLE_WEBSITE}
-          </a>
+          </span>
           {company.phone && <span> · {company.phone}</span>}
         </div>
       </div>

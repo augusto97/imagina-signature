@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Microsoft365Tab, type OutlookState } from '@admin/pages/settings/Microsoft365Tab';
 
 const API = 'http://localhost/wp-json/imagina-signatures/v1';
@@ -125,11 +125,12 @@ describe('Microsoft365Tab', () => {
   });
 
   it('regenerates the key after confirmation', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     render(<Microsoft365Tab />);
     fireEvent.click(await screen.findByRole('button', { name: /Regenerate key/ }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Generate a new deployment key?' });
+    expect(calls.some((c) => c.init.method === 'POST')).toBe(false);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Generate a new key' }));
 
-    expect(confirm).toHaveBeenCalled();
     expect(await screen.findByText('…999999')).toBeInTheDocument();
     expect(
       calls.some(

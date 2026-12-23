@@ -1,10 +1,11 @@
 import { useEffect, useState, type FC } from 'react';
-import { AlertTriangle, Copy, Download, ExternalLink, KeyRound, Save } from 'lucide-react';
+import { AlertTriangle, Copy, Download, KeyRound, Save } from 'lucide-react';
 import { Button } from '@admin/components/Button';
+import { ConfirmDialog } from '@admin/components/ConfirmDialog';
 import { Spinner } from '@admin/components/Spinner';
 import { apiCall, ApiError, getConfig } from '@admin/api';
 import { __ } from '@admin/i18n';
-import { Banner, Section, type Flash } from './_shared';
+import { Banner, type Flash, Loading, NewTabLink, Panel, Section, Toggle } from './_shared';
 import { copyText } from './microsoft365/browser';
 import { TransportRuleGenerator } from './microsoft365/TransportRuleGenerator';
 
@@ -49,6 +50,7 @@ export const Microsoft365Tab: FC = () => {
     replace: false,
   });
   const [busy, setBusy] = useState<'idle' | 'saving' | 'regenerating'>('idle');
+  const [asking, setAsking] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [flash, setFlash] = useState<Flash | null>(null);
   const allowed = canManageTeam();
@@ -75,9 +77,7 @@ export const Microsoft365Tab: FC = () => {
     return loadError ? (
       <Banner type="error" message={loadError} onDismiss={() => setLoadError(null)} />
     ) : (
-      <div className="flex justify-center p-10">
-        <Spinner size={20} />
-      </div>
+      <Loading />
     );
   }
 
@@ -106,15 +106,6 @@ export const Microsoft365Tab: FC = () => {
   };
 
   const onRegenerate = async (): Promise<void> => {
-    if (
-      !window.confirm(
-        __(
-          'Generate a new deployment key? The manifest you uploaded to Microsoft 365 stops working until you upload the new one.',
-        ),
-      )
-    ) {
-      return;
-    }
     setBusy('regenerating');
     setFlash(null);
     try {
@@ -130,6 +121,7 @@ export const Microsoft365Tab: FC = () => {
       fail(e);
     } finally {
       setBusy('idle');
+      setAsking(false);
     }
   };
 
@@ -151,7 +143,7 @@ export const Microsoft365Tab: FC = () => {
         <Banner type={flash.type} message={flash.message} onDismiss={() => setFlash(null)} />
       )}
 
-      <div className="overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]">
+      <Panel>
         <Section
           title={__('Outlook add-in')}
           description={__(
@@ -160,7 +152,7 @@ export const Microsoft365Tab: FC = () => {
         >
           {!state.https && (
             <div className="flex gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-[12.5px] text-amber-900">
-              <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+              <AlertTriangle size={16} aria-hidden className="mt-0.5 shrink-0" />
               <span>
                 {__(
                   'This site does not use HTTPS. Microsoft 365 only loads add-ins served over HTTPS, so Outlook will refuse this one. Switch the WordPress and site addresses (Settings → General) to https:// first.',
@@ -217,7 +209,7 @@ export const Microsoft365Tab: FC = () => {
             {state.enabled ? (
               <a
                 href={state.manifest_download_url}
-                className="inline-flex h-9 items-center gap-2 rounded-lg border border-transparent bg-[var(--accent)] px-4 text-[13.5px] font-medium text-white shadow-[var(--shadow-xs)] hover:bg-[var(--accent-hover)]"
+                className="is-touch inline-flex min-h-9 items-center gap-2 rounded-lg border border-transparent bg-[var(--accent)] px-4 text-[13.5px] font-medium text-white shadow-[var(--shadow-xs)] hover:bg-[var(--accent-hover)]"
               >
                 <Download size={14} />
                 {__('Download manifest')}
@@ -241,26 +233,21 @@ export const Microsoft365Tab: FC = () => {
             </Button>
             <Button
               variant="ghost"
-              onClick={() => void onRegenerate()}
+              onClick={() => setAsking(true)}
               disabled={busy !== 'idle'}
-              icon={busy === 'regenerating' ? <Spinner size={12} /> : <KeyRound size={14} />}
+              icon={<KeyRound size={14} />}
             >
               {__('Regenerate key')}
             </Button>
           </div>
 
-          <ol className="list-decimal space-y-1.5 pl-5 text-[12.5px] text-[var(--text-primary)]">
+          <ol className="list-decimal space-y-1.5 ps-5 text-[12.5px] text-[var(--text-primary)]">
             <li>{__('Enable the add-in above, save, and download the manifest.')}</li>
             <li>
               {__('Open the Microsoft 365 admin center and go to Settings → Integrated apps.')}{' '}
-              <a
-                href="https://admin.microsoft.com/#/Settings/IntegratedApps"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-0.5 text-[var(--accent)] hover:underline"
-              >
-                admin.microsoft.com <ExternalLink size={11} />
-              </a>
+              <NewTabLink href="https://admin.microsoft.com/#/Settings/IntegratedApps">
+                admin.microsoft.com
+              </NewTabLink>
             </li>
             <li>
               {__(
@@ -283,23 +270,18 @@ export const Microsoft365Tab: FC = () => {
               )}
             </li>
           </ol>
-          <p className="text-[11.5px] text-[var(--text-muted)]">
+          <p className="text-[12px] text-[var(--text-muted)]">
             {__(
               'Each person needs a WordPress account with the same email address as their mailbox. After regenerating the key, upload the new manifest to update the add-in.',
             )}
           </p>
 
           {state.well_known_served ? (
-            <p className="text-[11.5px] text-[var(--text-muted)]">
+            <p className="text-[12px] text-[var(--text-muted)]">
               {__('Classic Outlook for Windows also reads')}{' '}
-              <a
-                href={state.well_known_url}
-                target="_blank"
-                rel="noreferrer"
-                className="font-mono text-[var(--accent)] hover:underline"
-              >
+              <NewTabLink href={state.well_known_url} className="font-mono">
                 {state.well_known_url}
-              </a>
+              </NewTabLink>
               {', '}
               {__('which WordPress serves automatically while the add-in is enabled.')}
             </p>
@@ -311,7 +293,11 @@ export const Microsoft365Tab: FC = () => {
                 )}{' '}
                 <code className="font-mono">{state.well_known_url}</code>
               </p>
-              <pre className="overflow-x-auto rounded bg-white/70 p-2 font-mono text-[11px]">
+              <pre
+                tabIndex={0}
+                aria-label={__('Contents of the file')}
+                className="overflow-x-auto rounded bg-white p-2 font-mono text-[11.5px]"
+              >
                 {JSON.stringify(state.well_known_payload, null, 2)}
               </pre>
             </div>
@@ -319,27 +305,22 @@ export const Microsoft365Tab: FC = () => {
         </Section>
 
         <TransportRuleGenerator />
-      </div>
+      </Panel>
+
+      <ConfirmDialog
+        open={asking}
+        title={__('Generate a new deployment key?')}
+        confirmLabel={__('Generate a new key')}
+        busy={busy === 'regenerating'}
+        onConfirm={() => void onRegenerate()}
+        onCancel={() => setAsking(false)}
+      >
+        <p>
+          {__(
+            'The manifest you uploaded to Microsoft 365 stops working until you download the new one and upload it there.',
+          )}
+        </p>
+      </ConfirmDialog>
     </div>
   );
 };
-
-const Toggle: FC<{
-  checked: boolean;
-  onChange: (value: boolean) => void;
-  label: string;
-  hint: string;
-}> = ({ checked, onChange, label, hint }) => (
-  <label className="flex cursor-pointer items-start gap-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel-soft)] p-3">
-    <input
-      type="checkbox"
-      checked={checked}
-      onChange={(e) => onChange(e.target.checked)}
-      className="mt-0.5"
-    />
-    <div className="flex-1">
-      <div className="text-[13px] font-medium text-[var(--text-primary)]">{label}</div>
-      <div className="mt-0.5 text-[12px] text-[var(--text-secondary)]">{hint}</div>
-    </div>
-  </label>
-);

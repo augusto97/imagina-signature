@@ -6,7 +6,7 @@ import { apiCall, getConfig } from '@admin/api';
 import { __ } from '@admin/i18n';
 import { normalizeBrandKit, type BrandKit } from '@shared/brandKit';
 import type { SiteSettings, TemplateRow } from '@admin/types';
-import { Field, Section } from '../_shared';
+import { Field, Section, Toggle } from '../_shared';
 import { copyText, downloadText } from './browser';
 import { compileForExchange, type ExchangeCompileResult } from './compileForExchange';
 import {
@@ -120,7 +120,7 @@ export const TransportRuleGenerator: FC = () => {
         "For organisations that cannot deploy add-ins: Exchange Online appends the signature on the server to every message your people send, filling in each sender's details from Microsoft Entra ID / Active Directory.",
       )}
     >
-      <ul className="list-disc space-y-1 pl-5 text-[12px] text-[var(--text-secondary)]">
+      <ul className="list-disc space-y-1 ps-5 text-[12px] text-[var(--text-secondary)]">
         <li>
           {__(
             "Added on the server: senders don't see it while writing and it isn't saved in Sent Items. Only recipients see it.",
@@ -145,7 +145,10 @@ export const TransportRuleGenerator: FC = () => {
       </ul>
 
       {loadError && (
-        <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] text-red-800">
+        <p
+          role="alert"
+          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] text-red-800"
+        >
           {loadError}
         </p>
       )}
@@ -208,39 +211,44 @@ export const TransportRuleGenerator: FC = () => {
               </select>
             </Field>
           </div>
-          <label className="flex items-start gap-2 text-[12.5px]">
-            <input
-              type="checkbox"
-              className="mt-0.5"
-              checked={compact}
-              onChange={(e) => setCompact(e.target.checked)}
-            />
-            <span>
-              {__('Shorten the HTML so more designs fit in the limit')}
-              <span className="block text-[11.5px] text-[var(--text-secondary)]">
-                {__(
-                  'The design looks the same; in Outlook for Windows, buttons get square corners.',
-                )}
-              </span>
-            </span>
-          </label>
+          <Toggle
+            checked={compact}
+            onChange={setCompact}
+            label={__('Shorten the HTML so more designs fit in the limit')}
+            hint={__(
+              'The design looks the same; in Outlook for Windows, buttons get square corners.',
+            )}
+          />
 
           <details className="rounded-md border border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-3 py-2 text-[12px]">
-            <summary className="cursor-pointer font-medium text-[var(--text-primary)]">
+            <summary className="is-touch cursor-pointer py-1 font-medium text-[var(--text-primary)]">
               {__('How variables are filled in')}
             </summary>
-            <table className="mt-2 w-full text-left">
-              <tbody>
-                {Object.entries(EXCHANGE_TOKENS).map(([name, token]) => (
-                  <tr key={name} className="border-t border-[var(--border-default)]">
-                    <td className="py-1 pr-3 font-mono text-[11.5px]">{`{{${name}}}`}</td>
-                    <td className="py-1 font-mono text-[11.5px] text-[var(--text-secondary)]">
-                      {token}
-                    </td>
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label={__('How variables are filled in')}
+              className="mt-2 overflow-x-auto"
+            >
+              <table className="w-full text-start">
+                <thead className="sr-only">
+                  <tr>
+                    <th scope="col">{__('Variable')}</th>
+                    <th scope="col">{__('In Exchange')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {Object.entries(EXCHANGE_TOKENS).map(([name, token]) => (
+                    <tr key={name} className="border-t border-[var(--border-default)]">
+                      <td className="py-1 pe-3 font-mono text-[11.5px]">{`{{${name}}}`}</td>
+                      <td className="py-1 font-mono text-[11.5px] text-[var(--text-secondary)]">
+                        {token}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <p className="mt-2 text-[var(--text-secondary)]">
               {__('Other company_* variables use the brand kit; anything else is left empty.')}
             </p>
@@ -258,7 +266,10 @@ export const TransportRuleGenerator: FC = () => {
           </div>
 
           {error && (
-            <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] text-red-800">
+            <p
+              role="alert"
+              className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] text-red-800"
+            >
               {error}
             </p>
           )}
@@ -332,7 +343,7 @@ const GeneratedScript: FC<{
             result.size.max.toLocaleString(),
           )}
         </span>
-        <div className="ml-auto flex gap-2">
+        <div className="ms-auto flex gap-2">
           <Button size="sm" onClick={onCopy} icon={<Copy size={13} />}>
             {copied ? __('Copied') : __('Copy')}
           </Button>
@@ -346,7 +357,7 @@ const GeneratedScript: FC<{
         <ul className="space-y-1 rounded-md border border-amber-200 bg-amber-50 p-3 text-[12px] text-amber-900">
           {warnings.map((w) => (
             <li key={w} className="flex gap-1.5">
-              <AlertTriangle size={13} className="mt-0.5 shrink-0" />
+              <AlertTriangle size={13} aria-hidden className="mt-0.5 shrink-0" />
               <span>{w}</span>
             </li>
           ))}
@@ -362,7 +373,7 @@ const GeneratedScript: FC<{
         className="w-full font-mono text-[11.5px]"
         onFocus={(e) => e.currentTarget.select()}
       />
-      <p className="text-[11.5px] text-[var(--text-muted)]">
+      <p className="text-[12px] text-[var(--text-muted)]">
         {__(
           'Run it in PowerShell with the ExchangeOnlineManagement module, signed in as an Exchange administrator. Allow a few minutes before the rule applies.',
         )}

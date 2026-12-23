@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { InvitationsTab } from '@admin/pages/settings/InvitationsTab';
 import { SignaturesPage } from '@admin/pages/SignaturesPage';
 
@@ -31,6 +31,24 @@ const IDLE = {
   finished_at: null,
   report: [],
 };
+const READY = {
+  people: [],
+  ready: 1,
+  warnings: 0,
+  errors: 0,
+  processed: 1,
+  total: 1,
+  next_offset: null,
+};
+const LEO = {
+  user_id: 7,
+  name: 'Leo',
+  email: 'leo@example.com',
+  signature_id: 70,
+  issues: [
+    { code: 'sample_data', level: 'error', message: 'It shows a sample phone.', fix: 'profile' },
+  ],
+};
 const SETTINGS = { enabled: false, after_days: 3, max: 2 };
 
 beforeEach(() => {
@@ -53,7 +71,6 @@ beforeEach(() => {
       return responder(call);
     }),
   );
-  vi.spyOn(window, 'confirm').mockReturnValue(true);
 });
 
 afterEach(() => {
@@ -67,6 +84,12 @@ describe('Settings → Invitations', () => {
     responder = (call) => {
       if (call.url === `${API}/admin/deploy/invitations/settings`) return json(SETTINGS);
       if (call.url === `${API}/admin/deploy/invitations/progress`) return json(IDLE);
+      if (call.url === `${API}/admin/team/selection`) {
+        return json({ selection: 'abc', total: 3, with_signature: 3, address_held: 0 });
+      }
+      if (call.url === `${API}/admin/readiness`) {
+        return json({ ...READY, ready: 2, errors: 1, processed: 3, total: 3, people: [LEO] });
+      }
       if (call.url === `${API}/admin/deploy/invitations` && call.init.method === 'POST') {
         return json(
           {
@@ -102,11 +125,21 @@ describe('Settings → Invitations', () => {
       target: { value: '  Hola equipo  ' },
     });
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Send invitations' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Review and send' }));
+    });
+    // The review the Team page shows: nothing is sent yet.
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByText('2 ready · 1 with problems')).toBeInTheDocument();
+    expect(calls.some((c) => c.url === `${API}/admin/deploy/invitations`)).toBe(false);
+    await act(async () => {
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Send to 2 people' }));
     });
 
-    const post = calls.find((c) => c.init.method === 'POST')!;
-    expect(JSON.parse(String(post.init.body))).toEqual({ message: 'Hola equipo', all: true });
+    const post = calls.find((c) => c.url === `${API}/admin/deploy/invitations`)!;
+    expect(JSON.parse(String(post.init.body))).toMatchObject({
+      message: 'Hola equipo',
+      selection: 'abc',
+    });
     expect(await screen.findByText('Finished: 3 of 3 processed')).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
     expect(screen.getByText('Sent: 2')).toBeInTheDocument();
@@ -123,6 +156,7 @@ describe('Settings → Invitations', () => {
       if (call.url.startsWith('http://localhost/wp-json/wp/v2/users?search=ana')) {
         return json([{ id: 12, name: 'Ana López', email: 'ana@example.com' }]);
       }
+      if (call.url === `${API}/admin/readiness`) return json(READY);
       if (call.url === `${API}/admin/deploy/invitations`)
         return json({ ...IDLE, id: 'j2', status: 'running', running: true, total: 1 }, 202);
       return json({}, 404);
@@ -130,7 +164,7 @@ describe('Settings → Invitations', () => {
 
     render(<InvitationsTab />);
     fireEvent.click(await screen.findByLabelText('Choose people'));
-    expect(screen.getByRole('button', { name: 'Send invitations' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Review and send' })).toBeDisabled();
 
     fireEvent.change(screen.getByLabelText('Search people'), { target: { value: 'ana' } });
     fireEvent.click(await screen.findByRole('button', { name: /Ana López/ }, { timeout: 2000 }));
@@ -139,12 +173,16 @@ describe('Settings → Invitations', () => {
     expect(new Headers(wpCall.init.headers).get('X-WP-Nonce')).toBe('admin-nonce');
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Send invitations' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Review and send' }));
     });
+    fireEvent.click(await screen.findByRole('button', { name: 'Send to 1 person' }));
+    await waitFor(() =>
+      expect(calls.some((c) => c.url === `${API}/admin/deploy/invitations`)).toBe(true),
+    );
     const post = calls.find((c) => c.url === `${API}/admin/deploy/invitations`)!;
-    expect(JSON.parse(String(post.init.body))).toEqual({ message: '', user_ids: [12] });
+    expect(JSON.parse(String(post.init.body))).toMatchObject({ message: '', user_ids: [12] });
     expect(await screen.findByText('Sending… 0 of 1')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Stop sending' })).toBeInTheDocument();
   });
 
   it('saves the reminder settings', async () => {

@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@admin/components/Button';
+import { IconAction } from '@admin/components/IconAction';
 import { __ } from '@admin/i18n';
 import { Section } from '../_shared';
 
@@ -79,10 +80,10 @@ export const PaletteSection: FC<Props> = ({ palette, onChange, onError }) => {
               // every time); a value-keyed list would collapse two
               // entries into one React node.
               key={`${index}-${color}`}
-              className="group relative flex items-center gap-2 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] py-1 pl-1 pr-2 transition-colors hover:border-[var(--border-strong)]"
+              className="flex items-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] p-1 transition-colors hover:border-[var(--border-strong)]"
             >
               <label
-                className="relative inline-flex h-7 w-7 cursor-pointer items-center justify-center overflow-hidden rounded ring-1 ring-inset ring-black/10"
+                className="relative is-touch-icon inline-flex h-7 w-7 cursor-pointer items-center justify-center overflow-hidden rounded ring-1 ring-inset ring-black/20 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--accent)]"
                 style={{ backgroundColor: color }}
                 title={__('Click to edit colour')}
               >
@@ -97,14 +98,13 @@ export const PaletteSection: FC<Props> = ({ palette, onChange, onError }) => {
               <code className="font-mono text-[11.5px] uppercase text-[var(--text-secondary)]">
                 {color}
               </code>
-              <button
-                type="button"
+              <IconAction
+                icon={<Trash2 size={13} aria-hidden />}
+                label={__('Remove colour %s', color)}
+                tooltip={__('Remove')}
+                destructive
                 onClick={() => removeColorAt(index)}
-                title={__('Remove')}
-                className="inline-flex h-5 w-5 items-center justify-center rounded text-[var(--text-muted)] opacity-0 hover:bg-red-50 hover:text-[var(--danger)] group-hover:opacity-100"
-              >
-                <Trash2 size={11} />
-              </button>
+              />
             </li>
           ))}
         </ul>
@@ -120,7 +120,7 @@ export const PaletteSection: FC<Props> = ({ palette, onChange, onError }) => {
         >
           {__('Add colour')}
         </Button>
-        <span className="text-[11px] text-[var(--text-muted)]">
+        <span className="text-[12px] text-[var(--text-muted)]">
           {__('%s of %s used', String(palette.length), String(MAX_PALETTE))}
         </span>
       </div>

@@ -1,11 +1,21 @@
 import { useEffect, useState, type FC } from 'react';
-import { Globe, Save, ExternalLink } from 'lucide-react';
+import { Globe, Save } from 'lucide-react';
 import { Button } from '@admin/components/Button';
 import { Spinner } from '@admin/components/Spinner';
 import { apiCall, ApiError } from '@admin/api';
 import { __ } from '@admin/i18n';
 import type { FrontendAccess } from '@admin/types';
-import { Banner, Field, Section, type Flash } from './_shared';
+import {
+  Banner,
+  Field,
+  type Flash,
+  Loading,
+  NewTabLink,
+  Panel,
+  PanelFooter,
+  Section,
+  Toggle,
+} from './_shared';
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -28,6 +38,7 @@ export const FrontendTab: FC = () => {
   const [slugDraft, setSlugDraft] = useState('');
   const [busy, setBusy] = useState<'idle' | 'saving'>('idle');
   const [error, setError] = useState<string | null>(null);
+  const [slugError, setSlugError] = useState<string | null>(null);
   const [flash, setFlash] = useState<Flash | null>(null);
 
   useEffect(() => {
@@ -40,11 +51,7 @@ export const FrontendTab: FC = () => {
   }, []);
 
   if (state === null && !error) {
-    return (
-      <div className="flex justify-center p-10">
-        <Spinner size={20} />
-      </div>
-    );
+    return <Loading />;
   }
 
   if (state === null) {
@@ -72,10 +79,7 @@ export const FrontendTab: FC = () => {
     if (state === null) return;
     const slug = slugDraft.trim().toLowerCase();
     if (!SLUG_REGEX.test(slug)) {
-      setFlash({
-        type: 'error',
-        message: __('Slug must be lowercase letters, numbers, and dashes only.'),
-      });
+      setSlugError(__('Slug must be lowercase letters, numbers, and dashes only.'));
       return;
     }
 
@@ -108,31 +112,21 @@ export const FrontendTab: FC = () => {
       )}
       {error && <Banner type="error" message={error} onDismiss={() => setError(null)} />}
 
-      <div className="overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]">
+      <Panel>
         <Section
           title={__('Public access')}
           description={__(
             'Expose the editor on a public-facing URL so users without wp-admin access (e.g. subscribers) can manage their own signatures. Each user only sees the signatures they own.',
           )}
         >
-          <label className="flex items-start gap-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel-soft)] p-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={state.enabled}
-              onChange={(e) => setEnabled(e.target.checked)}
-              className="mt-0.5"
-            />
-            <div className="flex-1">
-              <div className="text-[13px] font-medium text-[var(--text-primary)]">
-                {__('Enable frontend access')}
-              </div>
-              <div className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
-                {__(
-                  'When off the URL returns a 404. Capabilities granted below stay on the assigned roles even when off, so logged-in users with the cap can still access the wp-admin path.',
-                )}
-              </div>
-            </div>
-          </label>
+          <Toggle
+            checked={state.enabled}
+            onChange={setEnabled}
+            label={__('Enable frontend access')}
+            hint={__(
+              'When off the URL returns a 404. Capabilities granted below stay on the assigned roles even when off, so logged-in users with the cap can still access the wp-admin path.',
+            )}
+          />
         </Section>
 
         <Section
@@ -141,27 +135,31 @@ export const FrontendTab: FC = () => {
             'First path segment under the site root. The editor will be reachable at the URL shown below.',
           )}
         >
-          <Field label={__('Slug')} hint={__('Lowercase letters, numbers, and dashes only.')}>
+          <Field
+            label={__('Slug')}
+            hint={__('Lowercase letters, numbers, and dashes only.')}
+            error={slugError}
+          >
             <input
               type="text"
               value={slugDraft}
-              onChange={(e) => setSlugDraft(e.target.value)}
+              onChange={(e) => {
+                setSlugDraft(e.target.value);
+                setSlugError(null);
+              }}
               placeholder="signatures"
               className="font-mono"
             />
           </Field>
           <div className="flex items-center gap-2 rounded-md border border-dashed border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-3 py-2 text-[12px] text-[var(--text-secondary)]">
-            <Globe size={14} className="text-[var(--text-muted)]" />
-            <code className="font-mono text-[var(--text-primary)]">{state.dashboard_url}</code>
+            <Globe size={14} aria-hidden className="shrink-0 text-[var(--text-muted)]" />
+            <code className="min-w-0 break-all font-mono text-[var(--text-primary)]">
+              {state.dashboard_url}
+            </code>
             {state.enabled && (
-              <a
-                href={state.dashboard_url}
-                target="_blank"
-                rel="noreferrer"
-                className="ml-auto inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
-              >
-                {__('Open')} <ExternalLink size={11} />
-              </a>
+              <NewTabLink href={state.dashboard_url} className="ms-auto shrink-0 py-1">
+                {__('Open')}
+              </NewTabLink>
             )}
           </div>
         </Section>
@@ -180,7 +178,7 @@ export const FrontendTab: FC = () => {
                 <li key={role.slug}>
                   <label
                     className={`flex items-center gap-2 rounded-md border border-transparent px-2 py-1.5 transition-colors ${
-                      disabled ? 'opacity-50' : 'cursor-pointer hover:bg-[var(--bg-hover)]'
+                      disabled ? '' : 'cursor-pointer hover:bg-[var(--bg-hover)]'
                     }`}
                   >
                     <input
@@ -190,7 +188,7 @@ export const FrontendTab: FC = () => {
                       onChange={() => toggleRole(role.slug)}
                     />
                     <span className="text-[13px] text-[var(--text-primary)]">{role.label}</span>
-                    <code className="ml-auto font-mono text-[11px] text-[var(--text-muted)]">
+                    <code className="ms-auto font-mono text-[11.5px] text-[var(--text-muted)]">
                       {role.slug}
                     </code>
                   </label>
@@ -200,7 +198,7 @@ export const FrontendTab: FC = () => {
           </ul>
         </Section>
 
-        <div className="flex justify-end gap-2 border-t border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-5 py-4">
+        <PanelFooter>
           <Button
             variant="primary"
             onClick={() => void onSave()}
@@ -209,8 +207,8 @@ export const FrontendTab: FC = () => {
           >
             {__('Save')}
           </Button>
-        </div>
-      </div>
+        </PanelFooter>
+      </Panel>
     </div>
   );
 };

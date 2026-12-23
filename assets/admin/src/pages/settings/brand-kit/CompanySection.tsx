@@ -192,7 +192,7 @@ const LogoField: FC<Props> = ({ company, onChange, onUploadError }) => {
               icon={<Trash2 size={13} />}
               onClick={() => onChange({ logo_url: '' })}
             >
-              {__('Remove')}
+              {__('Remove logo')}
             </Button>
           )}
         </div>
@@ -200,6 +200,7 @@ const LogoField: FC<Props> = ({ company, onChange, onUploadError }) => {
 
       <div
         className="flex min-h-[96px] items-center justify-center overflow-hidden rounded-md border border-dashed border-[var(--border-default)] bg-white p-2"
+        role="group"
         aria-label={__('Logo preview')}
       >
         {company.logo_url && !broken ? (
@@ -211,8 +212,8 @@ const LogoField: FC<Props> = ({ company, onChange, onUploadError }) => {
             style={{ maxWidth: '100%', height: 'auto', display: 'block' }}
           />
         ) : (
-          <span className="flex flex-col items-center gap-1 text-center text-[11px] text-[var(--text-muted)]">
-            <ImageOff size={18} />
+          <span className="flex flex-col items-center gap-1 text-center text-[12px] text-[var(--text-muted)]">
+            <ImageOff size={18} aria-hidden />
             {company.logo_url ? __('This image could not be loaded.') : __('No logo yet')}
           </span>
         )}
