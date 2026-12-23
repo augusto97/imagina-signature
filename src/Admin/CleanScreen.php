@@ -99,7 +99,9 @@ final class CleanScreen {
 
 	/**
 	 * Hides the wp-admin chrome behind a full-screen page. It stays in the
-	 * DOM, but neither visible nor reachable with the keyboard.
+	 * DOM, but neither visible nor reachable with the keyboard. So does the
+	 * "session expired" dialog, whose script and style are among those
+	 * {@see clean()} drops.
 	 *
 	 * @since 1.3.2
 	 *
@@ -116,7 +118,8 @@ final class CleanScreen {
 			#screen-meta-links,
 			.screen-reader-shortcut,
 			.update-nag,
-			.notice { display: none !important; }
+			.notice,
+			#wp-auth-check-wrap { display: none !important; }
 			html.wp-toolbar { padding-top: 0 !important; }
 			#wpcontent,
 			#wpbody,
