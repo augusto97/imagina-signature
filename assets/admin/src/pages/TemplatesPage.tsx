@@ -1,17 +1,23 @@
 import { useEffect, useState, type FC, type FormEvent } from 'react';
-import { LayoutTemplate, Plus, Pencil, Send } from 'lucide-react';
+import { History, LayoutTemplate, Plus, Pencil, Send, Trash2 } from 'lucide-react';
 import { Topbar } from '@admin/components/Topbar';
 import { Button } from '@admin/components/Button';
 import { EmptyState } from '@admin/components/EmptyState';
 import { Spinner } from '@admin/components/Spinner';
+import { IconAction } from '@admin/components/IconAction';
 import { Modal } from '@admin/components/Modal';
+import { Notice } from '@admin/components/Notice';
+import { TrashSwitch, TrashView } from '@admin/components/TrashView';
 import { AssignTemplateDialog } from '@admin/components/AssignTemplateDialog';
 import { apiCall, ApiError, getConfig } from '@admin/api';
+import { useNotice } from '@admin/hooks/useNotice';
 import { __, _n } from '@admin/i18n';
 import { cn } from '@admin/utils/cn';
 import { WP_ROLES, roleLabel } from '@admin/utils/roles';
 import type { EmployeeMode, PropagationProgress, TemplateRow } from '@admin/types';
 import { templateCategoryLabel } from '@shared/templateCategories';
+import { TemplateHistoryDialog } from './templates/TemplateHistoryDialog';
+import { restoredText, saveTemplate } from './templates/saveTemplate';
 
 /** Employee modes of a template (1.3.0); labels translate at render time. */
 const EMPLOYEE_MODES: Array<{ value: EmployeeMode; label: () => string; hint: () => string }> = [
@@ -48,10 +54,12 @@ function employeeModeOf(template: TemplateRow): EmployeeMode {
  * Templates listing — read-open to anyone with `imgsig_use_signatures`,
  * write-only for admins (CLAUDE.md §15.2).
  *
- * Admins (`imgsig_manage_templates`) get three actions per template:
+ * Admins (`imgsig_manage_templates`) get these actions per template:
  *  - Edit metadata (name / category / description / role visibility)
  *  - Apply (assigns the template — linked or as a copy — to users in scope,
  *    {@link AssignTemplateDialog}; needs `imgsig_manage_team`)
+ *  - Version history of its design, and Delete (to the trash, 1.4.0);
+ *    the templates the plugin ships can't be deleted
  *  - The "New template" CTA in the topbar (creates an empty shell)
  */
 export const TemplatesPage: FC = () => {
@@ -65,8 +73,12 @@ export const TemplatesPage: FC = () => {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<TemplateRow | null>(null);
   const [applying, setApplying] = useState<TemplateRow | null>(null);
+  const [history, setHistory] = useState<TemplateRow | null>(null);
+  const [trash, setTrash] = useState(false);
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const { notice, show, fail, dismiss } = useNotice();
 
-  const refetch = (): void => {
+  const refetch = (): Promise<void> =>
     apiCall<TemplateRow[]>('/templates?per_page=100')
       .then((data) => {
         // Defensive shape check — without this guard, downstream
@@ -78,14 +90,47 @@ export const TemplatesPage: FC = () => {
           return;
         }
         setItems(data);
+        setError(null);
       })
       .catch((e: Error) => setError(e.message));
-  };
 
   useEffect(() => {
-    refetch();
+    void refetch();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const replaceRow = (row: TemplateRow): void =>
+    setItems((prev) => (prev ? prev.map((t) => (t.id === row.id ? row : t)) : prev));
+
+  const onUndoTrash = async (row: TemplateRow): Promise<void> => {
+    dismiss();
+    try {
+      await apiCall(`/templates/${row.id}/restore`, { method: 'POST' });
+      await refetch();
+      show({ message: __('“%s” is back in the list.', row.name) });
+    } catch (e) {
+      fail(__('Could not restore it: %s', (e as Error).message));
+    }
+  };
+
+  const onDelete = async (row: TemplateRow): Promise<void> => {
+    setBusyId(row.id);
+    try {
+      await apiCall(`/templates/${row.id}`, { method: 'DELETE' });
+      await refetch();
+      show({
+        message: __(
+          '“%s” was moved to the trash. Signatures that use it keep their design.',
+          row.name,
+        ),
+        action: { label: __('Undo'), onClick: () => void onUndoTrash(row) },
+      });
+    } catch (e) {
+      fail(__('Could not delete: %s', (e as Error).message));
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   return (
     <div className="flex h-full flex-col">
@@ -108,19 +153,45 @@ export const TemplatesPage: FC = () => {
       />
 
       <div className="flex flex-1 flex-col overflow-auto p-6">
-        {error && (
+        {canManage && (
+          <div className="mb-4">
+            <TrashSwitch
+              label={__('Templates')}
+              trash={trash}
+              onChange={(on) => {
+                setTrash(on);
+                dismiss();
+              }}
+            />
+          </div>
+        )}
+
+        {trash && (
+          <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]">
+            <TrashView
+              endpoint="/templates"
+              deleteWarning={__(
+                'Signatures that follow it keep their current design, but no longer follow a template. This can’t be undone.',
+              )}
+              onNotice={show}
+              onRestored={() => void refetch()}
+            />
+          </div>
+        )}
+
+        {!trash && error && (
           <div className="rounded-lg border border-[var(--danger)] bg-red-50 p-4 text-[13px] text-[var(--danger)]">
             {error}
           </div>
         )}
 
-        {!error && items === null && (
+        {!trash && !error && items === null && (
           <div className="flex flex-1 items-center justify-center">
             <Spinner size={20} />
           </div>
         )}
 
-        {!error && items && items.length === 0 && (
+        {!trash && !error && items && items.length === 0 && (
           <EmptyState
             icon={<LayoutTemplate size={32} strokeWidth={1.4} />}
             title={__('No templates yet')}
@@ -132,7 +203,7 @@ export const TemplatesPage: FC = () => {
           />
         )}
 
-        {!error && items && items.length > 0 && (
+        {!trash && !error && items && items.length > 0 && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {items.map((row) => (
               <article
@@ -183,6 +254,24 @@ export const TemplatesPage: FC = () => {
                         {__('Apply')}
                       </Button>
                     )}
+                    <span className="ml-auto flex items-center gap-0.5">
+                      <IconAction
+                        icon={<History size={14} />}
+                        label={__('Version history of %s', row.name)}
+                        tooltip={__('Version history')}
+                        onClick={() => setHistory(row)}
+                      />
+                      {!row.is_system && (
+                        <IconAction
+                          icon={<Trash2 size={14} />}
+                          label={__('Delete %s', row.name)}
+                          tooltip={__('Delete')}
+                          destructive
+                          disabled={busyId === row.id}
+                          onClick={() => void onDelete(row)}
+                        />
+                      )}
+                    </span>
                   </div>
                 )}
               </article>
@@ -207,7 +296,16 @@ export const TemplatesPage: FC = () => {
             onClose={() => setEditing(null)}
             onSaved={(row, close = true) => {
               if (close) setEditing(null);
-              setItems((prev) => (prev ? prev.map((t) => (t.id === row.id ? row : t)) : prev));
+              replaceRow(row);
+            }}
+          />
+          <TemplateHistoryDialog
+            template={history}
+            onClose={() => setHistory(null)}
+            onRestored={(row) => {
+              setHistory(null);
+              replaceRow(row);
+              show({ message: restoredText(row) });
             }}
           />
           {canAssign && (
@@ -219,6 +317,7 @@ export const TemplatesPage: FC = () => {
           )}
         </>
       )}
+      <Notice notice={notice} onDismiss={dismiss} />
     </div>
   );
 };
@@ -431,31 +530,17 @@ const EditTemplateModal: FC<EditTemplateModalProps> = ({ open, template, onClose
     // A new employee mode changes the design JSON, which the server
     // propagates to every signature linked to the template.
     const modeChanged = employeeMode !== employeeModeOf(template);
-    const json = template.json_content as Record<string, unknown> | null;
 
     try {
-      const next = await apiCall<TemplateRow & { propagation?: PropagationProgress }>(
-        `/templates/${template.id}`,
+      const next = await saveTemplate(
+        template,
         {
-          method: 'PATCH',
-          body: {
-            name: name.trim(),
-            category: category.trim() || 'general',
-            description: description.trim(),
-            visible_to_roles: roles,
-            ...(modeChanged && json && typeof json === 'object'
-              ? {
-                  json_content: {
-                    ...json,
-                    settings: {
-                      ...((json.settings as Record<string, unknown> | undefined) ?? {}),
-                      employee_mode: employeeMode,
-                    },
-                  },
-                }
-              : {}),
-          },
+          name: name.trim(),
+          category: category.trim() || 'general',
+          description: description.trim(),
+          visible_to_roles: roles,
         },
+        modeChanged ? employeeMode : null,
       );
       if (next.propagation && next.propagation.total > 0) {
         setPropagation(next.propagation);

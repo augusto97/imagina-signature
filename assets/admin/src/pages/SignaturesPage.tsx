@@ -12,12 +12,15 @@ import {
 } from 'lucide-react';
 import { Topbar } from '@admin/components/Topbar';
 import { Button } from '@admin/components/Button';
+import { IconAction } from '@admin/components/IconAction';
+import { Notice } from '@admin/components/Notice';
+import { TrashSwitch, TrashView } from '@admin/components/TrashView';
 import { StatusPill } from '@admin/components/StatusPill';
 import { EmptyState } from '@admin/components/EmptyState';
 import { Spinner } from '@admin/components/Spinner';
-import { apiCall, ApiError, getConfig } from '@admin/api';
+import { apiCall, getConfig } from '@admin/api';
+import { useNotice } from '@admin/hooks/useNotice';
 import { __, _n } from '@admin/i18n';
-import { cn } from '@admin/utils/cn';
 import type { SignatureRow } from '@admin/types';
 
 type StatusFilter = 'all' | SignatureRow['status'];
@@ -26,6 +29,7 @@ type StatusFilter = 'all' | SignatureRow['status'];
  * Signatures listing — fetches `/signatures`, renders the table,
  * supports a status filter and a name search, plus per-row
  * Edit / Duplicate / Delete actions and bulk-delete via row checkboxes.
+ * Deleting moves to the trash (1.4.0), with "Undo" and a Trash view.
  */
 export const SignaturesPage: FC = () => {
   const config = getConfig();
@@ -43,6 +47,8 @@ export const SignaturesPage: FC = () => {
    */
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [trash, setTrash] = useState(false);
+  const { notice, show, fail, dismiss } = useNotice();
 
   const load = (): Promise<void> => {
     return apiCall<SignatureRow[]>('/signatures?per_page=100')
@@ -58,6 +64,7 @@ export const SignaturesPage: FC = () => {
           return;
         }
         setItems(data);
+        setError(null);
         setSelected(new Set());
       })
       .catch((e: Error) => setError(e.message));
@@ -84,71 +91,136 @@ export const SignaturesPage: FC = () => {
   const editorUrl = (id: number): string => config.urls.editor.replace('__ID__', String(id));
   const newSignatureUrl = config.urls.editor.replace('__ID__', '0');
 
-  const onDuplicate = async (row: SignatureRow): Promise<void> => {
+  /** Runs an action on one row; what goes wrong is shown with `failure`. */
+  const onRow = async (
+    row: SignatureRow,
+    failure: (message: string) => string,
+    action: () => Promise<void>,
+  ): Promise<void> => {
     setBusyId(row.id);
     try {
-      await apiCall(`/signatures/${row.id}/duplicate`, { method: 'POST' });
-      await load();
+      await action();
     } catch (e) {
-      const message = e instanceof ApiError ? e.message : (e as Error).message;
-      window.alert(__('Could not duplicate: %s', message));
+      fail(failure((e as Error).message));
     } finally {
       setBusyId(null);
     }
   };
 
-  const onMakePrimary = async (row: SignatureRow): Promise<void> => {
-    setBusyId(row.id);
-    try {
-      await apiCall(`/signatures/${row.id}/primary`, { method: 'POST' });
-      await load();
-    } catch (e) {
-      const message = e instanceof ApiError ? e.message : (e as Error).message;
-      window.alert(__('Could not set the primary signature: %s', message));
-    } finally {
-      setBusyId(null);
-    }
-  };
+  const onDuplicate = (row: SignatureRow): Promise<void> =>
+    onRow(
+      row,
+      (message) => __('Could not duplicate: %s', message),
+      async () => {
+        await apiCall(`/signatures/${row.id}/duplicate`, { method: 'POST' });
+        await load();
+      },
+    );
+
+  const onMakePrimary = (row: SignatureRow): Promise<void> =>
+    onRow(
+      row,
+      (message) => __('Could not set the primary signature: %s', message),
+      async () => {
+        await apiCall(`/signatures/${row.id}/primary`, { method: 'POST' });
+        await load();
+      },
+    );
 
   /**
    * Opens the caller's personal install page (`GET /me/install-link`
    * creates the token on first use). The tab is opened synchronously so
    * popup blockers allow it, then pointed at the link.
    */
-  const onInstall = async (row: SignatureRow): Promise<void> => {
+  const onInstall = (row: SignatureRow): Promise<void> => {
     const tab = window.open('', '_blank');
-    setBusyId(row.id);
-    try {
-      const link = await apiCall<{ url: string }>('/me/install-link');
-      if (tab) {
-        tab.opener = null;
-        tab.location.href = link.url;
-      } else {
-        window.location.href = link.url;
-      }
-    } catch (e) {
-      tab?.close();
-      const message = e instanceof ApiError ? e.message : (e as Error).message;
-      window.alert(__('Could not open the install page: %s', message));
-    } finally {
-      setBusyId(null);
+    return onRow(
+      row,
+      (message) => {
+        tab?.close();
+        return __('Could not open the install page: %s', message);
+      },
+      async () => {
+        const link = await apiCall<{ url: string }>('/me/install-link');
+        if (tab) {
+          tab.opener = null;
+          tab.location.href = link.url;
+        } else {
+          window.location.href = link.url;
+        }
+      },
+    );
+  };
+
+  /**
+   * Moves signatures to the trash and offers to undo it. In parallel:
+   * the rows are independent, and one that fails (deleted in another
+   * tab, say) doesn't stop the rest.
+   */
+  const moveToTrash = async (rows: SignatureRow[]): Promise<void> => {
+    const results = await Promise.allSettled(
+      rows.map((row) => apiCall(`/signatures/${row.id}`, { method: 'DELETE' })),
+    );
+    const moved = rows.filter((_, i) => results[i]?.status === 'fulfilled');
+    const failure = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+    await load();
+
+    const undo =
+      moved.length > 0
+        ? { action: { label: __('Undo'), onClick: () => void onUndoTrash(moved) } }
+        : {};
+    if (failure) {
+      show({
+        tone: 'error',
+        message: __(
+          'Moved %s of %s to the trash. The rest could not be deleted: %s',
+          String(moved.length),
+          String(rows.length),
+          (failure.reason as Error).message,
+        ),
+        ...undo,
+      });
+      return;
+    }
+    show({
+      message:
+        rows.length === 1
+          ? __('“%s” was moved to the trash.', rows[0]?.name || __('Untitled'))
+          : _n(
+              '%s signature was moved to the trash.',
+              '%s signatures were moved to the trash.',
+              moved.length,
+              String(moved.length),
+            ),
+      ...undo,
+    });
+  };
+
+  const onUndoTrash = async (rows: SignatureRow[]): Promise<void> => {
+    dismiss();
+    const results = await Promise.allSettled(
+      rows.map((row) => apiCall(`/signatures/${row.id}/restore`, { method: 'POST' })),
+    );
+    await load();
+    const failure = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+    if (failure) {
+      fail(__('Could not restore everything: %s', (failure.reason as Error).message));
+    } else {
+      show({
+        message: _n(
+          'The signature is back.',
+          '%s signatures are back.',
+          rows.length,
+          String(rows.length),
+        ),
+      });
     }
   };
 
   const onDelete = async (row: SignatureRow): Promise<void> => {
-    if (!window.confirm(__('Delete "%s"? This cannot be undone.', row.name))) {
-      return;
-    }
     setBusyId(row.id);
-    try {
-      await apiCall(`/signatures/${row.id}`, { method: 'DELETE' });
-      await load();
-    } catch (e) {
-      const message = e instanceof ApiError ? e.message : (e as Error).message;
-      window.alert(__('Could not delete: %s', message));
-    } finally {
-      setBusyId(null);
-    }
+    await moveToTrash([row]);
+    setBusyId(null);
   };
 
   /** Toggle selection for a single row. */
@@ -185,51 +257,11 @@ export const SignaturesPage: FC = () => {
   };
 
   const onBulkDelete = async (): Promise<void> => {
-    if (selected.size === 0) return;
-    const count = selected.size;
-    if (
-      !window.confirm(
-        _n(
-          'Delete %s signature? This cannot be undone.',
-          'Delete %s signatures? This cannot be undone.',
-          count,
-          String(count),
-        ),
-      )
-    ) {
-      return;
-    }
-
+    const rows = (items ?? []).filter((row) => selected.has(row.id));
+    if (rows.length === 0) return;
     setBulkBusy(true);
-    const ids = Array.from(selected);
-    // Run the DELETEs in parallel — the server is the bottleneck and
-    // the rows are independent. `allSettled` so one bad row doesn't
-    // abort the whole batch (e.g. a row already deleted in another
-    // tab returning 404).
-    const results = await Promise.allSettled(
-      ids.map((id) => apiCall(`/signatures/${id}`, { method: 'DELETE' })),
-    );
+    await moveToTrash(rows);
     setBulkBusy(false);
-
-    const failures = results
-      .map((r, i) => ({ id: ids[i]!, r }))
-      .filter((x) => x.r.status === 'rejected');
-
-    if (failures.length > 0) {
-      const first = failures[0]!.r as PromiseRejectedResult;
-      const message =
-        first.reason instanceof ApiError ? first.reason.message : (first.reason as Error).message;
-      window.alert(
-        __(
-          'Deleted %s of %s. First failure: %s',
-          String(count - failures.length),
-          String(count),
-          message,
-        ),
-      );
-    }
-
-    await load();
   };
 
   const clearSelection = (): void => setSelected(new Set());
@@ -258,7 +290,16 @@ export const SignaturesPage: FC = () => {
       <div className="flex flex-1 flex-col overflow-hidden p-6">
         {/* Filters */}
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <div className="relative max-w-xs flex-1">
+          <TrashSwitch
+            label={__('Signatures')}
+            trash={trash}
+            onChange={(on) => {
+              setTrash(on);
+              dismiss();
+              clearSelection();
+            }}
+          />
+          <div className={trash ? 'hidden' : 'relative max-w-xs flex-1'}>
             <Search
               size={14}
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
@@ -266,13 +307,15 @@ export const SignaturesPage: FC = () => {
             <input
               type="search"
               placeholder={__('Search by name…')}
+              aria-label={__('Search by name…')}
               className="!pl-9"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
           <select
-            className="!w-auto"
+            className={trash ? '!hidden' : '!w-auto'}
+            aria-label={__('Status')}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
           >
@@ -282,7 +325,7 @@ export const SignaturesPage: FC = () => {
             <option value="archived">{__('Archived')}</option>
           </select>
           <span className="ml-auto text-[12px] text-[var(--text-muted)]">
-            {items === null
+            {items === null || trash
               ? ''
               : _n('One signature', '%s signatures', filtered.length, String(filtered.length))}
           </span>
@@ -291,7 +334,7 @@ export const SignaturesPage: FC = () => {
         {/* Bulk action bar — only visible when at least one row is
             selected. Sticks visually above the table so the user can
             see the count + action without scrolling. */}
-        {selected.size > 0 && (
+        {!trash && selected.size > 0 && (
           <div className="mb-3 flex items-center gap-3 rounded-lg border border-[var(--accent)]/30 bg-[var(--bg-selected)] px-4 py-2.5">
             <span className="text-[13px] font-medium text-[var(--text-primary)]">
               {_n(
@@ -326,15 +369,28 @@ export const SignaturesPage: FC = () => {
 
         {/* Body */}
         <div className="flex-1 overflow-auto rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]">
-          {error && <div className="p-6 text-center text-[13px] text-[var(--danger)]">{error}</div>}
+          {trash && (
+            <TrashView
+              endpoint="/signatures"
+              deleteWarning={__(
+                'The signature and its version history are deleted. This can’t be undone.',
+              )}
+              onNotice={show}
+              onRestored={() => void load()}
+            />
+          )}
 
-          {!error && items === null && (
+          {!trash && error && (
+            <div className="p-6 text-center text-[13px] text-[var(--danger)]">{error}</div>
+          )}
+
+          {!trash && !error && items === null && (
             <div className="flex h-full items-center justify-center p-10">
               <Spinner size={20} />
             </div>
           )}
 
-          {!error && items !== null && filtered.length === 0 && (
+          {!trash && !error && items !== null && filtered.length === 0 && (
             <div className="p-6">
               <EmptyState
                 icon={<FileSignature size={32} strokeWidth={1.4} />}
@@ -365,7 +421,7 @@ export const SignaturesPage: FC = () => {
             </div>
           )}
 
-          {!error && filtered.length > 0 && (
+          {!trash && !error && filtered.length > 0 && (
             <table className="w-full text-left text-[13px]">
               <thead className="border-b border-[var(--border-default)] bg-[var(--bg-panel-soft)]">
                 <tr>
@@ -502,6 +558,7 @@ export const SignaturesPage: FC = () => {
           )}
         </div>
       </div>
+      <Notice notice={notice} onDismiss={dismiss} />
     </div>
   );
 };
@@ -513,42 +570,6 @@ const Th: FC<{ children: React.ReactNode; align?: 'left' | 'right' }> = ({
   <th className="is-section-label px-4 py-2.5 font-semibold" style={{ textAlign: align }}>
     {children}
   </th>
-);
-
-/**
- * Square icon-only action button used in the signatures table's
- * actions column. Replaces the earlier mix of text-labelled buttons +
- * kebab menu — every action is now equally visible (and the kebab
- * disappearing means there's no "where did Duplicate / Delete go?"
- * moment for new users).
- *
- * `tooltip` shows on hover (native title attribute); `label` is the
- * full accessible name and includes the row's signature name so
- * screen readers announce "Edit Welcome message" instead of "Edit".
- */
-const IconAction: FC<{
-  icon: React.ReactNode;
-  label: string;
-  tooltip: string;
-  destructive?: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-}> = ({ icon, label, tooltip, destructive, disabled, onClick }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    disabled={disabled}
-    title={tooltip}
-    aria-label={label}
-    className={cn(
-      'inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-      destructive
-        ? 'text-[var(--text-muted)] hover:bg-[color-mix(in_srgb,var(--danger)_12%,transparent)] hover:text-[var(--danger)]'
-        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
-    )}
-  >
-    {icon}
-  </button>
 );
 
 function formatDate(value: string): string {
