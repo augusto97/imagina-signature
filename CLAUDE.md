@@ -48,6 +48,8 @@ Varias secciones de este documento describen el diseño original del MVP. Donde 
 - **App de administración para teléfono y teclado (1.5.0).** `assets/admin/` cumple WCAG 2.2 AA y cabe desde 360 px, en wp-admin y en `/signatures/`: por debajo de 900 px (`WIDE` en `hooks/useMediaQuery.ts`, `min-[900px]:` en Tailwind) el menú es un cajón y las tablas son tarjetas. Toda pantalla nueva usa `components/Page` (un solo `<main>`, un `h1`), los campos de ajustes `Field` / `Toggle` de `pages/settings/_shared.tsx` (etiqueta, ayuda y error unidos al control), los menús `ActionMenu`, las preguntas `ConfirmDialog` (nunca `window.confirm` / `alert`), y lo que cambia sin mover el foco se dice con `announce()` (`utils/announce.ts`). Clases lógicas (`ps-`, `ms-`, `start-`) por los idiomas RTL.
 - **Acciones sobre todos los resultados (1.5.0).** En Equipo cada persona tiene un solo `status` (`TeamRows`) y se puede actuar sobre todo lo filtrado: `POST /admin/team/selection` resuelve el filtro en el servidor y guarda la lista (`Team/TeamSelection`, transient de 6 h, solo para quien la creó); las rutas por lotes aceptan esa referencia en `selection`, así la lista no cambia mientras se trabaja. Nunca se envían miles de ids reunidos página a página. En el navegador, `utils/batch.ts` (`runBatches`) + `hooks/useBatch.ts` + `components/BatchProgress.tsx` piden un lote tras otro, repiten el que falla, se pueden detener y continuar, y ofrecen reintentar solo a quienes fallaron: todo lote nuevo debe poder repetirse sin efecto.
 
+- **Ayuda dentro del plugin (1.5.0).** `docs/{es,en}/*.html` es un sitio estático sin JavaScript (salvo el salto de idioma de `docs/index.html`) ni recursos ajenos, que funciona también con `file://`. Se escribe en `scripts/docs/pages/{es,en}/*.md` (sintaxis al principio de `scripts/docs/text.mjs`) y se genera con `npm run docs:build`; el HTML se commitea. Los botones se marcan con `**Etiqueta**`: `npm run docs:check` (también en CI) falla si una etiqueta no existe en el `.po` / `.pot`, si falta una captura o si un enlace está roto. **Al renombrar un botón o cambiar un flujo, actualiza su página.** Las capturas (≤ 120 KB cada una, ≤ 1,5 MB en total) salen de `scripts/docs-screenshots.cjs`, que siembra personas ficticias en un WordPress de pruebas y al final regenera las páginas.
+
 ### 0.2. Alcance (actualizado con la hoja de ruta de noviembre 2026)
 
 La auditoría de noviembre 2026 definió cinco fases. **Completadas: Fase 0 (1.1.0), Fase 1 (1.2.0) y Fase 2 (1.3.0).** Las Fases 3 y 4 siguen pendientes de confirmación del usuario.
@@ -507,19 +509,11 @@ imagina-signatures/
 │   ├── imagina-signatures-en_US.po
 │   └── imagina-signatures-en_US.mo
 │
-├── docs/                             # Docs HTML estático para usuarios
-│   ├── index.html
-│   ├── installation.html
-│   ├── editor-guide.html
-│   ├── storage/
-│   │   ├── media-library.html
-│   │   ├── cloudflare-r2.html
-│   │   ├── bunny.html
-│   │   └── amazon-s3.html
-│   └── installing-signature/
-│       ├── gmail.html
-│       ├── outlook.html
-│       └── apple-mail.html
+├── docs/                             # Ayuda que viaja en el ZIP (generada: no editar los .html)
+│   ├── index.html                    # Elige el idioma del navegador
+│   ├── es/*.html                     # Una página por tarea
+│   ├── en/*.html                     # Las mismas páginas, con los mismos nombres
+│   └── assets/                       # help.css (a mano), icon.svg, es/*.webp, en/*.webp
 │
 ├── tests/
 │   ├── php/
@@ -535,6 +529,8 @@ imagina-signatures/
 │   └── autoload.php                  # Custom PSR-4
 │
 ├── scripts/
+│   ├── docs/                         # Fuentes y generador de la ayuda (pages/{es,en}/*.md)
+│   ├── docs-screenshots.cjs          # Capturas de la ayuda, desde un WordPress de pruebas
 │   ├── build-zip.sh
 │   ├── update-version.sh
 │   └── make-pot.sh
@@ -2481,6 +2477,12 @@ npm test
 composer run lint
 composer run analyse     # PHPStan
 composer run test
+
+# Ayuda (docs/)
+npm run docs:build       # scripts/docs/pages/*.md → docs/*.html
+npm run docs:check       # Al día, sin enlaces rotos, botones que existen en la interfaz
+IMGSIG_DOCS_URL=http://localhost:8080 IMGSIG_DOCS_WP="wp --path=/ruta" \
+  node scripts/docs-screenshots.cjs [es|en] [captura…]   # Sitio de pruebas: borra sus datos
 ```
 
 ### 23.2. Generación del ZIP

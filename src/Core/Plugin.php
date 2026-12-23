@@ -51,6 +51,7 @@ use ImaginaSignatures\Hooks\Actions;
 use ImaginaSignatures\Privacy\UserDataManager;
 use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Services\ActivityRecorder;
+use ImaginaSignatures\Services\GroupTemplates;
 use ImaginaSignatures\Services\HtmlRefresher;
 use ImaginaSignatures\Services\StaleHtmlMarker;
 use ImaginaSignatures\Services\TemplatePropagator;
@@ -184,6 +185,7 @@ final class Plugin {
 		$this->container->make( StaleHtmlMarker::class )->register();
 		// …and drawn again in the background (1.4.0).
 		$this->container->make( HtmlRefresher::class )->register();
+		$this->container->make( GroupTemplates::class )->register();
 
 		// Who did what, from the plugin's own actions (1.4.0).
 		$this->container->make( ActivityRecorder::class )->register();

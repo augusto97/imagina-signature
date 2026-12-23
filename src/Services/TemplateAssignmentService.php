@@ -337,6 +337,9 @@ class TemplateAssignmentService {
 					$outcome = 'updated';
 				}
 			} else {
+				if ( ! $make_primary ) {
+					$this->signatures->keep_primary( $user_id );
+				}
 				$now     = gmdate( 'Y-m-d\TH:i:s\Z' );
 				$target  = $this->signatures->create(
 					$user_id,
@@ -352,6 +355,9 @@ class TemplateAssignmentService {
 				$outcome = 'created';
 			}
 		} elseif ( null === $existing || $always_create ) {
+			if ( ! $make_primary ) {
+				$this->signatures->keep_primary( $user_id );
+			}
 			$target  = $this->signatures->create(
 				$user_id,
 				[

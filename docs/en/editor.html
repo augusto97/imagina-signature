@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- Written by scripts/docs/build.mjs from scripts/docs/pages/. Don't edit this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>The editor, part by part · Help Imagina Signatures</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/help.css">
+<link rel="alternate" hreflang="es" href="../es/editor.html">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="open" type="button" popovertarget="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg><span>Menu</span></button>
+<a class="brand" href="index.html"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"/><path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/><path d="M8 18h1"/></svg></span><span class="name">Imagina Signatures <span>Help</span></span></a>
+<a class="lang" href="../es/editor.html" hreflang="es" lang="es"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>Español</a>
+</header>
+<div class="page">
+<nav id="menu" class="menu" popover aria-label="Help pages">
+<button class="close" type="button" popovertarget="menu" popovertargetaction="hide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Close the menu</span></button>
+<p id="menu-employees">My signature</p>
+<ul aria-labelledby="menu-employees">
+<li><a href="install.html">Install my signature</a></li>
+<li><a href="details.html">Change my details</a></li>
+<li><a href="create.html">Create a signature</a></li>
+<li><a href="editor.html" aria-current="page">Use the editor</a></li>
+<li><a href="problems.html">Fix a problem</a></li>
+</ul>
+<p id="menu-admins">Company signatures</p>
+<ul aria-labelledby="menu-admins">
+<li><a href="start.html">Where to start</a></li>
+<li><a href="design.html">Brand and design</a></li>
+<li><a href="people.html">People and groups</a></li>
+<li><a href="assign.html">Assign the signature</a></li>
+<li><a href="gmail.html">In Gmail, for everyone</a></li>
+<li><a href="outlook.html">In Outlook, for everyone</a></li>
+<li><a href="invite.html">With a personal link</a></li>
+<li><a href="banners.html">Banners and campaigns</a></li>
+<li><a href="changes.html">Change the design</a></li>
+<li><a href="joining.html">Someone joins</a></li>
+<li><a href="leaving.html">Someone leaves</a></li>
+<li><a href="status.html">Activity and status</a></li>
+<li><a href="recover.html">Get something back</a></li>
+<li><a href="storage.html">Images and storage</a></li>
+<li><a href="faq.html">Frequent questions</a></li>
+</ul>
+</nav>
+<main id="main" tabindex="-1">
+<p class="for">My signature</p>
+<h1>The editor, part by part</h1>
+<p class="lead">A signature is made of blocks, one below another: your name, your photo, your contact details, the logo.</p>
+<nav class="toc" aria-labelledby="toc"><p id="toc">On this page</p><ul><li><a href="#basics">The basics</a></li><li><a href="#fields">Details that fill themselves in</a></li><li><a href="#check">Before you use it</a></li><li><a href="#phone">On a phone or tablet</a></li><li><a href="#keys">With the keyboard</a></li></ul></nav>
+<figure><a data-zoom="Tap the image to see it larger" href="../assets/en/editor.webp"><img src="../assets/en/editor.webp" width="1160" height="612" alt="The editor: blocks on the left, the signature in the middle and the properties of the chosen block on the right"></a></figure>
+<ul><li><strong>Left:</strong> the <b class="ui">Blocks</b> you can add, and the <b class="ui">Layers</b>, a list of what the signature already has.</li>
+<li><strong>Middle:</strong> the signature, as it will be sent.</li>
+<li><strong>Right:</strong> what you can change about the chosen block. With none chosen, you see the settings of the whole signature.</li></ul>
+<h2 id="basics">The basics</h2>
+<ul><li><strong>Add.</strong> Click a block on the left, or drag it into place.</li>
+<li><strong>Change.</strong> Click the block in the signature and edit it on the right. You type the text there, not on the signature itself.</li>
+<li><strong>Move.</strong> Drag the block, or use the arrows on its toolbar.</li>
+<li><strong>Put things side by side.</strong> Add a <b class="ui">Container</b> and drop blocks into its columns.</li>
+<li><strong>Remove.</strong> Press the bin on its toolbar. If you slip, <b class="ui">Undo</b>.</li></ul>
+<p>It saves by itself. The top bar tells you when it last did.</p>
+<h2 id="fields">Details that fill themselves in</h2>
+<p>A text like <code>{{phone}}</code> is a gap that’s filled with each person’s phone number, so one design works for everybody. If a detail is empty, its line doesn’t appear.</p>
+<p>The <b class="ui">Data</b> / <b class="ui">Fields</b> switch shows the signature filled in, or with the gaps in view.</p>
+<h2 id="check">Before you use it</h2>
+<ol class="steps"><li>Press <b class="ui">Preview</b> and see how it looks in Gmail, Outlook and Apple Mail, in dark mode too.</li>
+<li>Read the warnings. The red ones need fixing: that signature wouldn’t look right.</li>
+<li>Change the status to <b class="ui">Ready</b>.</li></ol>
+<div class="box note"><p><strong>Good to know:</strong> The preview imitates those programs. Before you send a signature to a lot of people, send yourself one with <b class="ui">Send to my email</b>, under <b class="ui">Export</b>.</p></div>
+<h2 id="phone">On a phone or tablet</h2>
+<figure><a class="phone" href="../assets/en/editor-phone.webp"><img src="../assets/en/editor-phone.webp" width="600" height="1169" alt="A company signature open on a phone, with the details that can be filled in"></a></figure>
+<p>The signature takes up the whole screen. Blocks and properties open from the bar at the bottom. Tap a block to choose it, and use its buttons to move, duplicate or remove it.</p>
+<h2 id="keys">With the keyboard</h2>
+<table><thead><tr><th scope="col">Keys</th><th scope="col">What they do</th></tr></thead>
+<tbody><tr><th scope="row"><kbd>Ctrl</kbd> + <kbd>S</kbd></th><td data-label="What they do">Save now</td></tr>
+<tr><th scope="row"><kbd>Ctrl</kbd> + <kbd>Z</kbd></th><td data-label="What they do">Undo</td></tr>
+<tr><th scope="row"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></th><td data-label="What they do">Redo</td></tr>
+<tr><th scope="row"><kbd>Ctrl</kbd> + <kbd>D</kbd></th><td data-label="What they do">Duplicate the block</td></tr>
+<tr><th scope="row"><kbd>↑</kbd> <kbd>↓</kbd></th><td data-label="What they do">Go from one block to the next</td></tr>
+<tr><th scope="row"><kbd>Delete</kbd></th><td data-label="What they do">Remove the block</td></tr>
+<tr><th scope="row"><kbd>Esc</kbd></th><td data-label="What they do">Choose none</td></tr></tbody></table>
+<p>On a Mac, use <kbd>⌘</kbd> instead of <kbd>Ctrl</kbd>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" rel="prev" href="create.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Previous</small>Create a signature</span></a><a class="next" rel="next" href="problems.html"><span><small>Next</small>Fix a problem</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+</main>
+</div>
+<footer class="foot"><p>This help comes inside the plugin: it loads nothing from outside and sends no data to anyone.</p></footer>
+</body>
+</html>

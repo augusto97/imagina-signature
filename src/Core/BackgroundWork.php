@@ -13,6 +13,7 @@ namespace ImaginaSignatures\Core;
 use ImaginaSignatures\Deployment\Gmail\GmailScheduler;
 use ImaginaSignatures\Deployment\Install\InvitationQueue;
 use ImaginaSignatures\Hooks\Actions;
+use ImaginaSignatures\Services\GroupTemplates;
 use ImaginaSignatures\Services\HtmlRefresher;
 use ImaginaSignatures\Services\TemplatePropagator;
 
@@ -43,6 +44,7 @@ final class BackgroundWork {
 	public const KIND_INVITATIONS = 'invitations';
 	public const KIND_TEMPLATES   = 'template_propagation';
 	public const KIND_HTML        = 'html_refresh';
+	public const KIND_GROUPS      = 'group_templates';
 	public const KIND_MAINTENANCE = 'maintenance';
 
 	/**
@@ -52,6 +54,7 @@ final class BackgroundWork {
 		InvitationQueue::BATCH_HOOK   => self::KIND_INVITATIONS,
 		TemplatePropagator::CRON_HOOK => self::KIND_TEMPLATES,
 		HtmlRefresher::CRON_HOOK      => self::KIND_HTML,
+		GroupTemplates::CRON_HOOK     => self::KIND_GROUPS,
 		GmailScheduler::PUSH_HOOK     => self::KIND_GMAIL_PUSH,
 		GmailScheduler::BATCH_HOOK    => self::KIND_GMAIL_SYNC,
 		GmailScheduler::DAILY_HOOK    => self::KIND_GMAIL_SYNC,
@@ -383,6 +386,11 @@ final class BackgroundWork {
 				'pending' => $waiting,
 				'since'   => false === $next ? time() : (int) $next,
 			];
+		}
+
+		$joining = GroupTemplates::waiting();
+		if ( $joining['pending'] > 0 ) {
+			$out[ self::KIND_GROUPS ] = $joining;
 		}
 
 		$sync = $this->gmail->sync_state();

@@ -12,6 +12,7 @@ namespace ImaginaSignatures\Api\Controllers;
 use ImaginaSignatures\Api\BaseController;
 use ImaginaSignatures\Api\Middleware\CapabilityCheck;
 use ImaginaSignatures\Directory\Groups;
+use ImaginaSignatures\Services\GroupTemplates;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 
 defined( 'ABSPATH' ) || exit;
@@ -22,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
  *   GET    /admin/groups                    all groups (with member counts)
  *   POST   /admin/groups                    create { name, description, color, template_id, compliance_footer_override }
  *   GET    /admin/groups/{id}               one group (+ member_ids)
- *   PATCH  /admin/groups/{id}               partial update (POST / PUT accepted)
+ *   PATCH  /admin/groups/{id}               partial update (POST / PUT accepted); `give_template` (1.5.0)
  *   DELETE /admin/groups/{id}
  *   PUT    /admin/groups/{id}/members       { user_ids } — replaces the member list
  *   GET    /admin/users                     ?search, role, group, page, per_page
@@ -32,6 +33,20 @@ defined( 'ABSPATH' ) || exit;
 final class GroupsController extends BaseController {
 
 	public const MAX_PER_PAGE = 100;
+
+	/**
+	 * @var GroupTemplates|null
+	 */
+	private ?GroupTemplates $templates;
+
+	/**
+	 * @since 1.5.0
+	 *
+	 * @param GroupTemplates|null $templates Gives a group's template to its members.
+	 */
+	public function __construct( ?GroupTemplates $templates = null ) {
+		$this->templates = $templates;
+	}
 
 	/**
 	 * @inheritDoc
@@ -169,6 +184,11 @@ final class GroupsController extends BaseController {
 	/**
 	 * `PATCH /admin/groups/{id}`.
 	 *
+	 * A new `template_id` is given to the group's members in the
+	 * background unless `give_template` is false; `give_template: true`
+	 * gives them the one it already has. `people` in the answer says how
+	 * many (1.5.0).
+	 *
 	 * @since 1.3.0
 	 *
 	 * @param \WP_REST_Request $request Inbound.
@@ -176,8 +196,17 @@ final class GroupsController extends BaseController {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function update( \WP_REST_Request $request ) {
-		$group = Groups::update( (int) $request->get_param( 'id' ), self::group_input( $request ) );
-		return is_wp_error( $group ) ? $group : rest_ensure_response( $group );
+		$group_id = (int) $request->get_param( 'id' );
+		$before   = (int) ( Groups::get( $group_id )['template_id'] ?? 0 );
+		$group    = Groups::update( $group_id, self::group_input( $request ) );
+		if ( is_wp_error( $group ) ) {
+			return $group;
+		}
+
+		$give            = $request->get_param( 'give_template' );
+		$give            = null === $give ? (int) $group['template_id'] !== $before : rest_sanitize_boolean( $give );
+		$group['people'] = $give && null !== $this->templates ? $this->templates->give( $group_id, Groups::members( $group_id ), $before ) : 0;
+		return rest_ensure_response( $group );
 	}
 
 	/**

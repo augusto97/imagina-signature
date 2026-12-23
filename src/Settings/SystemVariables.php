@@ -112,6 +112,43 @@ final class SystemVariables {
 		if ( ! defined( 'IMGSIG_FILE' ) ) {
 			return '';
 		}
-		return untrailingslashit( esc_url_raw( plugins_url( 'assets', IMGSIG_FILE ) ) );
+		return self::plugin_url( 'assets' );
+	}
+
+	/**
+	 * Address of a folder of the plugin as it goes into signatures, without
+	 * a trailing slash.
+	 *
+	 * WordPress takes http or https from the current request, and a
+	 * scheduled task started from the command line has none: on an https
+	 * site its signatures would get http images. The site's own address
+	 * decides instead.
+	 *
+	 * @since 1.4.1
+	 *
+	 * @param string $path Folder inside the plugin ('' = the plugin itself).
+	 *
+	 * @return string
+	 */
+	public static function plugin_url( string $path = '' ): string {
+		$url = untrailingslashit( esc_url_raw( plugins_url( $path, IMGSIG_FILE ) ) );
+		return self::site_uses_https() ? (string) preg_replace( '#^http:#i', 'https:', $url ) : $url;
+	}
+
+	/**
+	 * Whether the site's address (Settings → General) starts with https.
+	 *
+	 * @since 1.4.1
+	 *
+	 * @return bool
+	 */
+	public static function site_uses_https(): bool {
+		foreach ( [ 'home', 'siteurl' ] as $option ) {
+			$address = get_option( $option );
+			if ( is_string( $address ) && 0 === stripos( $address, 'https:' ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 }

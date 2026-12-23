@@ -75,7 +75,7 @@ final class GmailErrorMapper {
 				GmailException::DELEGATION_MISSING,
 				sprintf(
 					/* translators: 1: user email, 2: numeric client ID, 3: OAuth scope URL. */
-					__( 'Google refused to act on behalf of %1$s: domain-wide delegation is not granted to this service account, or not with the right scope. In the Google Admin console go to Security → API controls → Domain-wide delegation and add client ID %2$s with the scope %3$s (changes can take a few minutes to apply).', 'imagina-signatures' ),
+					__( 'Google refused to act on behalf of %1$s: domain-wide delegation is not granted to this service account, or not with the right scope. In the Google Admin console go to Security → Access and data control → API controls → Domain-wide delegation and add client ID %2$s with the scope %3$s (Google can take up to 24 hours to apply it, usually much less).', 'imagina-signatures' ),
 					$email,
 					$client_id,
 					GmailSettings::SCOPE
@@ -234,7 +234,7 @@ final class GmailErrorMapper {
 				GmailException::WRONG_SCOPE,
 				sprintf(
 					/* translators: %s: OAuth scope URL. */
-					__( 'The access token does not carry the scope Gmail needs. In the Google Admin console → Security → API controls → Domain-wide delegation, edit this client ID so its scopes include exactly %s.', 'imagina-signatures' ),
+					__( 'The access token does not carry the scope Gmail needs. In the Google Admin console → Security → Access and data control → API controls → Domain-wide delegation, edit this client ID so its scopes include exactly %s.', 'imagina-signatures' ),
 					GmailSettings::SCOPE
 				),
 				$status,

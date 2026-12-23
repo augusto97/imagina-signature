@@ -1,0 +1,73 @@
+<!doctype html>
+<!-- Written by scripts/docs/build.mjs from scripts/docs/pages/. Don't edit this file. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Dónde se guardan las imágenes · Ayuda Imagina Signatures</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/help.css">
+<link rel="alternate" hreflang="en" href="../en/storage.html">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+<button class="open" type="button" popovertarget="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg><span>Menú</span></button>
+<a class="brand" href="index.html"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"/><path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/><path d="M8 18h1"/></svg></span><span class="name">Imagina Signatures <span>Ayuda</span></span></a>
+<a class="lang" href="../en/storage.html" hreflang="en" lang="en"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>English</a>
+</header>
+<div class="page">
+<nav id="menu" class="menu" popover aria-label="Páginas de la ayuda">
+<button class="close" type="button" popovertarget="menu" popovertargetaction="hide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Cerrar el menú</span></button>
+<p id="menu-employees">Mi firma</p>
+<ul aria-labelledby="menu-employees">
+<li><a href="install.html">Instalar mi firma</a></li>
+<li><a href="details.html">Cambiar mis datos</a></li>
+<li><a href="create.html">Crear una firma</a></li>
+<li><a href="editor.html">Usar el editor</a></li>
+<li><a href="problems.html">Resolver problemas</a></li>
+</ul>
+<p id="menu-admins">Las firmas de la empresa</p>
+<ul aria-labelledby="menu-admins">
+<li><a href="start.html">Por dónde empezar</a></li>
+<li><a href="design.html">Marca y diseño</a></li>
+<li><a href="people.html">Personas y grupos</a></li>
+<li><a href="assign.html">Asignar la firma</a></li>
+<li><a href="gmail.html">En Gmail, para todos</a></li>
+<li><a href="outlook.html">En Outlook, para todos</a></li>
+<li><a href="invite.html">Con un enlace personal</a></li>
+<li><a href="banners.html">Banners y campañas</a></li>
+<li><a href="changes.html">Cambiar el diseño</a></li>
+<li><a href="joining.html">Entra alguien nuevo</a></li>
+<li><a href="leaving.html">Alguien se va</a></li>
+<li><a href="status.html">Actividad y estado</a></li>
+<li><a href="recover.html">Recuperar algo</a></li>
+<li><a href="storage.html" aria-current="page">Imágenes y almacenamiento</a></li>
+<li><a href="faq.html">Preguntas frecuentes</a></li>
+</ul>
+</nav>
+<main id="main" tabindex="-1">
+<p class="for">Las firmas de la empresa</p>
+<h1>Dónde se guardan las imágenes</h1>
+<p class="lead">No tienes que tocar nada. Los logos y las fotos se guardan en tu web, en la biblioteca de medios de WordPress.</p>
+<div class="box warning"><p><strong>Atención:</strong> No borres esas imágenes de la biblioteca de medios: desaparecerían también de los correos que ya enviaste.</p></div>
+<h2 id="external">Cuándo usar un servicio externo</h2>
+<p>Si tu empresa ya tiene uno, o si tu web cambia a menudo de dirección o de hosting. Las imágenes siguen en su sitio aunque la web se mueva.</p>
+<p>Vale cualquiera compatible con S3: Cloudflare R2, Amazon S3, Backblaze B2, DigitalOcean Spaces, Wasabi y otros. Pide ayuda a quien lleve lo técnico y ten a mano el nombre del bucket y las dos claves.</p>
+<ol class="steps"><li>Abre <b class="ui">Ajustes</b>&nbsp;→ <b class="ui">Almacenamiento</b>.</li>
+<li>En <b class="ui">Controlador</b>, elige <b class="ui">Compatible con S3 (R2, S3, Spaces, …)</b> y, debajo, tu <b class="ui">Proveedor</b>.</li>
+<li>Escribe el <b class="ui">Bucket</b>, la <b class="ui">Clave de acceso</b> y la <b class="ui">Clave secreta</b>.</li>
+<li>En <b class="ui">URL pública base (opcional)</b>, pon la dirección desde la que se ven las imágenes. En Cloudflare R2 es imprescindible.</li>
+<li>Pulsa <b class="ui">Probar conexión</b>. Si va bien, <b class="ui">Guardar ajustes</b>.</li></ol>
+<div class="box note"><p><strong>Ten en cuenta:</strong> El contenido del bucket tiene que ser público para leer. Si no, quien reciba el correo verá las imágenes rotas.</p></div>
+<p>Las imágenes que ya habías subido se quedan donde estaban y siguen funcionando.</p>
+<h2 id="urls">Sin subir nada</h2>
+<p>Con <b class="ui">Solo URL externas (sin subidas)</b> nadie puede subir archivos: cada imagen se añade pegando su dirección. Sirve si tu empresa tiene un banco de imágenes propio.</p>
+<nav class="pager" aria-label="Página anterior y siguiente"><a class="prev" rel="prev" href="recover.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Anterior</small>Recuperar algo</span></a><a class="next" rel="next" href="faq.html"><span><small>Siguiente</small>Preguntas frecuentes</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+</main>
+</div>
+<footer class="foot"><p>Esta ayuda viene dentro del plugin: no carga nada de fuera ni envía datos a nadie.</p></footer>
+</body>
+</html>

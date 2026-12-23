@@ -17,6 +17,7 @@ use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Settings\BrandKit;
 use ImaginaSignatures\Services\RenderInputs;
 use ImaginaSignatures\Services\SignatureLinkConfig;
+use ImaginaSignatures\Settings\SystemVariables;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 use ImaginaSignatures\Storage\StorageManager;
 
@@ -582,7 +583,7 @@ html, body { margin:0; padding:0; height:100%; font-family:-apple-system,BlinkMa
 			'locale'           => get_user_locale( $user_id ),
 			// `{ msgid: msgstr }` for the user's locale ({} for English).
 			'translations'     => I18n::js_translations( get_user_locale( $user_id ) ),
-			'pluginUrl'        => esc_url_raw( plugins_url( '', IMGSIG_FILE ) ),
+			'pluginUrl'        => SystemVariables::plugin_url(),
 			'signaturesUrl'    => FrontendAccess::dashboard_url(),
 			'capabilities'     => [
 				'use'              => current_user_can( CapabilitiesInstaller::CAP_USE ),

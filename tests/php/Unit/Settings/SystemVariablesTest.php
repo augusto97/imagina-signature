@@ -106,6 +106,14 @@ final class SystemVariablesTest extends TestCase {
 		$this->assertSame( 'https://cdn.example.com/plugins/imagina-signatures/assets', SystemVariables::assets_url() );
 	}
 
+	public function test_tasks_run_from_the_command_line_use_the_address_of_the_site(): void {
+		Functions\when( 'plugins_url' )->justReturn( 'http://acme.test/wp-content/plugins/imagina-signatures/assets' );
+		$this->assertSame( 'http://acme.test/wp-content/plugins/imagina-signatures/assets', SystemVariables::assets_url() );
+
+		Functions\when( 'get_option' )->alias( static fn( $name ) => 'home' === $name ? 'https://acme.test' : [] );
+		$this->assertSame( 'https://acme.test/wp-content/plugins/imagina-signatures/assets', SystemVariables::assets_url() );
+	}
+
 	public function test_filter_can_point_the_assets_url_at_a_cdn(): void {
 		Filters\expectApplied( 'imgsig/editor/system_variables' )
 			->once()

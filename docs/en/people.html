@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- Written by scripts/docs/build.mjs from scripts/docs/pages/. Don't edit this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Add your team · Help Imagina Signatures</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/help.css">
+<link rel="alternate" hreflang="es" href="../es/people.html">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="open" type="button" popovertarget="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg><span>Menu</span></button>
+<a class="brand" href="index.html"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"/><path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/><path d="M8 18h1"/></svg></span><span class="name">Imagina Signatures <span>Help</span></span></a>
+<a class="lang" href="../es/people.html" hreflang="es" lang="es"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>Español</a>
+</header>
+<div class="page">
+<nav id="menu" class="menu" popover aria-label="Help pages">
+<button class="close" type="button" popovertarget="menu" popovertargetaction="hide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Close the menu</span></button>
+<p id="menu-employees">My signature</p>
+<ul aria-labelledby="menu-employees">
+<li><a href="install.html">Install my signature</a></li>
+<li><a href="details.html">Change my details</a></li>
+<li><a href="create.html">Create a signature</a></li>
+<li><a href="editor.html">Use the editor</a></li>
+<li><a href="problems.html">Fix a problem</a></li>
+</ul>
+<p id="menu-admins">Company signatures</p>
+<ul aria-labelledby="menu-admins">
+<li><a href="start.html">Where to start</a></li>
+<li><a href="design.html">Brand and design</a></li>
+<li><a href="people.html" aria-current="page">People and groups</a></li>
+<li><a href="assign.html">Assign the signature</a></li>
+<li><a href="gmail.html">In Gmail, for everyone</a></li>
+<li><a href="outlook.html">In Outlook, for everyone</a></li>
+<li><a href="invite.html">With a personal link</a></li>
+<li><a href="banners.html">Banners and campaigns</a></li>
+<li><a href="changes.html">Change the design</a></li>
+<li><a href="joining.html">Someone joins</a></li>
+<li><a href="leaving.html">Someone leaves</a></li>
+<li><a href="status.html">Activity and status</a></li>
+<li><a href="recover.html">Get something back</a></li>
+<li><a href="storage.html">Images and storage</a></li>
+<li><a href="faq.html">Frequent questions</a></li>
+</ul>
+</nav>
+<main id="main" tabindex="-1">
+<p class="for">Company signatures</p>
+<h1>Add your team</h1>
+<p class="lead">Each person is a WordPress user. The plugin takes the name and email from there, and you complete the rest.</p>
+<nav class="toc" aria-labelledby="toc"><p id="toc">On this page</p><ul><li><a href="#access">Decide who can have a signature</a></li><li><a href="#import">Load everybody from a spreadsheet</a></li><li><a href="#one">Or add people one by one</a></li><li><a href="#groups">Organise them in groups</a></li><li><a href="#fields">Add your own fields</a></li><li><a href="#address">Approve changes of email</a></li></ul></nav>
+<div class="box warning"><p><strong>Careful:</strong> The email of the WordPress user must be <strong>the same</strong> as the person’s mailbox. That’s how the plugin knows where each signature goes.</p></div>
+<h2 id="access">Decide who can have a signature</h2>
+<ol class="steps"><li>Open <b class="ui">Settings</b>&nbsp;→ <b class="ui">Frontend</b>.</li>
+<li>Tick <b class="ui">Enable frontend access</b>. Your team gets a simple page on your website, without the WordPress dashboard.</li>
+<li>Under <b class="ui">Roles with access</b>, tick the role your team has. Usually it’s <strong>Subscriber</strong>.</li>
+<li>Press <b class="ui">Save</b> and copy the address shown. That’s the one to give your team.</li></ol>
+<div class="box note"><p><strong>Good to know:</strong> Do customers register on your website? Don’t tick the role they have: they could create signatures too. Give your team a different one.</p></div>
+<h2 id="import">Load everybody from a spreadsheet</h2>
+<ol class="steps"><li>In your spreadsheet, use one row per person. The first row holds the headings: email, full name, job title, phone, group.</li>
+<li>Download it as CSV.</li>
+<li>In the plugin, open <b class="ui">Groups</b>&nbsp;→ <b class="ui">Import profiles (CSV)</b> and press <b class="ui">Choose a CSV file</b>.</li>
+<li>Check what each column is. If first and last names are together, choose <b class="ui">Display name</b>.</li>
+<li>Tick <b class="ui">Create groups that do not exist yet</b> and, if those people have no user yet, <b class="ui">Create a WordPress user for unknown email addresses</b>. Choose the role with access.</li>
+<li>Press <b class="ui">Dry run</b>. You’ll see what would change, and nothing is touched.</li>
+<li>If it looks right, press the import button.</li></ol>
+<figure><a data-zoom="Tap the image to see it larger" href="../assets/en/import.webp"><img src="../assets/en/import.webp" width="1160" height="967" alt="Import profiles: the file team.csv with its columns already recognised"></a></figure>
+<p>Empty cells don’t erase anything, so you can import the spreadsheet again when details change.</p>
+<h2 id="one">Or add people one by one</h2>
+<p>Create them in WordPress&nbsp;→ <b>Users</b>. Then, in <b class="ui">Team</b>, open the person’s menu and press <b class="ui">Edit profile</b> to add their job title, phone and photo.</p>
+<p>They can also do it themselves: <a href="details.html">Change your phone number, job title or photo</a>.</p>
+<h2 id="groups">Organise them in groups</h2>
+<p>A group is a department or an office. It’s good for three things:</p>
+<ul><li>Giving a template to that group only. Choose it in <b class="ui">Assigned template (optional)</b>: whoever joins the group gets their signature without you doing anything else.</li>
+<li>Showing a banner only in their signatures.</li>
+<li>Using another legal notice: for example, for the office in another country.</li></ul>
+<p>Create them in <b class="ui">Groups</b>&nbsp;→ <b class="ui">New group</b> and add the <b class="ui">Members</b> there.</p>
+<div class="box note"><p><strong>Good to know:</strong> People who already have a finished signature of their own keep it as their main one. The group’s shows up in their list, and you can make it the main one with <b class="ui">Assign a template</b>.</p></div>
+<h2 id="fields">Add your own fields</h2>
+<p>Do you need a licence number or an extension? In <b class="ui">Settings</b>&nbsp;→ <b class="ui">Profile fields</b>, press <b class="ui">Add custom field</b>. It shows up in everyone’s profile and you can use it in signatures.</p>
+<p>If another plugin already keeps something, choose <b class="ui">Existing user data</b> and type the name of the field. Nobody has to enter it twice.</p>
+<h2 id="address">Approve changes of email</h2>
+<p>If someone changes their email address <strong>on their own</strong>, the plugin stops sending them the signature until you approve it. This keeps a company signature out of a stranger’s mailbox.</p>
+<figure><a data-zoom="Tap the image to see it larger" href="../assets/en/address.webp"><img src="../assets/en/address.webp" width="1160" height="361" alt="Notice of one email address to approve, and the person who changed it"></a></figure>
+<p>In <b class="ui">Team</b>, press <b class="ui">Review</b>. If you recognise the address, open the person’s menu and press <b class="ui">Approve this address</b>. When you change it yourself, there’s nothing to approve.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" rel="prev" href="design.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Previous</small>Brand and design</span></a><a class="next" rel="next" href="assign.html"><span><small>Next</small>Assign the signature</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+</main>
+</div>
+<footer class="foot"><p>This help comes inside the plugin: it loads nothing from outside and sends no data to anyone.</p></footer>
+</body>
+</html>
