@@ -109,7 +109,8 @@ describe('GmailPushDialog', () => {
     const names = within(screen.getByRole('region', { name: 'What to fix' }))
       .getAllByText(/^(Ana|Bea|Cai)$/)
       .map((n) => n.textContent);
-    expect(names).toEqual(['Bea', 'Cai', 'Ana']);
+    // The address tells apart two people with the same name.
+    expect(names).toEqual(['Bea · u4@acme.co', 'Cai · u5@acme.co', 'Ana · u3@acme.co']);
     expect(screen.getByRole('link', { name: /Complete their details/ })).toHaveAttribute(
       'href',
       '/team?page=t&profile=4',

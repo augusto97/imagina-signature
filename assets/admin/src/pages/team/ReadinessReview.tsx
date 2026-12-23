@@ -41,12 +41,41 @@ function fixLink(
   }
 }
 
+/** The same company setting is empty for everyone: said once, not once per person. */
+function sharedIssues(review: Readiness): Array<{ issue: ReadinessIssue; people: number }> {
+  const byMessage = new Map<string, { issue: ReadinessIssue; people: number }>();
+  for (const person of review.people) {
+    for (const issue of person.issues) {
+      if (issue.fix !== 'brand_kit') continue;
+      const seen = byMessage.get(issue.message);
+      if (seen) seen.people += 1;
+      else byMessage.set(issue.message, { issue, people: 1 });
+    }
+  }
+  return Array.from(byMessage.values());
+}
+
+const FixLink: FC<{ link: { url: string; label: string } }> = ({ link }) => (
+  <a
+    href={link.url}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="whitespace-nowrap font-medium text-[var(--accent)] underline"
+  >
+    {link.label}
+    <span className="sr-only"> ({__('opens in a new tab')})</span>
+  </a>
+);
+
 const Person: FC<{ person: ReadinessPerson }> = ({ person }) => {
   const shown = new Set<string>();
   return (
     <li className="px-3 py-2.5">
       <p className="text-[12.5px] font-medium text-[var(--text-primary)]">
         {person.name || person.email}
+        {person.name && person.email && (
+          <span className="font-normal text-[var(--text-secondary)]"> · {person.email}</span>
+        )}
       </p>
       <ul className="mt-1 space-y-1">
         {person.issues.map((issue, index) => {
@@ -64,18 +93,7 @@ const Person: FC<{ person: ReadinessPerson }> = ({ person }) => {
               )}
               <span className="min-w-0 break-words">
                 <span className="sr-only">{isError ? __('Problem') : __('Warning')}: </span>
-                {issue.message}{' '}
-                {first && (
-                  <a
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="whitespace-nowrap font-medium text-[var(--accent)] underline"
-                  >
-                    {link.label}
-                    <span className="sr-only"> ({__('opens in a new tab')})</span>
-                  </a>
-                )}
+                {issue.message} {first && <FixLink link={link} />}
               </span>
             </li>
           );
@@ -119,8 +137,14 @@ export const ReadinessReview: FC<Props> = ({ review, error, include, onInclude, 
   }
 
   const optional = optionalPeople(review);
+  const shared = sharedIssues(review);
+  const people = review.people
+    .map((p) => ({ ...p, issues: p.issues.filter((issue) => issue.fix !== 'brand_kit') }))
+    .filter((p) => p.issues.length > 0);
   const parts = [
-    _n('%s ready', '%s ready', review.ready, String(review.ready)),
+    review.ready > 0 || review.warnings === 0
+      ? _n('%s ready', '%s ready', review.ready, String(review.ready))
+      : '',
     review.warnings > 0
       ? _n(
           '%s ready with a warning',
@@ -147,7 +171,23 @@ export const ReadinessReview: FC<Props> = ({ review, error, include, onInclude, 
         )}
         {parts.join(' · ')}
       </p>
-      {review.people.length > 0 && (
+      {shared.map(({ issue, people: affected }) => {
+        const link = fixLink(issue, review.people[0]!);
+        return (
+          <p
+            key={issue.message}
+            className="flex gap-2 rounded-md bg-amber-50 px-3 py-2 text-[12px] text-amber-900"
+          >
+            <AlertTriangle size={14} aria-hidden className="mt-px shrink-0" />
+            <span className="min-w-0">
+              {issue.message}{' '}
+              {_n('It affects %s person.', 'It affects %s people.', affected, String(affected))}{' '}
+              {link && <FixLink link={link} />}
+            </span>
+          </p>
+        );
+      })}
+      {people.length > 0 && (
         <div
           role="region"
           aria-label={__('What to fix')}
@@ -155,7 +195,7 @@ export const ReadinessReview: FC<Props> = ({ review, error, include, onInclude, 
           className="max-h-64 overflow-auto rounded-md border border-[var(--border-default)]"
         >
           <ul className="divide-y divide-[var(--border-default)]">
-            {review.people.map((person) => (
+            {people.map((person) => (
               <Person key={person.user_id} person={person} />
             ))}
           </ul>

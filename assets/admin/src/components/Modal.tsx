@@ -40,12 +40,14 @@ export const Modal: FC<Props> = ({ open, title, onClose, children, footer, width
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="flex max-h-full flex-col overflow-hidden rounded-xl bg-[var(--bg-panel)] shadow-[var(--shadow-lg)] outline-none ring-1 ring-black/5"
+        className="flex max-h-full min-w-0 flex-col overflow-hidden rounded-xl bg-[var(--bg-panel)] shadow-[var(--shadow-lg)] outline-none ring-1 ring-black/5"
         style={{ width }}
         onClick={(e) => e.stopPropagation()}
       >
         <header className="flex items-center justify-between border-b border-[var(--border-default)] px-5 py-3.5">
-          <h2 id={titleId} className="text-[14px] font-semibold text-[var(--text-primary)]">{title}</h2>
+          <h2 id={titleId} className="text-[14px] font-semibold text-[var(--text-primary)]">
+            {title}
+          </h2>
           <button
             type="button"
             onClick={onClose}
@@ -53,7 +55,7 @@ export const Modal: FC<Props> = ({ open, title, onClose, children, footer, width
             aria-label={__('Close')}
             title={__('Close')}
           >
-            <X size={14} />
+            <X size={14} aria-hidden />
           </button>
         </header>
         <div className="flex-1 overflow-auto px-5 py-4">{children}</div>

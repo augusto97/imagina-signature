@@ -73,6 +73,7 @@ final class TemplatePropagatorTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		unset( $GLOBALS['wpdb'] );
 		Monkey\tearDown();
 		parent::tearDown();
 	}
@@ -190,6 +191,28 @@ final class TemplatePropagatorTest extends TestCase {
 		);
 
 		return new TemplatePropagator( $signatures, $templates );
+	}
+
+	public function test_a_broken_chain_is_resumed_but_a_run_that_gets_nowhere_is_not(): void {
+		$GLOBALS['wpdb']          = new \Imgsig_Fake_Wpdb();
+		$GLOBALS['wpdb']->options = 'wp_options';
+
+		$propagator = $this->propagator( 150 );
+		$propagator->propagate( 4 );
+		$this->assertSame( 150, $propagator->unfinished()[4]['total'] );
+
+		$this->scheduled = [];
+		$propagator->ensure_scheduled();
+		$this->assertSame( [], $this->scheduled, 'it has just started' );
+		$this->options[ TemplatePropagator::PROGRESS_OPTION ][4]['started_at'] = '2026-01-01 00:00:00';
+		$propagator->ensure_scheduled();
+		$this->assertCount( 1, $this->scheduled );
+
+		$this->options[ TemplatePropagator::PROGRESS_OPTION ][4]['stalled'] = true;
+		$this->scheduled = [];
+		$propagator->ensure_scheduled();
+		$this->assertSame( [], $propagator->unfinished() );
+		$this->assertSame( [], $this->scheduled );
 	}
 
 	public function test_small_sets_are_refreshed_in_the_same_request(): void {

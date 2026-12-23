@@ -18,6 +18,7 @@ use ImaginaSignatures\Deployment\Gmail\GmailPusher;
 use ImaginaSignatures\Deployment\Gmail\GmailSettings;
 use ImaginaSignatures\Deployment\Gmail\GmailTokenClient;
 use ImaginaSignatures\Deployment\Gmail\PushResult;
+use ImaginaSignatures\Deployment\ReadinessReport;
 use ImaginaSignatures\Models\Signature;
 use ImaginaSignatures\Services\SignatureService;
 use PHPUnit\Framework\TestCase;
@@ -71,7 +72,7 @@ final class GmailPusherTest extends TestCase {
 	/**
 	 * @param array<string, mixed> $changes Settings.
 	 */
-	private function pusher( array $changes = [] ): GmailPusher {
+	private function pusher( array $changes = [], ?ReadinessReport $readiness = null ): GmailPusher {
 		$settings   = $this->configured_settings( $changes );
 		$signatures = $this->createMock( SignatureService::class );
 		$signatures->method( 'primary_for_user' )->willReturnCallback(
@@ -79,7 +80,28 @@ final class GmailPusherTest extends TestCase {
 				return $this->primary[ $user_id ] ?? null;
 			}
 		);
-		return new GmailPusher( $settings, new GmailApi( new GmailTokenClient( $settings, $this->encryption() ), $settings ), $signatures );
+		return new GmailPusher( $settings, new GmailApi( new GmailTokenClient( $settings, $this->encryption() ), $settings ), $signatures, $readiness );
+	}
+
+	public function test_a_signature_with_problems_waits_unless_an_administrator_insists(): void {
+		$this->gmail_ok();
+		$report = $this->createMock( ReadinessReport::class );
+		$report->method( 'first_error' )->willReturn(
+			[
+				'code'    => 'sample_data',
+				'level'   => 'error',
+				'message' => 'The template’s example would be sent.',
+				'fix'     => 'profile',
+			]
+		);
+		$pusher = $this->pusher( [], $report );
+
+		$left_out = $pusher->push_user( 5 );
+		$this->assertSame( PushResult::NOT_READY, $left_out->status );
+		$this->assertSame( 'sample_data', $left_out->reason );
+		$this->assertSame( 'The template’s example would be sent.', DeploymentStatus::get( 5 )['gmail']['message'] );
+
+		$this->assertSame( PushResult::PUSHED, $pusher->push_user( 5, false, true )->status );
 	}
 
 	private function gmail_ok(): void {
