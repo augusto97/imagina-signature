@@ -39,6 +39,7 @@ final class UserDataLifecycleTest extends TestCase {
 		parent::setUp();
 		Monkey\setUp();
 		$this->deleted_attachments = [];
+		$GLOBALS['wpdb']           = new \Imgsig_Fake_Wpdb();
 
 		Functions\when( '__' )->returnArg( 1 );
 		Functions\when( 'wp_delete_attachment' )->alias(
@@ -180,6 +181,8 @@ final class UserDataLifecycleTest extends TestCase {
 	}
 
 	public function test_eraser_removes_assets_files_and_signatures(): void {
+		$db              = new Imgsig_Fake_Wpdb();
+		$GLOBALS['wpdb'] = $db;
 		$signatures = $this->createMock( SignatureRepository::class );
 		$signatures->method( 'delete_by_user' )->willReturn( 2 );
 		$assets = $this->createMock( AssetRepository::class );
@@ -191,6 +194,12 @@ final class UserDataLifecycleTest extends TestCase {
 		$this->assertFalse( $result['items_retained'] );
 		$this->assertTrue( $result['done'] );
 		$this->assertSame( [ 105 ], $this->deleted_attachments );
+
+		// The activity log no longer says who they were.
+		$log = array_values( preg_grep( '/imgsig_activity/', $db->queries ) );
+		$this->assertCount( 2, $log );
+		$this->assertStringContainsString( 'SET subject_id = 0', $log[0] );
+		$this->assertStringContainsString( 'SET actor_id = 0', $log[1] );
 	}
 
 	public function test_eraser_also_forgets_the_profile_install_link_and_delivery_status(): void {

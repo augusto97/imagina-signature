@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Core;
 
+use ImaginaSignatures\Admin\SystemStatus;
 use ImaginaSignatures\Api\Controllers\SiteSettingsController;
 use ImaginaSignatures\Deployment\Gmail\GmailScheduler;
 use ImaginaSignatures\Deployment\Gmail\GmailSettings;
@@ -17,6 +18,7 @@ use ImaginaSignatures\Directory\ProfileFields;
 use ImaginaSignatures\Deployment\DeployAddress;
 use ImaginaSignatures\Deployment\DeploymentStatus;
 use ImaginaSignatures\Deployment\Install\InstallTokens;
+use ImaginaSignatures\Deployment\OutlookSignatureService;
 use ImaginaSignatures\Services\SignatureService;
 use ImaginaSignatures\Hooks\Actions;
 use ImaginaSignatures\Models\Asset;
@@ -91,6 +93,11 @@ final class Uninstaller {
 		'imgsig_frontend_access',
 		GmailSettings::OPTION,
 		GmailScheduler::SYNC_OPTION,
+		OutlookSignatureService::LAST_FETCH_OPTION,
+		Cron::HEARTBEAT_OPTION,
+		Upgrader::ERROR_OPTION,
+		BackgroundWork::FAILURES_OPTION,
+		SystemStatus::REMOTE_OPTION,
 		'imgsig_delete_data_on_uninstall',
 		'imgsig_upgrade_lock',
 		'imgsig_template_hashes',
@@ -159,6 +166,7 @@ final class Uninstaller {
 		// Always: plugin wiring that is meaningless without the plugin.
 		self::remove_capabilities();
 		wp_clear_scheduled_hook( Cron::DAILY_HOOK );
+		wp_clear_scheduled_hook( Cron::HEARTBEAT_HOOK );
 		GmailScheduler::unschedule_all();
 		self::delete_transients( $wpdb );
 

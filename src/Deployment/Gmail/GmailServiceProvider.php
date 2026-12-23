@@ -12,6 +12,7 @@ namespace ImaginaSignatures\Deployment\Gmail;
 use ImaginaSignatures\Api\Controllers\GmailDeployController;
 use ImaginaSignatures\Api\Middleware\RateLimiter;
 use ImaginaSignatures\Core\Container;
+use ImaginaSignatures\Deployment\ReadinessReport;
 use ImaginaSignatures\Security\Encryption;
 use ImaginaSignatures\Services\SignatureService;
 
@@ -67,7 +68,8 @@ final class GmailServiceProvider {
 				return new GmailPusher(
 					$c->make( GmailSettings::class ),
 					$c->make( GmailApi::class ),
-					$c->make( SignatureService::class )
+					$c->make( SignatureService::class ),
+					$c->make( ReadinessReport::class )
 				);
 			}
 		);

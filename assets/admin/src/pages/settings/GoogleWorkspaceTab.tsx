@@ -97,6 +97,7 @@ const STATUS: Record<string, { label: () => string; tone: 'ok' | 'muted' | 'warn
   address_held: { label: () => __('Address to approve'), tone: 'warn' },
   no_access: { label: () => __('No longer has access'), tone: 'muted' },
   needs_recompile: { label: () => __('Needs recompile'), tone: 'warn' },
+  not_ready: { label: () => __('Left out: something to fix'), tone: 'warn' },
   domain_not_allowed: { label: () => __('Other domain'), tone: 'warn' },
   no_email: { label: () => __('No email'), tone: 'warn' },
   user_not_found: { label: () => __('Unknown user'), tone: 'muted' },

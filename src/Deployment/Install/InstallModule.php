@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Deployment\Install;
 
+use ImaginaSignatures\Core\BackgroundWork;
 use ImaginaSignatures\Core\Container;
 use ImaginaSignatures\Core\Cron;
 use ImaginaSignatures\Hooks\Actions;
@@ -45,14 +46,24 @@ final class InstallModule {
 		add_action(
 			InvitationQueue::BATCH_HOOK,
 			static function ( $job_id = '' ) use ( $container ): void {
-				$container->make( InvitationQueue::class )->run_batch( $job_id );
+				BackgroundWork::guard(
+					BackgroundWork::KIND_INVITATIONS,
+					static function () use ( $container, $job_id ): void {
+						$container->make( InvitationQueue::class )->run_batch( $job_id );
+					}
+				);
 			}
 		);
 
 		add_action(
 			Cron::DAILY_HOOK,
 			static function () use ( $container ): void {
-				$container->make( InstallReminders::class )->run();
+				BackgroundWork::guard(
+					BackgroundWork::KIND_MAINTENANCE,
+					static function () use ( $container ): void {
+						$container->make( InstallReminders::class )->run();
+					}
+				);
 			},
 			20
 		);

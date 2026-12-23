@@ -119,6 +119,17 @@ beforeEach(() => {
       calls.push(call);
       const u = call.url;
       if (u.includes('/admin/groups')) return json([]);
+      if (u.includes('/admin/readiness')) {
+        return json({
+          people: [],
+          ready: 1,
+          warnings: 0,
+          errors: 0,
+          processed: 1,
+          total: 1,
+          next_offset: null,
+        });
+      }
       if (u.includes('/admin/team')) return json(team());
       if (u.includes('/admin/signatures/stale')) {
         const after = Number(new URL(u).searchParams.get('after_id') ?? 0);
@@ -215,7 +226,10 @@ describe('Team page', () => {
     render(<TeamPage />);
     fireEvent.click(await screen.findByRole('button', { name: 'Recompile 1 outdated' }));
 
-    expect(await screen.findByText('Done: 1 signature recompiled.')).toBeInTheDocument();
+    // The compiler is a separate chunk: loading it can take a while on a busy machine.
+    expect(
+      await screen.findByText('Done: 1 signature recompiled.', {}, { timeout: 4000 }),
+    ).toBeInTheDocument();
     const store = calls.find((c) => c.url.includes('/admin/signatures/30/html'))!;
     const sent = body(store);
     expect(String(sent.html)).toContain('Ana Souza');
@@ -257,7 +271,7 @@ describe('Team page', () => {
     const toolbar = screen.getByRole('toolbar', { name: 'Selected people' });
     expect(within(toolbar).getByText('2 people selected')).toBeInTheDocument();
     fireEvent.click(within(toolbar).getByRole('button', { name: /Send invitations/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Send to 1 person' }));
 
     await waitFor(() =>
       expect(calls.some((c) => c.url.endsWith('/admin/deploy/invitations'))).toBe(true),

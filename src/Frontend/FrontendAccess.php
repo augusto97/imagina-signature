@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Frontend;
 
+use ImaginaSignatures\Hooks\Actions;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 
 defined( 'ABSPATH' ) || exit;
@@ -144,6 +145,11 @@ final class FrontendAccess {
 			// load triggered `init`.
 			FrontendRouter::register_rewrite_rules();
 			flush_rewrite_rules( false );
+		}
+
+		if ( $previous !== $settings ) {
+			/** This action is documented in src/Hooks/Actions.php. */
+			do_action( Actions::FRONTEND_ACCESS_CHANGED, $previous, $settings );
 		}
 
 		return $settings;

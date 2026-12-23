@@ -117,6 +117,12 @@ function visibleTabs(canManageTeam: boolean): Tab[] {
   return TABS.map((t) => t.id).filter((id) => canManageTeam || !TEAM_TABS.includes(id));
 }
 
+/** `?tab=google` opens that tab (links from other pages). */
+function tabFromUrl(): Tab {
+  const wanted = new URLSearchParams(window.location.search).get('tab');
+  return TABS.find((t) => t.id === wanted)?.id ?? 'storage';
+}
+
 /**
  * Settings host — tabs: Storage, Brand kit, Compliance, Campaigns,
  * Frontend, and for team managers Google Workspace, Microsoft 365,
@@ -125,7 +131,7 @@ function visibleTabs(canManageTeam: boolean): Tab[] {
  * blocks the branding tab.
  */
 export const SettingsPage: FC = () => {
-  const [tab, setTab] = useState<Tab>('storage');
+  const [tab, setTab] = useState<Tab>(tabFromUrl);
   const caps = getConfig().capabilities;
   const allowed = visibleTabs(caps.manage_team === true);
   const tabs = TABS.filter((t) => allowed.includes(t.id));

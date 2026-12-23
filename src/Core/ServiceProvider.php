@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Core;
 
+use ImaginaSignatures\Admin\SystemStatus;
+use ImaginaSignatures\Api\Controllers\ActivityController;
 use ImaginaSignatures\Api\Controllers\AssetsController;
 use ImaginaSignatures\Api\Controllers\DeployInvitationsController;
 use ImaginaSignatures\Api\Controllers\InstallController;
@@ -19,17 +21,22 @@ use ImaginaSignatures\Api\Controllers\MeController;
 use ImaginaSignatures\Api\Controllers\OutlookController;
 use ImaginaSignatures\Api\Controllers\ProfileController;
 use ImaginaSignatures\Api\Controllers\ProfileImportController;
+use ImaginaSignatures\Api\Controllers\ReadinessController;
 use ImaginaSignatures\Api\Controllers\SignaturesController;
 use ImaginaSignatures\Api\Controllers\SiteSettingsController;
+use ImaginaSignatures\Api\Controllers\StatusController;
 use ImaginaSignatures\Api\Controllers\StorageController;
 use ImaginaSignatures\Api\Controllers\TeamConsoleController;
 use ImaginaSignatures\Api\Controllers\TeamSignaturesController;
 use ImaginaSignatures\Api\Controllers\TemplatesController;
 use ImaginaSignatures\Api\Controllers\UploadController;
 use ImaginaSignatures\Api\Middleware\RateLimiter;
+use ImaginaSignatures\Deployment\Gmail\GmailScheduler;
 use ImaginaSignatures\Deployment\Gmail\GmailServiceProvider;
 use ImaginaSignatures\Deployment\Gmail\GmailSettings;
+use ImaginaSignatures\Deployment\Gmail\GmailUserDirectory;
 use ImaginaSignatures\Deployment\OutlookSignatureService;
+use ImaginaSignatures\Deployment\ReadinessReport;
 use ImaginaSignatures\Deployment\Install\InstallPage;
 use ImaginaSignatures\Deployment\Install\InstallReminders;
 use ImaginaSignatures\Deployment\Install\InstallService;
@@ -42,6 +49,7 @@ use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Repositories\TemplateRepository;
 use ImaginaSignatures\Security\Encryption;
 use ImaginaSignatures\Security\RateLimitStore;
+use ImaginaSignatures\Services\ActivityRecorder;
 use ImaginaSignatures\Services\HtmlSanitizer;
 use ImaginaSignatures\Services\JsonSchemaValidator;
 use ImaginaSignatures\Services\SchemaSanitizer;
@@ -223,6 +231,53 @@ final class ServiceProvider {
 			StaleHtmlMarker::class,
 			static function ( Container $c ): StaleHtmlMarker {
 				return new StaleHtmlMarker( $c->make( SignatureRepository::class ) );
+			}
+		);
+		// Activity log, queued work, system status, review before deploying (1.4.0).
+		$container->singleton(
+			ReadinessReport::class,
+			static function ( Container $c ): ReadinessReport {
+				return new ReadinessReport( $c->make( SignatureRepository::class ), $c->make( GmailSettings::class ) );
+			}
+		);
+		$container->singleton(
+			ReadinessController::class,
+			static function ( Container $c ): ReadinessController {
+				return new ReadinessController( $c->make( ReadinessReport::class ), $c->make( GmailUserDirectory::class ) );
+			}
+		);
+		$container->singleton(
+			SystemStatus::class,
+			static function ( Container $c ): SystemStatus {
+				return new SystemStatus( $c->make( StorageManager::class ), $c->make( GmailSettings::class ), $c->make( BackgroundWork::class ) );
+			}
+		);
+		$container->singleton(
+			StatusController::class,
+			static function ( Container $c ): StatusController {
+				return new StatusController( $c->make( SystemStatus::class ), $c->make( BackgroundWork::class ), $c->make( RateLimiter::class ) );
+			}
+		);
+		$container->singleton(
+			ActivityController::class,
+			static function (): ActivityController {
+				return new ActivityController();
+			}
+		);
+		$container->singleton(
+			ActivityRecorder::class,
+			static function ( Container $c ): ActivityRecorder {
+				return new ActivityRecorder( $c->make( SignatureRepository::class ), $c->make( TemplateRepository::class ) );
+			}
+		);
+		$container->singleton(
+			BackgroundWork::class,
+			static function ( Container $c ): BackgroundWork {
+				return new BackgroundWork(
+					$c->make( InvitationQueue::class ),
+					$c->make( GmailScheduler::class ),
+					$c->make( TemplatePropagator::class )
+				);
 			}
 		);
 		$container->singleton(
@@ -433,7 +488,7 @@ final class ServiceProvider {
 		$container->singleton(
 			InvitationQueue::class,
 			static function ( Container $c ): InvitationQueue {
-				return new InvitationQueue( $c->make( InstallService::class ), $c->make( InvitationMailer::class ) );
+				return new InvitationQueue( $c->make( InstallService::class ), $c->make( InvitationMailer::class ), null, $c->make( ReadinessReport::class ) );
 			}
 		);
 		$container->singleton(

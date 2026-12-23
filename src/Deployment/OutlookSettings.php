@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Deployment;
 
+use ImaginaSignatures\Hooks\Actions;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -131,12 +133,18 @@ final class OutlookSettings {
 	 */
 	public static function update( array $patch ): array {
 		$settings = self::get();
+		$previous = $settings;
 		foreach ( [ 'enabled', 'replace_client_signature' ] as $field ) {
 			if ( array_key_exists( $field, $patch ) ) {
 				$settings[ $field ] = self::to_bool( $patch[ $field ] );
 			}
 		}
 		update_option( self::OPTION, $settings, false );
+
+		if ( $previous['enabled'] !== $settings['enabled'] ) {
+			/** This action is documented in src/Hooks/Actions.php. */
+			do_action( Actions::OUTLOOK_TOGGLED, $settings['enabled'] );
+		}
 		return $settings;
 	}
 

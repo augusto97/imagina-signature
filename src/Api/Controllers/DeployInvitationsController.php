@@ -82,13 +82,14 @@ final class DeployInvitationsController extends BaseController {
 					'callback'            => [ $this, 'create' ],
 					'permission_callback' => $require_team,
 					'args'                => [
-						'user_ids'  => $id_list,
-						'group_ids' => $id_list,
-						'all'       => [ 'type' => 'boolean' ],
-						'message'   => [
+						'user_ids'         => $id_list,
+						'group_ids'        => $id_list,
+						'all'              => [ 'type' => 'boolean' ],
+						'message'          => [
 							'type'              => 'string',
 							'sanitize_callback' => 'sanitize_textarea_field',
 						],
+						'include_problems' => [ 'type' => 'boolean' ],
 					],
 				],
 				[
@@ -168,7 +169,8 @@ final class DeployInvitationsController extends BaseController {
 			$ids,
 			InvitationMailer::KIND_INVITE,
 			(string) $request->get_param( 'message' ),
-			get_current_user_id()
+			get_current_user_id(),
+			rest_sanitize_boolean( $request->get_param( 'include_problems' ) ?? false )
 		);
 		if ( null === $progress ) {
 			return self::busy();

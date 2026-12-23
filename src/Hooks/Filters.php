@@ -210,6 +210,19 @@ final class Filters {
 	public const ADMIN_KEEP_ASSETS = 'imgsig/admin/keep_assets';
 
 	/**
+	 * Filters what the review before deploying found for one person. An
+	 * entry with `level: error` keeps them out of automatic pushes and
+	 * invitations.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param array<int, array<string, string>> $issues  `code`, `level` (error|warning), `message`, `fix`, `field?`, `value?`.
+	 * @param int                               $user_id Person.
+	 * @param string                            $channel `gmail` | `install`.
+	 */
+	public const DEPLOY_READINESS_ISSUES = 'imgsig/deploy/readiness_issues';
+
+	/**
 	 * Constructor is private — this class is a static registry.
 	 */
 	private function __construct() {}

@@ -17,6 +17,7 @@ use ImaginaSignatures\Repositories\AssetRepository;
 use ImaginaSignatures\Repositories\RevisionRepository;
 use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Security\Encryption;
+use ImaginaSignatures\Services\ActivityLog;
 use ImaginaSignatures\Services\AssetUsage;
 use ImaginaSignatures\Services\SignatureService;
 use ImaginaSignatures\Storage\Drivers\MediaLibraryDriver;
@@ -388,6 +389,10 @@ final class UserDataManager {
 			if ( delete_user_meta( $user_id, $key ) ) {
 				$response['items_removed'] = true;
 			}
+		}
+
+		if ( ActivityLog::anonymize_user( $user_id ) > 0 ) {
+			$response['items_removed'] = true;
 		}
 
 		return $response;

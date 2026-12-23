@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Services;
 
+use ImaginaSignatures\Core\BackgroundWork;
+use ImaginaSignatures\Core\WorkLock;
 use ImaginaSignatures\Models\Signature;
 use ImaginaSignatures\Models\Template;
 use ImaginaSignatures\Repositories\SignatureRepository;
@@ -44,6 +46,11 @@ class TemplatePropagator {
 	 * Option holding the progress of each template's run.
 	 */
 	public const PROGRESS_OPTION = 'imgsig_template_propagation';
+
+	/**
+	 * Lock held while a batch event runs (1.4.0).
+	 */
+	private const LOCK = 'template_propagation';
 
 	/**
 	 * Signatures refreshed per batch (and the synchronous threshold).
@@ -84,8 +91,81 @@ class TemplatePropagator {
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( self::CRON_HOOK, [ $this, 'run_batch' ], 10, 1 );
+		add_action( self::CRON_HOOK, [ $this, 'handle_event' ], 10, 1 );
 		add_action( 'imgsig/template/deleted', [ $this, 'on_template_deleted' ], 10, 1 );
+	}
+
+	/**
+	 * Batch event. The lock keeps WP-Cron and an open admin page
+	 * ({@see BackgroundWork}) from refreshing the same rows twice.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int|string $template_id Template id (cron passes the scheduled arg).
+	 *
+	 * @return void
+	 */
+	public function handle_event( $template_id = 0 ): void {
+		BackgroundWork::guard(
+			BackgroundWork::KIND_TEMPLATES,
+			function () use ( $template_id ): void {
+				$ran = WorkLock::run(
+					self::LOCK,
+					120,
+					function () use ( $template_id ): void {
+						$this->run_batch( $template_id );
+					}
+				);
+				if ( ! $ran ) {
+					// The lock is shared by every template: try this one again.
+					$this->schedule_next( (int) $template_id );
+				}
+			}
+		);
+	}
+
+	/**
+	 * Progress of every run with signatures still to refresh and a chance
+	 * of getting there (a run whose last batch got nowhere is over: those
+	 * signatures are rebuilt when they are opened or deployed).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return array<int, array<string, mixed>> Template id => progress.
+	 */
+	public function unfinished(): array {
+		$out = [];
+		foreach ( (array) get_option( self::PROGRESS_OPTION, [] ) as $template_id => $run ) {
+			if ( ! is_array( $run ) || ! empty( $run['finished_at'] ) || ! empty( $run['stalled'] ) ) {
+				continue;
+			}
+			$progress = $this->progress( (int) $template_id );
+			if ( null !== $progress && 'done' !== $progress['status'] ) {
+				$out[ (int) $template_id ] = $progress;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Schedules the next batch of runs whose chain broke (killed PHP
+	 * process, cleared cron list).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return void
+	 */
+	public function ensure_scheduled(): void {
+		if ( WorkLock::is_held( self::LOCK ) ) {
+			return;
+		}
+		foreach ( $this->unfinished() as $template_id => $progress ) {
+			// Small templates are refreshed by the request that saved them:
+			// leave a run that has just started alone.
+			if ( strtotime( (string) $progress['started_at'] . ' UTC' ) < time() - 300 ) {
+				$this->schedule_next( (int) $template_id );
+			}
+		}
 	}
 
 	/**
@@ -167,10 +247,11 @@ class TemplatePropagator {
 		if ( 0 === $behind && empty( $run['finished_at'] ) ) {
 			$run['finished_at'] = gmdate( 'Y-m-d H:i:s' );
 		}
-		$this->save_run( $template_id, $run );
-
 		// A batch that got nowhere would repeat forever; those signatures are
 		// rebuilt when they are opened or deployed.
+		$run['stalled'] = $behind > 0 && 0 === $advanced;
+		$this->save_run( $template_id, $run );
+
 		if ( $behind > 0 && $advanced > 0 ) {
 			$this->schedule_next( $template_id );
 		}

@@ -88,6 +88,12 @@ function profileFromUrl(): number | null {
   }
 }
 
+/** `?state=gmail_failed` opens the list with that filter (links from other pages). */
+function stateFromUrl(): TeamStateFilter {
+  const wanted = new URLSearchParams(window.location.search).get('state');
+  return stateFilters().find((f) => f.value === wanted)?.value ?? 'all';
+}
+
 /**
  * Team console (`imgsig_manage_team`, 1.3.0): everyone who can use
  * signatures with their primary signature, the state of its server-held
@@ -104,7 +110,7 @@ export const TeamPage: FC = () => {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState(0);
-  const [stateFilter, setStateFilter] = useState<TeamStateFilter>('all');
+  const [stateFilter, setStateFilter] = useState<TeamStateFilter>(stateFromUrl);
   const [page, setPage] = useState(1);
   const [reload, setReload] = useState(0);
 

@@ -11,6 +11,7 @@ namespace ImaginaSignatures\Services;
 
 use ImaginaSignatures\Exceptions\ConflictException;
 use ImaginaSignatures\Exceptions\ValidationException;
+use ImaginaSignatures\Hooks\Actions;
 use ImaginaSignatures\Models\Template;
 use ImaginaSignatures\Repositories\TemplateRepository;
 use ImaginaSignatures\Setup\DefaultTemplatesSeeder;
@@ -179,6 +180,16 @@ final class TemplateService {
 		if ( $new_design && null !== $this->history ) {
 			$this->history->record( VersionHistory::TEMPLATE, $existing->id, $existing->name, $existing->json_content, $existing->revision, true );
 		}
+
+		/**
+		 * Fires after a template was saved.
+		 *
+		 * @since 1.4.0
+		 *
+		 * @param Template $updated  The template as saved.
+		 * @param Template $previous The template before.
+		 */
+		do_action( Actions::TEMPLATE_UPDATED, $updated, $existing );
 
 		return $updated;
 	}

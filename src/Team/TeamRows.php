@@ -77,7 +77,7 @@ final class TeamRows {
 	/**
 	 * Gmail skips that are not an error but explain why nothing was pushed.
 	 */
-	private const GMAIL_SKIPS = [ 'needs_recompile', 'domain_not_allowed', 'no_email', 'no_signature', 'user_not_found', 'address_held', 'no_access', 'draft' ];
+	private const GMAIL_SKIPS = [ 'needs_recompile', 'not_ready', 'domain_not_allowed', 'no_email', 'no_signature', 'user_not_found', 'address_held', 'no_access', 'draft' ];
 
 	/**
 	 * The signature a user deploys — same rule as
