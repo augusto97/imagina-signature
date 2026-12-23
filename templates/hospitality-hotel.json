@@ -191,7 +191,7 @@
         }
       ],
       "shape": "plain",
-      "tone": "dark",
+      "tone": "gray",
       "size": 18,
       "spacing": 12,
       "align": "center",

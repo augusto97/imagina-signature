@@ -58,7 +58,7 @@ describe('button v1 rows keep their look', () => {
     const { td, a } = cellButton(html);
     expect(td.getAttribute('bgcolor')).toBe('#dc2626');
     expect(td.getAttribute('style')).toBe(
-      'background-color:#dc2626;border-radius:6px;padding:12px 24px',
+      'background-color:#dc2626;border-radius:6px;padding:12px 24px;text-align:center',
     );
     const linkStyle = a.getAttribute('style')!;
     expect(linkStyle).toContain('font-size:14px');

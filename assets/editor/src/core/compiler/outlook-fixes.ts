@@ -35,7 +35,6 @@ export function applyOutlookFixes(html: string): string {
   const msoReset = `<!--[if mso]>
 <style type="text/css">
 table { border-collapse: collapse; }
-td, th { mso-line-height-rule: exactly; }
 img { -ms-interpolation-mode: bicubic; }
 </style>
 <![endif]-->`;
@@ -65,7 +64,10 @@ const UNITLESS = /^(-?\d*\.?\d+)$/;
  *  1. Every element whose inline style declares `line-height` gets
  *     `mso-line-height-rule:exactly` immediately before the (first)
  *     `line-height` declaration. Existing `mso-line-height-rule`
- *     declarations are moved there, never duplicated.
+ *     declarations are moved there, never duplicated. Exceptions: a
+ *     zero line-height (cells around icons) gets none — an exact height
+ *     of 0 makes Word clip the image — and neither do images, whose
+ *     line-height only styles their alt text.
  *  2. Unitless line-heights (`line-height:1.4`) are converted to px
  *     using the element's computed font size when it is known (its own
  *     `font-size`, or the nearest ancestor's). Unknown font size → left
@@ -122,7 +124,10 @@ export function normalizeLineHeights(html: string): string {
 
       const withoutRule = next.filter((d) => d.prop !== 'mso-line-height-rule');
       const first = withoutRule.findIndex((d) => d.prop === 'line-height');
-      withoutRule.splice(first, 0, { prop: 'mso-line-height-rule', value: 'exactly' });
+      const zero = /^0(?:px)?$/.test(stripImportant(withoutRule[first]!.value));
+      if (!zero && token.name !== 'img') {
+        withoutRule.splice(first, 0, { prop: 'mso-line-height-rule', value: 'exactly' });
+      }
       const serialized = serializeStyle(withoutRule);
       if (serialized !== style) pending = setStyleAttribute(token.raw, serialized);
       return frame;

@@ -1,7 +1,9 @@
 import type { ContactRowBlock } from '@/core/schema/blocks';
 import type { FontWeight, TextAlign } from '@/core/schema/styles';
 import { isIconShape, isIconTone, type IconShape, type IconTone } from '@/core/compiler/assets';
+import { cleanBlankText, isBlankUrl, showsFilledVariable } from '@/core/compiler/blank-fields';
 import { num } from '@/core/compiler/css';
+import { dialDigits, isInternationalNumber, whatsappDigits } from '@/core/compiler/phone';
 import { __ } from '@/i18n/helpers';
 import { toneFromColor } from '../social-icons/normalize';
 
@@ -234,10 +236,46 @@ function mapLiterals(
     .join('');
 }
 
-function phoneDigits(value: string, variables: Record<string, string>, keepPlus: boolean): string {
+/**
+ * Digits behind a phone (`plus`) or WhatsApp link — see
+ * `core/compiler/phone.ts`. A value with an unknown `{{token}}` cannot
+ * be read as a number yet, so the token is kept between the digits.
+ */
+function phoneDigits(value: string, variables: Record<string, string>, plus: boolean): string {
+  const resolved = resolveItemValue(value, variables);
+  if (!resolved.includes('{{')) return plus ? dialDigits(resolved) : whatsappDigits(resolved);
   const raw = mapLiterals(value, variables, (t) => t.replace(/[^\d+]/g, ''));
-  const plus = keepPlus && raw.startsWith('+') ? '+' : '';
-  return plus + raw.replace(/\+/g, '');
+  return (plus && raw.startsWith('+') ? '+' : '') + raw.replace(/\+/g, '');
+}
+
+/**
+ * Whether a WhatsApp item links to a number without a country code
+ * (wa.me then opens the wrong chat, or none).
+ */
+export function isLocalWhatsapp(item: ContactItem, variables: Record<string, string> = {}): boolean {
+  if (item.type !== 'whatsapp' || str(item.href).trim() !== '') return false;
+  const value = resolveItemValue(str(item.value), variables);
+  if (value.includes('{{') || /^https?:\/\//i.test(value.trim())) return false;
+  return !isInternationalNumber(value);
+}
+
+/**
+ * The item as it ships: its value without the debris of blank
+ * variables, and no link to nowhere. Null when nothing is left to show
+ * — a blank value, or a text whose own link ("Book a call" →
+ * `{{calendar_url}}`) is blank and that shows no data itself.
+ */
+export function shippedItem(
+  item: ContactItem,
+  variables: Record<string, string>,
+): ContactItem | null {
+  const value = cleanBlankText(str(item.value), variables);
+  if (resolveItemValue(value, variables).trim() === '') return null;
+  const href = str(item.href).trim();
+  if (href === '' || !isBlankUrl(href, variables)) return { ...item, value };
+  if (href.includes('{{') && !showsFilledVariable(value, variables)) return null;
+  // Typed as "#", or data without a page to link to: plain text.
+  return { ...item, value, href: '#' };
 }
 
 /** `value` with its known `{{variables}}` resolved (unknown tokens kept). */
@@ -269,14 +307,16 @@ export function webHref(value: string): string {
 }
 
 /**
- * The link of one item: its explicit `href` when set, otherwise one
- * derived from the value — `mailto:` for email, `tel:` + digits for
+ * The link of one item: its explicit `href` when set (`#` means no
+ * link), otherwise one derived from the value — `mailto:` for email,
+ * `tel:` + the first number (no extension, see `phone.ts`) for
  * phone / mobile, `https://wa.me/<digits>` for WhatsApp, `https://`
  * for website / calendar booking links, a Google Maps search for an
  * address. Returns '' when the item should not be linked.
  */
 export function contactHref(item: ContactItem, variables: Record<string, string> = {}): string {
   const explicit = str(item.href).trim();
+  if (explicit === '#') return '';
   if (explicit !== '') return explicit;
   const value = str(item.value).trim();
   if (value === '') return '';

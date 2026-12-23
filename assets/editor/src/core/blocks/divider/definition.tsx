@@ -25,7 +25,7 @@ import {
   blockAlign,
   tableAlignAttr,
 } from '../text/blockLayout';
-import { registerBlock, type BlockDefinition, type CompileContext } from '../registry';
+import { narrowWidth, registerBlock, type BlockDefinition, type CompileContext } from '../registry';
 
 /**
  * Divider v2: line style (solid / dashed / dotted), thickness, colour,
@@ -255,7 +255,10 @@ const Properties: FC<{
 function compile(block: DividerBlock, ctx: CompileContext): string {
   const spec = resolveDivider(block, ctx.availableWidth);
   const margin = alignMargin(spec.align);
-  const lineTableStyle = `border-collapse:collapse;width:${spec.widthCss}${margin ? `;margin:${margin}` : ''}`;
+  // A line longer than a phone's screen shrinks with it.
+  const fluid = block.width_unit === 'px' && Number(spec.widthAttr) > narrowWidth(ctx);
+  const width = fluid ? `width:100%;max-width:${spec.widthCss}` : `width:${spec.widthCss}`;
+  const lineTableStyle = `border-collapse:collapse;${width}${margin ? `;margin:${margin}` : ''}`;
   const line = `<table role="presentation" width="${spec.widthAttr}"${tableAlignAttr(spec.align)} cellpadding="0" cellspacing="0" border="0" style="${lineTableStyle}"><tr><td height="1" style="border-top:${spec.border};font-size:1px;line-height:1px;height:1px">&nbsp;</td></tr></table>`;
   return alignedRow(line, spec.align, paddingCss(block.padding));
 }

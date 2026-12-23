@@ -63,13 +63,14 @@ export function toGmailView(html: string): string {
 /**
  * Stylesheet approximating Word's HTML engine: no border-radius, no
  * max-width, no inline-block (divs become blocks, inline elements stay
- * inline — width / height / padding on them are lost), no background
- * images, and `mso-hide:all` honoured. The VML button stand-ins keep
- * their (inline, !important) radius: VML does round corners.
+ * inline — width / height / padding on them are lost, as is the
+ * padding of the divs), no background images, and `mso-hide:all`
+ * honoured. The VML button stand-ins keep their (inline, !important)
+ * radius: VML does round corners.
  */
 export const OUTLOOK_DESKTOP_CSS = [
   '*{border-radius:0 !important;max-width:none !important;background-image:none !important}',
-  'div[style*="inline-block"]{display:block !important}',
+  'div[style*="inline-block"]{display:block !important;padding:0 !important}',
   'span[style*="inline-block"],a[style*="inline-block"],img[style*="inline-block"]{display:inline !important}',
   '[style*="mso-hide:all"]{display:none !important}',
 ].join('\n');
@@ -163,7 +164,9 @@ export function stripBackgroundAttributes(html: string): string {
 }
 
 /** Outlook for Windows (classic): conditionals evaluated, VML drawn, Word stylesheet applied. */
-export function toOutlookDesktopView(html: string): string {
+export function toOutlookDesktopView(input: string): string {
+  // Word has no calc(): it keeps the declaration before (stacking columns).
+  const html = input.replace(/;[a-z-]+:calc\([^()]*\)/gi, '');
   const doc = stripBackgroundAttributes(vmlToHtml(revealMsoConditionals(html)));
   const style = `<style data-imgsig-preview="outlook">${OUTLOOK_DESKTOP_CSS}</style>`;
   return /<\/head>/i.test(doc) ? doc.replace(/<\/head>/i, `${style}</head>`) : `${style}${doc}`;

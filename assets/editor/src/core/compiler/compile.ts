@@ -1,8 +1,9 @@
 import type { SignatureSchema } from '@/core/schema/signature';
 import { migrateSchema, schemaNeedsMigration } from '@/core/schema/migrate';
-import { walkBlocks } from '@/core/schema/tree';
-import type { CompileContext } from '@/core/blocks/registry';
+import { NARROW_VIEWPORT, type CompileContext } from '@/core/blocks/registry';
 import { __ } from '@/i18n/helpers';
+import { cleanBlankFields } from './blank-fields';
+import { alignToStart } from './direction';
 import { canvasWidth, wrapInEmailShell } from './table-builder';
 import { compileBlocks } from './compile-block';
 import { applyOutlookFixes } from './outlook-fixes';
@@ -13,7 +14,7 @@ import { enforceSafeUrls } from './urls';
 import { report, stripBlockMarkers, type CompileIssue } from './issues';
 import { ensureImageAlts, localeDirection, localeToLang } from './accessibility';
 import { collectImages, type CompiledImage } from './images';
-import { htmlToPlainText, schemaToPlainText } from './plain-text';
+import { footerHtmlToText, schemaToPlainText } from './plain-text';
 import { getConfig } from '@/bridge/apiClient';
 import type { AppConfig } from '@/bridge/types';
 import { attr, intPx } from './css';
@@ -48,12 +49,20 @@ export interface CompileResult {
   images: CompiledImage[];
   /** Pixel width of the signature shell (clamped `canvas.width`). */
   width: number;
-  /** True when the shell is fluid (`width:100%;max-width:Wpx`, stacking columns). */
+  /** The shell is fluid (`width:100%;max-width:Wpx`) — always. */
   fluid: boolean;
   /** BCP 47 language set on the shell ('' when the editor locale is unknown). */
   lang: string;
   /** Writing direction set on the shell. */
   dir: 'ltr' | 'rtl';
+}
+
+export interface CompileOptions {
+  /**
+   * Keep the plugin's sample portraits (template thumbnails, the
+   * onboarding preview). A real export never ships them.
+   */
+  samples?: boolean;
 }
 
 /**
@@ -91,28 +100,34 @@ export interface CompileResult {
  * JSON in the picker thumbnails, the template harness…) is cloned and
  * migrated first — the caller's object is never mutated.
  */
-export function compileSignature(input: SignatureSchema): CompileResult {
+export function compileSignature(
+  input: SignatureSchema,
+  options: CompileOptions = {},
+): CompileResult {
   const schema = schemaNeedsMigration(input) ? migrateSchema(input) : input;
   const merged = resolvedVariables(schema.variables);
   const width = canvasWidth(schema.canvas);
+  const language = signatureLanguage();
   const ctx: CompileContext = {
     variables: merged,
     warnings: [],
     issues: [],
     canvas: schema.canvas,
     availableWidth: width,
+    narrowWidth: Math.min(width, NARROW_VIEWPORT),
+    dir: language.dir,
     markBlocks: true,
+    samples: options.samples === true,
   };
-  const language = signatureLanguage();
 
   // Every block — top-level and nested — goes through compileBlock():
   // hidden blocks (Layers panel "eye") are skipped, unknown types warn,
   // `block.box` is applied. Until 1.0.24 the visible flag was honoured
   // on the canvas only, so "hidden" banners still reached recipients.
-  const concatenated = compileBlocks(schema.blocks, ctx);
-  const fluid = usesStackedColumns(schema);
+  const blocks = compileBlocks(schema.blocks, ctx);
+  const concatenated = language.dir === 'rtl' ? alignToStart(blocks) : blocks;
   const shelled = wrapInEmailShell(concatenated, schema.canvas, {
-    fluid,
+    fluid: true,
     lang: language.lang || undefined,
     dir: language.dir,
   });
@@ -120,7 +135,7 @@ export function compileSignature(input: SignatureSchema): CompileResult {
   // signature content), THEN the compliance footer (which always
   // wants to be the very last thing the recipient sees).
   const withCampaign = appendBannerCampaign(shelled, width);
-  const withFooter = appendComplianceFooter(withCampaign);
+  const withFooter = appendComplianceFooter(withCampaign, merged);
   const withOutlookFixes = applyOutlookFixes(withFooter);
 
   const { html: substituted, missing } = substituteVariables(withOutlookFixes, merged);
@@ -153,14 +168,14 @@ export function compileSignature(input: SignatureSchema): CompileResult {
   return {
     html: minified,
     fragment,
-    text: schemaToPlainText(schema, merged, plainTextExtras()),
+    text: schemaToPlainText(schema, merged, plainTextExtras(merged)),
     warnings: issues.filter((i) => i.level === 'warning').map((i) => i.message),
     errors: issues.filter((i) => i.level === 'error').map((i) => i.message),
     issues,
     size: new Blob([minified]).size,
     images,
     width,
-    fluid,
+    fluid: true,
     lang: language.lang,
     dir: language.dir,
   };
@@ -182,21 +197,6 @@ function signatureLanguage(): { lang: string; dir: 'ltr' | 'rtl' } {
 }
 
 /**
- * Whether any visible container asks for stacking on narrow screens.
- * Those signatures get a fluid shell (`width:100%;max-width:Wpx`) so a
- * narrow client actually has less room than the columns need.
- */
-function usesStackedColumns(schema: SignatureSchema): boolean {
-  let found = false;
-  walkBlocks(schema.blocks, (block) => {
-    if (found || block.visible === false) return false;
-    if (block.type === 'container' && block.stack_on_mobile === true) found = true;
-    return !found;
-  });
-  return found;
-}
-
-/**
  * The pasteable signature: the outer shell table only — no doctype,
  * <head>, <title> or mso document settings. Everything between the
  * `<body …>` open tag and `</body>`.
@@ -210,7 +210,7 @@ export function extractBodyFragment(html: string): string {
 }
 
 /** Plain-text lines for the campaign banner and compliance footer. */
-function plainTextExtras(): string[] {
+function plainTextExtras(variables: Record<string, string>): string[] {
   const lines: string[] = [];
   let config: AppConfig | null = null;
   try {
@@ -227,7 +227,7 @@ function plainTextExtras(): string[] {
   }
   const footer = config.complianceFooter;
   if (footer?.enabled && footer.html) {
-    lines.push('', htmlToPlainText(footer.html));
+    lines.push('', footerHtmlToText(footer.html, variables));
   }
   return lines;
 }
@@ -242,7 +242,7 @@ function plainTextExtras(): string[] {
  * `</table>` — that's where the existing content's parent table
  * lives.
  */
-function appendComplianceFooter(html: string): string {
+function appendComplianceFooter(html: string, variables: Record<string, string>): string {
   let footer: { enabled?: boolean; html?: string } | undefined;
   try {
     footer = getConfig().complianceFooter;
@@ -250,12 +250,14 @@ function appendComplianceFooter(html: string): string {
     return html;
   }
   if (!footer?.enabled || !footer.html) return html;
+  const content = cleanBlankFields(footer.html, variables, 'html').text;
+  if (content === '') return html;
 
   const marker = '</td></tr>\n</table>';
   const idx = html.lastIndexOf(marker);
   if (idx === -1) return html;
 
-  const footerRow = `</td></tr><tr><td style="padding-top:12px;font-size:11px;color:#64748b;line-height:1.5">${footer.html}</td></tr>\n</table>`;
+  const footerRow = `</td></tr><tr><td style="padding-top:12px;font-size:11px;color:#64748b;line-height:1.5">${content}</td></tr>\n</table>`;
   return html.slice(0, idx) + footerRow + html.slice(idx + marker.length);
 }
 

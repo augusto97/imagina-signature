@@ -1,6 +1,8 @@
 import type { SocialIconsBlock } from '@/core/schema/blocks';
 import { isIconShape, isIconTone, type IconShape, type IconTone } from '@/core/compiler/assets';
 import { num, parseColor } from '@/core/compiler/css';
+import { isInternationalNumber, whatsappDigits } from '@/core/compiler/phone';
+import { replaceVariables } from '@/core/compiler/variables';
 import { hasIcon } from './iconSet';
 
 /**
@@ -160,6 +162,15 @@ export function toV2Patch(next: NormalizedSocialIcons): Partial<SocialIconsBlock
   };
 }
 
+/** A phone number typed instead of a link. */
+const WHATSAPP_NUMBER = /^\+?[\d\s().-]{5,}$/;
+
+/** Whether a WhatsApp item holds a number without its country code. */
+export function isLocalWhatsappUrl(url: string, variables: Record<string, string>): boolean {
+  const raw = replaceVariables(url, variables).text.trim();
+  return WHATSAPP_NUMBER.test(raw) && !isInternationalNumber(raw);
+}
+
 const PLACEHOLDER_URL = /^(?:https?:)?\/*$/i;
 /** A URL scheme (`https:`, `mailto:`…). No dots, so `example.com:8080` is not one. */
 const HAS_SCHEME = /^[a-z][a-z0-9+-]*:/i;
@@ -182,8 +193,8 @@ export function socialHref(network: string, url: string): string {
   if (network === 'email' && !/^mailto:/i.test(raw) && /^[^\s/:@]+@[^\s/:@]+$/.test(raw)) {
     return `mailto:${raw}`;
   }
-  if (network === 'whatsapp' && /^\+?[\d\s().-]{5,}$/.test(raw)) {
-    return `https://wa.me/${raw.replace(/\D/g, '')}`;
+  if (network === 'whatsapp' && WHATSAPP_NUMBER.test(raw)) {
+    return `https://wa.me/${whatsappDigits(raw)}`;
   }
   if (HAS_SCHEME.test(raw)) return raw;
   if (raw.startsWith('//')) return `https:${raw}`;

@@ -96,10 +96,11 @@ class TemplatePropagator {
 	 * @since 1.3.0
 	 *
 	 * @param int $template_id Template that was updated.
+	 * @param int $sync_limit  Most linked signatures refreshed in this request (up to {@see BATCH_SIZE}).
 	 *
 	 * @return array<string, mixed>
 	 */
-	public function propagate( int $template_id ): array {
+	public function propagate( int $template_id, int $sync_limit = self::BATCH_SIZE ): array {
 		$total    = $this->signatures->count_linked_to_template( $template_id );
 		$progress = [
 			'template_id' => $template_id,
@@ -118,12 +119,31 @@ class TemplatePropagator {
 
 		$this->save_progress( $progress );
 
-		if ( $total <= self::BATCH_SIZE ) {
+		if ( $total <= min( self::BATCH_SIZE, $sync_limit ) ) {
 			return $this->run_batch( $template_id );
 		}
 
 		$this->schedule_next( $template_id );
 		return $progress;
+	}
+
+	/**
+	 * Propagates several templates at once (system templates refreshed by
+	 * a plugin upgrade): synchronously while their linked signatures fit
+	 * in one batch altogether, through WP-Cron beyond that.
+	 *
+	 * @since 1.3.2
+	 *
+	 * @param int[] $template_ids Templates that were updated.
+	 *
+	 * @return void
+	 */
+	public function propagate_many( array $template_ids ): void {
+		$budget = self::BATCH_SIZE;
+		foreach ( $template_ids as $template_id ) {
+			$progress = $this->propagate( (int) $template_id, max( 0, $budget ) );
+			$budget  -= (int) $progress['total'];
+		}
 	}
 
 	/**

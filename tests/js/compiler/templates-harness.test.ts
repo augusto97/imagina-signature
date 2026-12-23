@@ -179,7 +179,11 @@ describe.each(slugs)('template %s', (slug) => {
   it('compiles without errors', () => {
     const { result } = get();
     expect(result.errors).toEqual([]);
-    expect(result.fragment.startsWith('<table')).toBe(true);
+    expect(result.fragment.startsWith('<!--[if mso]><table')).toBe(true);
+    // Conditional comments survive the minifier in pairs.
+    expect(result.fragment.match(/<!--\[if !?mso\]>/g)?.length).toBe(
+      result.fragment.match(/<!\[endif\]-->/g)?.length,
+    );
     expect(result.text.length).toBeGreaterThan(0);
   });
 });

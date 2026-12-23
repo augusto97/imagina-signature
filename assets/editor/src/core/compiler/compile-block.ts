@@ -1,6 +1,6 @@
 import type { Block } from '@/core/schema/blocks';
 import { isBoxEmpty } from '@/core/schema/box';
-import { rendererForBlock, type CompileContext } from '@/core/blocks/registry';
+import { narrowWidth, rendererForBlock, type CompileContext } from '@/core/blocks/registry';
 import { __ } from '@/i18n/helpers';
 import { blockLabel, report, wrapWithBlockMarkers } from './issues';
 import { boxLayout, wrapInBox } from './box';
@@ -16,7 +16,8 @@ import { boxLayout, wrapInBox } from './box';
  *     box's inner padding and borders (and its fixed width, if any)
  *     are subtracted from `ctx.availableWidth` first.
  *  4. The result is wrapped in the email-safe box table
- *     ({@link wrapInBox}).
+ *     ({@link wrapInBox}). A block that compiled to nothing (all its
+ *     variables are blank) gets no box either.
  *
  * The child context shares `warnings` / `issues` with `ctx` by
  * reference, so diagnostics from nested blocks surface at the top.
@@ -62,8 +63,13 @@ function compileBlockMarkup(block: Block, ctx: CompileContext): string {
       'box-too-wide',
     );
   }
-  const inner = compile(block, { ...ctx, availableWidth: layout.innerWidth });
-  return wrapInBox(inner, box, layout);
+  const narrow = narrowWidth(ctx);
+  const inner = compile(block, {
+    ...ctx,
+    availableWidth: layout.innerWidth,
+    narrowWidth: boxLayout(box, narrow).innerWidth,
+  });
+  return inner === '' ? '' : wrapInBox(inner, box, layout, (layout.fixedWidth ?? 0) > narrow);
 }
 
 /** Compiles a list of sibling blocks (hidden / unknown ones skipped). */

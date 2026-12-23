@@ -19,10 +19,14 @@ export function canvasWidth(canvas: CanvasConfig): number {
  * It always ends with `</td></tr>\n</table>`: the campaign banner and
  * compliance footer are inserted right before that marker.
  *
- * `fluid` (used when a container stacks its columns on mobile) makes
- * the table `width:100%;max-width:Wpx` so narrow clients really are
- * narrower than the columns; Outlook desktop, which ignores
- * `max-width`, gets a fixed-width ghost table around it.
+ * `fluid` (every export) makes the table
+ * `width:100%;max-width:Wpx`, so on a phone the signature is as wide as
+ * the message instead of making it scroll; Outlook desktop, which
+ * ignores `max-width`, gets a fixed-width ghost table around it.
+ *
+ * `word-break:break-word` is inherited by every cell: a long email
+ * address or URL breaks inside instead of pushing the table wider than
+ * the screen. Words that fit on a line are never broken.
  */
 export function buildShellTable(
   content: string,
@@ -38,6 +42,7 @@ export function buildShellTable(
     'background-color': bg,
     'font-family': fontStack(canvas.font_family),
     color: safeColor(canvas.text_color, '#111827'),
+    'word-break': options.fluid ? 'break-word' : undefined,
   });
   const cellStyle = inlineStyle({ 'background-color': bg });
 

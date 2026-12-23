@@ -24,8 +24,9 @@ defined( 'ABSPATH' ) || exit;
  *    row still holds exactly what the plugin seeded, i.e. the admin
  *    never edited its design. The canonical hash of what was seeded is
  *    remembered per slug in the `imgsig_template_hashes` option; rows
- *    seeded before that option existed (≤ 1.1.0) are recognised by the
- *    hashes of the files those versions shipped ({@see self::LEGACY_HASHES}).
+ *    it doesn't describe (seeded before 1.2.0, or restored from another
+ *    copy of the site) are recognised by the hashes of the files
+ *    earlier versions shipped ({@see self::SHIPPED_HASHES}).
  *  - Edited system rows and admin-created rows are never touched.
  *
  * Idempotent: runs on activation and on every in-place upgrade
@@ -350,27 +351,102 @@ final class DefaultTemplatesSeeder {
 	];
 
 	/**
-	 * Canonical hashes ({@see self::hash_json()}) of every version of a
-	 * template file shipped before seeded hashes were recorded (1.0.x –
-	 * 1.1.0). A row matching one of them was seeded by the plugin and
-	 * never edited, so the first refresh may replace it.
+	 * Canonical hashes ({@see self::hash_json()}) of every earlier
+	 * version of a shipped template file, oldest first (1.0.x – 1.1.0 and
+	 * 1.2.0 – 1.3.2). A row matching one of them was seeded by the plugin
+	 * and never edited, so a refresh may replace it. When a template file
+	 * changes, append the hash of the version it replaces.
 	 *
 	 * @var array<string, string[]>
 	 */
-	private const LEGACY_HASHES = [
-		'minimal-modern'    => [ '8b68ac4da4ec6517fb770e0e54836b1b8f6e9b9e54cc2d2820241a18dcdba7d3' ],
-		'corporate-classic' => [ '140e3844ea8ed49df54a876d10e335866512bb1255583d71889632235b9500ee' ],
-		'sales-active'      => [ 'ffb05433de8b3210b05d159e89c642350bce1caee9d331bd2a6075a788f55166' ],
-		'medical'           => [ '3c2e5b5b12f5d8c96a910c8835ad76dc4c30a664a5fcafc5996e243a9297e1a7' ],
-		'legal'             => [ '66c002dfeb476ea842ad215f1180df8eb85303156f0eda60492d62e92ec4c2bb' ],
-		'creative'          => [ '8b7040b76e8dc2f323babe3db070c7185435f2f116f67f4914b30fb9d64e09cc' ],
-		'developer'         => [ '7a40672219c796678c7807d48d497efed6e70fe41c944a6d8eba1fcfe3a55774' ],
-		'tech-startup'      => [ 'f3c1251b3e599c87928c7631d2eba5b405db68cfd464de4b1edd9fce47901d36' ],
-		'consultant'        => [ '4b1bea85991471c57baf80335d47a078836a28dadfa38ce73a2bb887cd21b220' ],
-		'e-commerce'        => [ '524ca475b2212b5fbf346cb68e8fe13281c1c7ae7b106af4ff42961d408ab037' ],
-		'logo-left'         => [ '73c152a2b5e1cdb5c8d2a0ac308f91be13f461a5c842fc3854cd8b9172d68cec' ],
-		'avatar-pro'        => [ '031213bdddb56184b6cb68a99e8ddc62b21cf1ef666a4784faab80e4a9661335' ],
-		'two-col-balanced'  => [ 'b9351015863f0e6b53d23115bbe985228b490eac0b8dc867bcd277f6e45fc833' ],
+	private const SHIPPED_HASHES = [
+		'corporate-sidebar'      => [ 'af4d6d30b327d6e9f8815ef8b125e3226fee27f297c584f2829f11bb9952cf10' ],
+		'creative-card'          => [ 'e9681f63f6c9746aff83b31602f2a8a96c3fd13b02f337f6077f055a6e97de0c' ],
+		'sales-booking'          => [ '572866b4ecc97eaa5fb0c6a0ec3e02f90dcd6da679d3280f07ecbd7b33cc5b9b' ],
+		'corporate-logo-split'   => [ 'c42c43600ca0e6f5aeb88bb7edb56c611698729ac8900de93269d402fadfdfea' ],
+		'tech-dark-card'         => [ 'eeaea0035f3a25b8a3c3ebd456294eb8ce0e6a135bcfe0763e67ed46fefd97e8' ],
+		'real-estate-agent'      => [ 'ec79874bc972de11d14b390bdd53b7dab443a93ca2879283cdb95aa15010e0d1' ],
+		'minimal-modern'         => [
+			'8b68ac4da4ec6517fb770e0e54836b1b8f6e9b9e54cc2d2820241a18dcdba7d3',
+			'6284a04340943badab984dd632031f969cd68bbfad00d0a00fc098aca398eb45',
+		],
+		'executive-vcard'        => [ '8e5a0f3044351a6ab00bee4b7bffc88ac1538fd89eb2dcaa7c6ed63a3128c3b8' ],
+		'campaign-launch'        => [ '43aa0e080a05e800a1259321d74fa118366af4b941a17e06e28a5bbc5baa56ff' ],
+		'recruiting-hiring'      => [ '863c71c391ff576aa0025b93b003ddbfc2996f1dbd8a056a7d6c69c644746549' ],
+		'avatar-pro'             => [
+			'031213bdddb56184b6cb68a99e8ddc62b21cf1ef666a4784faab80e4a9661335',
+			'c187374c79b5ddad5a9459ad9d371fd874bed6640d7a59cb7c7739ffe13ebaf2',
+		],
+		'minimal-one-liner'      => [ '3b90d29c85b957e11f583d7651aebe07e6f29b75a8c14c730a7045d33d8cbce7' ],
+		'corporate-band'         => [ '30ea3033b977380d1ec519955e72ed6ec1792e471b4533e107c500638b4c22f5' ],
+		'minimal-hairline'       => [ '1c80548b6e93564c00c608f1ac296323d474a609f6d09e9d52aa71aadbe9ac26' ],
+		'creative-portfolio'     => [ '6762a56fd4359b14ee48604fc599f907af0079bbd06d62440caf08d3ec6dd6b8' ],
+		'sales-whatsapp'         => [ 'b85331a92eb27278be3ea84875ee796ec0bf7c5d5b94274a0e988d7da75b7018' ],
+		'executive-serif'        => [ '8e57ba55768ea6256e884ca0849c608e7f3c48ce3c348043f9ce07393c30eb03' ],
+		'tech-saas'              => [ '43599484f33dd90b4f7d1e7a583cacdb298f54a2e13b8702c3e7b5c9ed0da8d5' ],
+		'legal-firm'             => [ '262b22ef4c67d00ab589a7a8d8032a73c5fe87d250392f1b592e47066eceff60' ],
+		'medical-clinic'         => [ '413ba8efb7e0d28601a4abe68c1c37cd03141e4655b436baf07c1079b29490fa' ],
+		'real-estate-luxury'     => [ '86ea4b052a966ed39f6585365cacb05d435949be919db80408572d3f094513fa' ],
+		'recruiting-recruiter'   => [ '25d4eed79e476208fdb18ed96a10492b0d82cf81e855cc68bd258a7c81603efd' ],
+		'events-webinar'         => [ '74dcc7e155788bb19dc5e6af8c0b6afaaf1cf033e011d2897f55ea211622b338' ],
+		'events-speaker'         => [ 'e83214293b7ae5ff68d62f211264a083fb9137a6a2b9f6a5a3731659645d4262' ],
+		'education-faculty'      => [ '2f3cf0a387a93d26dbc84ad257fc01310ef0094091710e921efbb59f80b07f32' ],
+		'education-school'       => [ '8c2f201978dd72ecc5923a8b94e5573ac171e5b15eda5bd9f3380a71172de4ab' ],
+		'nonprofit-donate'       => [ 'deba7c823b9dd5d24ae0ce65406cfed2b951c6ef40ebba3a5507f3d5a2184322' ],
+		'nonprofit-volunteer'    => [ '8ef1416efa30d8df2bdf3119fa767fb0a24b0ddf33bd667e63d16efd90aafc7c' ],
+		'ecommerce-collection'   => [ '56deb05ecd82a7603b45859fceac3768282199c854df6a14c7f7f0ffdc5a8430' ],
+		'ecommerce-support'      => [ '7d0f8d8d01d88bd55d6d977454d73a5106b152276d7708cc576fc8a11d52b7c5' ],
+		'agency-bold'            => [ '66aebcf0299d97c68709f9a5885b778ef722435394b4c59f31f0bf117459f192' ],
+		'agency-studio'          => [ '9eecf925b6b36823ef575a4c740e4c5eac72ae4a7bda0fa274741d8c04dab142' ],
+		'consulting-partner'     => [ '05f301ea9f6c54646db3872a1df32c318df81c2987c3eaaf03270799aeb2c251' ],
+		'finance-advisor'        => [ 'bf0715836898b073f4420df76e7491247dc249e12b04b747fe560a7e30eed5d5' ],
+		'hospitality-hotel'      => [ '6d122bdd1a7dc414873beff5f468aa0e7206f0823f495066eaf33a46d44778e6' ],
+		'hospitality-restaurant' => [ '06620045f9fdaf9e3e4d05727c79501f66a14b7b3a98e01eaf1195000fc39ef9' ],
+		'campaign-banner'        => [ '9d2470553393e0448fdc8076621f42952ff52193f0e350a3217ee99fa45712f0' ],
+		'corporate-classic'      => [
+			'140e3844ea8ed49df54a876d10e335866512bb1255583d71889632235b9500ee',
+			'9ca866c7833ddcac0894f5fa8424036c5988e2a769d43a7f1ade932a766eeacb',
+		],
+		'sales-active'           => [
+			'ffb05433de8b3210b05d159e89c642350bce1caee9d331bd2a6075a788f55166',
+			'68d47a450a6fc7331208cd39efeaf6baa49885707b3e93d1e0fc7c328c3d7b78',
+		],
+		'medical'                => [
+			'3c2e5b5b12f5d8c96a910c8835ad76dc4c30a664a5fcafc5996e243a9297e1a7',
+			'565045ae1bbb517fe041a1607cd3c1b597579d878117062bcd60280f3843b266',
+		],
+		'legal'                  => [
+			'66c002dfeb476ea842ad215f1180df8eb85303156f0eda60492d62e92ec4c2bb',
+			'e51001ffa9cf817a578bbdcad8655b770ba4f9a704fbf022eecc8c6638636b2a',
+		],
+		'creative'               => [
+			'8b7040b76e8dc2f323babe3db070c7185435f2f116f67f4914b30fb9d64e09cc',
+			'249e83cb7c694f4d6abdbbd1dec092d4ed14d7e980e446291adb2900b3443c3e',
+		],
+		'developer'              => [
+			'7a40672219c796678c7807d48d497efed6e70fe41c944a6d8eba1fcfe3a55774',
+			'8e52429fb06101f2171b2ae6cd5c0379ee058d0b9504539ec1ec008bc4b730c3',
+		],
+		'tech-startup'           => [
+			'f3c1251b3e599c87928c7631d2eba5b405db68cfd464de4b1edd9fce47901d36',
+			'd311ee716add6a2e4547c40cfcbb709ff3296f200829711698cb6b991a2241f0',
+		],
+		'consultant'             => [
+			'4b1bea85991471c57baf80335d47a078836a28dadfa38ce73a2bb887cd21b220',
+			'9da92f2a60870abef8eab5539e56ef513c91c556b6aa95dce92d03eafa7b1859',
+		],
+		'e-commerce'             => [
+			'524ca475b2212b5fbf346cb68e8fe13281c1c7ae7b106af4ff42961d408ab037',
+			'9c54cba169a73bebb9c42c4b1f34de5dfd562897535eff220d7a805ac5abe4be',
+		],
+		'logo-left'              => [
+			'73c152a2b5e1cdb5c8d2a0ac308f91be13f461a5c842fc3854cd8b9172d68cec',
+			'22c6f08dde0dc19b2ff31fda62a85a6a36e703b17bed45dad4f27d7411255af4',
+		],
+		'two-col-balanced'       => [
+			'b9351015863f0e6b53d23115bbe985228b490eac0b8dc867bcd277f6e45fc833',
+			'083b7e1edebc62a641f9041509acdbbf87b813999bcd3da3a48e7a7ff2562697',
+		],
 	];
 
 	/**
@@ -705,17 +781,19 @@ final class DefaultTemplatesSeeder {
 	 * @since 1.0.0
 	 * @since 1.2.0 Refreshes unmodified system rows; records seeded hashes.
 	 *
-	 * @return void
+	 * @return int[] Ids of the rows that were refreshed: signatures linked
+	 *               to them still have the previous design.
 	 */
-	public function seed(): void {
+	public function seed(): array {
 		$base_dir = $this->templates_dir ?? trailingslashit( IMGSIG_PATH ) . 'templates';
 		if ( ! is_dir( $base_dir ) ) {
-			return;
+			return [];
 		}
 
 		$stored_hashes = get_option( self::HASH_OPTION, [] );
 		$hashes        = is_array( $stored_hashes ) ? $stored_hashes : [];
 		$changed       = false;
+		$refreshed     = [];
 
 		foreach ( self::META as $slug => $meta ) {
 			$file = rtrim( $base_dir, '/\\' ) . '/' . $slug . '.json';
@@ -775,6 +853,7 @@ final class DefaultTemplatesSeeder {
 			}
 
 			$this->repo->update( $existing->id, $row );
+			$refreshed[]     = $existing->id;
 			$hashes[ $slug ] = $hash;
 			$changed         = true;
 		}
@@ -782,6 +861,8 @@ final class DefaultTemplatesSeeder {
 		if ( $changed ) {
 			update_option( self::HASH_OPTION, $hashes, false );
 		}
+
+		return $refreshed;
 	}
 
 	/**
@@ -794,9 +875,9 @@ final class DefaultTemplatesSeeder {
 	 * @return bool
 	 */
 	private function is_pristine( string $slug, string $current, array $hashes ): bool {
-		if ( isset( $hashes[ $slug ] ) && is_string( $hashes[ $slug ] ) ) {
-			return hash_equals( $hashes[ $slug ], $current );
+		if ( isset( $hashes[ $slug ] ) && is_string( $hashes[ $slug ] ) && hash_equals( $hashes[ $slug ], $current ) ) {
+			return true;
 		}
-		return in_array( $current, self::LEGACY_HASHES[ $slug ] ?? [], true );
+		return in_array( $current, self::SHIPPED_HASHES[ $slug ] ?? [], true );
 	}
 }

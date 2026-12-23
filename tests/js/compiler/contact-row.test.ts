@@ -210,18 +210,20 @@ describe('contact compile — inline', () => {
     expect((cells[0]!.textContent ?? '').replace(/\u00a0/g, ' ')).toBe(
       'jane@acme.example · +1 (555) 100-2000 · acme.example',
     );
-    expect(doc.querySelectorAll('span[style="white-space:nowrap"]')).toHaveLength(3);
+    // Each item wraps as a whole.
+    expect(doc.querySelectorAll('span[style="display:inline-block"]')).toHaveLength(3);
   });
 
-  it('with icons: a single row of icon / text / separator cells', () => {
-    const { doc } = compile(contact({ layout: 'inline', separator: ' | ' }));
-    const rows = new Set(Array.from(doc.querySelectorAll('img')).map((i) => i.closest('tr')));
-    expect(rows.size).toBe(1);
-    const cells = Array.from([...rows][0]!.children);
-    // icon, text, sep, icon, text, sep, icon, text
-    expect(cells).toHaveLength(8);
-    expect(cells[2]!.textContent).toBe('|');
-    for (const cell of cells) expect(cell.getAttribute('valign')).toBe('middle');
+  it('with icons: one inline-block per item, holding its icon / text / separator cells', () => {
+    const { doc, fragment } = compile(contact({ layout: 'inline', separator: ' | ' }));
+    const items = Array.from(doc.querySelectorAll('div[style^="display:inline-block"]'));
+    expect(items).toHaveLength(3);
+    const cells = items.map((d) => Array.from(d.querySelectorAll('td')));
+    expect(cells.map((c) => c.length)).toEqual([3, 3, 2]);
+    expect(cells[0]![2]!.textContent).toBe('|');
+    for (const cell of cells.flat()) expect(cell.getAttribute('valign')).toBe('middle');
+    // Outlook on Windows keeps them on one line with a ghost table.
+    expect(fragment.match(/<!--\[if mso\]><\/td><td valign="middle"><!\[endif\]-->/g)).toHaveLength(2);
   });
 
   it('keeps leading separator spaces non-breaking and the trailing one breakable', () => {

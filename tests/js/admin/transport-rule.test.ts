@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { emptyBrandKit } from '@shared/brandKit';
 import {
@@ -12,10 +12,12 @@ import {
   exchangeVariables,
   powerShellLiteral,
   randomGuardWord,
+  restoreTokens,
   sanitizeGuardWord,
   toAsciiHtml,
   withGuard,
 } from '@admin/pages/settings/microsoft365/transportRule';
+import { compactHtml } from '@admin/pages/settings/microsoft365/compactHtml';
 import { compileForExchange } from '@admin/pages/settings/microsoft365/compileForExchange';
 
 /**
@@ -100,6 +102,44 @@ describe('Exchange variable mapping', () => {
     });
     expect(mapped).toEqual(['wp_display_name', 'company_name']);
     expect(emptied).toEqual(['company_logo', 'pronouns']);
+  });
+
+  it('never uses the examples a template has for profile fields', () => {
+    const { values, emptied } = exchangeVariables(
+      ['calendar_url', 'employee_id', 'photo_url', 'tagline'],
+      {
+        templateVariables: {
+          calendar_url: 'https://cal.com/lucia',
+          employee_id: 'E-001',
+          photo_url: '{{imgsig_assets_url}}/templates/avatar-1.png',
+          tagline: 'We build things',
+        },
+        profileKeys: ['employee_id'],
+      },
+    );
+    expect(values).toEqual({
+      calendar_url: '',
+      employee_id: '',
+      photo_url: '',
+      tagline: 'We build things',
+    });
+    expect(emptied).toEqual(['calendar_url', 'employee_id', 'photo_url']);
+  });
+
+  it('points hosted images at the site', () => {
+    const { values, emptied } = exchangeVariables(['imgsig_assets_url'], {
+      pluginUrl: 'https://acme.example/wp-content/plugins/imagina-signatures/',
+    });
+    expect(values.imgsig_assets_url).toBe(
+      'https://acme.example/wp-content/plugins/imagina-signatures/assets',
+    );
+    expect(emptied).toEqual([]);
+  });
+
+  it('puts tokens back that were percent-encoded inside a link', () => {
+    expect(restoreTokens('<a href="https://maps.example/?q=%25%25City%25%25&amp;d=100%25">')).toBe(
+      '<a href="https://maps.example/?q=%%City%%&amp;d=100%25">',
+    );
   });
 });
 
@@ -238,7 +278,95 @@ describe('compileForExchange', () => {
     expect(result.size.tooLong).toBe(result.html.length > 5000);
   });
 
+  const shipped = readdirSync(resolve(process.cwd(), 'templates')).filter((f) =>
+    f.endsWith('.json'),
+  );
+  const PLUGIN_URL = 'https://acme.example/wp-content/plugins/imagina-signatures';
+
+  function template(file: string): { variables: Record<string, string> } {
+    return JSON.parse(readFileSync(resolve(process.cwd(), 'templates', file), 'utf8'));
+  }
+
+  it('ships real images, literal tokens and no example data in any template', async () => {
+    for (const file of shipped) {
+      const schema = template(file);
+      const { html } = await compileForExchange(schema, { guard: 'X', pluginUrl: PLUGIN_URL });
+
+      expect(html, file).not.toContain('%25%25');
+      for (const [, src] of html.matchAll(/ src="([^"]*)"/g)) {
+        expect(src, file).toMatch(/^https:\/\/acme\.example\/wp-content\/plugins\//);
+      }
+      for (const value of Object.values(schema.variables)) {
+        expect(html, `${file}: ${value}`).not.toContain(value);
+      }
+    }
+  });
+
+  it('is much shorter by default, with the same text, links and pictures', async () => {
+    const content = (html: string) => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      return {
+        text: doc.body.textContent,
+        links: Array.from(doc.querySelectorAll('a'), (a) => a.getAttribute('href')),
+        images: Array.from(doc.querySelectorAll('img'), (img) => img.getAttribute('src')),
+      };
+    };
+    let over = 0;
+    for (const file of shipped) {
+      const options = { guard: 'X', pluginUrl: PLUGIN_URL };
+      const full = await compileForExchange(template(file), { ...options, compact: false });
+      const short = await compileForExchange(template(file), options);
+
+      expect(content(short.html), file).toEqual(content(full.html));
+      expect(short.html.length, file).toBeLessThan(full.html.length * 0.92);
+      if (short.size.tooLong) over++;
+    }
+    expect(over).toBeLessThanOrEqual(1);
+  });
+
   it('rejects content that is not a signature schema', async () => {
     await expect(compileForExchange([], { guard: 'X' })).rejects.toThrow();
+  });
+});
+
+describe('compactHtml', () => {
+  it('drops what an attribute or a default already says', () => {
+    expect(
+      compactHtml(
+        '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;width:100%;mso-table-lspace:0pt;">' +
+          '<tr><td valign="middle" align="right" bgcolor="#111827" style="vertical-align:middle;text-align:right;background-color:#111827;padding:0px 0px 0px 0px;font-weight:400;color:#ffffff">' +
+          '<img src="a.png" width="13" height="13" alt="" style="display:block;outline:none;text-decoration:none;width:13px;height:13px" /></td></tr></table>',
+      ),
+    ).toBe(
+      '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">' +
+        '<tr><td valign="middle" align="right" bgcolor="#111827" style="color:#ffffff">' +
+        '<img src="a.png" width="13" height="13" alt="" style="display:block"></td></tr></table>',
+    );
+  });
+
+  it('keeps declarations that differ from the attribute', () => {
+    const shell = '<table width="600" bgcolor="#ffffff" style="width:100%;max-width:600px">';
+    expect(compactHtml(shell)).toBe(shell);
+    const column = '<div style="width:298px;width:calc(598000px - 100000%);min-width:298px">';
+    expect(compactHtml(column)).toBe(column);
+  });
+
+  it('shortens paddings and keeps the exact line height only where Outlook needs it', () => {
+    expect(
+      compactHtml(
+        '<td style="padding:14px 0px 0px 0px;font-size:12px;mso-line-height-rule:exactly;line-height:17px">',
+      ),
+    ).toBe('<td style="padding:14px 0 0;font-size:12px;line-height:17px">');
+    const tight = '<td style="font-size:20px;mso-line-height-rule:exactly;line-height:20px">';
+    expect(compactHtml(tight)).toBe(tight);
+  });
+
+  it('shows the HTML button to Outlook instead of its drawn copy', () => {
+    expect(
+      compactHtml(
+        '<!--[if mso]>\n<v:roundrect href="https://x.example"><center>Go</center></v:roundrect>\n<![endif]-->' +
+          '<!--[if !mso]><!-- --><a href="https://x.example">Go</a><!--<![endif]-->',
+      ),
+    ).toBe('<a href="https://x.example">Go</a>');
   });
 });

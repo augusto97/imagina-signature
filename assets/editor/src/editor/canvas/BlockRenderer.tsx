@@ -2,14 +2,19 @@ import { Component, useMemo, type FC, type ReactNode } from 'react';
 import type { Block } from '@/core/schema/blocks';
 import { rendererForBlock } from '@/core/blocks/registry';
 import { useCanvasVariables } from '@/hooks/useCanvasVariables';
+import { __ } from '@/i18n/helpers';
 import { useCanvasDataStore } from '@/stores/canvasDataStore';
+import { useSchemaStore } from '@/stores/schemaStore';
 import { BoxFrame } from './BoxFrame';
-import { resolveBlockVariables } from './liveData';
+import { isLeftOut, resolveBlockVariables } from './liveData';
 
 interface Props {
   block: Block;
   isPreview?: boolean;
 }
+
+/** Blocks whose renderer draws a placeholder for a missing picture or file. */
+const SHOWS_PLACEHOLDER: ReadonlySet<string> = new Set(['image', 'banner', 'qr_code', 'vcard']);
 
 type RendererComponent = FC<{ block: Block; isPreview?: boolean }>;
 
@@ -27,6 +32,11 @@ type RendererComponent = FC<{ block: Block; isPreview?: boolean }>;
  * data (e.g. a URL token that resolved to ''), it falls back to the raw
  * block instead of taking the canvas down.
  *
+ * A block the export leaves out because its fields are blank (nobody
+ * filled in `{{mobile}}`) shows its raw fields, faded, with a hint —
+ * invisible blocks could be neither selected nor understood. Images and
+ * files show their own placeholder there.
+ *
  * Unknown block types fall back to a visible diagnostic so we don't
  * silently lose data when a saved schema references a block type the
  * current bundle doesn't ship.
@@ -38,6 +48,11 @@ export const BlockRenderer: FC<Props> = ({ block, isPreview }) => {
   const resolved = useMemo(
     () => (showData ? resolveBlockVariables(block, variables, { children: 'keep' }) : block),
     [showData, block, variables],
+  );
+  const canvas = useSchemaStore((s) => s.schema.canvas);
+  const leftOut = useMemo(
+    () => showData && isLeftOut(block, variables, canvas),
+    [showData, block, variables, canvas],
   );
 
   if (!definition) {
@@ -56,6 +71,21 @@ export const BlockRenderer: FC<Props> = ({ block, isPreview }) => {
   }
 
   const Renderer = definition.Renderer as RendererComponent;
+
+  if (leftOut) {
+    const shown = SHOWS_PLACEHOLDER.has(block.type) ? resolved : block;
+    return (
+      <div
+        style={{ opacity: 0.45 }}
+        title={__('Left out of the signature while these fields are blank.')}
+        data-imgsig-left-out=""
+      >
+        <BoxFrame box={block.box}>
+          <Renderer block={shown} isPreview={isPreview} />
+        </BoxFrame>
+      </div>
+    );
+  }
 
   if (resolved === block) {
     return (

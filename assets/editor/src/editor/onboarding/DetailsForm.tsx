@@ -18,25 +18,25 @@ interface DetailsFormProps {
   fields: DetailField[];
   /** Current values of the editable fields (signature variables). */
   values: Record<string, string>;
-  /** Values a cleared field falls back to (the template's examples). */
-  defaults?: Record<string, string>;
+  /** The template's example values: shown as placeholders, never stored. */
+  examples?: Record<string, string>;
   onChange: (key: string, value: string) => void;
   /** Avatar that shows `{{photo_url}}` — sizes and masks the photo upload. */
   photoAvatar?: AvatarBlock | null;
-  /** Hint under "Your details" (default: the onboarding's "prefilled with examples"). */
+  /** Hint under "Your details" (default: what happens to blank fields). */
   ownHint?: string;
 }
 
 /**
  * The "Your details" form. Profile and brand-kit values are shown
  * read-only with where they come from; the signature's own fields are
- * editable (prefilled with the template's examples). A blank profile /
- * brand-kit field can be filled in for this signature only.
+ * editable, with the template's examples as placeholders. A blank
+ * profile / brand-kit field can be filled in for this signature only.
  */
 export const DetailsForm: FC<DetailsFormProps> = ({
   fields,
   values,
-  defaults = {},
+  examples = {},
   onChange,
   photoAvatar,
   ownHint,
@@ -50,7 +50,7 @@ export const DetailsForm: FC<DetailsFormProps> = ({
       key={field.key}
       field={field}
       value={field.readOnly ? field.systemValue : (values[field.key] ?? '')}
-      fallback={defaults[field.key] ?? ''}
+      example={examples[field.key] ?? ''}
       onChange={(value) => onChange(field.key, value)}
       photoAvatar={photoAvatar}
     />
@@ -69,7 +69,7 @@ export const DetailsForm: FC<DetailsFormProps> = ({
       {own.length > 0 && (
         <FieldGroup
           title={__('Your details')}
-          hint={ownHint ?? __('Prefilled with examples — replace them with yours.')}
+          hint={ownHint ?? __('Fields you leave empty are left out of your signature.')}
         >
           {own.map(row)}
         </FieldGroup>
@@ -103,12 +103,12 @@ const FieldGroup: FC<{ title: string; hint: string; children: ReactNode }> = ({
 interface DetailRowProps {
   field: DetailField;
   value: string;
-  fallback: string;
+  example: string;
   onChange: (value: string) => void;
   photoAvatar?: AvatarBlock | null;
 }
 
-const DetailRow: FC<DetailRowProps> = ({ field, value, fallback, onChange, photoAvatar }) => {
+const DetailRow: FC<DetailRowProps> = ({ field, value, example, onChange, photoAvatar }) => {
   const id = `imgsig-detail-${field.key}`;
 
   if (field.readOnly) {
@@ -142,7 +142,7 @@ const DetailRow: FC<DetailRowProps> = ({ field, value, fallback, onChange, photo
         id={id}
         field={field}
         value={value}
-        fallback={fallback}
+        example={example}
         onChange={onChange}
         avatar={photoAvatar}
       />
@@ -163,7 +163,7 @@ const DetailRow: FC<DetailRowProps> = ({ field, value, fallback, onChange, photo
         inputMode={field.input === 'tel' ? 'tel' : undefined}
         autoComplete="off"
         value={value}
-        placeholder={detailPlaceholder(field.key)}
+        placeholder={detailPlaceholder(field.key, example)}
         onChange={(e) => onChange(e.target.value)}
       />
       {blankSystem && (
@@ -181,20 +181,23 @@ interface PhotoRowProps {
   id: string;
   field: DetailField;
   value: string;
-  fallback: string;
+  example: string;
   onChange: (value: string) => void;
   avatar?: AvatarBlock | null;
 }
 
 /**
  * Photo: a preview, an upload button (optimised, masked round when the
- * template's avatar is a circle) and a URL field. The template's
- * placeholder shows as an empty URL field; clearing the field brings
- * the placeholder back.
+ * template's avatar is a circle) and a URL field. Until there is a
+ * photo the template's stock portrait shows faded, as the example it
+ * is: signatures without a photo ship without one.
  */
-const PhotoRow: FC<PhotoRowProps> = ({ id, field, value, fallback, onChange, avatar }) => {
-  const placeholder = isPlaceholderImage(value);
-  const resolved = useMemo(() => replaceVariables(value, systemVariables()).text, [value]);
+const PhotoRow: FC<PhotoRowProps> = ({ id, field, value, example, onChange, avatar }) => {
+  // Signatures made by earlier versions may have the stock portrait stored.
+  const stored = isPlaceholderImage(value) ? '' : value;
+  const shown = stored || example || value;
+  const isExample = stored === '' && shown !== '';
+  const resolved = useMemo(() => replaceVariables(shown, systemVariables()).text, [shown]);
   const shape = avatar?.shape ?? 'circle';
   return (
     <div className="flex flex-col gap-1">
@@ -211,6 +214,7 @@ const PhotoRow: FC<PhotoRowProps> = ({ id, field, value, fallback, onChange, ava
             className={cn(
               'h-11 w-11 shrink-0 border border-[var(--border-default)] object-cover',
               shape === 'circle' ? 'rounded-full' : 'rounded-lg',
+              isExample && 'opacity-50',
             )}
           />
         ) : (
@@ -226,18 +230,18 @@ const PhotoRow: FC<PhotoRowProps> = ({ id, field, value, fallback, onChange, ava
               label={__('Upload photo')}
               onUploaded={(url) => onChange(url)}
             />
-            {placeholder && (
+            {isExample && (
               <span className="text-[10.5px] text-[var(--text-muted)]">
-                {__('Using a placeholder photo')}
+                {__('Example photo — left out until you add yours')}
               </span>
             )}
           </div>
           <input
             id={id}
             type="url"
-            value={placeholder ? '' : value}
+            value={stored}
             placeholder={__('…or paste an image URL')}
-            onChange={(e) => onChange(e.target.value === '' ? fallback : e.target.value)}
+            onChange={(e) => onChange(e.target.value)}
           />
         </div>
       </div>
@@ -247,7 +251,10 @@ const PhotoRow: FC<PhotoRowProps> = ({ id, field, value, fallback, onChange, ava
 
 interface DetailsPreviewProps {
   schema: SignatureSchema;
+  /** The signature variables as they would be stored. */
   values: Record<string, string>;
+  /** Fill blank fields with the template's examples (choosing a template). */
+  examples?: boolean;
   /** Visible box, in CSS px. */
   width: number;
   height: number;
@@ -257,10 +264,20 @@ interface DetailsPreviewProps {
  * Live preview of `schema` with `values` — the real profile and brand
  * kit (no samples), QR / vCard as placeholders until they are uploaded.
  */
-export const DetailsPreview: FC<DetailsPreviewProps> = ({ schema, values, width, height }) => {
+export const DetailsPreview: FC<DetailsPreviewProps> = ({
+  schema,
+  values,
+  examples = false,
+  width,
+  height,
+}) => {
   const html = useMemo(
-    () => previewTemplateHtml(schema, values, { samples: false }),
-    [schema, values],
+    () =>
+      previewTemplateHtml(examples ? schema : { ...schema, variables: {} }, values, {
+        samples: false,
+        examples,
+      }),
+    [schema, values, examples],
   );
   return (
     <div className="flex flex-col overflow-hidden rounded-lg border border-[var(--border-default)] bg-white shadow-[var(--shadow-sm)]">

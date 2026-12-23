@@ -79,7 +79,6 @@ const YourDetailsBody: FC<{ onClose: () => void }> = ({ onClose }) => {
           <DetailsForm
             fields={fields}
             values={values}
-            defaults={base}
             onChange={onChange}
             photoAvatar={avatar}
             ownHint={__('Used wherever this signature shows them.')}

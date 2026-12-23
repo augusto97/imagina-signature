@@ -10,7 +10,7 @@ import { useEditorStore } from '@/stores/editorStore';
 import { usePersistenceStore } from '@/stores/persistenceStore';
 import { useTemplateLibraryStore, type TemplateRow } from '@/stores/templateLibraryStore';
 import { createEmptySchema, type SignatureSchema } from '@/core/schema/signature';
-import type { HeadingBlock, TextBlock } from '@/core/schema/blocks';
+import type { AvatarBlock, HeadingBlock, TextBlock } from '@/core/schema/blocks';
 import { detailFields, variablesFromForm } from '@/editor/templates/templateDetails';
 import { filterTemplates } from '@/editor/templates/templateLibrary';
 import '@/core/blocks';
@@ -206,13 +206,18 @@ describe('onboarding', () => {
 
     fireEvent.click(screen.getByText('Corporate sidebar'));
 
-    // Step 2: profile field read-only, examples prefilled.
+    // Step 2: profile field read-only, examples as placeholders only.
     const name = screen.getByLabelText('Full name') as HTMLInputElement;
     expect(name.value).toBe('Lucía Fernández');
     expect(name.readOnly).toBe(true);
     const title = screen.getByLabelText('Job title') as HTMLInputElement;
-    expect(title.value).toBe('Directora de Marketing');
+    expect(title.value).toBe('');
+    expect(title.placeholder).toBe('e.g. Directora de Marketing');
+    // …and in the live preview.
+    const preview = screen.getByTitle('Signature preview') as HTMLIFrameElement;
+    expect(preview.srcdoc).toContain('Directora de Marketing');
     fireEvent.change(title, { target: { value: 'Head of Growth' } });
+    expect(preview.srcdoc).toContain('Head of Growth');
     fireEvent.change(screen.getByLabelText('Company tagline'), { target: { value: 'Since 1999' } });
 
     fireEvent.click(screen.getByText('Create signature'));
@@ -221,7 +226,8 @@ describe('onboarding', () => {
     expect(schema.blocks.map((b) => b.id)).toEqual(['name', 'role']);
     expect(schema.variables).toEqual({
       job_title: 'Head of Growth',
-      phone: '+34 910 555 210',
+      // Untouched: blank, not the example.
+      phone: '',
       company_tagline: 'Since 1999',
     });
     expect(useEditorStore.getState().modal).toBeNull();
@@ -230,6 +236,62 @@ describe('onboarding', () => {
       useSchemaStore.getState().undo();
     });
     expect(useSchemaStore.getState().schema.blocks).toEqual([]);
+  });
+
+  it('keeps the design’s own variables, and the signature’s own values except old examples', async () => {
+    const schema = templateSchema();
+    schema.variables.promo = 'Black Friday';
+    stubTemplates([{ ...ROWS[0]!, json_content: schema }]);
+    const current = createEmptySchema();
+    // An earlier version copied the example phone; the job title is real.
+    current.variables = { job_title: 'CTO', phone: '+34 910 555 210', extra: 'x' };
+    useSchemaStore.setState({ schema: current });
+    useEditorStore.setState({ modal: 'onboarding' });
+    render(<OnboardingModal />);
+    fireEvent.click(await screen.findByText('Corporate sidebar'));
+
+    expect((screen.getByLabelText('Promo') as HTMLInputElement).value).toBe('Black Friday');
+    expect((screen.getByLabelText('Phone') as HTMLInputElement).value).toBe('');
+    const title = screen.getByLabelText('Job title') as HTMLInputElement;
+    expect(title.value).toBe('CTO');
+    fireEvent.change(title, { target: { value: '' } });
+    fireEvent.click(screen.getByText('Create signature'));
+    expect(useSchemaStore.getState().schema.variables).toEqual({
+      promo: 'Black Friday',
+      job_title: '',
+      phone: '',
+      extra: 'x',
+    });
+  });
+
+  it('shows the stock portrait as an example that is not stored', async () => {
+    const schema = templateSchema();
+    schema.blocks.unshift({
+      id: 'av',
+      type: 'avatar',
+      src: '{{photo_url}}',
+      alt: 'Me',
+      size: 80,
+    } as AvatarBlock);
+    schema.variables.photo_url = '{{imgsig_assets_url}}/templates/avatar-1.png';
+    stubTemplates([{ ...ROWS[0]!, json_content: schema }]);
+    useEditorStore.setState({ modal: 'onboarding' });
+    render(<OnboardingModal />);
+    fireEvent.click(await screen.findByText('Corporate sidebar'));
+
+    expect(screen.getByText('Example photo — left out until you add yours')).toBeInTheDocument();
+    const preview = screen.getByTitle('Signature preview') as HTMLIFrameElement;
+    expect(preview.srcdoc).toContain('/templates/avatar-1.png');
+    const url = screen.getByLabelText('Photo') as HTMLInputElement;
+    expect(url.value).toBe('');
+
+    fireEvent.change(url, { target: { value: 'https://x.example/me.jpg' } });
+    expect(screen.queryByText('Example photo — left out until you add yours')).toBeNull();
+    expect(preview.srcdoc).toContain('https://x.example/me.jpg');
+    // Clearing it goes back to "no photo", not to the stock portrait.
+    fireEvent.change(url, { target: { value: '' } });
+    fireEvent.click(screen.getByText('Create signature'));
+    expect(useSchemaStore.getState().schema.variables.photo_url).toBe('');
   });
 
   it('"Start blank" just closes the dialog', async () => {
@@ -260,6 +322,17 @@ describe('Your details (topbar)', () => {
       useSchemaStore.getState().undo();
     });
     expect(useSchemaStore.getState().schema.variables.job_title).toBe('Directora de Marketing');
+  });
+
+  it('previews what ships: a cleared field is left out', () => {
+    useSchemaStore.setState({ schema: templateSchema(), hasUserEdited: false });
+    useEditorStore.setState({ modal: 'your-details' });
+    render(<YourDetailsModal />);
+    const preview = screen.getByTitle('Signature preview') as HTMLIFrameElement;
+    expect(preview.srcdoc).toContain('Directora de Marketing · Northwind');
+    fireEvent.change(screen.getByLabelText('Job title'), { target: { value: '' } });
+    expect(preview.srcdoc).not.toContain('Directora de Marketing');
+    expect(preview.srcdoc).toContain('>Northwind<');
   });
 });
 

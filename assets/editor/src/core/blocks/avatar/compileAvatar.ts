@@ -1,9 +1,11 @@
 import type { AvatarBlock } from '@/core/schema/blocks';
+import { cleanBlankText, isBrokenLink } from '@/core/compiler/blank-fields';
+import { narrowWidth } from '@/core/blocks/registry';
 import { attr, bgcolorAttr, horizontalPadding, inlineStyle, paddingCss } from '@/core/compiler/css';
 import { checkAlt, clampToAvailable, markerAttr } from '@/core/compiler/issues';
 import type { CompileContext } from '../registry';
-import { alignedBlockTable, alignMargin, imageStyle } from '../image/markup';
-import { cssRadius, resolveAvatar } from './model';
+import { alignedBlockTable, alignMargin, hasNoPicture, imageStyle } from '../image/markup';
+import { cssRadius, hasPhoto, resolveAvatar } from './model';
 
 /**
  * Avatar block → email HTML.
@@ -17,10 +19,19 @@ import { cssRadius, resolveAvatar } from './model';
  * A ring that is not baked into the PNG is drawn email-safely as a
  * padded cell with the ring colour as background (and `bgcolor` for
  * Outlook, which then shows a square frame).
+ *
+ * Without a photo — blank, or still one of the templates' sample
+ * portraits — the avatar is left out and its container column gives its
+ * room to the others (`compileContainer()`); the canvas keeps showing a
+ * placeholder. A link that leads nowhere is dropped, never the photo.
  */
 export function compileAvatar(block: AvatarBlock, ctx: CompileContext): string {
   const avatar = resolveAvatar(block);
+  const photo = ctx.samples === true || hasPhoto(avatar, ctx.variables);
+  if (hasNoPicture(block, photo ? avatar.src : '', ctx)) return '';
   checkAlt(ctx, block, avatar.alt);
+  const alt = cleanBlankText(avatar.alt, ctx.variables);
+  const link = isBrokenLink(avatar.link, ctx.variables) ? '' : avatar.link;
 
   const available = ctx.availableWidth - horizontalPadding(block.padding);
   const size = clampToAvailable(ctx, block, avatar.size, available);
@@ -32,10 +43,13 @@ export function compileAvatar(block: AvatarBlock, ctx: CompileContext): string {
   const outerRadius = cssRadius(avatar.shape, size);
   const innerRadius = cssRadius(avatar.shape, imgSize);
 
+  // A cropped photo is square, so on a phone it can shrink in
+  // proportion; other pictures need the height that keeps them round.
+  const shrinks = avatar.processed !== null && size > narrowWidth(ctx);
   const style = imageStyle(
     {
       width: `${imgSize}px`,
-      height: `${imgSize}px`,
+      height: shrinks ? 'auto' : `${imgSize}px`,
       'border-radius': innerRadius,
       'object-fit': 'cover',
     },
@@ -43,8 +57,8 @@ export function compileAvatar(block: AvatarBlock, ctx: CompileContext): string {
   );
 
   const marker = markerAttr(block);
-  let inner = `<img${marker} src="${attr(avatar.src)}" alt="${attr(avatar.alt)}" width="${imgSize}" height="${imgSize}" style="${style}" />`;
-  if (avatar.link) inner = `<a${marker} href="${attr(avatar.link)}">${inner}</a>`;
+  let inner = `<img${marker} src="${attr(avatar.src)}" alt="${attr(alt)}" width="${imgSize}" height="${imgSize}" style="${style}" />`;
+  if (link) inner = `<a${marker} href="${attr(link)}">${inner}</a>`;
 
   if (cssRing > 0) {
     const tableStyle = inlineStyle({

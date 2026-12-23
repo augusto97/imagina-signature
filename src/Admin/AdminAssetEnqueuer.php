@@ -12,6 +12,7 @@ namespace ImaginaSignatures\Admin;
 use ImaginaSignatures\Api\Controllers\SiteSettingsController;
 use ImaginaSignatures\Core\I18n;
 use ImaginaSignatures\Core\ScriptTags;
+use ImaginaSignatures\Directory\ProfileFields;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 
 defined( 'ABSPATH' ) || exit;
@@ -176,6 +177,10 @@ final class AdminAssetEnqueuer {
 			// `{ msgid: msgstr }` for the user's locale ({} for English).
 			'translations'     => I18n::js_translations( get_user_locale( $user_id ) ),
 			'wpAdminUrl'       => esc_url_raw( admin_url() ),
+			// 1.3.2: hosted icons and the fields whose template values are
+			// only examples, for the Exchange rule generator.
+			'pluginUrl'        => esc_url_raw( plugins_url( '', IMGSIG_FILE ) ),
+			'profileKeys'      => ProfileFields::keys(),
 			'urls'             => [
 				'signatures' => esc_url_raw( admin_url( 'admin.php?page=imagina-signatures' ) ),
 				'templates'  => esc_url_raw( admin_url( 'admin.php?page=imagina-signatures-templates' ) ),

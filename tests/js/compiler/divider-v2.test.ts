@@ -58,6 +58,7 @@ describe('divider v2', () => {
       ).html,
     ));
     expect(table.getAttribute('width')).toBe('460');
+    expect(table.getAttribute('style')).toContain('width:100%;max-width:460px');
   });
 
   it('keeps percentage widths (legacy rows)', () => {
