@@ -119,5 +119,10 @@ jobs:
       - name: Translations complete
         run: npm run i18n:check
 
+      # docs/ is generated from scripts/docs/pages/: up to date, no broken
+      # links, and every button it names exists in the interface.
+      - name: Help pages
+        run: npm run docs:check
+
       - name: Build (Vite)
         run: npm run build

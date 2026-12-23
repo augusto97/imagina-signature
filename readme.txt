@@ -31,13 +31,33 @@ Imagina Signatures adds a Framer / Webflow-grade visual editor for HTML email si
 
 == Frequently Asked Questions ==
 
+= Where is the help? =
+
+Inside the plugin, in English and Spanish: open `docs/index.html` in the plugin's folder. It has step-by-step pages for employees and for whoever runs the company's signatures.
+
+= Can I put the same signature in everyone's email? =
+
+Yes. With Google Workspace the plugin writes the signature into each person's Gmail. With Microsoft 365 an Outlook add-in inserts it in every new message. In both cases an administrator of the company authorizes it once. With any other email, each person receives a personal link with their signature and the steps to paste it.
+
+= Does the automatic setup work with @gmail.com or @outlook.com accounts? =
+
+No. Google and Microsoft only allow it for company accounts. Use the personal link.
+
+= Can the plugin read anyone's email? =
+
+No. In Gmail it asks for one permission, the one for settings, where the signature lives. The Outlook add-in only inserts the signature in the message being written.
+
+= Can employees change their details without touching the design? =
+
+Yes. A template can let them change only their details (job title, phone, photo), the texts too, or everything. They can do it from their phone, without access to the WordPress dashboard.
+
 = Does it work on shared hosting? =
 
-Yes. PHP 7.4+, MySQL 5.7+, no exec() or shell_exec(), no Node on the server.
+Yes. PHP 7.4+, MySQL 5.7+, no exec() or shell_exec(), no Node on the server. Outlook needs the site to use HTTPS.
 
-= Can I use my own S3-compatible backend? =
+= Where are the images kept? =
 
-Yes. Pick "Custom S3-compatible" under Settings and supply your endpoint URL.
+In the WordPress media library, or in an S3-compatible service such as Cloudflare R2, Amazon S3, Backblaze B2, DigitalOcean Spaces or Wasabi. For any other one, choose "Custom S3-compatible" in Settings and enter its endpoint URL.
 
 == Changelog ==
 

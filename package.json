@@ -24,7 +24,9 @@
     "i18n:update": "node scripts/i18n/update-po.mjs",
     "i18n:build": "node scripts/i18n/build.mjs",
     "i18n:check": "node scripts/i18n/check.mjs",
-    "icons:build": "node scripts/icons/generate.mjs"
+    "icons:build": "node scripts/icons/generate.mjs",
+    "docs:build": "node scripts/docs/build.mjs",
+    "docs:check": "node scripts/docs/check.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.1.0",
