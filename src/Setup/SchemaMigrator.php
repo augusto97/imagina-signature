@@ -14,6 +14,7 @@ use ImaginaSignatures\Setup\Migrations\Migration_1_1_0;
 use ImaginaSignatures\Setup\Migrations\Migration_1_2_0;
 use ImaginaSignatures\Setup\Migrations\Migration_1_3_0;
 use ImaginaSignatures\Setup\Migrations\Migration_1_5_0;
+use ImaginaSignatures\Setup\Migrations\Migration_1_6_0;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -50,6 +51,7 @@ final class SchemaMigrator {
 		'1.2.0' => Migration_1_2_0::class,
 		'1.3.0' => Migration_1_3_0::class,
 		'1.5.0' => Migration_1_5_0::class,
+		'1.6.0' => Migration_1_6_0::class,
 	];
 
 	/**
@@ -79,9 +81,48 @@ final class SchemaMigrator {
 			/** @var object{up: callable} $migration */
 			$migration = new $migration_class();
 			$migration->up();
+			$this->assert_applied( $migration, $version );
 
 			update_option( self::VERSION_OPTION, $version );
 			$current = $version;
+		}
+	}
+
+	/**
+	 * Checks that the migration really changed the database. dbDelta
+	 * swallows errors (a user without ALTER, a full disk, a lock timeout),
+	 * and recording the version anyway would skip the migration for good
+	 * while every save fails on the missing column.
+	 *
+	 * Migrations opt in with `expected_columns()`.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param object $migration Applied migration.
+	 * @param string $version   Its version.
+	 *
+	 * @return void
+	 *
+	 * @throws \RuntimeException When a table or column is missing.
+	 */
+	private function assert_applied( $migration, string $version ): void {
+		if ( ! method_exists( $migration, 'expected_columns' ) ) {
+			return;
+		}
+		global $wpdb;
+
+		$missing = [];
+		foreach ( $migration::expected_columns() as $table => $columns ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed plugin table name.
+			$existing = (array) $wpdb->get_col( "SHOW COLUMNS FROM {$wpdb->prefix}{$table}" );
+			foreach ( array_diff( $columns, $existing ) as $column ) {
+				$missing[] = $table . '.' . $column;
+			}
+		}
+		if ( ! empty( $missing ) ) {
+			throw new \RuntimeException(
+				sprintf( 'Schema %1$s was not applied, missing: %2$s. Database said: %3$s', $version, implode( ', ', $missing ), $wpdb->last_error ? $wpdb->last_error : 'nothing' )
+			);
 		}
 	}
 

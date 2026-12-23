@@ -152,6 +152,35 @@ final class Signature extends BaseModel {
 	public string $updated_at = '';
 
 	/**
+	 * Bumped on every content write; a save naming an older one is a
+	 * conflict (1.4.0).
+	 *
+	 * @var int
+	 */
+	public int $revision = 1;
+
+	/**
+	 * Revision of the template the stored design was built from (1.4.0).
+	 *
+	 * @var int
+	 */
+	public int $template_revision = 0;
+
+	/**
+	 * Fingerprint of everything the stored HTML was rendered from (1.4.0).
+	 *
+	 * @var string|null
+	 */
+	public ?string $inputs_hash = null;
+
+	/**
+	 * UTC time it was moved to the trash, or null (1.4.0).
+	 *
+	 * @var string|null
+	 */
+	public ?string $deleted_at = null;
+
+	/**
 	 * Hydrates a model from a raw DB row.
 	 *
 	 * @since 1.0.0
@@ -182,6 +211,11 @@ final class Signature extends BaseModel {
 		$model->schema_version = isset( $row['schema_version'] ) ? (string) $row['schema_version'] : '1.0';
 		$model->created_at     = isset( $row['created_at'] ) ? (string) $row['created_at'] : '';
 		$model->updated_at     = isset( $row['updated_at'] ) ? (string) $row['updated_at'] : '';
+
+		$model->revision          = isset( $row['revision'] ) ? max( 1, (int) $row['revision'] ) : 1;
+		$model->template_revision = isset( $row['template_revision'] ) ? (int) $row['template_revision'] : 0;
+		$model->inputs_hash       = isset( $row['inputs_hash'] ) && '' !== $row['inputs_hash'] ? (string) $row['inputs_hash'] : null;
+		$model->deleted_at        = isset( $row['deleted_at'] ) && '' !== $row['deleted_at'] ? (string) $row['deleted_at'] : null;
 		return $model;
 	}
 
@@ -203,6 +237,7 @@ final class Signature extends BaseModel {
 			'link_mode'      => $this->link_mode,
 			'status'         => $this->status,
 			'schema_version' => $this->schema_version,
+			'revision'       => $this->revision,
 			'compiled_at'    => $this->compiled_at,
 			'html_stale'     => $this->is_html_stale(),
 			'created_at'     => $this->created_at,
@@ -249,6 +284,7 @@ final class Signature extends BaseModel {
 			'link_mode'      => $this->link_mode,
 			'status'         => $this->status,
 			'schema_version' => $this->schema_version,
+			'revision'       => $this->revision,
 			'created_at'     => $this->created_at,
 			'updated_at'     => $this->updated_at,
 		];

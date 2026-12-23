@@ -84,5 +84,6 @@ final class Cron {
 	 */
 	public static function run_daily(): void {
 		( new RateLimitStore() )->purge_expired( time() - self::RATE_LIMIT_RETENTION );
+		\ImaginaSignatures\Services\ActivityLog::purge_expired();
 	}
 }

@@ -62,6 +62,8 @@ final class Uninstaller {
 		'imgsig_templates',
 		'imgsig_assets',
 		'imgsig_rate_limits',
+		'imgsig_revisions',
+		'imgsig_activity',
 	];
 
 	/**

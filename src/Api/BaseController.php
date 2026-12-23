@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Api;
 
+use ImaginaSignatures\Exceptions\ConflictException;
 use ImaginaSignatures\Exceptions\ImaginaSignaturesException;
 use ImaginaSignatures\Exceptions\OwnershipException;
 use ImaginaSignatures\Exceptions\RateLimitException;
@@ -61,6 +62,7 @@ abstract class BaseController {
 	 * Mapping (CLAUDE.md §5.4):
 	 *
 	 *  - ValidationException → 400 + `errors` payload
+	 *  - ConflictException   → 409 + the current copy (1.4.0)
 	 *  - OwnershipException  → 403
 	 *  - RateLimitException  → 429 + `Retry-After`
 	 *  - StorageException    → 500 (`imgsig_storage_error`)
@@ -81,6 +83,14 @@ abstract class BaseController {
 					'status' => 400,
 					'errors' => $exception->get_errors(),
 				]
+			);
+		}
+
+		if ( $exception instanceof ConflictException ) {
+			return new \WP_Error(
+				'imgsig_conflict',
+				$exception->getMessage(),
+				[ 'status' => 409 ] + $exception->get_current()
 			);
 		}
 

@@ -88,6 +88,28 @@ final class Template extends BaseModel {
 	public string $schema_version = '1.0';
 
 	/**
+	 * Bumped when the design changes (1.4.0); linked signatures built from
+	 * an older one are refreshed.
+	 *
+	 * @var int
+	 */
+	public int $revision = 1;
+
+	/**
+	 * UTC time of the last change, or null when never edited (1.4.0).
+	 *
+	 * @var string|null
+	 */
+	public ?string $updated_at = null;
+
+	/**
+	 * UTC time it was moved to the trash, or null (1.4.0).
+	 *
+	 * @var string|null
+	 */
+	public ?string $deleted_at = null;
+
+	/**
 	 * WP role slugs this template is visible to. Empty array = visible
 	 * to everyone with `imgsig_use_signatures`. Stored in the DB as a
 	 * comma-separated VARCHAR(500), exposed to PHP as a typed array.
@@ -121,6 +143,9 @@ final class Template extends BaseModel {
 			? array_values( array_filter( array_map( 'trim', explode( ',', (string) $row['visible_to_roles'] ) ) ) )
 			: [];
 		$model->created_at     = isset( $row['created_at'] ) ? (string) $row['created_at'] : '';
+		$model->revision       = isset( $row['revision'] ) ? max( 1, (int) $row['revision'] ) : 1;
+		$model->updated_at     = isset( $row['updated_at'] ) && '' !== $row['updated_at'] ? (string) $row['updated_at'] : null;
+		$model->deleted_at     = isset( $row['deleted_at'] ) && '' !== $row['deleted_at'] ? (string) $row['deleted_at'] : null;
 		return $model;
 	}
 
@@ -142,7 +167,9 @@ final class Template extends BaseModel {
 			'sort_order'       => $this->sort_order,
 			'schema_version'   => $this->schema_version,
 			'visible_to_roles' => $this->visible_to_roles,
+			'revision'         => $this->revision,
 			'created_at'       => $this->created_at,
+			'updated_at'       => $this->updated_at,
 		];
 	}
 }

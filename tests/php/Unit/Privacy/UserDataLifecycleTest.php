@@ -204,7 +204,7 @@ final class UserDataLifecycleTest extends TestCase {
 				}
 			)
 		);
-		$this->assertCount( 4, $drops );
+		$this->assertCount( 6, $drops );
 		$this->assertStringContainsString( 'wp_imgsig_rate_limits', implode( "\n", $drops ) );
 	}
 }

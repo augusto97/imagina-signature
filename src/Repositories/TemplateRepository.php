@@ -259,6 +259,17 @@ class TemplateRepository extends BaseRepository {
 			return $this->find( $id );
 		}
 
+		$update['updated_at'] = $this->now();
+		$formats[]            = '%s';
+		if ( array_key_exists( 'json_content', $update ) ) {
+			$current = $this->find( $id );
+			if ( null !== $current && $current->json_content !== $update['json_content'] ) {
+				// Linked signatures built from an older revision are refreshed (1.4.0).
+				$update['revision'] = $current->revision + 1;
+				$formats[]          = '%d';
+			}
+		}
+
 		$this->wpdb->update( $this->table(), $update, [ 'id' => $id ], $formats, [ '%d' ] );
 		return $this->find( $id );
 	}

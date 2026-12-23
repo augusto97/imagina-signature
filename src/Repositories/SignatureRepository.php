@@ -40,7 +40,7 @@ class SignatureRepository extends BaseRepository {
 	/**
 	 * Columns selected for list summaries (no LONGTEXT blobs).
 	 */
-	private const SUMMARY_COLUMNS = 'id, user_id, name, preview_url, template_id, link_mode, status, schema_version, html_cache IS NOT NULL AS has_html, compiled_at, created_at, updated_at';
+	private const SUMMARY_COLUMNS = 'id, user_id, name, preview_url, template_id, link_mode, status, schema_version, revision, template_revision, inputs_hash, html_cache IS NOT NULL AS has_html, html_hash, compiled_at, created_at, updated_at, deleted_at';
 
 	/**
 	 * SQL condition for "the stored HTML does not describe the current
@@ -697,23 +697,26 @@ class SignatureRepository extends BaseRepository {
 	 *
 	 * @param int                  $id   Primary key.
 	 * @param array<string, mixed> $data Partial field map.
+	 * @param int|null             $expected_revision Revision the change is based on (1.4.0), or null to overwrite.
 	 *
-	 * @return Signature|null  The updated row, or null when no row matched.
+	 * @return Signature|null  The updated row, or null when no row matched (with `$expected_revision`: it moved on).
 	 *
 	 * @throws \RuntimeException When the UPDATE fails at the database layer.
 	 */
-	public function update( int $id, array $data ): ?Signature {
+	public function update( int $id, array $data, ?int $expected_revision = null ): ?Signature {
 		$updatable = [
-			'name'           => '%s',
-			'json_content'   => '%s',
-			'html_cache'     => '%s',
-			'preview_url'    => '%s',
-			'template_id'    => '%d',
-			'status'         => '%s',
-			'schema_version' => '%s',
-			'html_text'      => '%s',
-			'html_hash'      => '%s',
-			'link_mode'      => '%s',
+			'name'              => '%s',
+			'json_content'      => '%s',
+			'html_cache'        => '%s',
+			'preview_url'       => '%s',
+			'template_id'       => '%d',
+			'status'            => '%s',
+			'schema_version'    => '%s',
+			'html_text'         => '%s',
+			'html_hash'         => '%s',
+			'link_mode'         => '%s',
+			'template_revision' => '%d',
+			'inputs_hash'       => '%s',
 		];
 
 		$update  = [];
@@ -743,6 +746,13 @@ class SignatureRepository extends BaseRepository {
 
 		$this->forget( $id );
 
+		// Every content write moves the revision on, atomically. With
+		// `$expected_revision` the UPDATE only matches the row the caller
+		// loaded: 0 rows means someone else saved in between (1.4.0).
+		if ( array_key_exists( 'json_content', $data ) ) {
+			return $this->update_content( $id, $update, $formats, $expected_revision );
+		}
+
 		// `$wpdb->update` returns false on SQL failure or int (rows
 		// affected) on success. Zero rows affected is fine — it means
 		// the new values matched the stored values, NOT that the write
@@ -765,6 +775,52 @@ class SignatureRepository extends BaseRepository {
 		// write. The service layer compares hashes to detect silent
 		// corruption.
 		return $this->find( $id );
+	}
+
+	/**
+	 * UPDATE that bumps `revision`, optionally conditional on the current one.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int                  $id       Primary key.
+	 * @param array<string, mixed> $update   Column => value.
+	 * @param string[]             $formats  Matching placeholders.
+	 * @param int|null             $expected Revision the row must still have.
+	 *
+	 * @return Signature|null Null when the condition didn't match.
+	 *
+	 * @throws \RuntimeException When the UPDATE fails.
+	 */
+	private function update_content( int $id, array $update, array $formats, ?int $expected ): ?Signature {
+		$sets   = [ 'revision = revision + 1' ];
+		$values = [];
+		$i      = 0;
+		foreach ( $update as $column => $value ) {
+			$format = $formats[ $i++ ];
+			if ( null === $value ) {
+				$sets[] = "`{$column}` = NULL";
+				continue;
+			}
+			$sets[]   = "`{$column}` = {$format}";
+			$values[] = $value;
+		}
+		$where    = 'id = %d';
+		$values[] = $id;
+		if ( null !== $expected ) {
+			$where   .= ' AND revision = %d';
+			$values[] = $expected;
+		}
+
+		$sql = "UPDATE {$this->table()} SET " . implode( ', ', $sets ) . " WHERE {$where}";
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- columns come from the allow-list in update().
+		$result = $this->wpdb->query( $this->wpdb->prepare( $sql, ...$values ) );
+		if ( false === $result ) {
+			throw new \RuntimeException(
+				sprintf( 'Database UPDATE failed for signature %d: %s', $id, $this->wpdb->last_error ? $this->wpdb->last_error : 'unknown error' )
+			);
+		}
+		// `revision` always changes, so 0 affected rows means "no match".
+		return 0 === $result ? null : $this->find( $id );
 	}
 
 	/**

@@ -60,8 +60,8 @@ final class Migration150Test extends TestCase {
 		}
 	}
 
-	public function test_migrator_targets_1_5_0(): void {
-		$this->assertSame( '1.5.0', ( new SchemaMigrator() )->target_version() );
+	public function test_migrator_runs_it_before_later_migrations(): void {
+		$this->assertTrue( version_compare( ( new SchemaMigrator() )->target_version(), '1.5.0', '>=' ) );
 	}
 
 	public function test_model_reads_link_mode_only_with_a_template(): void {
