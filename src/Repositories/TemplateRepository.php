@@ -21,6 +21,10 @@ defined( 'ABSPATH' ) || exit;
  * (`is_system = 1`) are seeded by the plugin and protected from
  * deletion by the service layer rather than by the repository.
  *
+ * Templates in the trash (`deleted_at` set, 1.4.0) are left out of
+ * {@see find()} and the listings unless asked for. Signatures linked to
+ * one still follow its rules, so those callers pass `$with_trashed`.
+ *
  * Not declared `final` so PHPUnit 9 can produce mock doubles.
  *
  * @since 1.0.0
@@ -35,6 +39,16 @@ class TemplateRepository extends BaseRepository {
 	public const ALLOWED_ORDER_BY = [ 'sort_order', 'created_at', 'name' ];
 
 	/**
+	 * Marks the slug of a template in the trash.
+	 */
+	private const TRASHED_SLUG = '__trashed-';
+
+	/**
+	 * Longest slug the column holds.
+	 */
+	private const SLUG_LENGTH = 100;
+
+	/**
 	 * @inheritDoc
 	 */
 	protected function table(): string {
@@ -46,14 +60,16 @@ class TemplateRepository extends BaseRepository {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param int $id Primary key.
+	 * @param int  $id           Primary key.
+	 * @param bool $with_trashed Also when it is in the trash (1.4.0).
 	 *
 	 * @return Template|null
 	 */
-	public function find( int $id ): ?Template {
-		$row = $this->wpdb->get_row(
+	public function find( int $id, bool $with_trashed = false ): ?Template {
+		$live = $with_trashed ? '' : ' AND deleted_at IS NULL';
+		$row  = $this->wpdb->get_row(
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-			$this->wpdb->prepare( "SELECT * FROM {$this->table()} WHERE id = %d", $id ),
+			$this->wpdb->prepare( "SELECT * FROM {$this->table()} WHERE id = %d{$live}", $id ),
 			ARRAY_A
 		);
 		return is_array( $row ) ? Template::from_row( $row ) : null;
@@ -97,7 +113,9 @@ class TemplateRepository extends BaseRepository {
 	}
 
 	/**
-	 * Fetches by slug.
+	 * Fetches by slug — any row, also one in the trash: the column is
+	 * unique, so this is the check before using a slug. ({@see trash()}
+	 * renames a trashed template's slug, which frees the original.)
 	 *
 	 * @since 1.0.0
 	 *
@@ -123,6 +141,8 @@ class TemplateRepository extends BaseRepository {
 	 *  - `per_page` int          Items per page (default 50, max 100).
 	 *  - `order_by` string       From {@see ALLOWED_ORDER_BY}.
 	 *  - `order`    string       `asc` | `desc` (default `asc`).
+	 *  - `trash`    bool         Only templates in the trash (1.4.0); they are
+	 *                            left out otherwise.
 	 *
 	 * @since 1.0.0
 	 *
@@ -177,8 +197,8 @@ class TemplateRepository extends BaseRepository {
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 		$count = $this->wpdb->get_var(
 			$this->wpdb->prepare(
-				"SELECT COUNT(*) FROM {$this->table()} {$where_sql}",
-				...$where_values
+				"SELECT COUNT(*) FROM {$this->table()} {$where_sql} AND 1 = %d",
+				...array_merge( $where_values, [ 1 ] )
 			)
 		);
 
@@ -224,12 +244,18 @@ class TemplateRepository extends BaseRepository {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param int                  $id   Primary key.
-	 * @param array<string, mixed> $data Partial field map.
+	 * A new design bumps `revision` (metadata doesn't: linked signatures
+	 * built from an older revision are refreshed).
 	 *
-	 * @return Template|null
+	 * @param int                  $id                Primary key.
+	 * @param array<string, mixed> $data              Partial field map.
+	 * @param int|null             $expected_revision Revision a new design is based on (1.4.0), or null to overwrite.
+	 *
+	 * @return Template|null The updated row, or null when no row matched (with `$expected_revision`: its design moved on).
+	 *
+	 * @throws \RuntimeException When the UPDATE fails at the database layer.
 	 */
-	public function update( int $id, array $data ): ?Template {
+	public function update( int $id, array $data, ?int $expected_revision = null ): ?Template {
 		$updatable = [
 			'slug'             => '%s',
 			'name'             => '%s',
@@ -248,7 +274,7 @@ class TemplateRepository extends BaseRepository {
 			if ( ! array_key_exists( $column, $data ) ) {
 				continue;
 			}
-			$value = 'visible_to_roles' === $column
+			$value             = 'visible_to_roles' === $column
 				? self::roles_to_storage( $data[ $column ] )
 				: $data[ $column ];
 			$update[ $column ] = $value;
@@ -264,14 +290,134 @@ class TemplateRepository extends BaseRepository {
 		if ( array_key_exists( 'json_content', $update ) ) {
 			$current = $this->find( $id );
 			if ( null !== $current && $current->json_content !== $update['json_content'] ) {
-				// Linked signatures built from an older revision are refreshed (1.4.0).
-				$update['revision'] = $current->revision + 1;
-				$formats[]          = '%d';
+				return $this->update_design( $id, $update, $formats, $expected_revision );
 			}
 		}
 
-		$this->wpdb->update( $this->table(), $update, [ 'id' => $id ], $formats, [ '%d' ] );
+		if ( false === $this->wpdb->update( $this->table(), $update, [ 'id' => $id ], $formats, [ '%d' ] ) ) {
+			throw new \RuntimeException( self::update_failed( $id, (string) $this->wpdb->last_error ) );
+		}
 		return $this->find( $id );
+	}
+
+	/**
+	 * UPDATE of the design: bumps `revision`, optionally only while the row
+	 * still has the one the caller loaded.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int                  $id       Primary key.
+	 * @param array<string, mixed> $update   Column => value.
+	 * @param string[]             $formats  Matching placeholders.
+	 * @param int|null             $expected Revision the row must still have.
+	 *
+	 * @return Template|null Null when the condition didn't match.
+	 *
+	 * @throws \RuntimeException When the UPDATE fails.
+	 */
+	private function update_design( int $id, array $update, array $formats, ?int $expected ): ?Template {
+		$sets   = [ 'revision = revision + 1' ];
+		$values = [];
+		$i      = 0;
+		foreach ( $update as $column => $value ) {
+			$format = $formats[ $i++ ];
+			if ( null === $value ) {
+				$sets[] = "`{$column}` = NULL";
+				continue;
+			}
+			$sets[]   = "`{$column}` = {$format}";
+			$values[] = $value;
+		}
+		$where    = 'id = %d AND deleted_at IS NULL';
+		$values[] = $id;
+		if ( null !== $expected ) {
+			$where   .= ' AND revision = %d';
+			$values[] = $expected;
+		}
+
+		$sql = "UPDATE {$this->table()} SET " . implode( ', ', $sets ) . " WHERE {$where}";
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- columns come from the allow-list in update().
+		$result = $this->wpdb->query( $this->wpdb->prepare( $sql, ...$values ) );
+		if ( false === $result ) {
+			throw new \RuntimeException( self::update_failed( $id, (string) $this->wpdb->last_error ) );
+		}
+		// `revision` always changes, so 0 affected rows means "no match".
+		return 0 === $result ? null : $this->find( $id );
+	}
+
+	/**
+	 * Log message for a failed UPDATE.
+	 *
+	 * @param int    $id    Primary key.
+	 * @param string $error Database error.
+	 *
+	 * @return string
+	 */
+	private static function update_failed( int $id, string $error ): string {
+		return sprintf( 'Database UPDATE failed for template %d: %s', $id, '' !== $error ? $error : 'unknown error' );
+	}
+
+	/**
+	 * Moves a template to the trash. Its slug is renamed so a new template
+	 * can use it meanwhile.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param Template $template Template to trash.
+	 *
+	 * @return Template|null The trashed row, or null when it was already gone.
+	 */
+	public function trash( Template $template ): ?Template {
+		$suffix = self::TRASHED_SLUG . $template->id;
+		$slug   = substr( $template->slug, 0, self::SLUG_LENGTH - strlen( $suffix ) ) . $suffix;
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		$rows = $this->wpdb->query( $this->wpdb->prepare( "UPDATE {$this->table()} SET deleted_at = %s, slug = %s WHERE id = %d AND deleted_at IS NULL", $this->now(), $slug, $template->id ) );
+		return is_int( $rows ) && $rows > 0 ? $this->find( $template->id, true ) : null;
+	}
+
+	/**
+	 * Takes a template out of the trash, with its slug back — or a
+	 * numbered one when another template uses it by now.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param Template $template Template in the trash.
+	 *
+	 * @return Template|null The live row, or null when it doesn't exist any more.
+	 */
+	public function untrash( Template $template ): ?Template {
+		$suffix = self::TRASHED_SLUG . $template->id;
+		$base   = substr( $template->slug, -strlen( $suffix ) ) === $suffix
+			? substr( $template->slug, 0, -strlen( $suffix ) )
+			: $template->slug;
+		$base   = '' === $base ? 'template-' . $template->id : $base;
+		$slug   = $base;
+		for ( $n = 2; $n < 100; $n++ ) {
+			$taken = $this->find_by_slug( $slug );
+			if ( null === $taken || $taken->id === $template->id ) {
+				break;
+			}
+			$slug = substr( $base, 0, self::SLUG_LENGTH - 3 ) . '-' . $n;
+		}
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		$this->wpdb->query( $this->wpdb->prepare( "UPDATE {$this->table()} SET deleted_at = NULL, slug = %s WHERE id = %d", $slug, $template->id ) );
+		return $this->find( $template->id );
+	}
+
+	/**
+	 * Templates trashed before `$cutoff`, oldest first.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param string $cutoff UTC time, `Y-m-d H:i:s`.
+	 * @param int    $limit  Batch size.
+	 *
+	 * @return Template[]
+	 */
+	public function find_trashed_before( string $cutoff, int $limit ): array {
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		$rows = $this->wpdb->get_results( $this->wpdb->prepare( "SELECT * FROM {$this->table()} WHERE deleted_at IS NOT NULL AND deleted_at < %s ORDER BY deleted_at ASC, id ASC LIMIT %d", $cutoff, max( 1, $limit ) ), ARRAY_A );
+		return is_array( $rows ) ? array_map( [ Template::class, 'from_row' ], $rows ) : [];
 	}
 
 	/**
@@ -326,7 +472,7 @@ class TemplateRepository extends BaseRepository {
 	 * @return array{0: string, 1: array<int, mixed>}
 	 */
 	private function build_where( array $args ): array {
-		$clauses = [];
+		$clauses = [ empty( $args['trash'] ) ? 'deleted_at IS NULL' : 'deleted_at IS NOT NULL' ];
 		$values  = [];
 
 		if ( ! empty( $args['category'] ) ) {
@@ -351,10 +497,6 @@ class TemplateRepository extends BaseRepository {
 				$values[]       = ',' . sanitize_key( $role ) . ',';
 			}
 			$clauses[] = '(' . implode( ' OR ', $role_clauses ) . ')';
-		}
-
-		if ( empty( $clauses ) ) {
-			return [ '', [] ];
 		}
 
 		return [ 'WHERE ' . implode( ' AND ', $clauses ), $values ];

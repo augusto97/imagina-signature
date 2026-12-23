@@ -128,24 +128,24 @@ final class Template extends BaseModel {
 	 * @return self
 	 */
 	public static function from_row( array $row ): self {
-		$model                 = new self();
-		$model->id             = isset( $row['id'] ) ? (int) $row['id'] : 0;
-		$model->slug           = isset( $row['slug'] ) ? (string) $row['slug'] : '';
-		$model->name           = isset( $row['name'] ) ? (string) $row['name'] : '';
-		$model->category       = isset( $row['category'] ) ? (string) $row['category'] : 'general';
-		$model->description    = isset( $row['description'] ) && null !== $row['description'] ? (string) $row['description'] : null;
-		$model->preview_url    = isset( $row['preview_url'] ) && null !== $row['preview_url'] ? (string) $row['preview_url'] : null;
-		$model->json_content   = isset( $row['json_content'] ) ? (string) $row['json_content'] : '';
-		$model->is_system      = ! empty( $row['is_system'] );
-		$model->sort_order     = isset( $row['sort_order'] ) ? (int) $row['sort_order'] : 0;
-		$model->schema_version = isset( $row['schema_version'] ) ? (string) $row['schema_version'] : '1.0';
+		$model                   = new self();
+		$model->id               = isset( $row['id'] ) ? (int) $row['id'] : 0;
+		$model->slug             = isset( $row['slug'] ) ? (string) $row['slug'] : '';
+		$model->name             = isset( $row['name'] ) ? (string) $row['name'] : '';
+		$model->category         = isset( $row['category'] ) ? (string) $row['category'] : 'general';
+		$model->description      = isset( $row['description'] ) && null !== $row['description'] ? (string) $row['description'] : null;
+		$model->preview_url      = isset( $row['preview_url'] ) && null !== $row['preview_url'] ? (string) $row['preview_url'] : null;
+		$model->json_content     = isset( $row['json_content'] ) ? (string) $row['json_content'] : '';
+		$model->is_system        = ! empty( $row['is_system'] );
+		$model->sort_order       = isset( $row['sort_order'] ) ? (int) $row['sort_order'] : 0;
+		$model->schema_version   = isset( $row['schema_version'] ) ? (string) $row['schema_version'] : '1.0';
 		$model->visible_to_roles = isset( $row['visible_to_roles'] ) && '' !== (string) $row['visible_to_roles']
 			? array_values( array_filter( array_map( 'trim', explode( ',', (string) $row['visible_to_roles'] ) ) ) )
 			: [];
-		$model->created_at     = isset( $row['created_at'] ) ? (string) $row['created_at'] : '';
-		$model->revision       = isset( $row['revision'] ) ? max( 1, (int) $row['revision'] ) : 1;
-		$model->updated_at     = isset( $row['updated_at'] ) && '' !== $row['updated_at'] ? (string) $row['updated_at'] : null;
-		$model->deleted_at     = isset( $row['deleted_at'] ) && '' !== $row['deleted_at'] ? (string) $row['deleted_at'] : null;
+		$model->created_at       = isset( $row['created_at'] ) ? (string) $row['created_at'] : '';
+		$model->revision         = isset( $row['revision'] ) ? max( 1, (int) $row['revision'] ) : 1;
+		$model->updated_at       = isset( $row['updated_at'] ) && '' !== $row['updated_at'] ? (string) $row['updated_at'] : null;
+		$model->deleted_at       = isset( $row['deleted_at'] ) && '' !== $row['deleted_at'] ? (string) $row['deleted_at'] : null;
 		return $model;
 	}
 
@@ -170,6 +170,7 @@ final class Template extends BaseModel {
 			'revision'         => $this->revision,
 			'created_at'       => $this->created_at,
 			'updated_at'       => $this->updated_at,
+			'deleted_at'       => $this->deleted_at,
 		];
 	}
 }

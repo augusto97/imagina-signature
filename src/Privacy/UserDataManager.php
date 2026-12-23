@@ -11,6 +11,7 @@ namespace ImaginaSignatures\Privacy;
 
 use ImaginaSignatures\Models\Asset;
 use ImaginaSignatures\Repositories\AssetRepository;
+use ImaginaSignatures\Repositories\RevisionRepository;
 use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Security\Encryption;
 use ImaginaSignatures\Storage\Drivers\MediaLibraryDriver;
@@ -65,14 +66,40 @@ final class UserDataManager {
 	private StorageManager $storage;
 
 	/**
-	 * @param SignatureRepository $signatures Signature repository.
-	 * @param AssetRepository     $assets     Asset repository.
-	 * @param StorageManager      $storage    Storage manager (file deletion).
+	 * Version history of the user's signatures (1.4.0).
+	 *
+	 * @var RevisionRepository|null
 	 */
-	public function __construct( SignatureRepository $signatures, AssetRepository $assets, StorageManager $storage ) {
+	private ?RevisionRepository $revisions;
+
+	/**
+	 * @param SignatureRepository     $signatures Signature repository.
+	 * @param AssetRepository         $assets     Asset repository.
+	 * @param StorageManager          $storage    Storage manager (file deletion).
+	 * @param RevisionRepository|null $revisions  Revision repository (1.4.0).
+	 */
+	public function __construct( SignatureRepository $signatures, AssetRepository $assets, StorageManager $storage, ?RevisionRepository $revisions = null ) {
 		$this->signatures = $signatures;
 		$this->assets     = $assets;
 		$this->storage    = $storage;
+		$this->revisions  = $revisions;
+	}
+
+	/**
+	 * Deletes a user's signatures — in the trash or not — with their
+	 * version history.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $user_id Owner.
+	 *
+	 * @return int Signatures deleted.
+	 */
+	private function delete_signatures( int $user_id ): int {
+		if ( null !== $this->revisions ) {
+			$this->revisions->delete_for_many( RevisionRepository::TYPE_SIGNATURE, $this->signatures->ids_by_user( $user_id ) );
+		}
+		return $this->signatures->delete_by_user( $user_id );
 	}
 
 	/**
@@ -99,7 +126,7 @@ final class UserDataManager {
 	 * @return array<string, mixed>
 	 */
 	public function register_exporter( $exporters ): array {
-		$exporters                = is_array( $exporters ) ? $exporters : [];
+		$exporters             = is_array( $exporters ) ? $exporters : [];
 		$exporters[ self::ID ] = [
 			'exporter_friendly_name' => __( 'Imagina Signatures', 'imagina-signatures' ),
 			'callback'               => [ $this, 'export' ],
@@ -117,7 +144,7 @@ final class UserDataManager {
 	 * @return array<string, mixed>
 	 */
 	public function register_eraser( $erasers ): array {
-		$erasers                = is_array( $erasers ) ? $erasers : [];
+		$erasers             = is_array( $erasers ) ? $erasers : [];
 		$erasers[ self::ID ] = [
 			'eraser_friendly_name' => __( 'Imagina Signatures', 'imagina-signatures' ),
 			'callback'             => [ $this, 'erase' ],
@@ -146,7 +173,7 @@ final class UserDataManager {
 
 		$user_id         = (int) $user->ID;
 		$page            = max( 1, (int) $page );
-		$signature_count = $this->signatures->count_by_user( $user_id );
+		$signature_count = $this->signatures->count_by_user( $user_id, [ 'trash' => SignatureRepository::TRASH_ANY ] );
 		$signature_pages = (int) ceil( $signature_count / self::PAGE_SIZE );
 		$data            = [];
 
@@ -158,6 +185,7 @@ final class UserDataManager {
 					'per_page' => self::PAGE_SIZE,
 					'order_by' => 'created_at',
 					'order'    => 'asc',
+					'trash'    => SignatureRepository::TRASH_ANY,
 				]
 			);
 			foreach ( $rows as $signature ) {
@@ -278,7 +306,7 @@ final class UserDataManager {
 			return $response;
 		}
 
-		if ( $this->signatures->delete_by_user( $user_id ) > 0 ) {
+		if ( $this->delete_signatures( $user_id ) > 0 ) {
 			$response['items_removed'] = true;
 		}
 
@@ -384,7 +412,7 @@ final class UserDataManager {
 			}
 		} while ( $batch_size >= self::PAGE_SIZE );
 
-		$this->signatures->delete_by_user( $user_id );
+		$this->delete_signatures( $user_id );
 	}
 
 	/**

@@ -22,6 +22,7 @@ use ImaginaSignatures\Api\Controllers\InstallController;
 use ImaginaSignatures\Api\Controllers\FrontendAccessController;
 use ImaginaSignatures\Api\Controllers\GmailDeployController;
 use ImaginaSignatures\Api\Controllers\GroupsController;
+use ImaginaSignatures\Api\Controllers\HistoryController;
 use ImaginaSignatures\Api\Controllers\ProfileController;
 use ImaginaSignatures\Api\Controllers\ProfileImportController;
 use ImaginaSignatures\Api\Controllers\SiteSettingsController;
@@ -347,6 +348,7 @@ final class Plugin {
 				$this->container->make( MeController::class ),
 				$this->container->make( SignaturesController::class ),
 				$this->container->make( TemplatesController::class ),
+				$this->container->make( HistoryController::class ),
 				$this->container->make( StorageController::class ),
 				$this->container->make( UploadController::class ),
 				$this->container->make( AssetsController::class ),

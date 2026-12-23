@@ -67,7 +67,7 @@ final class SignatureLinkConfig {
 			if ( null === $signature || null === $signature->template_id ) {
 				return $detached;
 			}
-			$template = $container->make( TemplateRepository::class )->find( $signature->template_id );
+			$template = $container->make( TemplateRepository::class )->find( $signature->template_id, true );
 		} catch ( \Throwable $e ) {
 			return $detached;
 		}

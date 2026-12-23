@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace ImaginaSignatures\Team;
 
 use ImaginaSignatures\Models\Signature;
+use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 
 defined( 'ABSPATH' ) || exit;
@@ -49,6 +50,27 @@ final class OnBehalf {
 			return false;
 		}
 		return false !== get_userdata( $owner_id );
+	}
+
+	/**
+	 * Owner the current user acts for on a signature: themselves when it
+	 * is theirs, its owner when they may edit it on their behalf, else 0.
+	 * Signatures in the trash count: the caller tells the user about it.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param SignatureRepository $repo         Signature repository.
+	 * @param int                 $signature_id Signature.
+	 *
+	 * @return int
+	 */
+	public static function acting_owner( SignatureRepository $repo, int $signature_id ): int {
+		$me = get_current_user_id();
+		if ( $repo->exists_owned_by( $signature_id, $me, true ) ) {
+			return $me;
+		}
+		$owner = $repo->owner_of( $signature_id, true );
+		return self::current_user_can_edit( $owner ) ? $owner : 0;
 	}
 
 	/**

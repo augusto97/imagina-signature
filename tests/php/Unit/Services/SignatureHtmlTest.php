@@ -120,7 +120,7 @@ final class SignatureHtmlTest extends TestCase {
 					return ! array_key_exists( 'html_cache', $data ) && ! array_key_exists( 'html_hash', $data );
 				}
 			)
-		)->willReturn( null );
+		)->willReturn( Signature::from_row( [ 'id' => 5, 'user_id' => 3, 'name' => 'Renamed', 'json_content' => '{}' ] ) );
 
 		$this->service( $repo )->update( 5, 3, [ 'name' => 'Renamed' ] );
 	}

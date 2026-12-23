@@ -242,6 +242,7 @@ final class Signature extends BaseModel {
 			'html_stale'     => $this->is_html_stale(),
 			'created_at'     => $this->created_at,
 			'updated_at'     => $this->updated_at,
+			'deleted_at'     => $this->deleted_at,
 		];
 	}
 
@@ -287,6 +288,7 @@ final class Signature extends BaseModel {
 			'revision'       => $this->revision,
 			'created_at'     => $this->created_at,
 			'updated_at'     => $this->updated_at,
+			'deleted_at'     => $this->deleted_at,
 		];
 	}
 
