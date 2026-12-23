@@ -333,7 +333,7 @@ final class TemplateLink {
 	/**
 	 * A template's variables without its example profile values.
 	 *
-	 * @since 1.4.0
+	 * @since 1.3.2
 	 *
 	 * @param array<int|string, mixed> $variables Template variables.
 	 *
@@ -347,7 +347,7 @@ final class TemplateLink {
 	 * A signature's variables without the profile values that are just
 	 * its template's examples.
 	 *
-	 * @since 1.4.0
+	 * @since 1.3.2
 	 *
 	 * @param array<int|string, mixed> $variables Signature variables.
 	 * @param array<int|string, mixed> $examples  Variables of its template.

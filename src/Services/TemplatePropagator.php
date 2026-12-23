@@ -132,7 +132,7 @@ class TemplatePropagator {
 	 * a plugin upgrade): synchronously while their linked signatures fit
 	 * in one batch altogether, through WP-Cron beyond that.
 	 *
-	 * @since 1.4.0
+	 * @since 1.3.2
 	 *
 	 * @param int[] $template_ids Templates that were updated.
 	 *

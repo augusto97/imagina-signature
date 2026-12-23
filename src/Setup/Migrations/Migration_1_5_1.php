@@ -1,6 +1,6 @@
 <?php
 /**
- * Data migration: 1.6.0 — template examples stored in signatures.
+ * Data migration: 1.5.1 — template examples stored in signatures.
  *
  * @package ImaginaSignatures\Setup\Migrations
  */
@@ -26,9 +26,12 @@ defined( 'ABSPATH' ) || exit;
  * A changed row gets a new `updated_at`, so its stored HTML counts as
  * outdated until it is compiled again.
  *
- * @since 1.4.0
+ * Only reads and writes named columns that exist since 1.0.0, so it does
+ * not matter which later columns the table already has.
+ *
+ * @since 1.3.2
  */
-final class Migration_1_6_0 {
+final class Migration_1_5_1 {
 
 	/**
 	 * Rows read per query.
@@ -38,7 +41,7 @@ final class Migration_1_6_0 {
 	/**
 	 * Apply the migration. Idempotent.
 	 *
-	 * @since 1.4.0
+	 * @since 1.3.2
 	 *
 	 * @return void
 	 */

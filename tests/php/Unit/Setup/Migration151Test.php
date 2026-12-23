@@ -1,6 +1,6 @@
 <?php
 /**
- * Unit tests for the 1.6.0 data migration (template examples stored in
+ * Unit tests for the 1.5.1 data migration (template examples stored in
  * signatures).
  *
  * @package ImaginaSignatures\Tests\Unit\Setup
@@ -12,15 +12,15 @@ namespace ImaginaSignatures\Tests\Unit\Setup;
 
 use Brain\Monkey;
 use Brain\Monkey\Functions;
-use ImaginaSignatures\Setup\Migrations\Migration_1_6_0;
+use ImaginaSignatures\Setup\Migrations\Migration_1_5_1;
 use ImaginaSignatures\Setup\SchemaMigrator;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \ImaginaSignatures\Setup\Migrations\Migration_1_6_0
+ * @covers \ImaginaSignatures\Setup\Migrations\Migration_1_5_1
  * @covers \ImaginaSignatures\Setup\SchemaMigrator
  */
-final class Migration160Test extends TestCase {
+final class Migration151Test extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -54,6 +54,9 @@ final class Migration160Test extends TestCase {
 			/** @var array<int, array<string, mixed>> */
 			public array $updates = [];
 
+			/** @var string[] */
+			public array $queries_seen = [];
+
 			/** @var array<int, mixed> */
 			private array $args = [];
 
@@ -65,7 +68,8 @@ final class Migration160Test extends TestCase {
 			}
 
 			public function prepare( $query, ...$args ) {
-				$this->args = $args;
+				$this->args           = $args;
+				$this->queries_seen[] = $query;
 				return $query;
 			}
 
@@ -140,7 +144,7 @@ final class Migration160Test extends TestCase {
 		);
 		$GLOBALS['wpdb'] = $wpdb;
 
-		( new Migration_1_6_0() )->up();
+		( new Migration_1_5_1() )->up();
 
 		$this->assertSame( [ 1, 2, 6 ], array_keys( $wpdb->updates ) );
 		$variables = static function ( int $id ) use ( $wpdb ): string {
@@ -153,6 +157,17 @@ final class Migration160Test extends TestCase {
 		$this->assertArrayHasKey( 'updated_at', $wpdb->updates[1] );
 	}
 
+	public function test_runs_on_a_table_with_newer_columns(): void {
+		$row             = self::signature( 1, 4, [ 'phone' => '+34 910 555 210' ] ) + [ 'column_of_a_later_version' => 'kept' ];
+		$wpdb            = $this->database( [ $row ] );
+		$GLOBALS['wpdb'] = $wpdb;
+
+		( new Migration_1_5_1() )->up();
+
+		$this->assertSame( [ 'json_content', 'updated_at' ], array_keys( $wpdb->updates[1] ) );
+		$this->assertStringNotContainsString( '*', implode( ' ', $wpdb->queries_seen ) );
+	}
+
 	public function test_walks_every_batch(): void {
 		$rows = [];
 		for ( $id = 1; $id <= 230; $id++ ) {
@@ -161,12 +176,12 @@ final class Migration160Test extends TestCase {
 		$wpdb            = $this->database( $rows );
 		$GLOBALS['wpdb'] = $wpdb;
 
-		( new Migration_1_6_0() )->up();
+		( new Migration_1_5_1() )->up();
 
 		$this->assertCount( 230, $wpdb->updates );
 	}
 
-	public function test_migrator_targets_1_6_0(): void {
-		$this->assertSame( '1.6.0', ( new SchemaMigrator() )->target_version() );
+	public function test_migrator_targets_1_5_1(): void {
+		$this->assertSame( '1.5.1', ( new SchemaMigrator() )->target_version() );
 	}
 }
