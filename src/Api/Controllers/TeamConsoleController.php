@@ -114,7 +114,7 @@ final class TeamConsoleController extends BaseController {
 						'user_ids'           => [
 							'type'     => 'array',
 							'items'    => [ 'type' => 'integer' ],
-							'maxItems' => 500,
+							'maxItems' => 5000,
 						],
 						TeamSelection::PARAM => TeamSelection::route_arg(),
 						'offset'             => [
@@ -217,7 +217,7 @@ final class TeamConsoleController extends BaseController {
 		}
 
 		$offset = max( 0, (int) $request->get_param( 'offset' ) );
-		$batch  = array_slice( $user_ids, $offset, null === $selected ? null : self::APPROVE_BATCH );
+		$batch  = array_slice( $user_ids, $offset, self::APPROVE_BATCH );
 		update_meta_cache( 'user', $batch );
 
 		$approved = 0;

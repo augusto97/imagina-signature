@@ -157,8 +157,8 @@ class TemplateAssignmentService {
 			try {
 				// A fixed list keeps its length whatever changes meanwhile, so
 				// nobody is skipped by a shifted offset; access is checked here.
-				if ( $fixed && ! user_can( $user_id, CapabilitiesInstaller::CAP_USE ) ) {
-					throw new ImaginaSignaturesException( __( 'This person can no longer use signatures.', 'imagina-signatures' ) );
+				if ( $fixed ) {
+					self::require_access( $user_id );
 				}
 				$outcome = $this->assign_one( $template, $schema, $user_id, $mode, ! empty( $args['make_primary'] ), $name, ! empty( $args['always_create'] ) );
 				++$result[ $outcome ];
@@ -188,6 +188,21 @@ class TemplateAssignmentService {
 		do_action( 'imgsig/template/assigned', $template->id, $slice, $mode, $result );
 
 		return $result;
+	}
+
+	/**
+	 * Stops when somebody on a fixed list lost their access since.
+	 *
+	 * @param int $user_id User.
+	 *
+	 * @return void
+	 *
+	 * @throws ImaginaSignaturesException When they can't use signatures.
+	 */
+	private static function require_access( int $user_id ): void {
+		if ( ! user_can( $user_id, CapabilitiesInstaller::CAP_USE ) ) {
+			throw new ImaginaSignaturesException( __( 'This person can no longer use signatures.', 'imagina-signatures' ) );
+		}
 	}
 
 	/**

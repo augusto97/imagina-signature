@@ -377,19 +377,20 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-
 <title><?php echo esc_html__( 'Log in to access your signatures', 'imagina-signatures' ); ?></title>
 <style>
 html, body { margin:0; padding:0; height:100%; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#f7f8fa; color:#111827; }
-.box { max-width:380px; margin:80px auto; padding:32px; background:#fff; border:1px solid #e5e7eb; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.05); text-align:center; }
+.box { box-sizing:border-box; width:calc(100% - 32px); max-width:444px; margin:80px auto; padding:32px; background:#fff; border:1px solid #e5e7eb; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.05); text-align:center; }
 .box h1 { margin:0 0 8px 0; font-size:18px; }
-.box p { margin:0 0 20px 0; color:#6b7280; font-size:14px; line-height:1.5; }
-.btn { display:inline-block; padding:10px 18px; background:#3b82f6; color:#fff; text-decoration:none; font-weight:600; border-radius:6px; font-size:14px; }
-.btn:hover { background:#2563eb; }
+.box p { margin:0 0 20px 0; color:#4b5563; font-size:14px; line-height:1.5; }
+.btn { display:inline-block; padding:10px 18px; background:#2563eb; color:#fff; text-decoration:none; font-weight:600; border-radius:6px; font-size:14px; }
+.btn:hover { background:#1d4ed8; }
+.btn:focus-visible { outline:2px solid #1d4ed8; outline-offset:2px; }
 </style>
 </head>
 <body>
-<div class="box">
+<main class="box">
 <h1><?php echo esc_html__( 'You need to log in', 'imagina-signatures' ); ?></h1>
 <p><?php echo esc_html__( 'Sign in to your account to manage your email signatures.', 'imagina-signatures' ); ?></p>
 <a class="btn" href="<?php echo esc_url( $login_url ); ?>"><?php echo esc_html__( 'Log in', 'imagina-signatures' ); ?></a>
-</div>
+</main>
 </body>
 </html>
 		<?php
@@ -458,16 +459,16 @@ html, body { margin:0; padding:0; height:100%; font-family:-apple-system,BlinkMa
 <title><?php echo esc_html__( 'Access denied', 'imagina-signatures' ); ?></title>
 <style>
 html, body { margin:0; padding:0; height:100%; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#f7f8fa; color:#111827; }
-.box { max-width:380px; margin:80px auto; padding:32px; background:#fff; border:1px solid #e5e7eb; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.05); text-align:center; }
+.box { box-sizing:border-box; width:calc(100% - 32px); max-width:444px; margin:80px auto; padding:32px; background:#fff; border:1px solid #e5e7eb; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.05); text-align:center; }
 .box h1 { margin:0 0 8px 0; font-size:18px; }
-.box p { margin:0; color:#6b7280; font-size:14px; line-height:1.5; }
+.box p { margin:0; color:#4b5563; font-size:14px; line-height:1.5; }
 </style>
 </head>
 <body>
-<div class="box">
+<main class="box">
 <h1><?php echo esc_html__( 'Access denied', 'imagina-signatures' ); ?></h1>
 <p><?php echo esc_html__( 'Your account does not have permission to use Imagina Signatures. Ask a site administrator to grant access.', 'imagina-signatures' ); ?></p>
-</div>
+</main>
 </body>
 </html>
 		<?php
@@ -514,6 +515,8 @@ html, body { margin:0; padding:0; height:100%; font-family:-apple-system,BlinkMa
 			// and swaps its label from "Back to WP Admin" to "Back to
 			// home" when this URL is in play.
 			'wpAdminUrl'       => esc_url_raw( home_url( '/' ) ),
+			// 1.5.0: where the "Help" link finds the guides (`docs/`).
+			'pluginUrl'        => esc_url_raw( plugins_url( '', IMGSIG_FILE ) ),
 			'urls'             => [
 				'signatures' => FrontendAccess::dashboard_url(),
 				// Subscribers don't get manage_templates / manage_storage,

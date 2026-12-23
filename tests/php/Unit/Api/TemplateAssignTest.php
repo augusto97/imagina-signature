@@ -94,6 +94,20 @@ final class TemplateAssignTest extends TestCase {
 			}
 		);
 		Functions\when( 'cache_users' )->justReturn( null );
+		Functions\when( 'get_current_user_id' )->justReturn( 1 );
+		Functions\when( 'wp_generate_password' )->justReturn( str_repeat( 's', 32 ) );
+		$kept = [];
+		Functions\when( 'set_transient' )->alias(
+			static function ( string $key, $value ) use ( &$kept ): bool {
+				$kept[ $key ] = $value;
+				return true;
+			}
+		);
+		Functions\when( 'get_transient' )->alias(
+			static function ( string $key ) use ( &$kept ) {
+				return $kept[ $key ] ?? false;
+			}
+		);
 		Functions\when( 'is_wp_error' )->alias( static fn( $value ): bool => $value instanceof \WP_Error );
 		Functions\when( 'get_userdata' )->alias(
 			static fn( $id ) => new \WP_User(
@@ -342,6 +356,31 @@ final class TemplateAssignTest extends TestCase {
 
 		$this->assertSame( 1, $result['skipped'] );
 		$this->assertSame( [], $this->updated );
+	}
+
+	public function test_everyone_is_fixed_when_the_first_batch_starts(): void {
+		$everyone = range( 1, 120 );
+		Functions\when( 'get_users' )->alias(
+			static function () use ( &$everyone ): array {
+				return array_map( 'strval', $everyone );
+			}
+		);
+
+		$first = $this->assign( [ 'all' => true ] );
+		$this->assertSame( str_repeat( 's', 32 ), $first['selection'] );
+		$this->assertSame( 50, $first['next_offset'] );
+
+		// Somebody leaves while it runs: nobody after them is skipped.
+		array_shift( $everyone );
+		$second = $this->assign(
+			[
+				'selection' => $first['selection'],
+				'offset'    => 50,
+			]
+		);
+		$this->assertArrayNotHasKey( 'selection', $second );
+		$this->assertSame( 120, $second['total'] );
+		$this->assertSame( range( 1, 100 ), array_map( 'intval', array_column( $this->inserted, 'user_id' ) ) );
 	}
 
 	public function test_users_are_processed_in_chunks_of_50(): void {

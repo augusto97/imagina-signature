@@ -116,12 +116,13 @@ final class CleanScreen {
 			#screen-meta-links,
 			.screen-reader-shortcut,
 			.update-nag,
+			#wp-auth-check-wrap,
 			.notice { display: none !important; }
 			html.wp-toolbar { padding-top: 0 !important; }
 			#wpcontent,
 			#wpbody,
 			#wpbody-content { margin: 0 !important; padding: 0 !important; background: transparent !important; }
-			html, body { margin: 0; background: #f7f8fa !important; overflow: hidden; }
+			html, body { margin: 0; min-height: 100vh; background: #f7f8fa !important; overflow: hidden; }
 		</style>
 		<?php
 	}

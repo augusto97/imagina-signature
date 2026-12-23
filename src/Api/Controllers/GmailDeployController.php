@@ -19,6 +19,7 @@ use ImaginaSignatures\Deployment\Gmail\GmailPusher;
 use ImaginaSignatures\Deployment\Gmail\GmailScheduler;
 use ImaginaSignatures\Deployment\Gmail\GmailSettings;
 use ImaginaSignatures\Deployment\Gmail\GmailUserDirectory;
+use ImaginaSignatures\Deployment\Gmail\PushResult;
 use ImaginaSignatures\Exceptions\ImaginaSignaturesException;
 use ImaginaSignatures\Hooks\Actions;
 use ImaginaSignatures\Services\SignatureService;
@@ -475,7 +476,17 @@ final class GmailDeployController extends BaseController {
 			if ( ! empty( $results ) && microtime( true ) >= $deadline ) {
 				break;
 			}
-			$results[] = $this->pusher->push_user( $user_id, $force, $include_problems )->to_array();
+			try {
+				$results[] = $this->pusher->push_user( $user_id, $force, $include_problems )->to_array();
+			} catch ( \Throwable $e ) {
+				// One person's broken data must not stop everyone after them.
+				error_log( '[imagina-signatures] pushing user ' . $user_id . ' to Gmail: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- the admin only sees a generic message.
+				$failed        = new PushResult( $user_id, PushResult::ERROR, __( 'Something went wrong on the server. Try this person again.', 'imagina-signatures' ) );
+				$user          = get_userdata( $user_id );
+				$failed->name  = $user ? (string) $user->display_name : '';
+				$failed->email = $user ? (string) $user->user_email : '';
+				$results[]     = $failed->to_array();
+			}
 		}
 
 		$next      = $offset + count( $results );

@@ -465,24 +465,43 @@ final class TemplatesController extends BaseController {
 			return $selected;
 		}
 
+		$offset  = max( 0, (int) $request->get_param( 'offset' ) );
+		$targets = [
+			'user_ids'  => (array) ( $request->get_param( 'user_ids' ) ?? [] ),
+			'group_ids' => (array) ( $request->get_param( 'group_ids' ) ?? [] ),
+			'role'      => (string) ( $request->get_param( 'role' ) ?? '' ),
+			'all'       => (bool) $request->get_param( 'all' ),
+		];
+
+		// Everyone, a role or a group can change while the batches run, and
+		// an offset would then skip people: the first batch fixes the list
+		// and answers its reference for the others.
+		$reference = null;
+		if ( null === $selected && 0 === $offset ) {
+			$ids      = $this->assignment->resolve_user_ids( $targets );
+			$selected = empty( $ids ) ? null : $ids;
+			if ( count( $ids ) > TemplateAssignmentService::CHUNK ) {
+				$reference = TeamSelection::create( $ids, get_current_user_id() );
+			}
+		}
+
 		try {
 			$result = $this->assignment->assign(
 				$template,
-				[
+				$targets + [
 					'selection'    => $selected,
-					'user_ids'     => (array) ( $request->get_param( 'user_ids' ) ?? [] ),
-					'group_ids'    => (array) ( $request->get_param( 'group_ids' ) ?? [] ),
-					'role'         => (string) ( $request->get_param( 'role' ) ?? '' ),
-					'all'          => (bool) $request->get_param( 'all' ),
 					'mode'         => (string) ( $request->get_param( 'mode' ) ?? TemplateAssignmentService::MODE_LINKED ),
 					'make_primary' => (bool) $request->get_param( 'make_primary' ),
-					'offset'       => max( 0, (int) $request->get_param( 'offset' ) ),
+					'offset'       => $offset,
 				]
 			);
 		} catch ( ImaginaSignaturesException $e ) {
 			return $this->exception_to_wp_error( $e );
 		}
 
+		if ( null !== $reference ) {
+			$result[ TeamSelection::PARAM ] = $reference;
+		}
 		return rest_ensure_response( [ 'template_id' => $template->id ] + $result );
 	}
 
