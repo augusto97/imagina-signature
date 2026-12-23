@@ -172,7 +172,7 @@ async function waitSaved(page) {
   const held = await rest(page, 'GET', `/signatures/${onbId}`);
   const heldSig = held.json || {};
   check(
-    'the server holds fresh compiled HTML for the saved signature',
+    'the server holds the HTML of the saved signature',
     onbId > 0 && !!heldSig.compiled_at && heldSig.html_stale === false && typeof heldSig.html_text === 'string' && heldSig.html_text.length > 0,
     `id=${onbId} compiled_at=${heldSig.compiled_at} stale=${heldSig.html_stale}`,
   );
@@ -300,32 +300,75 @@ async function waitSaved(page) {
   const subProfile = await rest(sp, 'GET', '/me/profile');
   check('subscriber reads their own profile', subProfile.status === 200, `status=${subProfile.status}`);
 
-  // ---------- Fase 2: team console, recompile, edit on behalf ----------
+  // ---------- 1.4.0: the server draws every signature itself ----------
   const adminId = await page.evaluate(() => (window.IMGSIG_ADMIN_CONFIG || window.IMGSIG_EDITOR_CONFIG).userId);
-  const teamRow = async () => {
-    const res = await rest(page, 'GET', `/admin/team?per_page=100`);
-    const items = (res.json && res.json.items) || [];
-    return { res, row: items.find((r) => r.id === adminId) };
-  };
-  const before = await teamRow();
+  const design = (text) => ({
+    schema_version: '1.1',
+    meta: {},
+    canvas: { width: 600, background_color: '#ffffff', font_family: 'Arial', font_size: 14, text_color: '#111111', link_color: '#1d4ed8' },
+    variables: {},
+    blocks: [
+      { id: 'who', type: 'text', content: `<p>${text}</p>`, style: { font_family: 'Arial', font_size: 14, font_weight: 400, color: '#111111', text_align: 'left' } },
+      { id: 'qr', type: 'qr_code', data: 'https://acme.example/{{job_title}}', size: 96 },
+    ],
+  });
+  const drawn = await rest(page, 'POST', '/signatures', {
+    name: `Drawn E2E ${runTag}`,
+    status: 'ready',
+    json_content: design('{{job_title}}'),
+    html: '<p>FORGED</p>',
+  });
+  const drawnId = drawn.json && drawn.json.id;
+  const qrOf = (html) => (String(html).match(/<img src="([^"]+)"/) || [])[1];
+  const drawnHtml = String((drawn.json || {}).html_cache || '');
+  check('the server draws the signature and ignores HTML it is sent', drawn.status === 201 && drawnHtml.includes(`CTO E2E ${runTag}`) && !drawnHtml.includes('FORGED'), `status=${drawn.status}`);
+  const qrImage = qrOf(drawnHtml) ? await page.request.get(qrOf(drawnHtml)) : null;
+  check('its QR code is a hosted image', !!qrImage && qrImage.status() === 200 && /image\/png/.test(qrImage.headers()['content-type'] || ''), qrOf(drawnHtml));
+
+  await rest(page, 'POST', `/signatures/${drawnId}/primary`);
+  await rest(page, 'PATCH', '/me/profile', { values: { job_title: `CEO E2E ${runTag}` } });
+  const visitor = await browser.newContext();
+  const vp = await visitor.newPage();
+  await vp.goto(installUrl);
+  check('a profile change reaches the installation page by itself', (await vp.content()).includes(`CEO E2E ${runTag}`));
+  await visitor.close();
+  const redrawn = (await rest(page, 'GET', `/signatures/${drawnId}`)).json;
   check(
-    'team console lists people with their HTML state',
-    before.res.status === 200 && !!before.row && !!before.res.json.summary,
-    `status=${before.res.status}`,
+    'and the QR code is made again without touching the design',
+    qrOf(redrawn.html_cache) !== qrOf(drawnHtml) && redrawn.revision === drawn.json.revision && redrawn.html_stale === false,
+    `revision=${redrawn.revision}`,
   );
-  // The profile saved above marked the admin's signature outdated.
-  check('a profile change marks the stored HTML outdated', !!before.row && before.row.html.state === 'outdated', JSON.stringify(before.row && before.row.html));
+
+  // ---------- 1.4.0: nobody loses work ----------
+  const second = await rest(page, 'PATCH', `/signatures/${drawnId}`, { json_content: design('second'), expected_revision: drawn.json.revision });
+  const late = await rest(page, 'PATCH', `/signatures/${drawnId}`, { json_content: design('late'), expected_revision: drawn.json.revision });
+  check('two windows on the same signature: the late save is a conflict', second.status === 200 && late.status === 409, `second=${second.status} late=${late.status}`);
+  const versions = await rest(page, 'GET', `/signatures/${drawnId}/revisions`);
+  const version = ((versions.json && (versions.json.items || versions.json)) || [])[0];
+  const restoredVersion = version ? await rest(page, 'POST', `/signatures/${drawnId}/revisions/${version.id}/restore`) : { status: 0 };
+  check('an earlier version can be restored', restoredVersion.status === 200 && JSON.stringify(restoredVersion.json).includes('{{job_title}}'), `status=${restoredVersion.status}`);
+  const trashed = await rest(page, 'DELETE', `/signatures/${drawnId}`);
+  const hidden = await rest(page, 'GET', `/signatures/${drawnId}`);
+  const back = await rest(page, 'POST', `/signatures/${drawnId}/restore`);
+  check('a deleted signature waits in the trash and comes back', trashed.status === 200 && hidden.status === 404 && back.status === 200, `${trashed.status} ${hidden.status} ${back.status}`);
+
+  // ---------- Team console, review before sending, activity ----------
+  const team = await rest(page, 'GET', '/admin/team?per_page=100');
+  const adminRow = ((team.json && team.json.items) || []).find((r) => r.id === adminId);
+  check('team console lists people and their channels', team.status === 200 && !!adminRow && !!adminRow.primary && !!team.json.summary, `status=${team.status}`);
   const subTeam = await rest(sp, 'GET', '/admin/team');
   check('subscriber cannot read the team console', subTeam.status === 403, `status=${subTeam.status}`);
-
   await page.goto(`${BASE}/wp-admin/admin.php?page=imagina-signatures-team`);
-  const recompileButton = page.getByRole('button', { name: /Recompile|Recompilar/ });
-  await recompileButton.waitFor({ timeout: 20000 });
-  await recompileButton.click();
-  await page.locator('text=/Done:|Listo:/').first().waitFor({ timeout: 60000 }).catch(() => {});
+  await page.locator('table').first().waitFor({ timeout: 20000 });
   await page.screenshot({ path: path.join(OUT, 'team.png') });
-  const after = await teamRow();
-  check('recompile in the console makes the HTML fresh again', !!after.row && after.row.html.state === 'fresh', JSON.stringify(after.row && after.row.html));
+  check('nothing has to be recompiled by hand any more', (await page.getByRole('button', { name: /Recompile|Recompilar/ }).count()) === 0);
+  const readiness = await rest(page, 'POST', '/admin/readiness', { user_ids: [adminId], channel: 'install' });
+  check('the review before sending answers', readiness.status === 200, `status=${readiness.status}`);
+  const activity = await rest(page, 'GET', '/admin/activity');
+  const subActivity = await rest(sp, 'GET', '/admin/activity');
+  check('activity is recorded and only for managers', activity.status === 200 && JSON.stringify(activity.json).length > 50 && subActivity.status === 403, `admin=${activity.status} sub=${subActivity.status}`);
+  const status = await rest(page, 'GET', '/admin/status');
+  check('system status answers', status.status === 200, `status=${status.status}`);
 
   const mariaSig = await rest(sp, 'POST', '/signatures', {
     name: 'María E2E',
@@ -399,6 +442,9 @@ async function waitSaved(page) {
   await wpRest(page, 'POST', `/wp/v2/users/${mariaUserId}`, { email: originalEmail });
   check('a change made by an administrator is not held', !(await heldRow()));
   await rest(page, 'DELETE', `/templates/${lockedId}?force=true`);
+
+  // Leave the site as it was.
+  await rest(page, 'DELETE', `/signatures/${drawnId}`);
 
   // ---------- Console / server problems ----------
   const problems = [...admin.problems, ...sub.problems];
