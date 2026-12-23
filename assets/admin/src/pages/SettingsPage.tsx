@@ -58,7 +58,7 @@ const TABS: Array<{ id: Tab; label: () => string; icon: typeof Cloud; descriptio
       icon: Megaphone,
       description: () =>
         __(
-          'Promotional banners auto-injected at the bottom of every signature, with optional date scheduling and random rotation across active entries.',
+          'Promotional banners at the bottom of every signature, with optional start and end dates. When several are active, each person always gets the same one.',
         ),
     },
     {

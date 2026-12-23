@@ -26,9 +26,8 @@ const MAX_CAMPAIGNS = 50;
  * campaign stores: name, image URL, link URL, alt text, width,
  * enabled flag, and an optional date window (start_date / end_date).
  *
- * The compile pipeline picks one currently-active campaign at random
- * each export, so re-running the export rotates between active
- * banners without any per-recipient infrastructure.
+ * When several are active the server shares them out: a person always
+ * shows the same one (`RenderInputs::campaign_for()`).
  *
  * Edits are local until "Save campaigns" — that lets admins reorder /
  * tune multiple entries without one PATCH per keystroke.
@@ -109,7 +108,7 @@ export const CampaignsTab: FC = () => {
           <Section
             title={__('Banner campaigns')}
             description={__(
-              'Promotional banners auto-injected at the bottom of every signature on export. Multiple active campaigns rotate randomly per export.',
+              'Promotional banners added at the bottom of every signature. When several are active at once they are shared out: each person always gets the same one.',
             )}
           >
             {campaigns.length === 0 ? (

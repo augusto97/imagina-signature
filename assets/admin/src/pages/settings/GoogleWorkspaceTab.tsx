@@ -354,7 +354,7 @@ export const GoogleWorkspaceTab: FC = () => {
                 {__('Grant domain-wide delegation')}
               </span>{' '}
               {__(
-                'in the Google Admin console → Security → API controls → Domain-wide delegation → Add new, with this client ID and exactly this scope:',
+                'in the Google Admin console → Security → Access and data control → API controls → Domain-wide delegation → Add new, with this client ID and exactly this scope:',
               )}{' '}
               <NewTabLink href="https://admin.google.com/ac/owl/domainwidedelegation">
                 {__('Google Admin console')}
@@ -372,7 +372,7 @@ export const GoogleWorkspaceTab: FC = () => {
               <span className="font-medium text-[var(--text-primary)]">
                 {__('Add your Workspace domains, then test with an email.')}
               </span>{' '}
-              {__('Delegation can take a few minutes to start working.')}
+              {__('Google can take up to 24 hours to apply the delegation, usually much less.')}
             </li>
           </ol>
         </Section>
