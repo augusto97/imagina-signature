@@ -188,6 +188,60 @@ final class HtmlSanitizerTest extends TestCase {
 		$this->assertSame( 'bold', $this->sanitizer->strip_markup( '<b>bold</b>' ) );
 	}
 
+	public function test_email_document_keeps_what_the_fluid_layout_needs(): void {
+		$fragment = '<!--[if mso]><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600"><tr><td><![endif]-->'
+			. '<table role="presentation" width="600" dir="rtl" lang="ar" style="width:100%;max-width:600px;word-break:break-word;mso-table-lspace:0pt"><tr><td>'
+			. '<!--[if mso]><table role="presentation" width="100%"><tr><td width="298" valign="top" style="padding-right:8px"><![endif]-->'
+			. '<div style="display:inline-block;vertical-align:top;min-width:298px;max-width:100%;width:298px;width:calc(598000px - 100000%)">'
+			. '<img src="https://cdn.example.com/a.png" width="96" height="96" alt="Ana" style="object-fit:cover;outline:none"></div>'
+			. '<!--[if !mso]><!--><div style="display:inline-block;min-width:1px;height:8px">&nbsp;</div><!--<![endif]-->'
+			. '<!--[if mso]></td><td width="298" valign="top"><![endif]--><span dir="ltr">+34 910</span><!--[if mso]></td></tr></table><![endif]-->'
+			. '</td></tr></table><!--[if mso]></td></tr></table><![endif]-->';
+
+		$this->assertSame( $fragment, $this->sanitizer->sanitize_email_document( $fragment ) );
+	}
+
+	public function test_email_document_shows_outlook_the_html_button_when_its_vml_is_dropped(): void {
+		$button = '<table role="presentation"><tr><td bgcolor="#1d4ed8" style="border-radius:6px"><a href="https://x.example">Book</a></td></tr></table>';
+		$html   = '<!--[if mso]>
+<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="https://x.example" style="height:40px;width:120px;" arcsize="15%" fillcolor="#1d4ed8"><w:anchorlock/><center>Book</center></v:roundrect>
+<![endif]--><!--[if !mso]><!-- -->' . $button . '<!--<![endif]-->';
+
+		$this->assertSame( $button, $this->sanitizer->sanitize_email_document( $html ) );
+	}
+
+	/**
+	 * @dataProvider provide_hostile_conditionals
+	 *
+	 * @param string $html Untrusted HTML.
+	 */
+	public function test_email_document_conditional_comments_are_not_a_way_in( string $html ): void {
+		$out = $this->sanitizer->sanitize_email_document( $html );
+
+		$this->assertDoesNotMatchRegularExpression( '/onerror|onload|onmouseover=[^"]*(?:>|$)|<script|javascript:|<v:|expression|imgsigcc[0-9a-f]{16}x\d+x/i', $out );
+		$this->assertStringContainsString( 'Ana', $out );
+		$this->assertSame( preg_match_all( '/<!--\[if !?mso\]>/', $out ), substr_count( $out, '<![endif]-->' ) );
+	}
+
+	/**
+	 * @return array<string, array{0: string}>
+	 */
+	public static function provide_hostile_conditionals(): array {
+		return [
+			'script inside'                => [ 'Ana<!--[if mso]><script>alert(1)</script><![endif]-->' ],
+			'image beside the table'       => [ 'Ana<!--[if mso]><table><tr><td><img src="x" onerror="alert(1)"><![endif]-->' ],
+			'handler on a ghost cell'      => [ 'Ana<!--[if mso]><table onload="alert(1)"><tr><td style="width:expression(alert(1))"><![endif]-->' ],
+			'comment closed from a value'  => [ 'Ana<!--[if mso]><td title="--"><td title="x--"><![endif]-->' ],
+			'other conditions'             => [ 'Ana<!--[if gte mso 9]><v:rect onload="x"></v:rect><![endif]-->' ],
+			'spacer that is more than one' => [ 'Ana<!--[if !mso]><!--><div style="a"><img src="x" onerror="alert(1)"></div><!--<![endif]-->' ],
+			'inside an attribute'          => [ '<a title="<!--[if mso]><td title=" onmouseover=alert(1) x"><![endif]-->">Ana</a>' ],
+			'inside a quoted value'        => [ "<a href='https://x.example' title='<!--[if mso]><td title=\" onmouseover=alert(1) x\"><![endif]-->'>Ana</a>" ],
+			'inside another comment'       => [ 'Ana<!-- <!--[if mso]><td><![endif]--> <img src=x onerror=alert(1)> -->' ],
+			'forged placeholder'           => [ 'Ana imgsigcc0123456789abcdefx0<!--[if mso]><td><![endif]-->' ],
+			'unterminated'                 => [ 'Ana<!--[if mso]><td title="<img src=x onerror=alert(1)>' ],
+		];
+	}
+
 	public function test_email_document_keeps_tables_and_drops_active_content(): void {
 		$doc = '<!DOCTYPE html><html><head><title>Email Signature</title><style>body{}</style>'
 			. '<script>alert(1)</script></head><body style="margin:0">'

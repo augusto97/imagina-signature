@@ -126,6 +126,8 @@ final class HtmlSanitizer {
 		'title',
 		'target',
 		'rel',
+		'dir',
+		'lang',
 	];
 
 	/**
@@ -190,6 +192,11 @@ final class HtmlSanitizer {
 		'margin-left',
 		'max-width',
 		'min-width',
+		'mso-line-height-rule',
+		'mso-table-lspace',
+		'mso-table-rspace',
+		'object-fit',
+		'outline',
 		'padding',
 		'padding-top',
 		'padding-right',
@@ -202,7 +209,15 @@ final class HtmlSanitizer {
 		'vertical-align',
 		'white-space',
 		'width',
+		'word-break',
 	];
+
+	/**
+	 * Tags a preserved Outlook conditional comment may hold.
+	 *
+	 * @var string[]
+	 */
+	private const GHOST_TABLE_TAGS = [ 'table', 'tr', 'td' ];
 
 	/**
 	 * Elements removed together with their content before kses runs
@@ -278,7 +293,13 @@ final class HtmlSanitizer {
 	 * with presentational attributes only. `on*` handlers, `javascript:`
 	 * URLs, forms and iframes never survive.
 	 *
+	 * Conditional comments are removed, except the two layout helpers of
+	 * the compiler ({@see stash_conditionals()}): Outlook on Windows
+	 * ignores `max-width` and `inline-block` and needs its "ghost
+	 * tables" to give a signature its width and columns.
+	 *
 	 * @since 1.0.40
+	 * @since 1.4.0 Keeps ghost tables.
 	 *
 	 * @param string $html Untrusted (client-compiled) HTML.
 	 *
@@ -304,13 +325,105 @@ final class HtmlSanitizer {
 			$html = (string) preg_replace( '#<' . $tag . '\b[^>]*/?>#i', '', $html );
 		}
 
-		$allowed = [];
-		$attrs   = array_fill_keys( self::EMAIL_ATTRIBUTES, true );
-		foreach ( self::EMAIL_TAGS as $tag ) {
-			$allowed[ $tag ] = $attrs;
-		}
+		$stash = [];
+		$html  = $this->stash_conditionals( $html, $stash );
+		$html  = $this->kses( $html, self::email_tags( self::EMAIL_TAGS ), self::EMAIL_STYLE_PROPERTIES );
 
-		return trim( $this->kses( $html, $allowed, self::EMAIL_STYLE_PROPERTIES ) );
+		return trim( self::restore_conditionals( $html, $stash ) );
+	}
+
+	/**
+	 * Kses map giving every tag the presentational attributes.
+	 *
+	 * @param string[] $tags Tag names.
+	 *
+	 * @return array<string, array<string, bool>>
+	 */
+	private static function email_tags( array $tags ): array {
+		return array_fill_keys( $tags, array_fill_keys( self::EMAIL_ATTRIBUTES, true ) );
+	}
+
+	/**
+	 * Takes Outlook's conditional comments out of an email document
+	 * (kses would mangle them), leaving a text placeholder for the two
+	 * kinds that are kept:
+	 *
+	 *  - `<!--[if mso]>…<![endif]-->` holding nothing but table / tr / td
+	 *    tags (a ghost table, or a piece of one), each sanitised like the
+	 *    rest of the document;
+	 *  - `<!--[if !mso]><!-->…<!--<![endif]-->` around one spacer div,
+	 *    which would break those tables.
+	 *
+	 * Other `[if mso]` content (VML buttons, still images for Outlook) is
+	 * dropped, and what Outlook was told to skip in exchange
+	 * (`[if !mso]`) becomes visible to it: the HTML button.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param string                $html  Untrusted HTML.
+	 * @param array<string, string> $stash Receives placeholder => safe markup.
+	 *
+	 * @return string
+	 */
+	private function stash_conditionals( string $html, array &$stash ): string {
+		// Unpredictable, so the input can't contain a placeholder.
+		$prefix = 'imgsigcc' . bin2hex( random_bytes( 8 ) );
+		$keep   = static function ( string $markup ) use ( &$stash, $prefix ): string {
+			$placeholder           = $prefix . 'x' . count( $stash ) . 'x';
+			$stash[ $placeholder ] = $markup;
+			return $placeholder;
+		};
+
+		$html = (string) preg_replace_callback(
+			'#<!--\[if !mso\]><!--(?: --)?>(.*?)<!--<!\[endif\]-->#s',
+			function ( array $m ) use ( $keep ): string {
+				if ( ! preg_match( '#^<div style="[^"<>]*">&nbsp;</div>$#', $m[1] ) ) {
+					return $m[1];
+				}
+				$spacer = $this->kses( $m[1], self::email_tags( [ 'div' ] ), self::EMAIL_STYLE_PROPERTIES );
+				return $keep( '<!--[if !mso]><!-->' . $spacer . '<!--<![endif]-->' );
+			},
+			$html
+		);
+
+		return (string) preg_replace_callback(
+			'#<!--\[if ([^\]]*)\]>(.*?)<!\[endif\]-->#s',
+			function ( array $m ) use ( $keep ): string {
+				if ( 'mso' !== $m[1] || ! preg_match( '#^\s*(?:</?(?:table|tr|td)(?:\s[^<>]*)?>\s*)+$#i', $m[2] ) ) {
+					return '';
+				}
+				$ghost = $this->kses( $m[2], self::email_tags( self::GHOST_TABLE_TAGS ), self::EMAIL_STYLE_PROPERTIES );
+				// `--` could end the comment early.
+				return false === strpos( $ghost, '--' ) ? $keep( '<!--[if mso]>' . $ghost . '<![endif]-->' ) : '';
+			},
+			$html
+		);
+	}
+
+	/**
+	 * Puts the stashed conditional comments back, only where the
+	 * sanitised document has text: a placeholder that ended up inside a
+	 * tag or a comment is removed.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param string                $html  Sanitised HTML.
+	 * @param array<string, string> $stash Placeholder => safe markup.
+	 *
+	 * @return string
+	 */
+	private static function restore_conditionals( string $html, array $stash ): string {
+		if ( [] === $stash ) {
+			return $html;
+		}
+		$html = (string) preg_replace_callback(
+			'#<!--.*?-->|<[^>]*>|imgsigcc[0-9a-f]{16}x\d+x#s',
+			static function ( array $m ) use ( $stash ): string {
+				return $stash[ $m[0] ] ?? strtr( $m[0], array_fill_keys( array_keys( $stash ), '' ) );
+			},
+			$html
+		);
+		return $html;
 	}
 
 	/**
