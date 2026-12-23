@@ -32,7 +32,8 @@
   align-items: center;
   border-radius: 10px;
   display: flex;
-  flex: 1 1 0;
+  /* As wide as its label asks for: the same gap between long and short ones. */
+  flex: 1 1 auto;
   flex-direction: column;
   font-size: 11px;
   font-weight: 500;
