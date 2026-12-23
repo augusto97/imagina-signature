@@ -4,7 +4,7 @@ Tags: email, signature, signatures, editor, email-signature
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -60,6 +60,16 @@ Yes. PHP 7.4+, MySQL 5.7+, no exec() or shell_exec(), no Node on the server. Out
 In the WordPress media library, or in an S3-compatible service such as Cloudflare R2, Amazon S3, Backblaze B2, DigitalOcean Spaces or Wasabi. For any other one, choose "Custom S3-compatible" in Settings and enter its endpoint URL.
 
 == Changelog ==
+
+= 1.5.0 =
+* The editor and the admin work on a phone and a tablet.
+* Everything can be done with the keyboard, and names, states and changes are announced to screen readers.
+* The editor downloads almost half as much before you can start.
+* Help guides with screenshots inside the plugin, in English and Spanish.
+* Team shows one status per person, and assigning, inviting, sending to Gmail or approving addresses can be done for every result of a filter.
+* The template of a group is given to whoever joins it.
+* A review of who is ready before sending from Settings, and a setting to erase everything when the plugin is deleted.
+* Fix: reloading the public editor after saving a new signature opened an empty one.
 
 = 1.4.1 =
 * Fix: on https sites whose scheduled tasks run with PHP from the command line, signatures could get icons with http:// addresses and be sent to Gmail again and again. They are corrected by themselves after updating.

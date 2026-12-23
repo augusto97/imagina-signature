@@ -17,6 +17,7 @@ use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Settings\BrandKit;
 use ImaginaSignatures\Services\RenderInputs;
 use ImaginaSignatures\Services\SignatureLinkConfig;
+use ImaginaSignatures\Services\VersionHistory;
 use ImaginaSignatures\Settings\SystemVariables;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 use ImaginaSignatures\Storage\StorageManager;
@@ -146,7 +147,7 @@ final class FrontendPage {
 			$repo      = new SignatureRepository( $GLOBALS['wpdb'] );
 			$signature = $repo->find_owned_by( $signature_id, get_current_user_id() );
 			if ( null === $signature ) {
-				$this->render_forbidden();
+				$this->render_not_found();
 				return;
 			}
 		}
@@ -444,7 +445,50 @@ html, body { margin:0; padding:0; height:100%; font-family:-apple-system,BlinkMa
 	 * @return void
 	 */
 	private function render_forbidden(): void {
-		status_header( 403 );
+		$this->render_notice(
+			403,
+			__( 'Access denied', 'imagina-signatures' ),
+			__( 'Your account does not have permission to use Imagina Signatures. Ask a site administrator to grant access.', 'imagina-signatures' )
+		);
+	}
+
+	/**
+	 * The signature was deleted, or belongs to somebody else. Which of the
+	 * two is not said.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @return void
+	 */
+	private function render_not_found(): void {
+		$this->render_notice(
+			404,
+			__( 'This signature isn’t here', 'imagina-signatures' ),
+			sprintf(
+				/* translators: %d: number of days. */
+				__( 'It was deleted, or it belongs to another account. Deleted signatures stay in the trash for %d days.', 'imagina-signatures' ),
+				VersionHistory::TRASH_DAYS
+			),
+			FrontendAccess::dashboard_url(),
+			__( 'Go to my signatures', 'imagina-signatures' )
+		);
+	}
+
+	/**
+	 * A page with one message and, maybe, one button.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param int    $status HTTP status.
+	 * @param string $title  Heading.
+	 * @param string $text   Message.
+	 * @param string $url    Where the button goes ('' = no button).
+	 * @param string $button Text of the button.
+	 *
+	 * @return void
+	 */
+	private function render_notice( int $status, string $title, string $text, string $url = '', string $button = '' ): void {
+		status_header( $status );
 		header( 'Content-Type: text/html; charset=' . get_bloginfo( 'charset' ) );
 		self::static_page_headers();
 		nocache_headers();
@@ -457,18 +501,24 @@ html, body { margin:0; padding:0; height:100%; font-family:-apple-system,BlinkMa
 <meta charset="<?php bloginfo( 'charset' ); ?>" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex,nofollow" />
-<title><?php echo esc_html__( 'Access denied', 'imagina-signatures' ); ?></title>
+<title><?php echo esc_html( $title ); ?></title>
 <style>
 html, body { margin:0; padding:0; height:100%; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#f7f8fa; color:#111827; }
 .box { box-sizing:border-box; width:calc(100% - 32px); max-width:444px; margin:80px auto; padding:32px; background:#fff; border:1px solid #e5e7eb; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.05); text-align:center; }
 .box h1 { margin:0 0 8px 0; font-size:18px; }
 .box p { margin:0; color:#4b5563; font-size:14px; line-height:1.5; }
+.btn { display:inline-block; margin-top:20px; padding:10px 18px; background:#2563eb; color:#fff; text-decoration:none; font-weight:600; border-radius:6px; font-size:14px; }
+.btn:hover { background:#1d4ed8; }
+.btn:focus-visible { outline:2px solid #1d4ed8; outline-offset:2px; }
 </style>
 </head>
 <body>
 <main class="box">
-<h1><?php echo esc_html__( 'Access denied', 'imagina-signatures' ); ?></h1>
-<p><?php echo esc_html__( 'Your account does not have permission to use Imagina Signatures. Ask a site administrator to grant access.', 'imagina-signatures' ); ?></p>
+<h1><?php echo esc_html( $title ); ?></h1>
+<p><?php echo esc_html( $text ); ?></p>
+		<?php if ( '' !== $url ) : ?>
+<a class="btn" href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $button ); ?></a>
+		<?php endif; ?>
 </main>
 </body>
 </html>

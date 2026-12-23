@@ -2,9 +2,11 @@
 
 All notable changes to Imagina Signatures are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.5.0] — Unreleased
+## [1.5.0] — 2026-12-23
 
 ### Added
+- **The editor on a phone and a tablet.** Below 1024 px the canvas takes the whole width; blocks, layers and settings open as sheets from a bar at the bottom. Everything drag and drop does has a button too.
+- **The editor by keyboard and with a screen reader.** The canvas has one Tab stop: arrows move between blocks, Alt + Up / Down moves a block, Enter opens its settings and Delete removes it. What happens is announced by name. The automatic checks (axe) find no problem, on desktop or phone.
 - **Help, in English and Spanish.** 21 guides per language with screenshots, inside the plugin (`docs/`): set up a team, design, assign, Gmail, Outlook, other email programs, and what to do when something fails. A "Help" link in the menu opens them. They are generated from `scripts/docs/` and checked in CI against the names in the interface.
 - **The template of a group reaches its members.** It could be chosen but was never applied. Now whoever joins the group gets a signature linked to it, and so do the current members when it is changed (there is a checkbox). Nobody loses the signature they made: it stays as their main one.
 - **Act on every filtered result in Team**, not only on the page shown: assign a template, invite, send to Gmail or approve addresses for thousands of people, with progress, stop, continue and a retry for only those who failed.
@@ -12,6 +14,7 @@ All notable changes to Imagina Signatures are documented here. The format follow
 - **A setting to erase everything when the plugin is deleted** (Settings → Storage). Off by default.
 
 ### Changed
+- **The editor starts sooner.** It downloads 212 KB instead of 379 before you can work; dialogs, the text editor and the image cropper arrive when they are needed. If the plugin was updated while it was open, it offers to save and reload.
 - **The admin works on a phone.** A menu drawer, tables as cards and no sideways scrolling from 360 px wide.
 - **Team shows one status per person**, with the reason and what to do about it. The details per channel are one click away.
 - **Accessibility of the admin.** Everything works by keyboard with a visible focus, and the automatic checks (axe) went from 81 problems to none, dialogs included. Browser pop-ups are now the plugin's own dialogs.
@@ -19,6 +22,9 @@ All notable changes to Imagina Signatures are documented here. The format follow
 - Assigning a template to 50 people takes 333 database queries instead of 4,338.
 
 ### Fixed
+- On `/signatures/`, reloading the page after saving a new signature opened an empty editor. Its address is now `/signatures/editor/<id>/`, and the old ones redirect to it.
+- Opening a deleted signature on `/signatures/` said the account had no permission to use the plugin. It now says the signature isn't there.
+- In the editor: the top bar no longer wraps between 1024 and 1700 px, padlocks don't cover the text and Preview doesn't say there are no problems below an image warning.
 - A signature created for someone without asking for it to be their main one no longer takes the place of the one they were using.
 - Importing profiles: a "Nombre" column without another one for the last name is the full name.
 - The steps for Google Workspace match its current menu and say how long Google can really take.

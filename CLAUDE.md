@@ -115,7 +115,7 @@ Estos principios guían toda decisión técnica:
 | Estilos | Tailwind CSS 3+ | Sin prefix dentro del iframe |
 | Iconos | `lucide-react` (tree-shaken) | Solo los iconos usados |
 | Color picker | `react-colorful` | ~2KB, moderno |
-| Animaciones | `framer-motion` (selectivo) | Drop indicators, transitions |
+| Animaciones | CSS (`framer-motion` se retiró en la 1.5.0) | Respeta `prefers-reduced-motion` |
 | Image utils | `browser-image-compression` | Resize/compresión client-side |
 | Linter | ESLint + `@typescript-eslint` | Estándar |
 | Formatter | Prettier | Estándar |

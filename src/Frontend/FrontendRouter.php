@@ -274,6 +274,15 @@ final class FrontendRouter {
 
 		$id = (int) get_query_var( self::QV_ID );
 
+		// Until 1.5.0 the editor put the id of a new signature in `?id=`,
+		// which this route never read: those addresses opened a blank one.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view.
+		$legacy = isset( $_GET['id'] ) && is_scalar( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
+		if ( 'editor' === $view && 0 === $id && $legacy > 0 ) {
+			wp_safe_redirect( FrontendAccess::editor_url( $legacy ) );
+			exit;
+		}
+
 		( new FrontendPage() )->render( $view, $id );
 		exit;
 	}

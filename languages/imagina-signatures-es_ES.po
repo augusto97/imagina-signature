@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later license.
 msgid ""
 msgstr ""
-"Project-Id-Version: Imagina Signatures 1.4.1\n"
+"Project-Id-Version: Imagina Signatures 1.5.0\n"
 "Report-Msgid-Bugs-To: https://github.com/augusto97/imagina-signature/issues\n"
 "Last-Translator: Imagina WP\n"
 "Language-Team: Español\n"
@@ -44,7 +44,7 @@ msgstr "Imagina Signatures"
 
 #: src/Admin/AdminMenu.php:110
 #: src/Admin/AdminMenu.php:111
-#: src/Frontend/FrontendPage.php:124
+#: src/Frontend/FrontendPage.php:125
 #: assets/admin/src/components/SidebarNav.tsx:31
 #: assets/admin/src/pages/SignaturesPage.tsx:324
 #: assets/admin/src/pages/signatures/SignatureList.tsx:50
@@ -58,6 +58,7 @@ msgstr "Mis firmas"
 #: assets/admin/src/pages/TemplatesPage.tsx:109
 #: assets/admin/src/pages/TemplatesPage.tsx:132
 #: assets/admin/src/pages/status/activityText.ts:14
+#: assets/editor/src/editor/compact/BottomBar.tsx:83
 msgid "Templates"
 msgstr "Plantillas"
 
@@ -69,6 +70,7 @@ msgstr "Ajustes de almacenamiento"
 #: assets/admin/src/components/SidebarNav.tsx:63
 #: assets/admin/src/pages/SettingsPage.tsx:165
 #: assets/admin/src/pages/status/activityText.ts:19
+#: assets/editor/src/editor/sidebar-right/RightSidebar.tsx:26
 msgid "Settings"
 msgstr "Ajustes"
 
@@ -80,7 +82,7 @@ msgstr "Editar firma"
 
 #: src/Admin/DirectoryPages.php:63
 #: src/Admin/DirectoryPages.php:64
-#: src/Frontend/FrontendPage.php:124
+#: src/Frontend/FrontendPage.php:125
 #: assets/admin/src/components/SidebarNav.tsx:32
 #: assets/admin/src/pages/ProfilePage.tsx:14
 msgid "My profile"
@@ -971,7 +973,8 @@ msgstr "Algunos ajustes de almacenamiento no son válidos."
 
 #: src/Api/Controllers/TeamConsoleController.php:182
 msgid "Nobody matches this filter any more. Refresh the list and select again."
-msgstr "Ya nadie coincide con este filtro. Actualiza la lista y vuelve a seleccionar."
+msgstr ""
+"Ya nadie coincide con este filtro. Actualiza la lista y vuelve a seleccionar."
 
 #: src/Api/Controllers/TeamConsoleController.php:214
 msgid "Select at least one person."
@@ -1134,7 +1137,13 @@ msgid ""
 "Admin console go to Security → Access and data control → API controls → "
 "Domain-wide delegation and add client ID %2$s with the scope %3$s (Google "
 "can take up to 24 hours to apply it, usually much less)."
-msgstr "Google no permitió actuar en nombre de %1$s: esta cuenta de servicio no tiene la delegación de todo el dominio, o no con el permiso correcto. En la consola de administración de Google, ve a Seguridad → Control de acceso y datos → Controles de API → Delegación de todo el dominio y añade el ID de cliente %2$s con el permiso %3$s (Google puede tardar hasta 24 horas en aplicarlo, normalmente mucho menos)."
+msgstr ""
+"Google no permitió actuar en nombre de %1$s: esta cuenta de servicio no "
+"tiene la delegación de todo el dominio, o no con el permiso correcto. En la "
+"consola de administración de Google, ve a Seguridad → Control de acceso y "
+"datos → Controles de API → Delegación de todo el dominio y añade el ID de "
+"cliente %2$s con el permiso %3$s (Google puede tardar hasta 24 horas en "
+"aplicarlo, normalmente mucho menos)."
 
 #: src/Deployment/Gmail/GmailErrorMapper.php:94
 msgid ""
@@ -1215,7 +1224,11 @@ msgid ""
 "The access token does not carry the scope Gmail needs. In the Google Admin "
 "console → Security → Access and data control → API controls → Domain-wide "
 "delegation, edit this client ID so its scopes include exactly %s."
-msgstr "El token de acceso no incluye el permiso que Gmail necesita. En la consola de administración de Google → Seguridad → Control de acceso y datos → Controles de API → Delegación de todo el dominio, edita este ID de cliente para que sus permisos incluyan exactamente %s."
+msgstr ""
+"El token de acceso no incluye el permiso que Gmail necesita. En la consola "
+"de administración de Google → Seguridad → Control de acceso y datos → "
+"Controles de API → Delegación de todo el dominio, edita este ID de cliente "
+"para que sus permisos incluyan exactamente %s."
 
 #. translators: %s: user email.
 #: src/Deployment/Gmail/GmailErrorMapper.php:253
@@ -1526,23 +1539,23 @@ msgid "Copy signature"
 msgstr "Copiar firma"
 
 #: src/Deployment/Install/InstallPage.php:293
-#: assets/editor/src/editor/modals/ExportModal.tsx:317
+#: assets/editor/src/editor/modals/ExportModal.tsx:327
 msgid "Copy HTML"
 msgstr "Copiar HTML"
 
 #: src/Deployment/Install/InstallPage.php:294
-#: assets/editor/src/editor/modals/ExportModal.tsx:328
-#: assets/editor/src/editor/modals/ExportModal.tsx:599
+#: assets/editor/src/editor/modals/ExportModal.tsx:338
+#: assets/editor/src/editor/modals/ExportModal.tsx:646
 msgid "Download .html"
 msgstr "Descargar .html"
 
 #: src/Deployment/Install/InstallPage.php:297
-#: assets/editor/src/editor/modals/ExportModal.tsx:397
+#: assets/editor/src/editor/modals/ExportModal.tsx:407
 msgid "Install in your email client"
 msgstr "Instalar en tu cliente de correo"
 
 #: src/Deployment/Install/InstallPage.php:298
-#: assets/editor/src/editor/modals/ExportModal.tsx:400
+#: assets/editor/src/editor/modals/ExportModal.tsx:412
 msgid ""
 "Pick your email client: each tab has the export it needs and the exact steps."
 msgstr ""
@@ -1576,12 +1589,13 @@ msgid "This page is personal to you. Please do not share its link."
 msgstr "Esta página es solo para ti. No compartas su enlace."
 
 #: src/Deployment/Install/InstallPage.php:324
-#: assets/editor/src/editor/modals/ExportModal.tsx:300
-#: assets/editor/src/editor/modals/ExportModal.tsx:317
-#: assets/editor/src/editor/modals/ExportModal.tsx:451
-#: assets/editor/src/editor/modals/ExportModal.tsx:489
-#: assets/editor/src/editor/modals/ExportModal.tsx:696
-#: assets/editor/src/editor/modals/ExportModal.tsx:700
+#: assets/editor/src/editor/modals/ExportModal.tsx:292
+#: assets/editor/src/editor/modals/ExportModal.tsx:310
+#: assets/editor/src/editor/modals/ExportModal.tsx:327
+#: assets/editor/src/editor/modals/ExportModal.tsx:492
+#: assets/editor/src/editor/modals/ExportModal.tsx:530
+#: assets/editor/src/editor/modals/ExportModal.tsx:748
+#: assets/editor/src/editor/modals/ExportModal.tsx:752
 msgid "Copied!"
 msgstr "¡Copiado!"
 
@@ -1595,8 +1609,9 @@ msgstr ""
 
 #: src/Deployment/Install/InstallPage.php:326
 #: assets/admin/src/pages/templates/TemplateDialogs.tsx:228
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:338
-#: assets/editor/src/editor/topbar/Topbar.tsx:277
+#: assets/editor/src/editor/compact/CompactTopbar.tsx:24
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:342
+#: assets/editor/src/editor/topbar/SaveButton.tsx:29
 msgid "Saving…"
 msgstr "Guardando…"
 
@@ -1615,7 +1630,7 @@ msgid "Installed"
 msgstr "Instalada"
 
 #: src/Deployment/Install/InstallPage.php:330
-#: assets/editor/src/editor/modals/ExportModal.tsx:196
+#: assets/editor/src/editor/modals/ExportModal.tsx:203
 msgid "Signature — press Cmd + A, then Cmd + C"
 msgstr "Firma: pulsa Cmd + A y luego Cmd + C"
 
@@ -1624,28 +1639,29 @@ msgstr "Firma: pulsa Cmd + A y luego Cmd + C"
 #: assets/admin/src/pages/team/PeopleList.tsx:62
 #: assets/admin/src/pages/team/PeopleList.tsx:312
 #: assets/editor/src/core/compiler/issues.ts:64
-#: assets/editor/src/editor/modals/ExportModal.tsx:170
+#: assets/editor/src/editor/canvas/Canvas.tsx:125
+#: assets/editor/src/editor/modals/ExportModal.tsx:177
 msgid "Signature"
 msgstr "Firma"
 
 #: src/Deployment/Install/InstallPage.php:350
-#: assets/editor/src/editor/modals/ExportModal.tsx:74
+#: assets/editor/src/editor/modals/ExportModal.tsx:78
 msgid "Gmail / Google Workspace"
 msgstr "Gmail / Google Workspace"
 
 #: src/Deployment/Install/InstallPage.php:351
-#: assets/editor/src/editor/modals/ExportModal.tsx:76
+#: assets/editor/src/editor/modals/ExportModal.tsx:80
 msgid "New Outlook / Outlook on the web"
 msgstr "Nuevo Outlook / Outlook en la Web"
 
 #: src/Deployment/Install/InstallPage.php:352
-#: assets/editor/src/editor/modals/ExportModal.tsx:75
+#: assets/editor/src/editor/modals/ExportModal.tsx:79
 msgid "Outlook for Windows (classic)"
 msgstr "Outlook para Windows (clásico)"
 
 #: src/Deployment/Install/InstallPage.php:353
-#: assets/editor/src/editor/modals/ExportModal.tsx:77
-#: assets/editor/src/editor/modals/PreviewModal.tsx:48
+#: assets/editor/src/editor/modals/ExportModal.tsx:81
+#: assets/editor/src/editor/modals/PreviewModal.tsx:51
 msgid "Apple Mail"
 msgstr "Apple Mail"
 
@@ -1654,19 +1670,20 @@ msgid "iPhone / Android"
 msgstr "iPhone / Android"
 
 #: src/Deployment/Install/InstallPage.php:357
-#: assets/editor/src/editor/modals/PreviewModal.tsx:141
+#: assets/editor/src/editor/modals/ExportModal.tsx:438
+#: assets/editor/src/editor/modals/PreviewModal.tsx:151
 msgid "Email client"
 msgstr "Cliente de correo"
 
 #: src/Deployment/Install/InstallPage.php:390
-#: assets/editor/src/editor/modals/ExportModal.tsx:700
+#: assets/editor/src/editor/modals/ExportModal.tsx:752
 msgid "Copy for Gmail"
 msgstr "Copiar para Gmail"
 
 #. translators: %s: email client name.
 #: src/Deployment/Install/InstallPage.php:392
 #: src/Deployment/Install/InstallPage.php:409
-#: assets/editor/src/editor/modals/ExportModal.tsx:785
+#: assets/editor/src/editor/modals/ExportModal.tsx:845
 #, php-format
 msgid "Open %s settings"
 msgstr "Abrir los ajustes de %s"
@@ -1675,8 +1692,8 @@ msgstr "Abrir los ajustes de %s"
 #: assets/admin/src/pages/status/activityText.ts:15
 #: assets/admin/src/pages/team/PeopleList.tsx:334
 #: assets/admin/src/pages/team/model.ts:59
-#: assets/editor/src/editor/modals/ExportModal.tsx:703
-#: assets/editor/src/editor/modals/PreviewModal.tsx:44
+#: assets/editor/src/editor/modals/ExportModal.tsx:755
+#: assets/editor/src/editor/modals/PreviewModal.tsx:47
 msgid "Gmail"
 msgstr "Gmail"
 
@@ -1685,7 +1702,7 @@ msgid "Press \"Copy for Gmail\"."
 msgstr "Pulsa \"Copiar para Gmail\"."
 
 #: src/Deployment/Install/InstallPage.php:397
-#: assets/editor/src/editor/modals/ExportModal.tsx:709
+#: assets/editor/src/editor/modals/ExportModal.tsx:761
 msgid ""
 "Open Gmail settings (link above) — or the gear icon → \"See all settings\" → "
 "\"General\" tab."
@@ -1694,12 +1711,12 @@ msgstr ""
 "\"Ver todos los ajustes\" → pestaña \"General\"."
 
 #: src/Deployment/Install/InstallPage.php:398
-#: assets/editor/src/editor/modals/ExportModal.tsx:712
+#: assets/editor/src/editor/modals/ExportModal.tsx:764
 msgid "Scroll to \"Signature\", click \"Create new\" and give it a name."
 msgstr "Desplázate hasta \"Firma\", haz clic en \"Crear\" y ponle un nombre."
 
 #: src/Deployment/Install/InstallPage.php:399
-#: assets/editor/src/editor/modals/ExportModal.tsx:713
+#: assets/editor/src/editor/modals/ExportModal.tsx:765
 msgid ""
 "Click into the signature box and paste (Cmd/Ctrl + V). Avoid editing it "
 "there afterwards — Gmail may drop formatting."
@@ -1708,7 +1725,7 @@ msgstr ""
 "después: Gmail podría perder el formato."
 
 #: src/Deployment/Install/InstallPage.php:400
-#: assets/editor/src/editor/modals/ExportModal.tsx:716
+#: assets/editor/src/editor/modals/ExportModal.tsx:768
 msgid ""
 "Under \"Signature defaults\" pick it for new emails and for "
 "replies/forwards, then click \"Save changes\" at the bottom of the page."
@@ -1718,7 +1735,7 @@ msgstr ""
 "de la página."
 
 #: src/Deployment/Install/InstallPage.php:403
-#: assets/editor/src/editor/modals/ExportModal.tsx:722
+#: assets/editor/src/editor/modals/ExportModal.tsx:774
 msgid ""
 "Google Workspace: if the signature box is missing or locked, your "
 "administrator manages signatures centrally."
@@ -1727,7 +1744,7 @@ msgstr ""
 "administrador gestiona las firmas de forma centralizada."
 
 #: src/Deployment/Install/InstallPage.php:409
-#: assets/editor/src/editor/modals/ExportModal.tsx:493
+#: assets/editor/src/editor/modals/ExportModal.tsx:534
 msgid "Outlook on the web"
 msgstr "Outlook en la Web"
 
@@ -1736,7 +1753,7 @@ msgid "Press \"Copy signature\" so the signature is in your clipboard."
 msgstr "Pulsa \"Copiar firma\" para tener la firma en el portapapeles."
 
 #: src/Deployment/Install/InstallPage.php:414
-#: assets/editor/src/editor/modals/ExportModal.tsx:499
+#: assets/editor/src/editor/modals/ExportModal.tsx:540
 msgid ""
 "Outlook on the web: Settings (gear) → Account → Signatures. New Outlook for "
 "Windows: Settings → Accounts → Signatures."
@@ -1745,7 +1762,7 @@ msgstr ""
 "Outlook para Windows: Configuración → Cuentas → Firmas."
 
 #: src/Deployment/Install/InstallPage.php:415
-#: assets/editor/src/editor/modals/ExportModal.tsx:502
+#: assets/editor/src/editor/modals/ExportModal.tsx:543
 msgid ""
 "Click \"+ New signature\", give it a name, click into the editor and paste "
 "(Cmd/Ctrl + V)."
@@ -1754,7 +1771,7 @@ msgstr ""
 "(Cmd/Ctrl + V)."
 
 #: src/Deployment/Install/InstallPage.php:416
-#: assets/editor/src/editor/modals/ExportModal.tsx:505
+#: assets/editor/src/editor/modals/ExportModal.tsx:546
 msgid ""
 "Pick it under \"Select default signatures\" for new messages and for "
 "replies/forwards, then click \"Save\"."
@@ -1763,22 +1780,22 @@ msgstr ""
 "para las respuestas o reenvíos, y haz clic en \"Guardar\"."
 
 #: src/Deployment/Install/InstallPage.php:422
-#: assets/editor/src/editor/modals/ExportModal.tsx:442
+#: assets/editor/src/editor/modals/ExportModal.tsx:483
 msgid "Download for Outlook (.htm)"
 msgstr "Descargar para Outlook (.htm)"
 
 #: src/Deployment/Install/InstallPage.php:423
-#: assets/editor/src/editor/modals/ExportModal.tsx:445
+#: assets/editor/src/editor/modals/ExportModal.tsx:486
 msgid "Download plain text (.txt)"
 msgstr "Descargar texto sin formato (.txt)"
 
 #: src/Deployment/Install/InstallPage.php:424
-#: assets/editor/src/editor/modals/ExportModal.tsx:451
+#: assets/editor/src/editor/modals/ExportModal.tsx:492
 msgid "Copy folder path"
 msgstr "Copiar la ruta de la carpeta"
 
 #: src/Deployment/Install/InstallPage.php:428
-#: assets/editor/src/editor/modals/ExportModal.tsx:459
+#: assets/editor/src/editor/modals/ExportModal.tsx:500
 msgid ""
 "Download both files above. Keep their names identical — only the extension "
 "differs; the name is what Outlook lists."
@@ -1787,7 +1804,7 @@ msgstr ""
 "cambia la extensión): ese nombre es el que muestra Outlook en la lista."
 
 #: src/Deployment/Install/InstallPage.php:429
-#: assets/editor/src/editor/modals/ExportModal.tsx:462
+#: assets/editor/src/editor/modals/ExportModal.tsx:503
 msgid "Close Outlook completely."
 msgstr "Cierra Outlook por completo."
 
@@ -1802,12 +1819,12 @@ msgstr ""
 "no existe."
 
 #: src/Deployment/Install/InstallPage.php:432
-#: assets/editor/src/editor/modals/ExportModal.tsx:468
+#: assets/editor/src/editor/modals/ExportModal.tsx:509
 msgid "Move the two downloaded files into that folder."
 msgstr "Mueve los dos archivos descargados a esa carpeta."
 
 #: src/Deployment/Install/InstallPage.php:433
-#: assets/editor/src/editor/modals/ExportModal.tsx:469
+#: assets/editor/src/editor/modals/ExportModal.tsx:510
 msgid ""
 "Open Outlook → File → Options → Mail → Signatures…, choose the new signature "
 "for \"New messages\" and \"Replies/forwards\", then click \"OK\"."
@@ -1828,12 +1845,12 @@ msgstr ""
 "Nueva."
 
 #: src/Deployment/Install/InstallPage.php:440
-#: assets/editor/src/editor/modals/ExportModal.tsx:517
+#: assets/editor/src/editor/modals/ExportModal.tsx:558
 msgid "Open signature in a new tab"
 msgstr "Abrir la firma en una pestaña nueva"
 
 #: src/Deployment/Install/InstallPage.php:444
-#: assets/editor/src/editor/modals/ExportModal.tsx:522
+#: assets/editor/src/editor/modals/ExportModal.tsx:563
 msgid ""
 "Press \"Open signature in a new tab\" (Safari works best). The tab shows "
 "only the signature."
@@ -1842,12 +1859,12 @@ msgstr ""
 "pestaña muestra solo la firma."
 
 #: src/Deployment/Install/InstallPage.php:445
-#: assets/editor/src/editor/modals/ExportModal.tsx:525
+#: assets/editor/src/editor/modals/ExportModal.tsx:566
 msgid "In that tab press Cmd + A, then Cmd + C."
 msgstr "En esa pestaña, pulsa Cmd + A y luego Cmd + C."
 
 #: src/Deployment/Install/InstallPage.php:446
-#: assets/editor/src/editor/modals/ExportModal.tsx:526
+#: assets/editor/src/editor/modals/ExportModal.tsx:567
 msgid ""
 "Open Mail → Settings… → Signatures, pick the account on the left and click "
 "\"+\" to add a signature."
@@ -1856,7 +1873,7 @@ msgstr ""
 "\"+\" para añadir una firma."
 
 #: src/Deployment/Install/InstallPage.php:447
-#: assets/editor/src/editor/modals/ExportModal.tsx:529
+#: assets/editor/src/editor/modals/ExportModal.tsx:570
 msgid ""
 "Untick \"Always match my default message font\" — otherwise Mail replaces "
 "the signature’s fonts with your default font."
@@ -1865,7 +1882,7 @@ msgstr ""
 "si no, Mail reemplaza las fuentes de la firma por tu fuente predeterminada."
 
 #: src/Deployment/Install/InstallPage.php:448
-#: assets/editor/src/editor/modals/ExportModal.tsx:532
+#: assets/editor/src/editor/modals/ExportModal.tsx:573
 msgid ""
 "Click into the signature area on the right, delete the placeholder text and "
 "paste (Cmd + V). Close the window; Mail saves automatically."
@@ -1874,7 +1891,7 @@ msgstr ""
 "pega (Cmd + V). Cierra la ventana; Mail guarda los cambios automáticamente."
 
 #: src/Deployment/Install/InstallPage.php:451
-#: assets/editor/src/editor/modals/ExportModal.tsx:537
+#: assets/editor/src/editor/modals/ExportModal.tsx:578
 msgid "Send yourself a test message to check the result."
 msgstr "Envíate un mensaje de prueba para comprobar el resultado."
 
@@ -1887,7 +1904,7 @@ msgstr ""
 "funciona allí) y pulsa \"Copiar firma\"."
 
 #: src/Deployment/Install/InstallPage.php:456
-#: assets/editor/src/editor/modals/ExportModal.tsx:549
+#: assets/editor/src/editor/modals/ExportModal.tsx:596
 msgid "iPhone / iPad (Mail)"
 msgstr "iPhone / iPad (Mail)"
 
@@ -1897,7 +1914,7 @@ msgid "Press \"Copy signature\" above."
 msgstr "Pulsa \"Copiar firma\" arriba."
 
 #: src/Deployment/Install/InstallPage.php:460
-#: assets/editor/src/editor/modals/ExportModal.tsx:555
+#: assets/editor/src/editor/modals/ExportModal.tsx:602
 msgid ""
 "Open Settings → Apps → Mail → Signature (older iOS: Settings → Mail → "
 "Signature), choose \"All Accounts\" or \"Per Account\", clear the field and "
@@ -1908,7 +1925,7 @@ msgstr ""
 "campo y pega."
 
 #: src/Deployment/Install/InstallPage.php:461
-#: assets/editor/src/editor/modals/ExportModal.tsx:558
+#: assets/editor/src/editor/modals/ExportModal.tsx:605
 msgid ""
 "iOS removes the formatting right after pasting: immediately shake the iPhone "
 "and tap \"Undo\" to bring the formatting back."
@@ -1917,17 +1934,17 @@ msgstr ""
 "y toca \"Deshacer\" para recuperarlo."
 
 #: src/Deployment/Install/InstallPage.php:462
-#: assets/editor/src/editor/modals/ExportModal.tsx:561
+#: assets/editor/src/editor/modals/ExportModal.tsx:608
 msgid "Go back to save."
 msgstr "Vuelve atrás para guardar."
 
 #: src/Deployment/Install/InstallPage.php:465
-#: assets/editor/src/editor/modals/ExportModal.tsx:565
+#: assets/editor/src/editor/modals/ExportModal.tsx:612
 msgid "Gmail app (Android / iPhone)"
 msgstr "App de Gmail (Android / iPhone)"
 
 #: src/Deployment/Install/InstallPage.php:468
-#: assets/editor/src/editor/modals/ExportModal.tsx:568
+#: assets/editor/src/editor/modals/ExportModal.tsx:615
 msgid ""
 "The Gmail app’s own \"Mobile signature\" is plain text only — images, "
 "colours and links are not kept. For the full visual signature, install it in "
@@ -1946,12 +1963,12 @@ msgstr ""
 "Firma para móviles y pega la firma (solo se conserva el texto)."
 
 #: src/Deployment/Install/InstallPage.php:472
-#: assets/editor/src/editor/modals/ExportModal.tsx:577
+#: assets/editor/src/editor/modals/ExportModal.tsx:624
 msgid "Outlook app (Android / iPhone)"
 msgstr "App de Outlook (Android / iPhone)"
 
 #: src/Deployment/Install/InstallPage.php:476
-#: assets/editor/src/editor/modals/ExportModal.tsx:583
+#: assets/editor/src/editor/modals/ExportModal.tsx:630
 msgid ""
 "Open the Outlook app → Settings → Signature (per account when offered) and "
 "paste."
@@ -1960,7 +1977,7 @@ msgstr ""
 "opción) y pega."
 
 #: src/Deployment/Install/InstallPage.php:477
-#: assets/editor/src/editor/modals/ExportModal.tsx:586
+#: assets/editor/src/editor/modals/ExportModal.tsx:633
 msgid ""
 "How much formatting survives depends on the app version: send yourself a "
 "message to check, and keep the mobile signature simple if images are dropped."
@@ -2225,10 +2242,10 @@ msgstr "Teléfono"
 #: assets/editor/src/core/blocks/contact-row/normalize.ts:398
 #: assets/editor/src/core/blocks/social-icons/iconSet.ts:49
 #: assets/editor/src/core/compiler/plain-text.ts:115
-#: assets/editor/src/editor/modals/ExportModal.tsx:78
-#: assets/editor/src/editor/modals/PreviewModal.tsx:29
+#: assets/editor/src/editor/modals/ExportModal.tsx:82
+#: assets/editor/src/editor/modals/PreviewModal.tsx:32
 #: assets/editor/src/editor/templates/templateDetails.ts:92
-#: assets/editor/src/editor/topbar/DeviceSwitcher.tsx:9
+#: assets/editor/src/editor/topbar/DeviceSwitcher.tsx:30
 msgid "Mobile"
 msgstr "Móvil"
 
@@ -2312,38 +2329,55 @@ msgstr ""
 msgid "Synced from “%s” — edit it where that data is managed."
 msgstr "Se sincroniza desde “%s”: edítalo donde se gestionan esos datos."
 
-#: src/Frontend/FrontendPage.php:156
+#: src/Frontend/FrontendPage.php:157
 msgid "Signature Editor"
 msgstr "Editor de firmas"
 
-#: src/Frontend/FrontendPage.php:378
+#: src/Frontend/FrontendPage.php:379
 msgid "Log in to access your signatures"
 msgstr "Inicia sesión para acceder a tus firmas"
 
-#: src/Frontend/FrontendPage.php:391
+#: src/Frontend/FrontendPage.php:392
 msgid "You need to log in"
 msgstr "Necesitas iniciar sesión"
 
-#: src/Frontend/FrontendPage.php:392
+#: src/Frontend/FrontendPage.php:393
 msgid "Sign in to your account to manage your email signatures."
 msgstr "Inicia sesión en tu cuenta para gestionar tus firmas de correo."
 
-#: src/Frontend/FrontendPage.php:393
+#: src/Frontend/FrontendPage.php:394
 msgid "Log in"
 msgstr "Iniciar sesión"
 
-#: src/Frontend/FrontendPage.php:460
-#: src/Frontend/FrontendPage.php:470
+#: src/Frontend/FrontendPage.php:450
 msgid "Access denied"
 msgstr "Acceso denegado"
 
-#: src/Frontend/FrontendPage.php:471
+#: src/Frontend/FrontendPage.php:451
 msgid ""
 "Your account does not have permission to use Imagina Signatures. Ask a site "
 "administrator to grant access."
 msgstr ""
 "Tu cuenta no tiene permiso para usar Imagina Signatures. Pide a un "
 "administrador del sitio que te dé acceso."
+
+#: src/Frontend/FrontendPage.php:466
+msgid "This signature isn’t here"
+msgstr "Esta firma no está aquí"
+
+#. translators: %d: number of days.
+#: src/Frontend/FrontendPage.php:469
+#, php-format
+msgid ""
+"It was deleted, or it belongs to another account. Deleted signatures stay in "
+"the trash for %d days."
+msgstr ""
+"Se eliminó o pertenece a otra cuenta. Las firmas eliminadas se quedan en la "
+"papelera %d días."
+
+#: src/Frontend/FrontendPage.php:473
+msgid "Go to my signatures"
+msgstr "Ir a mis firmas"
 
 #: src/Privacy/UserDataManager.php:229
 msgid "Email signatures"
@@ -2354,7 +2388,7 @@ msgstr "Firmas de correo electrónico"
 #: assets/admin/src/pages/signatures/SignatureList.tsx:56
 #: assets/admin/src/pages/templates/TemplateDialogs.tsx:99
 #: assets/admin/src/pages/templates/TemplateDialogs.tsx:234
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:224
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:230
 msgid "Name"
 msgstr "Nombre"
 
@@ -2364,6 +2398,7 @@ msgstr "Nombre"
 #: assets/admin/src/pages/signatures/SignatureList.tsx:57
 #: assets/admin/src/pages/team/PeopleList.tsx:65
 #: assets/admin/src/pages/team/TeamFilters.tsx:76
+#: assets/editor/src/editor/compact/MoreSheet.tsx:46
 msgid "Status"
 msgstr "Estado"
 
@@ -2390,7 +2425,7 @@ msgstr "URL"
 
 #: src/Privacy/UserDataManager.php:276
 #: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:172
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:96
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:97
 msgid "Type"
 msgstr "Tipo"
 
@@ -2448,7 +2483,7 @@ msgid "WhatsApp"
 msgstr "WhatsApp"
 
 #: src/Render/Block/ContactRow.php:385
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:204
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:207
 #: assets/editor/src/core/blocks/contact-row/normalize.ts:408
 #: assets/editor/src/tiptap/toolbar/ColorMenu.tsx:87
 msgid "Custom"
@@ -2491,8 +2526,8 @@ msgstr "Reservas:"
 
 #: src/Render/Block/QrPicture.php:53
 #: src/Render/PlainText.php:142
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:361
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:504
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:386
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:529
 #: assets/editor/src/core/compiler/plain-text.ts:172
 msgid "QR code"
 msgstr "Código QR"
@@ -2538,12 +2573,12 @@ msgstr "Calendario"
 #: src/Render/PlainText.php:135
 #: src/Render/PlainText.php:225
 #: src/Render/Signature.php:60
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:146
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:147
 #: assets/editor/src/core/blocks/social-icons/iconSet.ts:52
 #: assets/editor/src/core/compiler/compile.ts:225
 #: assets/editor/src/core/compiler/plain-text.ts:158
 #: assets/editor/src/core/compiler/plain-text.ts:166
-#: assets/editor/src/tiptap/TiptapEditor.tsx:207
+#: assets/editor/src/tiptap/toolbar/LinkMenu.tsx:14
 msgid "Link"
 msgstr "Enlace"
 
@@ -3311,7 +3346,9 @@ msgstr "Modo solo URL activo: no hay ningún almacenamiento que probar."
 msgid ""
 "This selection is no longer available. Close this window, select the people "
 "again and repeat the action."
-msgstr "Esta selección ya no está disponible. Cierra esta ventana, selecciona a las personas otra vez y repite la acción."
+msgstr ""
+"Esta selección ya no está disponible. Cierra esta ventana, selecciona a las "
+"personas otra vez y repite la acción."
 
 #: assets/admin/src/api.ts:95
 #: assets/admin/src/pages/settings/InvitationsTab.tsx:114
@@ -3394,31 +3431,34 @@ msgstr "Probar otra vez con las %s que fallaron"
 #: assets/admin/src/pages/team/DeployDialogs.tsx:282
 #: assets/admin/src/pages/templates/TemplateDialogs.tsx:90
 #: assets/admin/src/pages/templates/TemplateDialogs.tsx:225
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:506
-#: assets/editor/src/editor/modals/ConfirmDialog.tsx:78
-#: assets/editor/src/editor/modals/ImageCropperModal.tsx:195
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:330
-#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:98
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:514
+#: assets/editor/src/editor/modals/ConfirmDialog.tsx:79
+#: assets/editor/src/editor/modals/ImageCropperModal.tsx:198
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:334
+#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:102
 msgid "Cancel"
 msgstr "Cancelar"
 
 #: assets/admin/src/components/AssignTemplateDialog.tsx:282
 #: assets/admin/src/pages/TemplatesPage.tsx:231
+#: assets/editor/src/tiptap/toolbar/LinkMenu.tsx:101
 msgid "Apply"
 msgstr "Aplicar"
 
 #: assets/admin/src/components/AssignTemplateDialog.tsx:316
 #: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:169
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:260
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:266
 msgid "Template"
 msgstr "Plantilla"
 
 #: assets/admin/src/components/AssignTemplateDialog.tsx:323
 #: assets/admin/src/pages/status/ActivitySection.tsx:134
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:447
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:266
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:102
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:92
+#: assets/editor/src/components/shared/DialogLoading.tsx:14
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:456
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:272
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:109
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:111
+#: assets/editor/src/tiptap/RichTextEditor.tsx:17
 msgid "Loading…"
 msgstr "Cargando…"
 
@@ -3599,7 +3639,8 @@ msgstr "Progreso"
 
 #: assets/admin/src/components/BatchProgress.tsx:109
 msgid "What was already done stays done; press “Continue” to go on from here."
-msgstr "Lo que ya se hizo queda hecho; pulsa «Continuar» para seguir desde aquí."
+msgstr ""
+"Lo que ya se hizo queda hecho; pulsa «Continuar» para seguir desde aquí."
 
 #: assets/admin/src/components/BatchProgress.tsx:129
 msgid "Stopping…"
@@ -3614,8 +3655,8 @@ msgstr "Detener"
 #: assets/admin/src/components/Notice.tsx:65
 #: assets/editor/src/components/shared/Modal.tsx:44
 #: assets/editor/src/components/shared/Modal.tsx:45
-#: assets/editor/src/components/shared/Toaster.tsx:52
-#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:69
+#: assets/editor/src/editor/compact/Sheet.tsx:91
+#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:73
 msgid "Close"
 msgstr "Cerrar"
 
@@ -3718,7 +3759,7 @@ msgid "Upload failed."
 msgstr "Falló la subida."
 
 #: assets/admin/src/components/ProfileForm.tsx:212
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:230
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:233
 msgid "Upload photo"
 msgstr "Subir foto"
 
@@ -3753,19 +3794,19 @@ msgstr "Cargando"
 
 #: assets/admin/src/components/StatusPill.tsx:13
 #: assets/admin/src/pages/team/model.ts:92
-#: assets/editor/src/editor/topbar/Topbar.tsx:460
+#: assets/editor/src/editor/topbar/SignatureFields.tsx:89
 msgid "Draft"
 msgstr "Borrador"
 
 #: assets/admin/src/components/StatusPill.tsx:14
 #: assets/admin/src/pages/SignaturesPage.tsx:372
-#: assets/editor/src/editor/topbar/Topbar.tsx:461
+#: assets/editor/src/editor/topbar/SignatureFields.tsx:90
 msgid "Ready"
 msgstr "Lista"
 
 #: assets/admin/src/components/StatusPill.tsx:15
 #: assets/admin/src/pages/SignaturesPage.tsx:373
-#: assets/editor/src/editor/topbar/Topbar.tsx:462
+#: assets/editor/src/editor/topbar/SignatureFields.tsx:91
 msgid "Archived"
 msgstr "Archivada"
 
@@ -3784,9 +3825,9 @@ msgstr "«%s» está de vuelta en la lista."
 #: assets/admin/src/pages/signatures/SignatureList.tsx:36
 #: assets/admin/src/pages/team/PeopleList.tsx:93
 #: assets/admin/src/pages/team/PeopleList.tsx:316
-#: assets/editor/src/services/persistence.ts:112
-#: assets/editor/src/services/persistence.ts:198
-#: assets/editor/src/services/persistence.ts:503
+#: assets/editor/src/services/persistence.ts:113
+#: assets/editor/src/services/persistence.ts:193
+#: assets/editor/src/services/persistence.ts:492
 #: assets/editor/src/stores/persistenceStore.ts:111
 msgid "Untitled"
 msgstr "Sin título"
@@ -3858,7 +3899,7 @@ msgid "Delete “%s” permanently?"
 msgstr "¿Borrar «%s» definitivamente?"
 
 #: assets/admin/src/components/TrashView.tsx:213
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:311
+#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:314
 msgid "Show"
 msgstr "Mostrar"
 
@@ -3974,7 +4015,9 @@ msgstr "¿Eliminar el grupo «%s»?"
 msgid ""
 "Its members keep their profiles and signatures; only the group, its footer "
 "and its campaign targeting go away."
-msgstr "Sus miembros conservan su perfil y sus firmas; solo desaparecen el grupo, su pie legal y las campañas dirigidas a él."
+msgstr ""
+"Sus miembros conservan su perfil y sus firmas; solo desaparecen el grupo, su "
+"pie legal y las campañas dirigidas a él."
 
 #: assets/admin/src/pages/ProfilePage.tsx:15
 msgid ""
@@ -4030,7 +4073,9 @@ msgstr "Campañas"
 msgid ""
 "Promotional banners at the bottom of every signature, with optional start "
 "and end dates. When several are active, each person always gets the same one."
-msgstr "Banners promocionales al final de cada firma, con fechas de inicio y fin opcionales. Si hay varios activos, cada persona recibe siempre el mismo."
+msgstr ""
+"Banners promocionales al final de cada firma, con fechas de inicio y fin "
+"opcionales. Si hay varios activos, cada persona recibe siempre el mismo."
 
 #: assets/admin/src/pages/SettingsPage.tsx:66
 msgid "Frontend"
@@ -4136,7 +4181,8 @@ msgstr "No se pudo abrir la página de instalación: %s"
 
 #: assets/admin/src/pages/SignaturesPage.tsx:170
 #: assets/admin/src/pages/TemplatesPage.tsx:97
-#: assets/editor/src/editor/topbar/Topbar.tsx:140
+#: assets/editor/src/editor/compact/CompactTopbar.tsx:90
+#: assets/editor/src/editor/topbar/Topbar.tsx:106
 msgid "Undo"
 msgstr "Deshacer"
 
@@ -4197,7 +4243,8 @@ msgid "Make %s the primary signature"
 msgstr "Convertir %s en la firma principal"
 
 #: assets/admin/src/pages/SignaturesPage.tsx:302
-#: assets/editor/src/editor/canvas/BlockToolbar.tsx:110
+#: assets/editor/src/editor/canvas/BlockToolbar.tsx:86
+#: assets/editor/src/editor/compact/BottomBar.tsx:159
 msgid "Duplicate"
 msgstr "Duplicar"
 
@@ -4208,14 +4255,16 @@ msgstr "Duplicar %s"
 
 #: assets/admin/src/pages/SignaturesPage.tsx:311
 #: assets/admin/src/pages/TemplatesPage.tsx:245
-#: assets/editor/src/editor/canvas/BlockToolbar.tsx:114
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:531
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:317
+#: assets/editor/src/editor/canvas/BlockToolbar.tsx:90
+#: assets/editor/src/editor/compact/BottomBar.tsx:164
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:538
+#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:320
 msgid "Delete"
 msgstr "Eliminar"
 
 #: assets/admin/src/pages/SignaturesPage.tsx:312
 #: assets/admin/src/pages/TemplatesPage.tsx:244
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:624
 #, javascript-format
 msgid "Delete %s"
 msgstr "Eliminar %s"
@@ -4232,7 +4281,7 @@ msgstr "Nueva firma"
 
 #: assets/admin/src/pages/SignaturesPage.tsx:341
 #: assets/admin/src/pages/status/activityText.ts:13
-#: assets/editor/src/editor/modals/ExportModal.tsx:91
+#: assets/editor/src/editor/modals/ExportModal.tsx:95
 msgid "Signatures"
 msgstr "Firmas"
 
@@ -4328,7 +4377,8 @@ msgstr "Ninguna de esas personas tiene una dirección por aprobar."
 
 #: assets/admin/src/pages/TeamPage.tsx:201
 msgid "Nobody among them has a signature yet. Assign them a template first."
-msgstr "Ninguna de esas personas tiene firma todavía. Asígnales antes una plantilla."
+msgstr ""
+"Ninguna de esas personas tiene firma todavía. Asígnales antes una plantilla."
 
 #: assets/admin/src/pages/TeamPage.tsx:225
 #, javascript-format
@@ -4366,7 +4416,8 @@ msgstr "Enviar a Gmail"
 
 #: assets/admin/src/pages/TeamPage.tsx:306
 msgid "Everyone who can use signatures, and whether theirs is in their email."
-msgstr "Todas las personas que pueden usar firmas, y si la suya ya está en su correo."
+msgstr ""
+"Todas las personas que pueden usar firmas, y si la suya ya está en su correo."
 
 #. translators: singular form (count = 1)
 #: assets/admin/src/pages/TeamPage.tsx:316
@@ -4533,7 +4584,7 @@ msgid "Browse the signature templates available on this site."
 msgstr "Explora las plantillas de firma disponibles en este sitio."
 
 #: assets/admin/src/pages/TemplatesPage.tsx:124
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:206
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:212
 msgid "New template"
 msgstr "Nueva plantilla"
 
@@ -4574,6 +4625,7 @@ msgstr "Editar %s"
 #: assets/admin/src/pages/TemplatesPage.tsx:221
 #: assets/admin/src/pages/signatures/SignatureList.tsx:88
 #: assets/admin/src/pages/signatures/SignatureList.tsx:139
+#: assets/editor/src/editor/compact/BottomBar.tsx:138
 msgid "Edit"
 msgstr "Editar"
 
@@ -4588,8 +4640,9 @@ msgid "Version history of %s"
 msgstr "Historial de versiones de %s"
 
 #: assets/admin/src/pages/TemplatesPage.tsx:238
+#: assets/editor/src/editor/compact/MoreSheet.tsx:87
 #: assets/editor/src/editor/modals/VersionHistoryModal.tsx:36
-#: assets/editor/src/editor/topbar/Topbar.tsx:147
+#: assets/editor/src/editor/topbar/Topbar.tsx:113
 msgid "Version history"
 msgstr "Historial de versiones"
 
@@ -4632,7 +4685,11 @@ msgid ""
 "Whoever joins the group gets a signature linked to this template, in the "
 "background. It becomes their main one if they had none finished, or if "
 "theirs came from this group’s previous template or from a group they left."
-msgstr "Quien entre en el grupo recibe, en segundo plano, una firma vinculada a esta plantilla. Pasa a ser su firma principal si no tenía ninguna terminada, o si la que tenía venía de la plantilla anterior de este grupo o de un grupo del que ya salió."
+msgstr ""
+"Quien entre en el grupo recibe, en segundo plano, una firma vinculada a esta "
+"plantilla. Pasa a ser su firma principal si no tenía ninguna terminada, o si "
+"la que tenía venía de la plantilla anterior de este grupo o de un grupo del "
+"que ya salió."
 
 #: assets/admin/src/pages/groups/GroupDialog.tsx:214
 msgid "— None —"
@@ -4659,7 +4716,8 @@ msgstr "%s persona está ahora en el grupo. Conserva las firmas que ya tiene."
 #, javascript-format
 msgid ""
 "%s people are in the group now. The signatures they already have are kept."
-msgstr "%s personas están ahora en el grupo. Conservan las firmas que ya tienen."
+msgstr ""
+"%s personas están ahora en el grupo. Conservan las firmas que ya tienen."
 
 #: assets/admin/src/pages/groups/GroupDialog.tsx:244
 msgid "Own compliance footer"
@@ -4720,8 +4778,9 @@ msgstr "Barra vertical"
 
 #: assets/admin/src/pages/groups/ImportTab.tsx:86
 #: assets/admin/src/pages/groups/ImportTab.tsx:283
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:261
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:332
+#: assets/editor/src/core/blocks/container/ContainerBlock.tsx:145
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:262
+#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:335
 #, javascript-format
 msgid "Column %s"
 msgstr "Columna %s"
@@ -4790,7 +4849,7 @@ msgid "The first row contains column names"
 msgstr "La primera fila contiene los nombres de las columnas"
 
 #: assets/admin/src/pages/groups/ImportTab.tsx:264
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:57
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:59
 msgid "Columns"
 msgstr "Columnas"
 
@@ -4813,6 +4872,7 @@ msgid "Showing the first %1$s of %2$s rows."
 msgstr "Se muestran las primeras %1$s de %2$s filas."
 
 #: assets/admin/src/pages/groups/ImportTab.tsx:344
+#: assets/editor/src/editor/compact/CompactWorkspace.tsx:67
 msgid "Options"
 msgstr "Opciones"
 
@@ -5021,6 +5081,8 @@ msgstr "Aún no hay miembros."
 
 #: assets/admin/src/pages/groups/MemberPicker.tsx:87
 #: assets/admin/src/pages/settings/InvitationsTab.tsx:592
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:436
+#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:298
 #, javascript-format
 msgid "Remove %s"
 msgstr "Quitar a %s"
@@ -5062,7 +5124,8 @@ msgstr "Añadido"
 
 #: assets/admin/src/pages/groups/MemberPicker.tsx:162
 #: assets/admin/src/pages/settings/InvitationsTab.tsx:573
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:385
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:384
+#: assets/editor/src/editor/compact/BottomBar.tsx:74
 msgid "Add"
 msgstr "Añadir"
 
@@ -5122,7 +5185,9 @@ msgstr "Campañas de banners"
 msgid ""
 "Promotional banners added at the bottom of every signature. When several are "
 "active at once they are shared out: each person always gets the same one."
-msgstr "Banners promocionales al final de cada firma. Si hay varios activos a la vez, se reparten: cada persona recibe siempre el mismo."
+msgstr ""
+"Banners promocionales al final de cada firma. Si hay varios activos a la "
+"vez, se reparten: cada persona recibe siempre el mismo."
 
 #: assets/admin/src/pages/settings/CampaignsTab.tsx:117
 msgid "No campaigns yet."
@@ -5177,12 +5242,12 @@ msgstr "Quitar campaña"
 
 #: assets/admin/src/pages/settings/CampaignsTab.tsx:258
 #: assets/editor/src/core/blocks/image/ImageSourceField.tsx:49
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:467
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:476
 msgid "Image URL"
 msgstr "URL de la imagen"
 
 #: assets/admin/src/pages/settings/CampaignsTab.tsx:267
-#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:120
+#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:119
 #: assets/editor/src/core/blocks/button-cta/definition.tsx:66
 msgid "Link URL"
 msgstr "URL del enlace"
@@ -5197,7 +5262,7 @@ msgid "Describe the banner for screen readers"
 msgstr "Describe el banner para los lectores de pantalla"
 
 #: assets/admin/src/pages/settings/CampaignsTab.tsx:285
-#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:90
+#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:89
 #: assets/editor/src/editor/sidebar-right/inputs/ImageSizeInput.tsx:78
 msgid "Width (px)"
 msgstr "Ancho (px)"
@@ -5226,9 +5291,11 @@ msgstr "Solo los miembros de los grupos seleccionados ven esta campaña."
 #: assets/admin/src/pages/settings/CampaignsTab.tsx:354
 #: assets/admin/src/pages/settings/ComplianceTab.tsx:116
 #: assets/admin/src/pages/templates/TemplateThumbnail.tsx:57
-#: assets/editor/src/editor/FieldsOnlyView.tsx:99
-#: assets/editor/src/editor/modals/PreviewModal.tsx:137
-#: assets/editor/src/editor/topbar/Topbar.tsx:207
+#: assets/editor/src/editor/FieldsOnlyView.tsx:110
+#: assets/editor/src/editor/FieldsOnlyView.tsx:162
+#: assets/editor/src/editor/compact/BottomBar.tsx:96
+#: assets/editor/src/editor/modals/PreviewModal.tsx:144
+#: assets/editor/src/editor/topbar/Topbar.tsx:161
 msgid "Preview"
 msgstr "Vista previa"
 
@@ -5387,12 +5454,13 @@ msgstr ""
 #: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:532
 #: assets/admin/src/pages/settings/Microsoft365Tab.tsx:188
 #: assets/admin/src/pages/templates/TemplateDialogs.tsx:228
-#: assets/editor/src/editor/topbar/Topbar.tsx:271
-#: assets/editor/src/editor/topbar/Topbar.tsx:289
+#: assets/editor/src/editor/topbar/SaveButton.tsx:23
 msgid "Save"
 msgstr "Guardar"
 
 #: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:122
+#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:289
+#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:395
 #, javascript-format
 msgid "Copy %s"
 msgstr "Copiar %s"
@@ -5499,7 +5567,10 @@ msgid ""
 "in the Google Admin console → Security → Access and data control → API "
 "controls → Domain-wide delegation → Add new, with this client ID and exactly "
 "this scope:"
-msgstr "en la consola de administración de Google → Seguridad → Control de acceso y datos → Controles de API → Delegación de todo el dominio → Añadir nuevo, con este ID de cliente y exactamente este permiso:"
+msgstr ""
+"en la consola de administración de Google → Seguridad → Control de acceso y "
+"datos → Controles de API → Delegación de todo el dominio → Añadir nuevo, con "
+"este ID de cliente y exactamente este permiso:"
 
 #: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:360
 msgid "Google Admin console"
@@ -5525,7 +5596,9 @@ msgstr ""
 #: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:375
 msgid ""
 "Google can take up to 24 hours to apply the delegation, usually much less."
-msgstr "Google puede tardar hasta 24 horas en aplicar la delegación, normalmente mucho menos."
+msgstr ""
+"Google puede tardar hasta 24 horas en aplicar la delegación, normalmente "
+"mucho menos."
 
 #: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:381
 #: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:392
@@ -5697,7 +5770,9 @@ msgstr "Enviar a todos ahora"
 msgid ""
 "Writes everyone’s signature to their Gmail. You see first who is ready and "
 "who has something to fix."
-msgstr "Escribe la firma de cada persona en su Gmail. Antes ves quién está listo y quién tiene algo que corregir."
+msgstr ""
+"Escribe la firma de cada persona en su Gmail. Antes ves quién está listo y "
+"quién tiene algo que corregir."
 
 #: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:607
 msgid "Re-push even when Gmail is already up to date"
@@ -5711,7 +5786,9 @@ msgstr "¿Quitar la clave de la cuenta de servicio?"
 msgid ""
 "Nothing more is sent to Gmail until a new key is uploaded. Signatures "
 "already in Gmail are not changed."
-msgstr "No se enviará nada más a Gmail hasta que subas otra clave. Las firmas que ya están en Gmail no cambian."
+msgstr ""
+"No se enviará nada más a Gmail hasta que subas otra clave. Las firmas que ya "
+"están en Gmail no cambian."
 
 #: assets/admin/src/pages/settings/InvitationsTab.tsx:56
 msgid "User no longer exists"
@@ -6134,12 +6211,15 @@ msgstr "Generar otra clave"
 msgid ""
 "The manifest you uploaded to Microsoft 365 stops working until you download "
 "the new one and upload it there."
-msgstr "El manifiesto que subiste a Microsoft 365 deja de funcionar hasta que descargues el nuevo y lo subas allí."
+msgstr ""
+"El manifiesto que subiste a Microsoft 365 deja de funcionar hasta que "
+"descargues el nuevo y lo subas allí."
 
 #: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:29
 #: assets/editor/src/core/blocks/heading/definition.tsx:86
 #: assets/editor/src/editor/sidebar-right/LockedBlockPanel.tsx:57
 #: assets/editor/src/i18n/dynamic-strings.ts:22
+#: assets/editor/src/tiptap/TiptapEditor.tsx:122
 msgid "Text"
 msgstr "Texto"
 
@@ -6200,7 +6280,7 @@ msgstr "clave"
 #: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:162
 #: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:164
 #: assets/editor/src/core/blocks/button-cta/definition.tsx:58
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:128
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:129
 msgid "Label"
 msgstr "Texto"
 
@@ -6400,7 +6480,10 @@ msgid ""
 "Off: deleting the plugin keeps every signature, template and setting, ready "
 "for when you install it again. On: deleting it erases them for good, with "
 "the uploaded files."
-msgstr "Desactivado: al eliminar el plugin se conservan todas las firmas, plantillas y ajustes, listos para cuando lo vuelvas a instalar. Activado: al eliminarlo se borran para siempre, junto con los archivos subidos."
+msgstr ""
+"Desactivado: al eliminar el plugin se conservan todas las firmas, plantillas "
+"y ajustes, listos para cuando lo vuelvas a instalar. Activado: al eliminarlo "
+"se borran para siempre, junto con los archivos subidos."
 
 #: assets/admin/src/pages/settings/UninstallPanel.tsx:74
 msgid "Erase everything when the plugin is deleted?"
@@ -6414,7 +6497,9 @@ msgstr "Activar"
 msgid ""
 "Nothing is erased now. From then on, whoever deletes the plugin, even to "
 "install it again, erases for good:"
-msgstr "Ahora no se borra nada. A partir de aquí, quien elimine el plugin, aunque sea para instalarlo de nuevo, borra para siempre:"
+msgstr ""
+"Ahora no se borra nada. A partir de aquí, quien elimine el plugin, aunque "
+"sea para instalarlo de nuevo, borra para siempre:"
 
 #: assets/admin/src/pages/settings/UninstallPanel.tsx:86
 msgid "everyone’s signatures and their earlier versions"
@@ -6426,9 +6511,12 @@ msgstr "las plantillas, los grupos, los datos de los empleados y los ajustes"
 
 #: assets/admin/src/pages/settings/UninstallPanel.tsx:88
 msgid "uploaded images and files: those in emails already sent stop showing"
-msgstr "las imágenes y los archivos subidos: los de correos ya enviados dejan de verse"
+msgstr ""
+"las imágenes y los archivos subidos: los de correos ya enviados dejan de "
+"verse"
 
 #: assets/admin/src/pages/settings/_shared.tsx:216
+#: assets/editor/src/components/shared/Toaster.tsx:78
 msgid "Dismiss"
 msgstr "Descartar"
 
@@ -6464,9 +6552,9 @@ msgid "Logo width (px)"
 msgstr "Ancho del logo (px)"
 
 #: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:184
-#: assets/editor/src/core/blocks/image/ImageUploadButton.tsx:93
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:309
-#: assets/editor/src/editor/modals/ImageCropperModal.tsx:203
+#: assets/editor/src/core/blocks/image/ImageUploadButton.tsx:94
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:308
+#: assets/editor/src/editor/modals/ImageCropperModal.tsx:206
 msgid "Uploading…"
 msgstr "Subiendo…"
 
@@ -6501,7 +6589,7 @@ msgid "Palette is full (max %s colours)."
 msgstr "La paleta está llena (máximo %s colores)."
 
 #: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:59
-#: assets/editor/src/editor/sidebar-right/inputs/ColorInput.tsx:67
+#: assets/editor/src/editor/sidebar-right/inputs/ColorInput.tsx:73
 #: assets/editor/src/tiptap/toolbar/ColorMenu.tsx:61
 msgid "Brand palette"
 msgstr "Paleta de marca"
@@ -6542,11 +6630,10 @@ msgid "Remove colour %s"
 msgstr "Quitar el color %s"
 
 #: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:104
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:117
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:436
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:437
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:118
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:435
 #: assets/editor/src/core/blocks/social-icons/SocialIconsProperties.tsx:106
-#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:289
+#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:297
 msgid "Remove"
 msgstr "Quitar"
 
@@ -6586,7 +6673,7 @@ msgstr ""
 "existentes no cambian."
 
 #: assets/admin/src/pages/settings/brand-kit/TypographySection.tsx:33
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:293
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:296
 #: assets/editor/src/editor/sidebar-right/inputs/TypographySection.tsx:90
 msgid "Font"
 msgstr "Fuente"
@@ -6878,7 +6965,7 @@ msgstr "No se encontró a nadie"
 
 #: assets/admin/src/pages/status/StatusSection.tsx:11
 #: assets/admin/src/pages/team/ReadinessReview.tsx:102
-#: assets/editor/src/editor/modals/ExportModal.tsx:745
+#: assets/editor/src/editor/modals/ExportModal.tsx:803
 msgid "Problem"
 msgstr "Problema"
 
@@ -7430,14 +7517,17 @@ msgstr "Aprobar %s direcciones"
 msgid ""
 "From now on their signature is sent to this mailbox. Check that it is really "
 "theirs:"
-msgstr "Desde ahora su firma se envía a este buzón. Comprueba que de verdad es suyo:"
+msgstr ""
+"Desde ahora su firma se envía a este buzón. Comprueba que de verdad es suyo:"
 
 #. translators: plural form (any other count)
 #: assets/admin/src/pages/team/ApproveDialog.tsx:110
 msgid ""
 "From now on their signatures are sent to these mailboxes. Check that they "
 "are really theirs:"
-msgstr "Desde ahora sus firmas se envían a estos buzones. Comprueba que de verdad son suyos:"
+msgstr ""
+"Desde ahora sus firmas se envían a estos buzones. Comprueba que de verdad "
+"son suyos:"
 
 #. translators: singular form (count = 1)
 #. translators: plural form (any other count)
@@ -7467,7 +7557,7 @@ msgid "Send install invitations"
 msgstr "Enviar invitaciones de instalación"
 
 #: assets/admin/src/pages/team/DeployDialogs.tsx:107
-#: assets/editor/src/editor/modals/ExportModal.tsx:276
+#: assets/editor/src/editor/modals/ExportModal.tsx:283
 msgid "Sending…"
 msgstr "Enviando…"
 
@@ -7590,7 +7680,9 @@ msgstr "Detalles"
 msgid ""
 "They changed their address from %1$s to %2$s. Nothing is sent to it until "
 "you approve it."
-msgstr "Cambió su dirección de %1$s a %2$s. No se le envía nada hasta que la apruebes."
+msgstr ""
+"Cambió su dirección de %1$s a %2$s. No se le envía nada hasta que la "
+"apruebes."
 
 #: assets/admin/src/pages/team/PeopleList.tsx:304
 #, javascript-format
@@ -7649,7 +7741,7 @@ msgid "opens in a new tab"
 msgstr "se abre en una pestaña nueva"
 
 #: assets/admin/src/pages/team/ReadinessReview.tsx:102
-#: assets/editor/src/editor/modals/ExportModal.tsx:741
+#: assets/editor/src/editor/modals/ExportModal.tsx:794
 msgid "Warning"
 msgstr "Advertencia"
 
@@ -7809,7 +7901,7 @@ msgid "In Gmail"
 msgstr "En Gmail"
 
 #: assets/admin/src/pages/team/TeamSummary.tsx:110
-#: assets/editor/src/editor/modals/PreviewModal.tsx:194
+#: assets/editor/src/editor/modals/PreviewModal.tsx:213
 msgid "Off"
 msgstr "Desactivado"
 
@@ -8026,7 +8118,8 @@ msgstr "Aprobar %s dirección"
 #: assets/admin/src/pages/team/model.ts:314
 msgid ""
 "Assign them a template: each one gets a signature with their own details."
-msgstr "Asígnales una plantilla: cada persona recibe una firma con sus propios datos."
+msgstr ""
+"Asígnales una plantilla: cada persona recibe una firma con sus propios datos."
 
 #. translators: singular form (count = 1)
 #: assets/admin/src/pages/team/model.ts:317
@@ -8047,7 +8140,9 @@ msgstr "Un borrador nunca se envía. Ábrelo, revísalo y márcalo como listo."
 #: assets/admin/src/pages/team/model.ts:327
 msgid ""
 "Each person shows the reason. Once it is fixed, send the signature again."
-msgstr "Cada persona muestra el motivo. Cuando esté corregido, envía la firma otra vez."
+msgstr ""
+"Cada persona muestra el motivo. Cuando esté corregido, envía la firma otra "
+"vez."
 
 #. translators: singular form (count = 1)
 #: assets/admin/src/pages/team/model.ts:329
@@ -8064,7 +8159,8 @@ msgstr "Probar otra vez con %s personas"
 #: assets/admin/src/pages/team/model.ts:334
 msgid ""
 "The signature changed after they got it. Invite them to install the new one."
-msgstr "La firma cambió después de que la instalaran. Invítalas a instalar la nueva."
+msgstr ""
+"La firma cambió después de que la instalaran. Invítalas a instalar la nueva."
 
 #. translators: singular form (count = 1)
 #: assets/admin/src/pages/team/model.ts:336
@@ -8082,7 +8178,9 @@ msgstr "Invitar otra vez a %s personas"
 msgid ""
 "Their signature is ready, but it isn’t in their email yet. Send them their "
 "link to install it."
-msgstr "Su firma está lista, pero todavía no está en su correo. Envíales su enlace para instalarla."
+msgstr ""
+"Su firma está lista, pero todavía no está en su correo. Envíales su enlace "
+"para instalarla."
 
 #. translators: singular form (count = 1)
 #: assets/admin/src/pages/team/model.ts:344
@@ -8107,7 +8205,7 @@ msgstr "Creando…"
 
 #: assets/admin/src/pages/templates/TemplateDialogs.tsx:111
 #: assets/admin/src/pages/templates/TemplateDialogs.tsx:244
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:235
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:241
 msgid "Category"
 msgstr "Categoría"
 
@@ -8119,7 +8217,7 @@ msgstr ""
 
 #: assets/admin/src/pages/templates/TemplateDialogs.tsx:121
 #: assets/admin/src/pages/templates/TemplateDialogs.tsx:252
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:244
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:250
 msgid "Description"
 msgstr "Descripción"
 
@@ -8139,7 +8237,7 @@ msgstr ""
 "limitarla."
 
 #: assets/admin/src/pages/templates/TemplateDialogs.tsx:289
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:277
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:283
 msgid "Employee mode"
 msgstr "Modo para empleados"
 
@@ -8179,22 +8277,22 @@ msgid "Preview of the selected version"
 msgstr "Vista previa de la versión elegida"
 
 #: assets/admin/src/pages/templates/employeeMode.ts:12
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:50
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:51
 msgid "Free"
 msgstr "Libre"
 
 #: assets/admin/src/pages/templates/employeeMode.ts:13
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:51
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:52
 msgid "Employees can change everything except locked blocks."
 msgstr "Los empleados pueden cambiarlo todo excepto los bloques bloqueados."
 
 #: assets/admin/src/pages/templates/employeeMode.ts:17
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:55
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:56
 msgid "Locked design"
 msgstr "Diseño bloqueado"
 
 #: assets/admin/src/pages/templates/employeeMode.ts:19
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:57
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:58
 msgid ""
 "Employees can only change the text of unlocked text blocks. Layout and "
 "styles are fixed."
@@ -8203,12 +8301,12 @@ msgstr ""
 "desbloqueados. La estructura y los estilos son fijos."
 
 #: assets/admin/src/pages/templates/employeeMode.ts:25
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:63
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:64
 msgid "Fields only"
 msgstr "Solo campos"
 
 #: assets/admin/src/pages/templates/employeeMode.ts:27
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:65
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:66
 msgid ""
 "Employees only fill in their details (variables and profile). No canvas "
 "editing."
@@ -8322,75 +8420,97 @@ msgstr "Suscriptor"
 msgid "Something went wrong"
 msgstr "Algo salió mal"
 
+#: assets/editor/src/components/shared/ReloadNotice.tsx:14
+msgid ""
+"This part of the editor couldn’t be loaded. The plugin may have just been "
+"updated, or your connection dropped for a moment. Reload the page to "
+"continue."
+msgstr ""
+"No se pudo cargar esta parte del editor. Puede que el plugin se acabe de "
+"actualizar o que tu conexión se cortara un momento. Recarga la página para "
+"continuar."
+
+#: assets/editor/src/components/shared/ReloadNotice.tsx:32
+msgid "Save and reload"
+msgstr "Guardar y recargar"
+
+#: assets/editor/src/components/shared/ReloadNotice.tsx:39
+msgid "Reload to continue"
+msgstr "Recarga para continuar"
+
+#: assets/editor/src/components/shared/ReloadNotice.tsx:43
+msgid "Not now"
+msgstr "Ahora no"
+
 #: assets/editor/src/components/shared/SignaturePreview.tsx:56
 msgid "This version is empty or can’t be shown."
 msgstr "Esta versión está vacía o no se puede mostrar."
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:62
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:63
 #: assets/editor/src/core/blocks/social-icons/iconSet.ts:71
 msgid "Circle"
 msgstr "Círculo"
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:63
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:64
 #: assets/editor/src/core/blocks/social-icons/iconSet.ts:73
 msgid "Rounded"
 msgstr "Redondeado"
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:64
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:65
 msgid "Square"
 msgstr "Cuadrado"
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:69
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:70
 #: assets/editor/src/editor/templates/templateDetails.ts:94
 msgid "Photo"
 msgstr "Foto"
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:86
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:87
 #: assets/editor/src/core/blocks/image/ImageProperties.tsx:94
 #: assets/editor/src/editor/modals/ImageCropperModal.tsx:127
 msgid "Crop image"
 msgstr "Recortar imagen"
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:93
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:94
 msgid "This photo is used as-is, so Outlook for Windows shows it square."
 msgstr ""
 "Esta foto se usa tal cual, así que Outlook para Windows la muestra cuadrada."
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:101
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:102
 msgid "Make it round in every client"
 msgstr "Hacerla redonda en todos los clientes"
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:109
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:110
 msgid "Shape & size"
 msgstr "Forma y tamaño"
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:112
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:115
-#: assets/editor/src/core/blocks/social-icons/IconStylePicker.tsx:28
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:113
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:116
 #: assets/editor/src/core/blocks/social-icons/IconStylePicker.tsx:29
+#: assets/editor/src/core/blocks/social-icons/IconStylePicker.tsx:33
 msgid "Shape"
 msgstr "Forma"
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:146
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:151
 #: assets/editor/src/core/blocks/social-icons/SocialIconsProperties.tsx:154
 #: assets/editor/src/editor/sidebar-right/inputs/ImageSizeInput.tsx:74
 #: assets/editor/src/editor/sidebar-right/inputs/TypographySection.tsx:102
 msgid "Size"
 msgstr "Tamaño"
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:157
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:162
 msgid "Ring"
 msgstr "Aro"
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:160
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:165
 msgid "Ring width"
 msgstr "Grosor del aro"
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:173
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:178
 msgid "Ring color"
 msgstr "Color del aro"
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:180
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:185
 msgid ""
 "Uploads are disabled, so the shape and ring are drawn with CSS: Outlook for "
 "Windows shows a square photo with a square frame."
@@ -8399,20 +8519,20 @@ msgstr ""
 "con CSS: Outlook para Windows muestra una foto cuadrada con un marco "
 "cuadrado."
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:186
-#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:117
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:191
+#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:116
 #: assets/editor/src/core/blocks/image/ImageProperties.tsx:140
 msgid "Link & accessibility"
 msgstr "Enlace y accesibilidad"
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:191
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:196
 msgid "e.g. Photo of Jane Doe"
 msgstr "p. ej., Foto de Ana García"
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:197
-#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:132
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:202
+#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:131
 #: assets/editor/src/core/blocks/button-cta/definition.tsx:171
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:334
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:337
 #: assets/editor/src/core/blocks/disclaimer/definition.tsx:99
 #: assets/editor/src/core/blocks/heading/definition.tsx:101
 #: assets/editor/src/core/blocks/image/ImageProperties.tsx:147
@@ -8422,11 +8542,11 @@ msgstr "p. ej., Foto de Ana García"
 msgid "Spacing"
 msgstr "Espaciado"
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:231
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:236
 msgid "Preparing the avatar for every email client…"
 msgstr "Preparando el avatar para todos los clientes de correo…"
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:239
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:244
 #, javascript-format
 msgid ""
 "The avatar could not be prepared (%s). It is shown with CSS only, so Outlook "
@@ -8435,19 +8555,19 @@ msgstr ""
 "No se pudo preparar el avatar (%s). Se muestra solo con CSS, así que Outlook "
 "podría mostrarlo cuadrado."
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:247
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:303
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:397
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:97
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:87
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:252
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:302
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:406
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:104
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:106
 msgid "Retry"
 msgstr "Reintentar"
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:255
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:260
 msgid "The hosted image does not match these settings yet."
 msgstr "La imagen alojada aún no coincide con estos ajustes."
 
-#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:262
+#: assets/editor/src/core/blocks/avatar/AvatarProperties.tsx:267
 msgid "Update image"
 msgstr "Actualizar imagen"
 
@@ -8460,29 +8580,29 @@ msgstr "Imagen del banner"
 msgid "Size & position"
 msgstr "Tamaño y posición"
 
-#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:85
+#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:84
 msgid "Fill the available width"
 msgstr "Ocupar todo el ancho disponible"
 
-#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:98
+#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:97
 #, javascript-format
 msgid "Wider than the signature (%s px); it will be scaled down to fit."
 msgstr "Es más ancha que la firma (%s px); se reducirá para que quepa."
 
-#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:105
+#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:104
 #: assets/editor/src/core/blocks/image/ImageProperties.tsx:127
 #: assets/editor/src/editor/sidebar-right/sections/BoxStyleSection.tsx:164
 msgid "Corner radius"
 msgstr "Radio de las esquinas"
 
-#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:112
+#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:111
 #: assets/editor/src/core/blocks/image/ImageProperties.tsx:134
 msgid "Outlook for Windows ignores rounded corners and shows the image square."
 msgstr ""
 "Outlook para Windows ignora las esquinas redondeadas y muestra la imagen "
 "cuadrada."
 
-#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:127
+#: assets/editor/src/core/blocks/banner/BannerProperties.tsx:126
 msgid "Describe what the banner shows"
 msgstr "Describe lo que muestra el banner"
 
@@ -8534,7 +8654,7 @@ msgid "Colors"
 msgstr "Colores"
 
 #: assets/editor/src/core/blocks/button-cta/definition.tsx:91
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:434
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:459
 #: assets/editor/src/core/blocks/vcard/definition.tsx:226
 #: assets/editor/src/editor/sidebar-right/CanvasProperties.tsx:30
 #: assets/editor/src/editor/sidebar-right/sections/BoxStyleSection.tsx:108
@@ -8542,7 +8662,7 @@ msgid "Background"
 msgstr "Fondo"
 
 #: assets/editor/src/core/blocks/button-cta/definition.tsx:97
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:313
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:316
 #: assets/editor/src/editor/sidebar-right/CanvasProperties.tsx:52
 #: assets/editor/src/tiptap/toolbar/ColorMenu.tsx:45
 msgid "Text color"
@@ -8559,11 +8679,11 @@ msgid "Border color"
 msgstr "Color del borde"
 
 #: assets/editor/src/core/blocks/button-cta/definition.tsx:120
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:170
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:173
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:68
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:171
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:174
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:70
 #: assets/editor/src/core/blocks/divider/definition.tsx:199
-#: assets/editor/src/editor/sidebar-left/BlockLibrary.tsx:13
+#: assets/editor/src/editor/sidebar-left/BlockLibrary.tsx:22
 msgid "Layout"
 msgstr "Estructura"
 
@@ -8587,127 +8707,134 @@ msgstr "Ancho completo"
 msgid "Book a call"
 msgstr "Agenda una llamada"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:75
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:76
 #: assets/editor/src/core/blocks/vcard/definition.tsx:178
 msgid "Contact details"
 msgstr "Datos de contacto"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:78
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:79
 msgid "No items yet."
 msgstr "Aún no hay elementos."
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:106
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:107
 #: assets/editor/src/core/blocks/social-icons/SocialIconsProperties.tsx:95
-#: assets/editor/src/editor/canvas/BlockToolbar.tsx:97
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:297
+#: assets/editor/src/editor/canvas/BlockToolbar.tsx:73
+#: assets/editor/src/editor/compact/BottomBar.tsx:147
+#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:300
 msgid "Move up"
 msgstr "Mover arriba"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:110
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:111
 #: assets/editor/src/core/blocks/social-icons/SocialIconsProperties.tsx:99
-#: assets/editor/src/editor/canvas/BlockToolbar.tsx:104
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:304
+#: assets/editor/src/editor/canvas/BlockToolbar.tsx:80
+#: assets/editor/src/editor/compact/BottomBar.tsx:153
+#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:307
 msgid "Move down"
 msgstr "Mover abajo"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:129
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:130
 msgid "Label (e.g. Office)"
 msgstr "Etiqueta (p. ej., Oficina)"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:147
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:148
 msgid "Leave empty to use the automatic link."
 msgstr "Déjalo vacío para usar el enlace automático."
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:150
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:151
 #: assets/editor/src/core/blocks/image/fields.tsx:59
 msgid "Link (optional)"
 msgstr "Enlace (opcional)"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:150
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:151
 msgid "No link"
 msgstr "Sin enlace"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:165
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:166
 msgid "Add item"
 msgstr "Añadir elemento"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:176
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:177
 msgid "Stacked"
 msgstr "Apilado"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:177
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:178
 msgid "One line"
 msgstr "En una línea"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:183
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:184
 msgid "Separator"
 msgstr "Separador"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:203
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:192
+#, javascript-format
+msgid "Separator %s"
+msgstr "Separador %s"
+
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:206
 msgid "Custom separator"
 msgstr "Separador personalizado"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:213
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:216
 msgid "Row spacing"
 msgstr "Espacio entre filas"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:221
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:224
 msgid "Labels"
 msgstr "Etiquetas"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:226
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:229
 #: assets/editor/src/editor/sidebar-right/sections/BoxStyleSection.tsx:129
 msgid "None"
 msgstr "Ninguno"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:228
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:231
 #, javascript-format
 msgid "Short (%s)"
 msgstr "Abreviado (%s)"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:230
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:233
 msgid "Custom per item"
 msgstr "Personalizado por elemento"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:240
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:243
 #: assets/editor/src/core/blocks/social-icons/SocialIconsProperties.tsx:144
 msgid "Icons"
 msgstr "Iconos"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:248
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:251
 msgid "Show icons"
 msgstr "Mostrar iconos"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:264
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:267
 msgid "Icon size"
 msgstr "Tamaño de los iconos"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:275
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:278
 #: assets/editor/src/editor/sidebar-right/CanvasProperties.tsx:37
 #: assets/editor/src/editor/sidebar-right/inputs/TypographySection.tsx:205
 msgid "Typography"
 msgstr "Tipografía"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:289
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:292
 msgid "Use the signature font"
 msgstr "Usar la fuente de la firma"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:300
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:303
 #: assets/editor/src/tiptap/toolbar/FontSizeMenu.tsx:25
 msgid "Font size"
 msgstr "Tamaño de fuente"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:307
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:310
 #: assets/editor/src/editor/sidebar-right/inputs/TypographySection.tsx:114
 msgid "Weight"
 msgstr "Grosor"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:318
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:321
 #: assets/editor/src/editor/sidebar-right/CanvasProperties.tsx:57
 msgid "Link color"
 msgstr "Color de los enlaces"
 
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:328
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:331
 msgid "Use the text color for links"
 msgstr "Usar el color del texto en los enlaces"
 
@@ -8736,45 +8863,49 @@ msgstr "Calle, ciudad"
 msgid "Any text"
 msgstr "Cualquier texto"
 
-#: assets/editor/src/core/blocks/container/ContainerBlock.tsx:142
+#: assets/editor/src/core/blocks/container/ContainerBlock.tsx:168
+msgid "Add here"
+msgstr "Añadir aquí"
+
+#: assets/editor/src/core/blocks/container/ContainerBlock.tsx:172
 msgid "Drop blocks here"
 msgstr "Suelta bloques aquí"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:63
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:65
 msgid "1 column"
 msgstr "1 columna"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:63
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:65
 #, javascript-format
 msgid "%s columns"
 msgstr "%s columnas"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:69
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:71
 msgid "Layout presets"
 msgstr "Estructuras predefinidas"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:78
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:80
 #, javascript-format
 msgid "Layout %s"
 msgstr "Estructura %s"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:109
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:111
 msgid "Gap"
 msgstr "Separación"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:119
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:121
 msgid "Divider between columns"
 msgstr "Separador entre columnas"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:135
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:137
 msgid "Stack columns on mobile"
 msgstr "Apilar columnas en móvil"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:136
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:138
 msgid "Narrow screens show the columns one below the other."
 msgstr "En pantallas estrechas, las columnas se muestran una debajo de otra."
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:155
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:157
 msgid ""
 "Drag library cards directly into a column, or drag canvas blocks between "
 "columns to rearrange."
@@ -8782,60 +8913,65 @@ msgstr ""
 "Arrastra tarjetas de la biblioteca directamente a una columna, o arrastra "
 "bloques del lienzo entre columnas para reorganizarlos."
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:174
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:176
 msgid "Column widths"
 msgstr "Ancho de las columnas"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:198
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:200
 #, javascript-format
 msgid "Column %s width"
 msgstr "Ancho de la columna %s"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:241
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:242
+#: assets/editor/src/editor/sidebar-right/inputs/PaddingInput.tsx:26
 #: assets/editor/src/editor/sidebar-right/sections/BoxStyleSection.tsx:90
 msgid "Top"
 msgstr "Arriba"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:242
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:243
 msgid "Middle"
 msgstr "Centro"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:243
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:244
+#: assets/editor/src/editor/sidebar-right/inputs/PaddingInput.tsx:38
 #: assets/editor/src/editor/sidebar-right/sections/BoxStyleSection.tsx:92
 msgid "Bottom"
 msgstr "Abajo"
 
+#. translators: singular form (count = 1)
 #: assets/editor/src/core/blocks/container/ContainerProperties.tsx:266
-msgid "1 block"
-msgstr "1 bloque"
+#, javascript-format
+msgid "%s block"
+msgstr "%s bloque"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:267
+#. translators: plural form (any other count)
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:266
 #, javascript-format
 msgid "%s blocks"
 msgstr "%s bloques"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:271
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:270
 msgid "Move column left"
 msgstr "Mover la columna a la izquierda"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:278
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:277
 msgid "Move column right"
 msgstr "Mover la columna a la derecha"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:285
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:284
 msgid "Remove column (its blocks move to the neighbouring column)"
 msgstr "Quitar la columna (sus bloques pasan a la columna contigua)"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:297
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:296
 msgid "Vertical alignment"
 msgstr "Alineación vertical"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:377
-#: assets/editor/src/editor/sidebar-left/LeftSidebar.tsx:12
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:376
+#: assets/editor/src/editor/sidebar-left/LeftSidebar.tsx:13
 msgid "Blocks"
 msgstr "Bloques"
 
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:411
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:410
 msgid "Empty — drag here or click Add."
 msgstr "Vacía: arrastra aquí o haz clic en Añadir."
 
@@ -8872,8 +9008,8 @@ msgid "Thickness (px)"
 msgstr "Grosor (px)"
 
 #: assets/editor/src/core/blocks/divider/definition.tsx:192
-#: assets/editor/src/core/blocks/social-icons/IconStylePicker.tsx:58
-#: assets/editor/src/core/blocks/social-icons/IconStylePicker.tsx:59
+#: assets/editor/src/core/blocks/social-icons/IconStylePicker.tsx:65
+#: assets/editor/src/core/blocks/social-icons/IconStylePicker.tsx:69
 #: assets/editor/src/editor/sidebar-right/inputs/BorderInput.tsx:60
 #: assets/editor/src/editor/sidebar-right/inputs/TypographySection.tsx:124
 msgid "Color"
@@ -8910,7 +9046,7 @@ msgid "Your Name"
 msgstr "Tu nombre"
 
 #: assets/editor/src/core/blocks/image/ImageProperties.tsx:73
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:147
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:149
 #: assets/editor/src/i18n/dynamic-strings.ts:24
 msgid "Image"
 msgstr "Imagen"
@@ -8939,13 +9075,14 @@ msgstr "Imagen subida."
 msgid "Could not upload the image: %s"
 msgstr "No se pudo subir la imagen: %s"
 
-#: assets/editor/src/core/blocks/image/ImageUploadButton.tsx:89
-msgid "Upload an image from your computer"
-msgstr "Sube una imagen desde tu equipo"
-
-#: assets/editor/src/core/blocks/image/ImageUploadButton.tsx:93
+#: assets/editor/src/core/blocks/image/ImageUploadButton.tsx:83
+#: assets/editor/src/core/blocks/image/ImageUploadButton.tsx:94
 msgid "Upload"
 msgstr "Subir"
+
+#: assets/editor/src/core/blocks/image/ImageUploadButton.tsx:90
+msgid "Upload an image from your computer"
+msgstr "Sube una imagen desde tu equipo"
 
 #: assets/editor/src/core/blocks/image/ResolutionHint.tsx:20
 #, javascript-format
@@ -9000,50 +9137,50 @@ msgstr ""
 msgid "%s: a link has no URL."
 msgstr "%s: un enlace no tiene URL."
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:174
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:173
 msgid "The QR code could not be generated in this browser."
 msgstr "No se pudo generar el código QR en este navegador."
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:296
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:295
 #, javascript-format
 msgid "Upload failed: %s"
 msgstr "Falló la subida: %s"
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:312
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:311
 msgid "Hosted — ready for email."
 msgstr "Alojado: listo para el correo."
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:368
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:393
 msgid "Add data to render the QR."
 msgstr "Añade datos para generar el QR."
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:408
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:433
 msgid "Encoded data"
 msgstr "Datos codificados"
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:413
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:438
 msgid "https://example.com or BEGIN:VCARD…"
 msgstr "https://example.com o BEGIN:VCARD…"
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:416
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:441
 msgid "A URL, mailto:, tel:, or any other QR-encodable string."
 msgstr ""
 "Una URL, mailto:, tel: o cualquier otro texto que se pueda codificar en un "
 "QR."
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:421
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:446
 msgid "Size (px)"
 msgstr "Tamaño (px)"
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:429
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:454
 msgid "Foreground"
 msgstr "Primer plano"
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:440
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:465
 msgid "Caption (optional)"
 msgstr "Leyenda (opcional)"
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:459
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:484
 msgid ""
 "Uploads are disabled on this site, so the QR code cannot be hosted and will "
 "not appear in the exported signature. Generate the QR elsewhere and add it "
@@ -9053,7 +9190,7 @@ msgstr ""
 "no se puede alojar y no aparecerá en la firma exportada. Genera el QR en "
 "otro lugar y añádelo con un bloque Imagen."
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:477
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:502
 msgid ""
 "QR code image not uploaded yet. Select the QR block (or use “Fix embedded "
 "images”) to upload it."
@@ -9061,7 +9198,7 @@ msgstr ""
 "La imagen del código QR aún no se ha subido. Selecciona el bloque QR (o usa "
 "“Corregir imágenes incrustadas”) para subirla."
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:480
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:505
 msgid ""
 "QR codes need a hosted image, but uploads are disabled on this site, so the "
 "QR code was left out. Use an Image block with a hosted QR image instead."
@@ -9070,7 +9207,7 @@ msgstr ""
 "desactivada en este sitio, así que se omitió el código QR. Usa un bloque "
 "Imagen con una imagen QR alojada."
 
-#: assets/editor/src/core/blocks/qr-code/definition.tsx:492
+#: assets/editor/src/core/blocks/qr-code/definition.tsx:517
 msgid ""
 "The hosted QR code image is out of date with the block settings; it is being "
 "re-uploaded."
@@ -9078,31 +9215,31 @@ msgstr ""
 "La imagen alojada del código QR no coincide con los ajustes del bloque; se "
 "está volviendo a subir."
 
-#: assets/editor/src/core/blocks/social-icons/AlignButtons.tsx:14
+#: assets/editor/src/core/blocks/social-icons/AlignButtons.tsx:15
 #: assets/editor/src/editor/sidebar-right/inputs/AlignInput.tsx:20
-#: assets/editor/src/editor/sidebar-right/inputs/ImageAlignInput.tsx:20
+#: assets/editor/src/editor/sidebar-right/inputs/ImageAlignInput.tsx:21
 #: assets/editor/src/editor/sidebar-right/sections/BoxStyleSection.tsx:97
 msgid "Align left"
 msgstr "Alinear a la izquierda"
 
-#: assets/editor/src/core/blocks/social-icons/AlignButtons.tsx:15
+#: assets/editor/src/core/blocks/social-icons/AlignButtons.tsx:16
 #: assets/editor/src/editor/sidebar-right/inputs/AlignInput.tsx:21
-#: assets/editor/src/editor/sidebar-right/inputs/ImageAlignInput.tsx:21
+#: assets/editor/src/editor/sidebar-right/inputs/ImageAlignInput.tsx:22
 #: assets/editor/src/editor/sidebar-right/sections/BoxStyleSection.tsx:98
 msgid "Align center"
 msgstr "Centrar"
 
-#: assets/editor/src/core/blocks/social-icons/AlignButtons.tsx:16
+#: assets/editor/src/core/blocks/social-icons/AlignButtons.tsx:17
 #: assets/editor/src/editor/sidebar-right/inputs/AlignInput.tsx:22
-#: assets/editor/src/editor/sidebar-right/inputs/ImageAlignInput.tsx:22
+#: assets/editor/src/editor/sidebar-right/inputs/ImageAlignInput.tsx:23
 #: assets/editor/src/editor/sidebar-right/sections/BoxStyleSection.tsx:99
 msgid "Align right"
 msgstr "Alinear a la derecha"
 
-#: assets/editor/src/core/blocks/social-icons/AlignButtons.tsx:22
-#: assets/editor/src/core/blocks/social-icons/AlignButtons.tsx:26
+#: assets/editor/src/core/blocks/social-icons/AlignButtons.tsx:23
+#: assets/editor/src/core/blocks/social-icons/AlignButtons.tsx:27
 #: assets/editor/src/editor/sidebar-right/inputs/AlignInput.tsx:16
-#: assets/editor/src/editor/sidebar-right/inputs/ImageAlignInput.tsx:24
+#: assets/editor/src/editor/sidebar-right/inputs/ImageAlignInput.tsx:25
 #: assets/editor/src/editor/sidebar-right/sections/BoxStyleSection.tsx:178
 msgid "Alignment"
 msgstr "Alineación"
@@ -9184,7 +9321,7 @@ msgid "Height"
 msgstr "Altura"
 
 #: assets/editor/src/core/blocks/text/TextProperties.tsx:26
-#: assets/editor/src/editor/sidebar-left/BlockLibrary.tsx:15
+#: assets/editor/src/editor/sidebar-left/BlockLibrary.tsx:24
 #: assets/editor/src/editor/sidebar-right/LockedBlockPanel.tsx:45
 msgid "Content"
 msgstr "Contenido"
@@ -9517,18 +9654,10 @@ msgstr ""
 msgid "A link has no href."
 msgstr "Un enlace no tiene href."
 
-#: assets/editor/src/editor/EditorShell.tsx:92
-#: assets/editor/src/editor/sidebar-right/RightSidebar.tsx:53
+#: assets/editor/src/editor/EditorShell.tsx:115
+#: assets/editor/src/editor/sidebar-right/RightSidebar.tsx:40
 msgid "Block"
 msgstr "Bloque"
-
-#: assets/editor/src/editor/FieldsOnlyView.tsx:60
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:71
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:116
-#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:22
-#: assets/editor/src/editor/topbar/Topbar.tsx:174
-msgid "Your details"
-msgstr "Tus datos"
 
 #: assets/editor/src/editor/FieldsOnlyView.tsx:65
 msgid ""
@@ -9543,19 +9672,42 @@ msgid "This design has no fields to fill in."
 msgstr "Este diseño no tiene campos que rellenar."
 
 #: assets/editor/src/editor/FieldsOnlyView.tsx:80
-#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:85
+#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:89
 msgid "Used wherever this signature shows them."
 msgstr "Se usan en todos los lugares donde esta firma los muestra."
 
-#: assets/editor/src/editor/FieldsOnlyView.tsx:102
-#: assets/editor/src/editor/modals/PreviewModal.tsx:220
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:299
+#: assets/editor/src/editor/FieldsOnlyView.tsx:99
+msgid "The preview could not be generated."
+msgstr "No se pudo generar la vista previa."
+
+#: assets/editor/src/editor/FieldsOnlyView.tsx:123
+#: assets/editor/src/editor/FieldsOnlyView.tsx:165
+#: assets/editor/src/editor/modals/PreviewModal.tsx:247
+#: assets/editor/src/editor/modals/PreviewModal.tsx:319
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:307
 msgid "Signature preview"
 msgstr "Vista previa de la firma"
 
-#: assets/editor/src/editor/FieldsOnlyView.tsx:110
-msgid "The preview could not be generated."
-msgstr "No se pudo generar la vista previa."
+#: assets/editor/src/editor/FieldsOnlyView.tsx:135
+msgid "See it in an email"
+msgstr "Verla en un correo"
+
+#: assets/editor/src/editor/FieldsOnlyView.tsx:140
+#: assets/editor/src/editor/compact/BottomBar.tsx:90
+#: assets/editor/src/editor/topbar/Topbar.tsx:136
+msgid "Their details"
+msgstr "Sus datos"
+
+#: assets/editor/src/editor/FieldsOnlyView.tsx:140
+#: assets/editor/src/editor/FieldsOnlyView.tsx:151
+#: assets/editor/src/editor/FieldsOnlyView.tsx:156
+#: assets/editor/src/editor/compact/BottomBar.tsx:90
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:72
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:135
+#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:23
+#: assets/editor/src/editor/topbar/Topbar.tsx:136
+msgid "Your details"
+msgstr "Tus datos"
 
 #: assets/editor/src/editor/LinkBanner.tsx:28
 #, javascript-format
@@ -9604,23 +9756,29 @@ msgstr ""
 "Las actualizaciones de la plantilla reemplazan el diseño; tus textos y datos "
 "se conservan. Los bloques bloqueados no se pueden cambiar."
 
-#: assets/editor/src/editor/LinkBanner.tsx:78
+#: assets/editor/src/editor/LinkBanner.tsx:61
+msgid "Company template"
+msgstr "Plantilla de la empresa"
+
+#: assets/editor/src/editor/LinkBanner.tsx:77
+#: assets/editor/src/editor/LinkBanner.tsx:81
 msgid "Detach from template"
 msgstr "Desvincular de la plantilla"
 
-#: assets/editor/src/editor/LinkBanner.tsx:83
-msgid "Detach from template?"
-msgstr "¿Desvincular de la plantilla?"
-
-#: assets/editor/src/editor/LinkBanner.tsx:84
-msgid "Detaching…"
-msgstr "Desvinculando…"
-
-#: assets/editor/src/editor/LinkBanner.tsx:84
+#: assets/editor/src/editor/LinkBanner.tsx:82
+#: assets/editor/src/editor/LinkBanner.tsx:88
 msgid "Detach"
 msgstr "Desvincular"
 
-#: assets/editor/src/editor/LinkBanner.tsx:94
+#: assets/editor/src/editor/LinkBanner.tsx:87
+msgid "Detach from template?"
+msgstr "¿Desvincular de la plantilla?"
+
+#: assets/editor/src/editor/LinkBanner.tsx:88
+msgid "Detaching…"
+msgstr "Desvinculando…"
+
+#: assets/editor/src/editor/LinkBanner.tsx:98
 msgid ""
 "The signature keeps its current design and your text, but it becomes your "
 "own copy: future template updates will no longer reach it. This cannot be "
@@ -9635,7 +9793,7 @@ msgstr ""
 msgid "Editing %s’s signature"
 msgstr "Editando la firma de %s"
 
-#: assets/editor/src/editor/OnBehalfBanner.tsx:29
+#: assets/editor/src/editor/OnBehalfBanner.tsx:30
 msgid ""
 "Changes are saved to their signature and compiled with their details, footer "
 "and campaigns."
@@ -9643,83 +9801,238 @@ msgstr ""
 "Los cambios se guardan en su firma y se compilan con sus datos, su pie de "
 "página y sus campañas."
 
-#: assets/editor/src/editor/OnBehalfBanner.tsx:43
+#: assets/editor/src/editor/OnBehalfBanner.tsx:45
+#: assets/editor/src/editor/compact/CompactTopbar.tsx:60
 #: assets/editor/src/editor/modals/LoadErrorDialog.tsx:30
-#: assets/editor/src/editor/topbar/Topbar.tsx:114
-#: assets/editor/src/editor/topbar/Topbar.tsx:116
+#: assets/editor/src/editor/topbar/Topbar.tsx:60
 msgid "Back to Team"
 msgstr "Volver a Equipo"
+
+#: assets/editor/src/editor/blockActions.ts:92
+#, javascript-format
+msgid "%1$s added: block %2$s of %3$s."
+msgstr "%1$s: añadido, bloque %2$s de %3$s."
+
+#: assets/editor/src/editor/blockActions.ts:97
+#, javascript-format
+msgid "%1$s moved: block %2$s of %3$s."
+msgstr "%1$s: movido, bloque %2$s de %3$s."
+
+#: assets/editor/src/editor/blockActions.ts:110
+#, javascript-format
+msgid "%s is already the first block."
+msgstr "%s ya es el primer bloque."
+
+#: assets/editor/src/editor/blockActions.ts:111
+#, javascript-format
+msgid "%s is already the last block."
+msgstr "%s ya es el último bloque."
+
+#: assets/editor/src/editor/blockActions.ts:136
+#, javascript-format
+msgid "%s deleted."
+msgstr "%s: eliminado."
+
+#: assets/editor/src/editor/blockActions.ts:151
+#, javascript-format
+msgid "%s duplicated."
+msgstr "%s: duplicado."
+
+#: assets/editor/src/editor/blockActions.ts:157
+msgid "Last change undone."
+msgstr "Último cambio deshecho."
+
+#: assets/editor/src/editor/blockActions.ts:164
+msgid "Change redone."
+msgstr "Cambio rehecho."
 
 #: assets/editor/src/editor/canvas/BlockRenderer.tsx:80
 msgid "Left out of the signature while these fields are blank."
 msgstr "No aparece en la firma mientras estos campos estén vacíos."
 
-#: assets/editor/src/editor/canvas/BlockToolbar.tsx:62
-msgid "Locked"
-msgstr "Bloqueado"
-
-#: assets/editor/src/editor/canvas/BlockToolbar.tsx:62
-#: assets/editor/src/editor/sidebar-right/LockedBlockPanel.tsx:23
-msgid "Managed by your company template"
-msgstr "Gestionado por la plantilla de tu empresa"
-
-#: assets/editor/src/editor/canvas/BlockToolbar.tsx:72
+#: assets/editor/src/editor/canvas/BlockToolbar.tsx:48
+#: assets/editor/src/editor/compact/BottomBar.tsx:119
 msgid "Block actions"
 msgstr "Acciones del bloque"
 
-#: assets/editor/src/editor/canvas/BlockToolbar.tsx:80
-#: assets/editor/src/editor/canvas/BlockToolbar.tsx:81
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:248
+#: assets/editor/src/editor/canvas/BlockToolbar.tsx:56
+#: assets/editor/src/editor/canvas/BlockToolbar.tsx:57
+#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:251
 msgid "Drag to reorder"
 msgstr "Arrastra para reordenar"
 
-#: assets/editor/src/editor/canvas/BlockToolbar.tsx:89
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:287
+#: assets/editor/src/editor/canvas/BlockToolbar.tsx:65
+#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:290
 msgid "Unlock block"
 msgstr "Desbloquear bloque"
 
-#: assets/editor/src/editor/canvas/BlockToolbar.tsx:89
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:287
+#: assets/editor/src/editor/canvas/BlockToolbar.tsx:65
+#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:290
 msgid "Lock block for employees"
 msgstr "Bloquear bloque para los empleados"
 
-#: assets/editor/src/editor/canvas/Canvas.tsx:90
+#: assets/editor/src/editor/canvas/Canvas.tsx:140
 msgid "Start your signature"
 msgstr "Empieza tu firma"
 
-#: assets/editor/src/editor/canvas/Canvas.tsx:93
+#: assets/editor/src/editor/canvas/Canvas.tsx:144
+msgid "Pick a ready-made design, or tap “Add” to put in one block at a time."
+msgstr ""
+"Elige un diseño ya hecho o toca «Añadir» para poner los bloques uno a uno."
+
+#: assets/editor/src/editor/canvas/Canvas.tsx:145
 msgid "Drag a block from the left sidebar, or click one to drop it here."
 msgstr ""
 "Arrastra un bloque desde la barra lateral izquierda o haz clic en uno para "
 "añadirlo aquí."
 
-#: assets/editor/src/editor/canvas/Canvas.tsx:101
+#: assets/editor/src/editor/canvas/Canvas.tsx:153
 msgid "Start from a template"
 msgstr "Empezar con una plantilla"
 
-#: assets/editor/src/editor/canvas/SortableBlock.tsx:94
-msgid "Locked by your administrator"
-msgstr "Bloqueado por tu administrador"
+#: assets/editor/src/editor/canvas/SortableBlock.tsx:63
+msgid "draggable block"
+msgstr "bloque arrastrable"
 
-#: assets/editor/src/editor/canvas/SortableBlock.tsx:95
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:280
-msgid "Locked block"
-msgstr "Bloque bloqueado"
+#: assets/editor/src/editor/canvas/SortableBlock.tsx:87
+#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:283
+msgid "locked"
+msgstr "bloqueado"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:221
+#: assets/editor/src/editor/canvas/SortableBlock.tsx:88
+msgid "hidden"
+msgstr "oculto"
+
+#: assets/editor/src/editor/compact/BottomBar.tsx:69
+msgid "Tools"
+msgstr "Herramientas"
+
+#: assets/editor/src/editor/compact/BottomBar.tsx:79
+#: assets/editor/src/editor/compact/CompactWorkspace.tsx:63
+#: assets/editor/src/editor/sidebar-left/LeftSidebar.tsx:14
+msgid "Layers"
+msgstr "Capas"
+
+#: assets/editor/src/editor/compact/BottomBar.tsx:128
+msgid "Deselect block"
+msgstr "Quitar la selección"
+
+#: assets/editor/src/editor/compact/BottomBar.tsx:173
+#: assets/editor/src/editor/sidebar-right/LockedBlockPanel.tsx:23
+msgid "This block is locked"
+msgstr "Este bloque está bloqueado"
+
+#: assets/editor/src/editor/compact/BottomBar.tsx:174
+#: assets/editor/src/editor/sidebar-right/LockedBlockPanel.tsx:23
+msgid "Managed by your company template"
+msgstr "Gestionado por la plantilla de tu empresa"
+
+#: assets/editor/src/editor/compact/CompactTopbar.tsx:25
+#: assets/editor/src/editor/topbar/SaveButton.tsx:33
+msgid "Choose a version"
+msgstr "Elige una versión"
+
+#: assets/editor/src/editor/compact/CompactTopbar.tsx:26
+#: assets/editor/src/editor/topbar/SaveButton.tsx:37
+msgid "Retry save"
+msgstr "Reintentar guardado"
+
+#: assets/editor/src/editor/compact/CompactTopbar.tsx:27
+#: assets/editor/src/editor/compact/CompactTopbar.tsx:29
+msgid "Not saved yet"
+msgstr "Sin guardar todavía"
+
+#: assets/editor/src/editor/compact/CompactTopbar.tsx:28
+msgid "Saved"
+msgstr "Guardado"
+
+#: assets/editor/src/editor/compact/CompactTopbar.tsx:52
+#: assets/editor/src/editor/topbar/Topbar.tsx:69
+msgid "Signature editor"
+msgstr "Editor de firmas"
+
+#: assets/editor/src/editor/compact/CompactTopbar.tsx:60
+#: assets/editor/src/editor/modals/LoadErrorDialog.tsx:30
+#: assets/editor/src/editor/topbar/Topbar.tsx:60
+msgid "Back to signatures"
+msgstr "Volver a las firmas"
+
+#: assets/editor/src/editor/compact/CompactTopbar.tsx:72
+#: assets/editor/src/editor/topbar/SignatureFields.tsx:36
+msgid "Untitled signature"
+msgstr "Firma sin título"
+
+#: assets/editor/src/editor/compact/CompactTopbar.tsx:98
+msgid "More options"
+msgstr "Más opciones"
+
+#: assets/editor/src/editor/compact/CompactTopbar.tsx:110
+#: assets/editor/src/editor/topbar/Topbar.tsx:168
+msgid "Export"
+msgstr "Exportar"
+
+#: assets/editor/src/editor/compact/CompactWorkspace.tsx:61
+msgid "Add a block"
+msgstr "Añadir un bloque"
+
+#: assets/editor/src/editor/compact/CompactWorkspace.tsx:65
+#: assets/editor/src/editor/compact/MoreSheet.tsx:80
+msgid "Font, colors and width"
+msgstr "Fuente, colores y ancho"
+
+#: assets/editor/src/editor/compact/MoreSheet.tsx:39
+#: assets/editor/src/editor/topbar/SignatureFields.tsx:43
+msgid "Signature name"
+msgstr "Nombre de la firma"
+
+#: assets/editor/src/editor/compact/MoreSheet.tsx:50
+#: assets/editor/src/editor/topbar/SignatureFields.tsx:87
+msgid ""
+"Only signatures marked Ready are sent to Gmail, Outlook and install links."
+msgstr ""
+"Solo las firmas marcadas como Lista se envían a Gmail, Outlook y los enlaces "
+"de instalación."
+
+#: assets/editor/src/editor/compact/MoreSheet.tsx:59
+#: assets/editor/src/editor/modals/PreviewModal.tsx:178
+#: assets/editor/src/editor/topbar/DeviceSwitcher.tsx:18
+msgid "Screen size"
+msgstr "Tamaño de pantalla"
+
+#: assets/editor/src/editor/compact/MoreSheet.tsx:63
+#: assets/editor/src/editor/topbar/CanvasDataToggle.tsx:21
+msgid "Canvas content"
+msgstr "Contenido del lienzo"
+
+#: assets/editor/src/editor/compact/MoreSheet.tsx:72
+msgid "Save now"
+msgstr "Guardar ahora"
+
+#: assets/editor/src/editor/compact/MoreSheet.tsx:76
+#: assets/editor/src/editor/topbar/Topbar.tsx:109
+msgid "Redo"
+msgstr "Rehacer"
+
+#: assets/editor/src/editor/compact/MoreSheet.tsx:98
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:347
+#: assets/editor/src/editor/topbar/Topbar.tsx:152
+msgid "Save as template"
+msgstr "Guardar como plantilla"
+
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:223
 msgid "Image deleted."
 msgstr "Imagen eliminada."
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:228
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:230
 #, javascript-format
 msgid "Could not delete the image: %s"
 msgstr "No se pudo eliminar la imagen: %s"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:238
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:240
 msgid "Enter a full image URL starting with https://"
 msgstr "Introduce una URL de imagen completa que empiece por https://"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:251
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:253
 msgid ""
 "This image could not be loaded. Check the address — recipients will not see "
 "it either if it is wrong."
@@ -9727,19 +10040,23 @@ msgstr ""
 "No se pudo cargar esta imagen. Revisa la dirección: si es incorrecta, los "
 "destinatarios tampoco la verán."
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:270
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:272
 msgid "Image library"
 msgstr "Biblioteca de imágenes"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:291
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:294
 msgid "Drop to upload"
 msgstr "Suelta para subir"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:291
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:296
+msgid "Upload an image"
+msgstr "Subir una imagen"
+
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:297
 msgid "Drag images here to upload them"
 msgstr "Arrastra imágenes aquí para subirlas"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:294
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:300
 msgid ""
 "PNG, JPG, WebP or GIF. Images are resized and compressed for email "
 "automatically."
@@ -9747,11 +10064,11 @@ msgstr ""
 "PNG, JPG, WebP o GIF. Las imágenes se redimensionan y comprimen "
 "automáticamente para el correo."
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:316
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:322
 msgid "Choose files"
 msgstr "Elegir archivos"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:326
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:332
 msgid ""
 "Uploads are disabled on this site (URL-only storage). Paste the address of "
 "an image hosted elsewhere below."
@@ -9759,117 +10076,151 @@ msgstr ""
 "La subida de archivos está desactivada en este sitio (almacenamiento solo "
 "URL). Pega abajo la dirección de una imagen alojada en otro lugar."
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:351
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:357
 msgid "Optimising and uploading…"
 msgstr "Optimizando y subiendo…"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:353
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:359
 msgid "Uploaded"
 msgstr "Subido"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:369
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:375
 msgid "Search images"
 msgstr "Buscar imágenes"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:370
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:376
 msgid "Search by name, format or size…"
 msgstr "Buscar por nombre, formato o tamaño…"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:380
-msgid "1 image"
-msgstr "1 imagen"
+#. translators: singular form (count = 1)
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:385
+#, javascript-format
+msgid "%s image"
+msgstr "%s imagen"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:381
+#. translators: plural form (any other count)
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:385
 #, javascript-format
 msgid "%s images"
 msgstr "%s imágenes"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:390
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:399
 #, javascript-format
 msgid "Could not load your images: %s"
 msgstr "No se pudieron cargar tus imágenes: %s"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:406
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:415
 msgid "No images yet"
 msgstr "Aún no hay imágenes"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:410
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:419
 msgid "Upload a logo, a photo or a banner once and reuse it in any signature."
 msgstr ""
 "Sube un logo, una foto o un banner una sola vez y reutilízalo en cualquier "
 "firma."
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:411
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:420
 msgid "Images uploaded before uploads were disabled would appear here."
 msgstr ""
 "Aquí aparecerían las imágenes subidas antes de que se desactivara la subida "
 "de archivos."
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:418
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:427
 #, javascript-format
 msgid "No images match “%s”."
 msgstr "Ninguna imagen coincide con “%s”."
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:423
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:432
 msgid "Your images"
 msgstr "Tus imágenes"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:447
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:456
 msgid "Load more"
 msgstr "Cargar más"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:458
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:467
 msgid "Or use an image URL"
 msgstr "O usa la URL de una imagen"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:485
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:494
 msgid "Use anyway"
 msgstr "Usar de todos modos"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:485
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:494
 msgid "Use URL"
 msgstr "Usar URL"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:498
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:510
+msgid "Tap an image to select it."
+msgstr "Toca una imagen para seleccionarla."
+
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:511
 msgid "Select an image, or double-click to use it."
 msgstr "Selecciona una imagen o haz doble clic para usarla."
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:514
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:522
 msgid "Use image"
 msgstr "Usar imagen"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:526
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:533
 msgid "This image is in use"
 msgstr "Esta imagen está en uso"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:526
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:533
 msgid "Delete this image?"
 msgstr "¿Eliminar esta imagen?"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:529
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:536
 msgid "Deleting…"
 msgstr "Eliminando…"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:533
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:540
 msgid "Delete anyway"
 msgstr "Borrar de todos modos"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:534
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:541
 msgid "Keep it"
 msgstr "Conservarla"
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:540
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:547
 msgid "It is removed from your library and from storage."
 msgstr "Se quita de tu biblioteca y del almacenamiento."
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:543
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:550
 msgid "This signature uses this image right now."
 msgstr "Esta firma usa esta imagen en este momento."
 
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:616
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:617
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:623
 msgid "Delete image"
 msgstr "Eliminar imagen"
+
+#: assets/editor/src/editor/modals/CompileIssues.tsx:30
+msgid "Select this block in the editor"
+msgstr "Seleccionar este bloque en el editor"
+
+#. translators: singular form (count = 1)
+#: assets/editor/src/editor/modals/CompileIssues.tsx:49
+#, javascript-format
+msgid "%s problem will break this signature for recipients"
+msgstr "%s problema hará que esta firma no funcione para los destinatarios"
+
+#. translators: plural form (any other count)
+#: assets/editor/src/editor/modals/CompileIssues.tsx:49
+#, javascript-format
+msgid "%s problems will break this signature for recipients"
+msgstr "%s problemas harán que esta firma no funcione para los destinatarios"
+
+#. translators: singular form (count = 1)
+#: assets/editor/src/editor/modals/CompileIssues.tsx:66
+#, javascript-format
+msgid "%s compile warning"
+msgstr "%s advertencia de compilación"
+
+#. translators: plural form (any other count)
+#: assets/editor/src/editor/modals/CompileIssues.tsx:66
+#, javascript-format
+msgid "%s compile warnings"
+msgstr "%s advertencias de compilación"
 
 #: assets/editor/src/editor/modals/ConflictDialog.tsx:55
 msgid "Your version was saved. The other one is in the version history."
@@ -9962,15 +10313,15 @@ msgstr "Volver"
 msgid "Discard my changes"
 msgstr "Descartar mis cambios"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:79
+#: assets/editor/src/editor/modals/ExportModal.tsx:83
 msgid "Thunderbird"
 msgstr "Thunderbird"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:139
+#: assets/editor/src/editor/modals/ExportModal.tsx:146
 msgid "Could not copy — try selecting the HTML below manually."
 msgstr "No se pudo copiar: prueba a seleccionar manualmente el HTML de abajo."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:153
+#: assets/editor/src/editor/modals/ExportModal.tsx:160
 msgid ""
 "Could not copy — your browser blocked rich-clipboard access. Try the \"Copy "
 "HTML\" button instead."
@@ -9978,33 +10329,33 @@ msgstr ""
 "No se pudo copiar: tu navegador bloqueó el acceso al portapapeles con "
 "formato. Prueba con el botón \"Copiar HTML\"."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:217
+#: assets/editor/src/editor/modals/ExportModal.tsx:224
 #, javascript-format
 msgid "Sent to %s"
 msgstr "Enviado a %s"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:220
+#: assets/editor/src/editor/modals/ExportModal.tsx:227
 #, javascript-format
 msgid "Could not send: %s"
 msgstr "No se pudo enviar: %s"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:241
+#: assets/editor/src/editor/modals/ExportModal.tsx:248
 msgid "All embedded images are now hosted."
 msgstr "Todas las imágenes incrustadas ya están alojadas."
 
 #. translators: singular form (count = 1)
-#: assets/editor/src/editor/modals/ExportModal.tsx:244
+#: assets/editor/src/editor/modals/ExportModal.tsx:251
 #, javascript-format
 msgid "%1$s item could not be uploaded: %2$s"
 msgstr "No se pudo subir %1$s elemento: %2$s"
 
 #. translators: plural form (any other count)
-#: assets/editor/src/editor/modals/ExportModal.tsx:244
+#: assets/editor/src/editor/modals/ExportModal.tsx:251
 #, javascript-format
 msgid "%1$s items could not be uploaded: %2$s"
 msgstr "No se pudieron subir %1$s elementos: %2$s"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:271
+#: assets/editor/src/editor/modals/ExportModal.tsx:278
 msgid ""
 "Sends the compiled HTML to your WP account email so you can copy it from "
 "your real client."
@@ -10012,19 +10363,19 @@ msgstr ""
 "Envía el HTML compilado al correo de tu cuenta de WP para que lo copies "
 "desde tu cliente de correo real."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:276
+#: assets/editor/src/editor/modals/ExportModal.tsx:283
 msgid "Sent!"
 msgstr "¡Enviado!"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:276
+#: assets/editor/src/editor/modals/ExportModal.tsx:283
 msgid "Send to my email"
 msgstr "Enviar a mi correo"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:281
+#: assets/editor/src/editor/modals/ExportModal.tsx:288
 msgid "Export & install"
 msgstr "Exportar e instalar"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:295
+#: assets/editor/src/editor/modals/ExportModal.tsx:305
 msgid ""
 "Copies the rendered signature so it pastes visually into rich-text composers "
 "(Gmail compose, Outlook signature box, Word, etc.). Use this when the "
@@ -10035,12 +10386,12 @@ msgstr ""
 "etc.). Úsalo cuando los ajustes de firma solo acepten texto enriquecido, no "
 "código HTML."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:300
-#: assets/editor/src/editor/modals/ExportModal.tsx:489
+#: assets/editor/src/editor/modals/ExportModal.tsx:310
+#: assets/editor/src/editor/modals/ExportModal.tsx:530
 msgid "Copy visual"
 msgstr "Copiar visual"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:312
+#: assets/editor/src/editor/modals/ExportModal.tsx:322
 msgid ""
 "Copies the raw HTML source. Use this when the signature settings expose an "
 "HTML / source-code mode (Gmail with Labs HTML, raw .html file editing)."
@@ -10049,36 +10400,36 @@ msgstr ""
 "HTML / código fuente (Gmail con HTML de Labs, edición directa de un archivo "
 ".html)."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:341
+#: assets/editor/src/editor/modals/ExportModal.tsx:351
 msgid "Gmail clips messages over 102 KB. Trim images / banners."
 msgstr ""
 "Gmail recorta los mensajes de más de 102 KB. Reduce imágenes o banners."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:342
+#: assets/editor/src/editor/modals/ExportModal.tsx:352
 msgid "Compiled HTML payload size."
 msgstr "Tamaño del HTML compilado."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:345
-#: assets/editor/src/editor/modals/PreviewModal.tsx:211
+#: assets/editor/src/editor/modals/ExportModal.tsx:355
+#: assets/editor/src/editor/modals/PreviewModal.tsx:230
 #, javascript-format
 msgid "%s KB"
 msgstr "%s KB"
 
 #. translators: singular form (count = 1)
-#: assets/editor/src/editor/modals/ExportModal.tsx:357
+#: assets/editor/src/editor/modals/ExportModal.tsx:367
 #, javascript-format
 msgid "%s embedded image or file will not show in Gmail or Outlook.com"
 msgstr ""
 "%s imagen o archivo incrustado no se mostrará en Gmail ni en Outlook.com"
 
 #. translators: plural form (any other count)
-#: assets/editor/src/editor/modals/ExportModal.tsx:357
+#: assets/editor/src/editor/modals/ExportModal.tsx:367
 #, javascript-format
 msgid "%s embedded images or files will not show in Gmail or Outlook.com"
 msgstr ""
 "%s imágenes o archivos incrustados no se mostrarán en Gmail ni en Outlook.com"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:365
+#: assets/editor/src/editor/modals/ExportModal.tsx:375
 msgid ""
 "This signature embeds images or files directly (data: URIs). Most webmail "
 "clients refuse to display them, and a single embedded photo can push the "
@@ -10090,16 +10441,16 @@ msgstr ""
 "incrustada puede hacer que la firma supere el límite de 10.000 caracteres de "
 "Gmail. Súbelos a tu sitio para que la firma enlace a copias alojadas."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:377
+#: assets/editor/src/editor/modals/ExportModal.tsx:387
 #, javascript-format
 msgid "Uploading %s of %s…"
 msgstr "Subiendo %s de %s…"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:378
+#: assets/editor/src/editor/modals/ExportModal.tsx:388
 msgid "Fix embedded images"
 msgstr "Corregir imágenes incrustadas"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:382
+#: assets/editor/src/editor/modals/ExportModal.tsx:392
 msgid ""
 "Uploads are disabled on this site — replace these images with links to "
 "hosted images (https://…)."
@@ -10107,12 +10458,24 @@ msgstr ""
 "La subida de archivos está desactivada en este sitio: reemplaza estas "
 "imágenes por enlaces a imágenes alojadas (https://…)."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:455
+#: assets/editor/src/editor/modals/ExportModal.tsx:411
+msgid "Pick your email app to see the steps."
+msgstr "Elige tu aplicación de correo para ver los pasos."
+
+#: assets/editor/src/editor/modals/ExportModal.tsx:421
+msgid "Where will you use it?"
+msgstr "¿Dónde la vas a usar?"
+
+#: assets/editor/src/editor/modals/ExportModal.tsx:430
+msgid "Phone: Mail, Gmail or Outlook app"
+msgstr "Teléfono: aplicación Mail, Gmail u Outlook"
+
+#: assets/editor/src/editor/modals/ExportModal.tsx:496
 #, javascript-format
 msgid "Files: %s"
 msgstr "Archivos: %s"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:463
+#: assets/editor/src/editor/modals/ExportModal.tsx:504
 #, javascript-format
 msgid ""
 "Press Windows + R, paste %1$s and press Enter. Create the \"%2$s\" folder if "
@@ -10121,7 +10484,7 @@ msgstr ""
 "Pulsa Windows + R, pega %1$s y pulsa Enter. Crea la carpeta \"%2$s\" si no "
 "existe."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:475
+#: assets/editor/src/editor/modals/ExportModal.tsx:516
 msgid ""
 "If your organisation syncs Microsoft 365 cloud signatures, Outlook may "
 "replace files in that folder. Then press \"Copy visual\" and paste into File "
@@ -10132,12 +10495,22 @@ msgstr ""
 "\"Copiar visual\" y pega la firma en Archivo → Opciones → Correo → Firmas… → "
 "Nueva."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:498
+#: assets/editor/src/editor/modals/ExportModal.tsx:539
 msgid "Press \"Copy visual\" so the rendered signature is in your clipboard."
 msgstr ""
 "Pulsa \"Copiar visual\" para tener la firma renderizada en el portapapeles."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:544
+#: assets/editor/src/editor/modals/ExportModal.tsx:586
+msgid ""
+"Press \"Copy visual\" and paste the signature in your email app. If images "
+"or colors are lost, send it to your email and copy it from the message you "
+"receive."
+msgstr ""
+"Pulsa «Copiar visual» y pega la firma en tu aplicación de correo. Si se "
+"pierden las imágenes o los colores, envíatela por correo y cópiala desde el "
+"mensaje que recibas."
+
+#: assets/editor/src/editor/modals/ExportModal.tsx:589
 msgid ""
 "Phones cannot paste from this editor directly: send the signature to "
 "yourself, then copy it from the received email on the phone."
@@ -10145,7 +10518,7 @@ msgstr ""
 "Los teléfonos no pueden pegar directamente desde este editor: envíate la "
 "firma y luego cópiala desde el correo recibido en el teléfono."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:552
+#: assets/editor/src/editor/modals/ExportModal.tsx:599
 msgid ""
 "Open the test email in the Mail app, touch and hold the signature and drag "
 "the selection handles over all of it, then tap \"Copy\"."
@@ -10153,7 +10526,7 @@ msgstr ""
 "Abre el correo de prueba en la app Mail, mantén pulsada la firma, arrastra "
 "los tiradores de selección hasta cubrirla entera y toca \"Copiar\"."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:571
+#: assets/editor/src/editor/modals/ExportModal.tsx:618
 msgid ""
 "To set the text version: in the app open Settings → your account → Mobile "
 "signature and paste the text copied from the received email."
@@ -10161,7 +10534,7 @@ msgstr ""
 "Para configurar la versión de texto: en la app, abre Ajustes → tu cuenta → "
 "Firma para móviles y pega el texto copiado del correo recibido."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:580
+#: assets/editor/src/editor/modals/ExportModal.tsx:627
 msgid ""
 "Copy the signature from the received email (touch and hold, select all of "
 "it, Copy)."
@@ -10169,23 +10542,23 @@ msgstr ""
 "Copia la firma desde el correo recibido (mantén pulsado, selecciónala entera "
 "y toca Copiar)."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:604
+#: assets/editor/src/editor/modals/ExportModal.tsx:651
 msgid "Press \"Download .html\" above to save the signature to disk."
 msgstr "Pulsa \"Descargar .html\" arriba para guardar la firma en tu equipo."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:605
+#: assets/editor/src/editor/modals/ExportModal.tsx:652
 msgid "Open Thunderbird → Account Settings → pick your account on the left."
 msgstr ""
 "Abre Thunderbird → Configuración de las cuentas → elige tu cuenta a la "
 "izquierda."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:606
+#: assets/editor/src/editor/modals/ExportModal.tsx:653
 msgid "Tick \"Use HTML (e.g. <b>bold</b>)\" under the Signature text area."
 msgstr ""
 "Marca \"Usar HTML (p. ej., <b>negrita</b>)\" debajo del área de texto de la "
 "firma."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:607
+#: assets/editor/src/editor/modals/ExportModal.tsx:654
 msgid ""
 "Tick \"Attach the signature from a file instead\" and choose the .html you "
 "just saved."
@@ -10193,7 +10566,7 @@ msgstr ""
 "Marca \"Adjuntar la firma desde un archivo\" y elige el .html que acabas de "
 "guardar."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:610
+#: assets/editor/src/editor/modals/ExportModal.tsx:657
 msgid ""
 "Click \"OK\". Thunderbird re-reads the file each send so editing the file "
 "updates every future email."
@@ -10201,19 +10574,23 @@ msgstr ""
 "Haz clic en \"Aceptar\". Thunderbird vuelve a leer el archivo en cada envío, "
 "así que si editas el archivo se actualizan todos los correos futuros."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:623
+#: assets/editor/src/editor/modals/ExportModal.tsx:670
 msgid "Show raw HTML"
 msgstr "Mostrar el código HTML"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:650
+#: assets/editor/src/editor/modals/ExportModal.tsx:675
+msgid "Raw HTML"
+msgstr "HTML sin formato"
+
+#: assets/editor/src/editor/modals/ExportModal.tsx:702
 msgid "Before you copy"
 msgstr "Antes de copiar"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:673
+#: assets/editor/src/editor/modals/ExportModal.tsx:725
 msgid "Copying is on hold: Gmail would save a broken signature."
 msgstr "La copia está en pausa: Gmail guardaría una firma rota."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:676
+#: assets/editor/src/editor/modals/ExportModal.tsx:728
 msgid ""
 "Fix the items marked in red (and the problems listed above), then copy. You "
 "can still copy anyway."
@@ -10221,53 +10598,32 @@ msgstr ""
 "Corrige los elementos marcados en rojo (y los problemas indicados arriba) y "
 "luego copia. Aun así, puedes copiar de todos modos."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:696
+#: assets/editor/src/editor/modals/ExportModal.tsx:748
 msgid "Copy anyway"
 msgstr "Copiar de todos modos"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:708
+#: assets/editor/src/editor/modals/ExportModal.tsx:760
 msgid "Check the list above, then press \"Copy for Gmail\"."
 msgstr "Revisa la lista de arriba y luego pulsa \"Copiar para Gmail\"."
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:733
+#: assets/editor/src/editor/modals/ExportModal.tsx:785
 msgid "OK"
 msgstr "Correcto"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:964
-msgid "Select this block in the editor"
-msgstr "Seleccionar este bloque en el editor"
+#: assets/editor/src/editor/modals/ImageCropperModal.tsx:145
+msgid "Crop area: move it with the arrow keys"
+msgstr "Zona de recorte: muévela con las flechas del teclado"
 
-#: assets/editor/src/editor/modals/ExportModal.tsx:984
-msgid "1 problem will break this signature for recipients"
-msgstr "1 problema hará que esta firma no funcione para los destinatarios"
-
-#: assets/editor/src/editor/modals/ExportModal.tsx:985
-#, javascript-format
-msgid "%s problems will break this signature for recipients"
-msgstr "%s problemas harán que esta firma no funcione para los destinatarios"
-
-#. translators: singular form (count = 1)
-#: assets/editor/src/editor/modals/ExportModal.tsx:997
-#, javascript-format
-msgid "%s compile warning"
-msgstr "%s advertencia de compilación"
-
-#. translators: plural form (any other count)
-#: assets/editor/src/editor/modals/ExportModal.tsx:997
-#, javascript-format
-msgid "%s compile warnings"
-msgstr "%s advertencias de compilación"
-
-#: assets/editor/src/editor/modals/ImageCropperModal.tsx:147
+#: assets/editor/src/editor/modals/ImageCropperModal.tsx:150
 msgid "No image to crop yet — paste an image URL first."
 msgstr ""
 "Aún no hay ninguna imagen que recortar: primero pega la URL de una imagen."
 
-#: assets/editor/src/editor/modals/ImageCropperModal.tsx:153
+#: assets/editor/src/editor/modals/ImageCropperModal.tsx:156
 msgid "Zoom"
 msgstr "Zoom"
 
-#: assets/editor/src/editor/modals/ImageCropperModal.tsx:172
+#: assets/editor/src/editor/modals/ImageCropperModal.tsx:175
 msgid ""
 "This is an animated GIF. Cropping flattens it to a single frame — the result "
 "will be a static image. Cancel and resize the original GIF in another tool "
@@ -10277,7 +10633,7 @@ msgstr ""
 "resultado será una imagen estática. Cancela y cambia el tamaño del GIF "
 "original con otra herramienta si quieres conservar la animación."
 
-#: assets/editor/src/editor/modals/ImageCropperModal.tsx:203
+#: assets/editor/src/editor/modals/ImageCropperModal.tsx:206
 msgid "Apply crop"
 msgstr "Aplicar recorte"
 
@@ -10289,12 +10645,6 @@ msgstr "No se pudo abrir esta firma"
 msgid "Opening…"
 msgstr "Abriendo…"
 
-#: assets/editor/src/editor/modals/LoadErrorDialog.tsx:30
-#: assets/editor/src/editor/topbar/Topbar.tsx:114
-#: assets/editor/src/editor/topbar/Topbar.tsx:116
-msgid "Back to signatures"
-msgstr "Volver a las firmas"
-
 #: assets/editor/src/editor/modals/LoadErrorDialog.tsx:36
 msgid ""
 "Your signature is safe: nothing was changed. Check your connection and try "
@@ -10303,39 +10653,39 @@ msgstr ""
 "Tu firma está a salvo: no se cambió nada. Revisa tu conexión e inténtalo de "
 "nuevo."
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:27
-#: assets/editor/src/editor/topbar/DeviceSwitcher.tsx:8
+#: assets/editor/src/editor/modals/PreviewModal.tsx:30
+#: assets/editor/src/editor/topbar/DeviceSwitcher.tsx:23
 msgid "Desktop"
 msgstr "Escritorio"
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:28
+#: assets/editor/src/editor/modals/PreviewModal.tsx:31
 msgid "Tablet"
 msgstr "Tableta"
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:44
+#: assets/editor/src/editor/modals/PreviewModal.tsx:47
 msgid "Gmail app"
 msgstr "App de Gmail"
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:46
+#: assets/editor/src/editor/modals/PreviewModal.tsx:49
 msgid "Outlook app"
 msgstr "App de Outlook"
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:46
+#: assets/editor/src/editor/modals/PreviewModal.tsx:49
 msgid "Outlook for Windows"
 msgstr "Outlook para Windows"
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:48
+#: assets/editor/src/editor/modals/PreviewModal.tsx:51
 msgid "iOS Mail"
 msgstr "Mail de iOS"
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:54
+#: assets/editor/src/editor/modals/PreviewModal.tsx:57
 msgid ""
 "Gmail removes the document head, style sheets and embedded (data:) images."
 msgstr ""
 "Gmail elimina el encabezado del documento (head), las hojas de estilo y las "
 "imágenes incrustadas (data:)."
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:57
+#: assets/editor/src/editor/modals/PreviewModal.tsx:60
 msgid ""
 "Outlook for Windows renders with Word: Outlook-only code is shown, rounded "
 "corners, max-width, inline-block and background images are ignored, buttons "
@@ -10345,50 +10695,50 @@ msgstr ""
 "Outlook; se ignoran las esquinas redondeadas, max-width, inline-block y las "
 "imágenes de fondo, y los botones usan su tamaño VML."
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:62
+#: assets/editor/src/editor/modals/PreviewModal.tsx:65
 msgid ""
 "The Outlook app keeps wide signatures at full size and scrolls sideways."
 msgstr ""
 "La app de Outlook mantiene las firmas anchas a tamaño completo y se desplaza "
 "en horizontal."
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:64
+#: assets/editor/src/editor/modals/PreviewModal.tsx:67
 msgid "Apple Mail renders the signature as-is."
 msgstr "Apple Mail muestra la firma tal cual."
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:188
+#: assets/editor/src/editor/modals/PreviewModal.tsx:207
 msgid "Dark mode (simulation)"
 msgstr "Modo oscuro (simulación)"
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:195
+#: assets/editor/src/editor/modals/PreviewModal.tsx:214
 msgid "Full inversion (Gmail iOS / Outlook app)"
 msgstr "Inversión total (Gmail iOS / app de Outlook)"
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:196
+#: assets/editor/src/editor/modals/PreviewModal.tsx:215
 msgid "Partial (Outlook.com / Apple Mail)"
 msgstr "Parcial (Outlook.com / Apple Mail)"
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:208
+#: assets/editor/src/editor/modals/PreviewModal.tsx:227
 msgid "Gmail clips messages larger than 102 KB."
 msgstr "Gmail recorta los mensajes de más de 102 KB."
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:208
+#: assets/editor/src/editor/modals/PreviewModal.tsx:227
 msgid "HTML payload size."
 msgstr "Tamaño del HTML."
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:231
+#: assets/editor/src/editor/modals/PreviewModal.tsx:259
 msgid "Simulation."
 msgstr "Simulación."
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:233
+#: assets/editor/src/editor/modals/PreviewModal.tsx:261
 msgid "Shrunk to fit the screen, as this app does."
 msgstr "Reducida para caber en la pantalla, como hace esta app."
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:235
+#: assets/editor/src/editor/modals/PreviewModal.tsx:263
 msgid "Full inversion: every colour is inverted except images."
 msgstr "Inversión total: se invierten todos los colores excepto las imágenes."
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:237
+#: assets/editor/src/editor/modals/PreviewModal.tsx:265
 msgid ""
 "Partial: light backgrounds are darkened and dark text lightened; dark "
 "backgrounds and images stay."
@@ -10396,40 +10746,40 @@ msgstr ""
 "Parcial: los fondos claros se oscurecen y el texto oscuro se aclara; los "
 "fondos oscuros y las imágenes se mantienen."
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:238
+#: assets/editor/src/editor/modals/PreviewModal.tsx:266
 msgid "Always confirm in the real client before rolling the signature out."
 msgstr "Compruébalo siempre en el cliente real antes de desplegar la firma."
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:243
-#: assets/editor/src/editor/modals/PreviewModal.tsx:244
+#: assets/editor/src/editor/modals/PreviewModal.tsx:271
+#: assets/editor/src/editor/modals/PreviewModal.tsx:272
 msgid "Issues"
 msgstr "Avisos"
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:254
+#: assets/editor/src/editor/modals/PreviewModal.tsx:282
 msgid "No problems found."
 msgstr "No se encontraron problemas."
 
-#: assets/editor/src/editor/modals/PreviewModal.tsx:259
-msgid "Click an underlined issue to select its block."
-msgstr "Haz clic en un aviso subrayado para seleccionar su bloque."
+#: assets/editor/src/editor/modals/PreviewModal.tsx:287
+msgid "Select an underlined issue to go to its block."
+msgstr "Selecciona un aviso subrayado para ir a su bloque."
 
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:174
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:175
 msgid "Template saved."
 msgstr "Plantilla guardada."
 
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:201
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:202
 msgid "Save signature as template"
 msgstr "Guardar la firma como plantilla"
 
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:203
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:207
 msgid "Save as"
 msgstr "Guardar como"
 
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:211
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:217
 msgid "Update a template"
 msgstr "Actualizar una plantilla"
 
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:219
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:225
 msgid ""
 "Saves the current canvas as a global template available to every user with "
 "“Use signatures”. Admins can edit it later."
@@ -10437,11 +10787,11 @@ msgstr ""
 "Guarda el lienzo actual como una plantilla global disponible para todos los "
 "usuarios con “Usar firmas”. Los administradores pueden editarla después."
 
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:229
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:235
 msgid "Sales — active"
 msgstr "Ventas — activa"
 
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:256
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:262
 msgid ""
 "Replaces the design of the template with the current canvas. Every signature "
 "linked to it is updated; employees keep their details and text."
@@ -10450,62 +10800,60 @@ msgstr ""
 "todas las firmas vinculadas a ella; los empleados conservan sus datos y "
 "textos."
 
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:298
-msgid "1 block is locked."
-msgstr "1 bloque está bloqueado."
+#. translators: singular form (count = 1)
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:303
+#, javascript-format
+msgid "%s block is locked."
+msgstr "El bloque %s está bloqueado."
 
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:299
+#. translators: plural form (any other count)
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:303
 #, javascript-format
 msgid "%s blocks are locked."
 msgstr "%s bloques están bloqueados."
 
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:300
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:304
 msgid "Lock blocks from the block toolbar or the Layers panel."
 msgstr ""
 "Bloquea bloques desde la barra de herramientas del bloque o desde el panel "
 "Capas."
 
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:308
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:312
 msgid "This template has just been changed."
 msgstr "Esta plantilla se acaba de cambiar."
 
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:310
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:314
 msgid "If you replace it, that design stays in the template’s version history."
 msgstr ""
 "Si la reemplazas, ese diseño se queda en el historial de versiones de la "
 "plantilla."
 
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:341
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:345
 msgid "Replace it anyway"
 msgstr "Reemplazarla de todos modos"
 
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:342
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:346
 msgid "Update template"
 msgstr "Actualizar plantilla"
 
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:343
-#: assets/editor/src/editor/topbar/Topbar.tsx:198
-msgid "Save as template"
-msgstr "Guardar como plantilla"
-
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:352
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:356
 msgid "Template updated."
 msgstr "Plantilla actualizada."
 
 #. translators: singular form (count = 1)
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:354
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:358
 #, javascript-format
 msgid "Template updated. %s linked signature was refreshed."
 msgstr "Plantilla actualizada. Se actualizó %s firma vinculada."
 
 #. translators: plural form (any other count)
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:354
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:358
 #, javascript-format
 msgid "Template updated. %s linked signatures were refreshed."
 msgstr "Plantilla actualizada. Se actualizaron %s firmas vinculadas."
 
 #. translators: singular form (count = 1)
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:361
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:365
 #, javascript-format
 msgid ""
 "Template updated. %s linked signature is being refreshed in the background."
@@ -10514,7 +10862,7 @@ msgstr ""
 "plano."
 
 #. translators: plural form (any other count)
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:361
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:365
 #, javascript-format
 msgid ""
 "Template updated. %s linked signatures are being refreshed in the background."
@@ -10522,59 +10870,63 @@ msgstr ""
 "Plantilla actualizada. Se están actualizando %s firmas vinculadas en segundo "
 "plano."
 
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:61
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:62
 msgid "This template has no readable content."
 msgstr "Esta plantilla no tiene contenido legible."
 
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:71
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:73
+msgid "Template applied."
+msgstr "Plantilla aplicada."
+
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:73
 msgid "Template applied. Press Ctrl+Z to undo."
 msgstr "Plantilla aplicada. Pulsa Ctrl+Z para deshacer."
 
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:92
-#: assets/editor/src/editor/topbar/Topbar.tsx:160
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:96
+#: assets/editor/src/editor/topbar/Topbar.tsx:126
 msgid "Pick a template"
 msgstr "Elige una plantilla"
 
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:95
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:85
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:102
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:104
 #, javascript-format
 msgid "Failed to load templates: %s"
 msgstr "No se pudieron cargar las plantillas: %s"
 
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:105
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:112
 msgid "No templates available yet."
 msgstr "Aún no hay plantillas disponibles."
 
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:114
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:121
 msgid "Replace your current signature?"
 msgstr "¿Reemplazar tu firma actual?"
 
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:115
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:122
 msgid "Apply template"
 msgstr "Aplicar plantilla"
 
-#: assets/editor/src/editor/modals/TemplatePicker.tsx:123
+#: assets/editor/src/editor/modals/TemplatePicker.tsx:130
 #, javascript-format
 msgid ""
 "Applying \"%s\" replaces the blocks and canvas settings on the canvas. Your "
-"variable values are kept, and you can undo this with Ctrl+Z."
+"variable values are kept, and you can undo this."
 msgstr ""
-"Al aplicar \"%s\" se reemplazan los bloques y los ajustes del lienzo. Los "
-"valores de tus variables se conservan y puedes deshacerlo con Ctrl+Z."
+"Si aplicas «%s», se reemplazan los bloques y los ajustes del lienzo. Los "
+"valores de tus variables se conservan y puedes deshacerlo."
 
 #. translators: singular form (count = 1)
-#: assets/editor/src/editor/modals/preview/DarkModeImageWarnings.tsx:29
+#: assets/editor/src/editor/modals/preview/DarkModeImageWarnings.tsx:24
 #, javascript-format
 msgid "%s image may disappear in dark mode"
 msgstr "%s imagen puede desaparecer en modo oscuro"
 
 #. translators: plural form (any other count)
-#: assets/editor/src/editor/modals/preview/DarkModeImageWarnings.tsx:29
+#: assets/editor/src/editor/modals/preview/DarkModeImageWarnings.tsx:24
 #, javascript-format
 msgid "%s images may disappear in dark mode"
 msgstr "%s imágenes pueden desaparecer en modo oscuro"
 
-#: assets/editor/src/editor/modals/preview/DarkModeImageWarnings.tsx:37
+#: assets/editor/src/editor/modals/preview/DarkModeImageWarnings.tsx:32
 msgid ""
 "These logos or icons are mostly dark on a transparent background. Clients "
 "that paint the message dark (Gmail and Outlook apps, Outlook.com, Apple "
@@ -10587,78 +10939,78 @@ msgstr ""
 "los mantiene legibles; una versión de la imagen con un contorno claro es aún "
 "más fiable."
 
-#: assets/editor/src/editor/modals/preview/DarkModeImageWarnings.tsx:60
+#: assets/editor/src/editor/modals/preview/DarkModeImageWarnings.tsx:55
 msgid "Add light background"
 msgstr "Añadir fondo claro"
 
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:63
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:64
 msgid "From your profile"
 msgstr "De tu perfil"
 
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:64
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:65
 msgid "Kept in sync with your WordPress profile."
 msgstr "Se mantienen sincronizados con tu perfil de WordPress."
 
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:72
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:73
 msgid "Fields you leave empty are left out of your signature."
 msgstr "Los campos que dejes vacíos no aparecerán en tu firma."
 
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:79
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:80
 msgid "From your company"
 msgstr "De tu empresa"
 
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:80
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:81
 msgid "Set once for everyone in the brand kit."
 msgstr "Se configuran una sola vez para todos en el kit de marca."
 
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:172
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:175
 msgid "Not in your profile yet — saved with this signature only."
 msgstr "Aún no está en tu perfil: se guarda solo con esta firma."
 
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:173
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:176
 msgid "Not in the brand kit yet — saved with this signature only."
 msgstr "Aún no está en el kit de marca: se guarda solo con esta firma."
 
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:235
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:238
 msgid "Example photo — left out until you add yours"
 msgstr "Foto de ejemplo: no aparece hasta que añadas la tuya"
 
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:243
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:246
 msgid "…or paste an image URL"
 msgstr "…o pega la URL de una imagen"
 
-#: assets/editor/src/editor/onboarding/DetailsForm.tsx:289
+#: assets/editor/src/editor/onboarding/DetailsForm.tsx:296
 msgid "Live preview"
 msgstr "Vista previa en vivo"
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:73
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:87
 msgid "Create your signature"
 msgstr "Crea tu firma"
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:81
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:97
 msgid ""
 "Pick a starting point. You can change every block, colour and field later."
 msgstr ""
 "Elige un punto de partida. Después podrás cambiar cualquier bloque, color y "
 "campo."
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:115
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:134
 msgid "Choose a template"
 msgstr "Elige una plantilla"
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:154
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:174
 msgid "Start blank"
 msgstr "Empezar en blanco"
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:157
-msgid "An empty canvas — add blocks from the left panel."
-msgstr "Un lienzo vacío: añade bloques desde el panel izquierdo."
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:177
+msgid "An empty signature to build block by block."
+msgstr "Una firma vacía para armarla bloque a bloque."
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:212
-msgid "Your signature is ready. Click any block to fine-tune it."
-msgstr "Tu firma está lista. Haz clic en cualquier bloque para ajustarlo."
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:233
+msgid "Your signature is ready. Select any block to fine-tune it."
+msgstr "Tu firma está lista. Selecciona cualquier bloque para ajustarlo."
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:220
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:241
 #, javascript-format
 msgid ""
 "Check the details for \"%s\". Everything can be changed later from the "
@@ -10666,19 +11018,27 @@ msgid ""
 msgstr ""
 "Revisa los datos de \"%s\". Todo se puede cambiar después desde el lienzo."
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:250
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:271
 msgid "Back to templates"
 msgstr "Volver a las plantillas"
 
-#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:258
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:272
+msgid "Back"
+msgstr "Atrás"
+
+#: assets/editor/src/editor/onboarding/OnboardingModal.tsx:280
 msgid "Create signature"
 msgstr "Crear firma"
 
-#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:50
+#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:52
+msgid "Details updated."
+msgstr "Datos actualizados."
+
+#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:52
 msgid "Details updated. Press Ctrl+Z to undo."
 msgstr "Datos actualizados. Pulsa Ctrl+Z para deshacer."
 
-#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:59
+#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:63
 msgid ""
 "This signature has no fields yet. Pick a template, or insert fields such as "
 "{{job_title}} into a text block."
@@ -10686,76 +11046,68 @@ msgstr ""
 "Esta firma aún no tiene campos. Elige una plantilla o inserta campos como "
 "{{job_title}} en un bloque de texto."
 
-#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:105
+#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:109
 msgid "Save details"
 msgstr "Guardar datos"
 
-#: assets/editor/src/editor/shortcuts/useKeyboardShortcuts.ts:160
+#: assets/editor/src/editor/shortcuts/useKeyboardShortcuts.ts:159
 msgid "Block copied"
 msgstr "Bloque copiado"
 
-#: assets/editor/src/editor/shortcuts/useKeyboardShortcuts.ts:172
+#: assets/editor/src/editor/shortcuts/useKeyboardShortcuts.ts:171
 msgid "The copied block type is not available in this editor."
 msgstr "El tipo de bloque copiado no está disponible en este editor."
 
-#: assets/editor/src/editor/shortcuts/useKeyboardShortcuts.ts:187
-#: assets/editor/src/hooks/useDragAndDrop.ts:105
+#: assets/editor/src/editor/shortcuts/useKeyboardShortcuts.ts:186
+#: assets/editor/src/hooks/useDragAndDrop.ts:109
 msgid "Containers can only be nested one level deep."
 msgstr "Los contenedores solo se pueden anidar un nivel."
 
-#: assets/editor/src/editor/sidebar-left/BlockLibrary.tsx:17
+#: assets/editor/src/editor/sidebar-left/BlockLibrary.tsx:26
 #: assets/editor/src/i18n/dynamic-strings.ts:28
 msgid "Social"
 msgstr "Redes sociales"
 
-#: assets/editor/src/editor/sidebar-left/BlockLibrary.tsx:40
+#: assets/editor/src/editor/sidebar-left/BlockLibrary.tsx:49
 msgid "The layout is managed by your company template"
 msgstr "La estructura la gestiona la plantilla de tu empresa"
 
-#: assets/editor/src/editor/sidebar-left/BlockLibrary.tsx:43
+#: assets/editor/src/editor/sidebar-left/BlockLibrary.tsx:52
 msgid "Blocks can’t be added or removed in this signature."
 msgstr "En esta firma no se pueden añadir ni quitar bloques."
 
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:140
+#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:143
 msgid "No layers yet"
 msgstr "Aún no hay capas"
 
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:143
+#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:146
 msgid "Add blocks from the Blocks tab and they appear here."
 msgstr "Añade bloques desde la pestaña Bloques y aparecerán aquí."
 
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:247
-msgid "Drag layer"
-msgstr "Arrastrar capa"
+#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:250
+#, javascript-format
+msgid "Drag %s"
+msgstr "Arrastrar %s"
 
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:311
+#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:314
 msgid "Hide"
 msgstr "Ocultar"
 
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:396
+#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:399
 msgid "Drop into this column"
 msgstr "Suelta en esta columna"
 
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:398
+#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:401
 msgid "Empty"
 msgstr "Vacía"
 
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:482
-#, javascript-format
-msgid "%s-col, 1 item"
-msgstr "%s col., 1 elemento"
-
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:483
-#, javascript-format
-msgid "%s-col, %s items"
-msgstr "%s col., %s elementos"
-
-#: assets/editor/src/editor/sidebar-left/LeftSidebar.tsx:13
-msgid "Layers"
-msgstr "Capas"
+#: assets/editor/src/editor/sidebar-left/LeftSidebar.tsx:29
+#: assets/editor/src/editor/sidebar-left/LeftSidebar.tsx:34
+msgid "Blocks and layers"
+msgstr "Bloques y capas"
 
 #: assets/editor/src/editor/sidebar-right/CanvasProperties.tsx:20
-#: assets/editor/src/editor/sidebar-right/RightSidebar.tsx:53
+#: assets/editor/src/editor/sidebar-right/RightSidebar.tsx:40
 msgid "Canvas"
 msgstr "Lienzo"
 
@@ -10764,13 +11116,9 @@ msgid "Default font"
 msgstr "Fuente predeterminada"
 
 #: assets/editor/src/editor/sidebar-right/CanvasProperties.tsx:45
-#: assets/editor/src/tiptap/toolbar/FontSizeMenu.tsx:66
+#: assets/editor/src/tiptap/toolbar/FontSizeMenu.tsx:67
 msgid "Default size"
 msgstr "Tamaño predeterminado"
-
-#: assets/editor/src/editor/sidebar-right/LockedBlockPanel.tsx:23
-msgid "This block is locked"
-msgstr "Este bloque está bloqueado"
 
 #: assets/editor/src/editor/sidebar-right/LockedBlockPanel.tsx:27
 msgid ""
@@ -10875,28 +11223,46 @@ msgstr "Esta firma"
 msgid "name"
 msgstr "nombre"
 
-#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:190
+#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:176
+msgid "Name of the new variable"
+msgstr "Nombre de la variable nueva"
+
+#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:192
 msgid "value"
 msgstr "valor"
 
-#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:208
+#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:193
+msgid "Value of the new variable"
+msgstr "Valor de la variable nueva"
+
+#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:211
 msgid "Add variable"
 msgstr "Añadir variable"
 
-#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:249
+#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:254
 msgid "Invalid name."
 msgstr "Nombre no válido."
 
-#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:281
-#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:383
+#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:268
+#, javascript-format
+msgid "Name of %s"
+msgstr "Nombre de %s"
+
+#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:282
+#, javascript-format
+msgid "Value of %s"
+msgstr "Valor de %s"
+
+#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:288
+#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:394
 msgid "Copy {{token}}"
 msgstr "Copiar {{token}}"
 
-#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:303
+#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:314
 msgid "Your profile value is used instead of this one."
 msgstr "Se usa el valor de tu perfil en lugar de este."
 
-#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:367
+#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:378
 msgid "Overridden by this signature's own variable of the same name."
 msgstr "Lo reemplaza la variable propia de esta firma con el mismo nombre."
 
@@ -10905,10 +11271,15 @@ msgstr "Lo reemplaza la variable propia de esta firma con el mismo nombre."
 msgid "Border style"
 msgstr "Estilo del borde"
 
-#: assets/editor/src/editor/sidebar-right/inputs/ColorInput.tsx:54
-#: assets/editor/src/editor/sidebar-right/inputs/ColorInput.tsx:55
-#: assets/editor/src/editor/sidebar-right/inputs/OptionalNumberInput.tsx:71
-#: assets/editor/src/editor/sidebar-right/inputs/OptionalNumberInput.tsx:72
+#: assets/editor/src/editor/sidebar-right/inputs/ColorInput.tsx:49
+#, javascript-format
+msgid "%s: color code"
+msgstr "%s: código de color"
+
+#: assets/editor/src/editor/sidebar-right/inputs/ColorInput.tsx:57
+#: assets/editor/src/editor/sidebar-right/inputs/ColorInput.tsx:58
+#: assets/editor/src/editor/sidebar-right/inputs/OptionalNumberInput.tsx:73
+#: assets/editor/src/editor/sidebar-right/inputs/OptionalNumberInput.tsx:74
 msgid "Reset"
 msgstr "Restablecer"
 
@@ -10934,7 +11305,7 @@ msgid "Semibold"
 msgstr "Seminegrita"
 
 #: assets/editor/src/editor/sidebar-right/inputs/FontWeightInput.tsx:17
-#: assets/editor/src/tiptap/TiptapEditor.tsx:180
+#: assets/editor/src/tiptap/TiptapEditor.tsx:185
 msgid "Bold"
 msgstr "Negrita"
 
@@ -10967,8 +11338,19 @@ msgid "Height (px)"
 msgstr "Altura (px)"
 
 #: assets/editor/src/editor/sidebar-right/inputs/PaddingInput.tsx:22
+#: assets/editor/src/editor/sidebar-right/inputs/PaddingInput.tsx:23
 msgid "Padding"
 msgstr "Relleno"
+
+#: assets/editor/src/editor/sidebar-right/inputs/PaddingInput.tsx:32
+#: assets/editor/src/editor/sidebar-right/sections/BoxStyleSection.tsx:91
+msgid "Right"
+msgstr "Derecha"
+
+#: assets/editor/src/editor/sidebar-right/inputs/PaddingInput.tsx:44
+#: assets/editor/src/editor/sidebar-right/sections/BoxStyleSection.tsx:93
+msgid "Left"
+msgstr "Izquierda"
 
 #: assets/editor/src/editor/sidebar-right/inputs/TypographySection.tsx:109
 #: assets/editor/src/editor/sidebar-right/inputs/TypographySection.tsx:128
@@ -10981,7 +11363,7 @@ msgstr "Interlineado"
 
 #: assets/editor/src/editor/sidebar-right/inputs/TypographySection.tsx:148
 msgid "Letter spacing"
-msgstr "Espaciado entre letras"
+msgstr "Interletraje"
 
 #: assets/editor/src/editor/sidebar-right/inputs/TypographySection.tsx:166
 msgid "Case"
@@ -10989,7 +11371,7 @@ msgstr "Mayúsculas"
 
 #: assets/editor/src/editor/sidebar-right/inputs/TypographySection.tsx:181
 #: assets/editor/src/editor/sidebar-right/inputs/TypographySection.tsx:182
-#: assets/editor/src/tiptap/TiptapEditor.tsx:189
+#: assets/editor/src/tiptap/TiptapEditor.tsx:194
 msgid "Italic"
 msgstr "Cursiva"
 
@@ -11004,14 +11386,6 @@ msgstr "Iniciales en mayúscula"
 #: assets/editor/src/editor/sidebar-right/inputs/TypographySection.tsx:214
 msgid "No case change"
 msgstr "Sin cambios"
-
-#: assets/editor/src/editor/sidebar-right/sections/BoxStyleSection.tsx:91
-msgid "Right"
-msgstr "Derecha"
-
-#: assets/editor/src/editor/sidebar-right/sections/BoxStyleSection.tsx:93
-msgid "Left"
-msgstr "Izquierda"
 
 #: assets/editor/src/editor/sidebar-right/sections/BoxStyleSection.tsx:113
 msgid "Remove background"
@@ -11058,39 +11432,39 @@ msgstr "Restablecer el estilo de la caja"
 msgid "Box"
 msgstr "Caja"
 
-#: assets/editor/src/editor/templates/TemplateGallery.tsx:141
+#: assets/editor/src/editor/templates/TemplateGallery.tsx:179
 #, javascript-format
 msgid "Preview of %s"
 msgstr "Vista previa de %s"
 
-#: assets/editor/src/editor/templates/TemplateGallery.tsx:223
+#: assets/editor/src/editor/templates/TemplateGallery.tsx:261
 msgid "Search templates…"
 msgstr "Buscar plantillas…"
 
-#: assets/editor/src/editor/templates/TemplateGallery.tsx:224
+#: assets/editor/src/editor/templates/TemplateGallery.tsx:262
 msgid "Search templates"
 msgstr "Buscar plantillas"
 
-#: assets/editor/src/editor/templates/TemplateGallery.tsx:232
+#: assets/editor/src/editor/templates/TemplateGallery.tsx:270
 #, javascript-format
 msgid "%s templates"
 msgstr "%s plantillas"
 
-#: assets/editor/src/editor/templates/TemplateGallery.tsx:233
+#: assets/editor/src/editor/templates/TemplateGallery.tsx:271
 #, javascript-format
 msgid "%1$s of %2$s templates"
 msgstr "%1$s de %2$s plantillas"
 
-#: assets/editor/src/editor/templates/TemplateGallery.tsx:238
+#: assets/editor/src/editor/templates/TemplateGallery.tsx:279
 msgid "Categories"
 msgstr "Categorías"
 
-#: assets/editor/src/editor/templates/TemplateGallery.tsx:240
+#: assets/editor/src/editor/templates/TemplateGallery.tsx:282
 msgid "All"
 msgstr "Todas"
 
-#: assets/editor/src/editor/templates/TemplateGallery.tsx:252
-#: assets/editor/src/editor/templates/TemplateGallery.tsx:269
+#: assets/editor/src/editor/templates/TemplateGallery.tsx:294
+#: assets/editor/src/editor/templates/TemplateGallery.tsx:311
 msgid "No templates match your filters."
 msgstr "Ninguna plantilla coincide con tus filtros."
 
@@ -11171,81 +11545,56 @@ msgstr "Soluciones digitales para empresas en crecimiento"
 msgid "123 Main Street, Madrid"
 msgstr "Calle Mayor 123, Madrid"
 
-#: assets/editor/src/editor/topbar/CanvasDataToggle.tsx:20
+#: assets/editor/src/editor/topbar/CanvasDataToggle.tsx:26
 msgid "Show data"
 msgstr "Mostrar datos"
 
-#: assets/editor/src/editor/topbar/CanvasDataToggle.tsx:20
+#: assets/editor/src/editor/topbar/CanvasDataToggle.tsx:27
 msgid "Data"
 msgstr "Datos"
 
-#: assets/editor/src/editor/topbar/CanvasDataToggle.tsx:21
+#: assets/editor/src/editor/topbar/CanvasDataToggle.tsx:34
 msgid "Show fields"
 msgstr "Mostrar campos"
 
-#: assets/editor/src/editor/topbar/CanvasDataToggle.tsx:21
+#: assets/editor/src/editor/topbar/CanvasDataToggle.tsx:35
 msgid "Fields"
 msgstr "Campos"
 
-#: assets/editor/src/editor/topbar/CanvasDataToggle.tsx:27
-msgid "Canvas content"
-msgstr "Contenido del lienzo"
-
-#: assets/editor/src/editor/topbar/Topbar.tsx:143
-msgid "Redo"
-msgstr "Rehacer"
-
-#: assets/editor/src/editor/topbar/Topbar.tsx:147
-msgid "Version history (save the signature first)"
-msgstr "Historial de versiones (primero guarda la firma)"
-
-#: assets/editor/src/editor/topbar/Topbar.tsx:159
-msgid "This signature follows a company template"
-msgstr "Esta firma sigue una plantilla de la empresa"
-
-#: assets/editor/src/editor/topbar/Topbar.tsx:171
-msgid "Edit the details this signature shows: job title, phone, photo…"
-msgstr "Edita los datos que muestra esta firma: cargo, teléfono, foto…"
-
-#: assets/editor/src/editor/topbar/Topbar.tsx:174
-msgid "Their details"
-msgstr "Sus datos"
-
-#: assets/editor/src/editor/topbar/Topbar.tsx:195
-msgid "Save the current canvas as a global template"
-msgstr "Guarda el lienzo actual como una plantilla global"
-
-#: assets/editor/src/editor/topbar/Topbar.tsx:215
-msgid "Export"
-msgstr "Exportar"
-
-#: assets/editor/src/editor/topbar/Topbar.tsx:281
-msgid "Choose a version"
-msgstr "Elige una versión"
-
-#: assets/editor/src/editor/topbar/Topbar.tsx:285
-msgid "Retry save"
-msgstr "Reintentar guardado"
-
-#: assets/editor/src/editor/topbar/Topbar.tsx:294
+#: assets/editor/src/editor/topbar/SaveButton.tsx:44
 #, javascript-format
 msgid "Saved · %s"
 msgstr "Guardado · %s"
 
-#: assets/editor/src/editor/topbar/Topbar.tsx:310
-msgid ""
-"This signature was changed somewhere else. Choose which version to keep."
-msgstr "Esta firma se cambió en otro lugar. Elige qué versión conservar."
+#: assets/editor/src/editor/topbar/SignatureFields.tsx:44
+msgid "Click to rename"
+msgstr "Haz clic para cambiar el nombre"
 
-#: assets/editor/src/editor/topbar/Topbar.tsx:311
-msgid "Save now (Cmd/Ctrl + S)"
-msgstr "Guardar ahora (Cmd/Ctrl + S)"
+#: assets/editor/src/editor/topbar/SignatureFields.tsx:86
+msgid "Signature status"
+msgstr "Estado de la firma"
 
-#: assets/editor/src/editor/topbar/Topbar.tsx:359
+#: assets/editor/src/editor/topbar/Topbar.tsx:113
+msgid "Version history (save the signature first)"
+msgstr "Historial de versiones (primero guarda la firma)"
+
+#: assets/editor/src/editor/topbar/Topbar.tsx:125
+msgid "This signature follows a company template"
+msgstr "Esta firma sigue una plantilla de la empresa"
+
+#: assets/editor/src/editor/topbar/Topbar.tsx:137
+msgid "Edit the details this signature shows: job title, phone, photo…"
+msgstr "Edita los datos que muestra esta firma: cargo, teléfono, foto…"
+
+#: assets/editor/src/editor/topbar/Topbar.tsx:153
+msgid "Save the current canvas as a global template"
+msgstr "Guarda el lienzo actual como una plantilla global"
+
+#: assets/editor/src/editor/topbar/VersionPill.tsx:45
 msgid "Plugin version (PHP and JS bundle agree)."
 msgstr "Versión del plugin (PHP y el paquete JS coinciden)."
 
-#: assets/editor/src/editor/topbar/Topbar.tsx:380
+#: assets/editor/src/editor/topbar/VersionPill.tsx:56
 #, javascript-format
 msgid ""
 "Stale bundle detected. The plugin is on PHP %s but your browser is running "
@@ -11255,28 +11604,46 @@ msgstr ""
 "%s, pero tu navegador ejecuta la versión de JS %s. Haz clic para forzar la "
 "recarga."
 
-#: assets/editor/src/editor/topbar/Topbar.tsx:415
-msgid "Untitled signature"
-msgstr "Firma sin título"
-
-#: assets/editor/src/editor/topbar/Topbar.tsx:418
-msgid "Signature name"
-msgstr "Nombre de la firma"
-
-#: assets/editor/src/editor/topbar/Topbar.tsx:419
-msgid "Click to rename"
-msgstr "Haz clic para cambiar el nombre"
-
-#: assets/editor/src/editor/topbar/Topbar.tsx:457
-msgid "Signature status"
-msgstr "Estado de la firma"
-
-#: assets/editor/src/editor/topbar/Topbar.tsx:458
+#: assets/editor/src/editor/topbar/useSave.ts:61
 msgid ""
-"Only signatures marked Ready are sent to Gmail, Outlook and install links."
+"This signature was changed somewhere else. Choose which version to keep."
+msgstr "Esta firma se cambió en otro lugar. Elige qué versión conservar."
+
+#: assets/editor/src/editor/topbar/useSave.ts:62
+msgid "Save now (Cmd/Ctrl + S)"
+msgstr "Guardar ahora (Cmd/Ctrl + S)"
+
+#: assets/editor/src/hooks/useDragAndDrop.ts:166
+#, javascript-format
+msgid "Before %s."
+msgstr "Antes de %s."
+
+#: assets/editor/src/hooks/useDragAndDrop.ts:167
+#, javascript-format
+msgid "After %s."
+msgstr "Después de %s."
+
+#: assets/editor/src/hooks/useDragAndDrop.ts:171
+#, javascript-format
+msgid ""
+"%s picked up. Use the arrow keys to move it, Space to drop it, Escape to "
+"cancel."
 msgstr ""
-"Solo las firmas marcadas como Lista se envían a Gmail, Outlook y los enlaces "
-"de instalación."
+"Tomaste %s. Usa las flechas para moverlo, Espacio para soltarlo y Escape "
+"para cancelar."
+
+#: assets/editor/src/hooks/useDragAndDrop.ts:177
+#, javascript-format
+msgid "Move cancelled. %s is back in its place."
+msgstr "Movimiento cancelado. %s volvió a su sitio."
+
+#: assets/editor/src/hooks/useDragAndDrop.ts:325
+msgid ""
+"Press Space to pick the block up, the arrow keys to move it and Space again "
+"to drop it. Escape cancels."
+msgstr ""
+"Pulsa Espacio para tomar el bloque, las flechas para moverlo y Espacio de "
+"nuevo para soltarlo. Escape cancela."
 
 #: assets/editor/src/i18n/dynamic-strings.ts:23
 msgid "Heading"
@@ -11421,30 +11788,30 @@ msgstr ""
 "Esta firma aún no tiene contenido legible. Empieza a añadir bloques para "
 "completarla."
 
-#: assets/editor/src/services/persistence.ts:303
+#: assets/editor/src/services/persistence.ts:298
 msgid "Add at least one block before saving — empty signatures are not stored."
 msgstr ""
 "Añade al menos un bloque antes de guardar: las firmas vacías no se guardan."
 
-#: assets/editor/src/services/persistence.ts:316
+#: assets/editor/src/services/persistence.ts:311
 msgid "Saved."
 msgstr "Guardado."
 
-#: assets/editor/src/services/persistence.ts:325
+#: assets/editor/src/services/persistence.ts:320
 #, javascript-format
 msgid "Save failed: %s"
 msgstr "Falló el guardado: %s"
 
-#: assets/editor/src/services/persistence.ts:372
+#: assets/editor/src/services/persistence.ts:367
 msgid "The server returned no signature id."
 msgstr "El servidor no devolvió el ID de la firma."
 
-#: assets/editor/src/services/persistence.ts:449
+#: assets/editor/src/services/persistence.ts:438
 #, javascript-format
 msgid "Some content was removed for security: %s"
 msgstr "Se eliminó contenido por seguridad: %s"
 
-#: assets/editor/src/services/persistence.ts:454
+#: assets/editor/src/services/persistence.ts:443
 msgid ""
 "You changed the design, so this signature is now your own copy. Future "
 "changes to the company template will not affect it."
@@ -11452,7 +11819,7 @@ msgstr ""
 "Cambiaste el diseño, así que esta firma ahora es tu propia copia. Los "
 "cambios futuros en la plantilla de la empresa no la afectarán."
 
-#: assets/editor/src/services/persistence.ts:461
+#: assets/editor/src/services/persistence.ts:450
 msgid ""
 "Saved, but the server adjusted some content. The editor now shows the stored "
 "version."
@@ -11460,35 +11827,35 @@ msgstr ""
 "Se guardó, pero el servidor ajustó parte del contenido. El editor muestra "
 "ahora la versión guardada."
 
-#: assets/editor/src/services/persistence.ts:490
+#: assets/editor/src/services/persistence.ts:479
 msgid "This signature was updated meanwhile. Your changes are still here."
 msgstr "Mientras tanto, esta firma se actualizó. Tus cambios siguen aquí."
 
-#: assets/editor/src/services/persistence.ts:541
+#: assets/editor/src/services/persistence.ts:530
 msgid ""
 "It was changed again just now. Look at the new version before you choose."
 msgstr "Se acaba de cambiar otra vez. Mira la versión nueva antes de elegir."
 
-#: assets/editor/src/services/persistence.ts:586
+#: assets/editor/src/services/persistence.ts:575
 msgid ""
 "Your latest changes could not be saved, so nothing was restored. Try again."
 msgstr ""
 "No se pudieron guardar tus últimos cambios, así que no se restauró nada. "
 "Inténtalo de nuevo."
 
-#: assets/editor/src/services/persistence.ts:659
+#: assets/editor/src/services/persistence.ts:648
 #, javascript-format
 msgid "Autosave paused for %s seconds (too many saves). Your changes are kept."
 msgstr ""
 "Guardado automático en pausa durante %s segundos (demasiados guardados). Tus "
 "cambios se conservan."
 
-#: assets/editor/src/services/persistence.ts:660
+#: assets/editor/src/services/persistence.ts:649
 #, javascript-format
 msgid "Too many saves in a short time. Retrying in %s seconds."
 msgstr "Demasiados guardados en poco tiempo. Se reintentará en %s segundos."
 
-#: assets/editor/src/services/persistence.ts:668
+#: assets/editor/src/services/persistence.ts:657
 msgid ""
 "This signature was updated meanwhile. You are now seeing the latest version."
 msgstr "Mientras tanto, esta firma se actualizó. Ahora ves la última versión."
@@ -11536,11 +11903,11 @@ msgstr ""
 "Esta firma sigue una plantilla de la empresa. Desvincúlala para aplicar otro "
 "diseño."
 
-#: assets/editor/src/tiptap/TiptapEditor.tsx:163
-msgid "Link URL (https://, mailto:, or tel:)"
-msgstr "URL del enlace (https://, mailto: o tel:)"
+#: assets/editor/src/tiptap/TiptapEditor.tsx:180
+msgid "Text formatting"
+msgstr "Formato del texto"
 
-#: assets/editor/src/tiptap/TiptapEditor.tsx:198
+#: assets/editor/src/tiptap/TiptapEditor.tsx:203
 msgid "Underline"
 msgstr "Subrayado"
 
@@ -11559,6 +11926,30 @@ msgstr "Insertar campo"
 #: assets/editor/src/tiptap/toolbar/InsertFieldMenu.tsx:65
 msgid "No fields yet. Add variables in the canvas settings."
 msgstr "Aún no hay campos. Añade variables en los ajustes del lienzo."
+
+#: assets/editor/src/tiptap/toolbar/LinkMenu.tsx:58
+msgid "Web address, email or phone"
+msgstr "Dirección web, correo o teléfono"
+
+#: assets/editor/src/tiptap/toolbar/LinkMenu.tsx:84
+msgid "Write a full address, such as https://example.com or name@example.com."
+msgstr ""
+"Escribe una dirección completa, como https://example.com o "
+"nombre@example.com."
+
+#: assets/editor/src/tiptap/toolbar/LinkMenu.tsx:97
+msgid "Remove link"
+msgstr "Quitar el enlace"
+
+#: assets/editor/src/utils/blockName.ts:69
+#, javascript-format
+msgid "%s-col, 1 item"
+msgstr "%s col., 1 elemento"
+
+#: assets/editor/src/utils/blockName.ts:70
+#, javascript-format
+msgid "%s-col, %s items"
+msgstr "%s col., %s elementos"
 
 #: assets/editor/src/utils/describeChange.ts:12
 #, javascript-format
@@ -11713,6 +12104,50 @@ msgstr "Finanzas"
 #: assets/shared/templateCategories.ts:56
 msgid "Hospitality"
 msgstr "Hoteles y restaurantes"
+
+#~ msgid "1 block"
+#~ msgstr "1 bloque"
+
+#~ msgid "Locked"
+#~ msgstr "Bloqueado"
+
+#~ msgid "Locked by your administrator"
+#~ msgstr "Bloqueado por tu administrador"
+
+#~ msgid "Locked block"
+#~ msgstr "Bloque bloqueado"
+
+#~ msgid "1 image"
+#~ msgstr "1 imagen"
+
+#~ msgid "1 problem will break this signature for recipients"
+#~ msgstr "1 problema hará que esta firma no funcione para los destinatarios"
+
+#~ msgid "Click an underlined issue to select its block."
+#~ msgstr "Haz clic en un aviso subrayado para seleccionar su bloque."
+
+#~ msgid "1 block is locked."
+#~ msgstr "1 bloque está bloqueado."
+
+#, javascript-format
+#~ msgid ""
+#~ "Applying \"%s\" replaces the blocks and canvas settings on the canvas. "
+#~ "Your variable values are kept, and you can undo this with Ctrl+Z."
+#~ msgstr ""
+#~ "Al aplicar \"%s\" se reemplazan los bloques y los ajustes del lienzo. Los "
+#~ "valores de tus variables se conservan y puedes deshacerlo con Ctrl+Z."
+
+#~ msgid "An empty canvas — add blocks from the left panel."
+#~ msgstr "Un lienzo vacío: añade bloques desde el panel izquierdo."
+
+#~ msgid "Your signature is ready. Click any block to fine-tune it."
+#~ msgstr "Tu firma está lista. Haz clic en cualquier bloque para ajustarlo."
+
+#~ msgid "Drag layer"
+#~ msgstr "Arrastrar capa"
+
+#~ msgid "Link URL (https://, mailto:, or tel:)"
+#~ msgstr "URL del enlace (https://, mailto: o tel:)"
 
 #. translators: 1: user email, 2: numeric client ID, 3: OAuth scope URL.
 #, php-format
@@ -12134,9 +12569,6 @@ msgstr "Hoteles y restaurantes"
 #~ msgstr ""
 #~ "Se elimina de tu biblioteca y del almacenamiento. Las firmas que aún la "
 #~ "usen mostrarán una imagen rota."
-
-#~ msgid "Saved"
-#~ msgstr "Guardado"
 
 #~ msgid "Status — controls how the row is grouped on the listing."
 #~ msgstr "Estado: define cómo se agrupa la firma en el listado."
