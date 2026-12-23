@@ -135,9 +135,9 @@ const SYNONYMS: Record<string, string[]> = {
   'field:website_url': ['website', 'web', 'site', 'personal website', 'sitio web', 'pagina web'],
   'field:address_line': ['address', 'office', 'office address', 'direccion', 'oficina'],
   'field:pronouns': ['pronouns', 'pronombres'],
-  'user:first_name': ['first name', 'firstname', 'given name', 'nombre'],
+  'user:first_name': ['first name', 'firstname', 'given name', 'nombre', 'nombres'],
   'user:last_name': ['last name', 'lastname', 'surname', 'family name', 'apellido', 'apellidos'],
-  'user:display_name': ['display name', 'full name', 'name', 'nombre completo'],
+  'user:display_name': ['display name', 'full name', 'name', 'nombre completo', 'nombre y apellido', 'nombre y apellidos'],
 };
 
 /**
@@ -161,14 +161,19 @@ export function guessTarget(
   return '';
 }
 
+/** Headers that hold a first name or, without a last-name column, the full name. */
+const AMBIGUOUS_NAME = ['nombre', 'nombres'];
+
 /** One target per header; each target is used at most once (first column wins). */
 export function guessMapping(
   headers: readonly string[],
   fields: ReadonlyArray<{ key: string; label: string }>,
 ): string[] {
   const used = new Set<string>();
+  const hasLastName = headers.some((header) => guessTarget(header, fields) === 'user:last_name');
   return headers.map((header) => {
-    const target = guessTarget(header, fields);
+    const fullName = !hasLastName && AMBIGUOUS_NAME.includes(normaliseHeader(header));
+    const target = fullName ? 'user:display_name' : guessTarget(header, fields);
     if (target === '' || used.has(target)) return '';
     used.add(target);
     return target;

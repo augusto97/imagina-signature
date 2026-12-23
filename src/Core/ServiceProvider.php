@@ -50,6 +50,7 @@ use ImaginaSignatures\Security\Encryption;
 use ImaginaSignatures\Security\RateLimitStore;
 use ImaginaSignatures\Services\ActivityRecorder;
 use ImaginaSignatures\Services\AssetUsage;
+use ImaginaSignatures\Services\GroupTemplates;
 use ImaginaSignatures\Services\HtmlRefresher;
 use ImaginaSignatures\Services\HtmlSanitizer;
 use ImaginaSignatures\Services\JsonSchemaValidator;
@@ -240,6 +241,18 @@ final class ServiceProvider {
 			HtmlRefresher::class,
 			static function ( Container $c ): HtmlRefresher {
 				return new HtmlRefresher( $c->make( SignatureRepository::class ), $c->make( SignatureService::class ) );
+			}
+		);
+		// A group's template reaches its members (1.5.0).
+		$container->singleton(
+			GroupTemplates::class,
+			static function ( Container $c ): GroupTemplates {
+				return new GroupTemplates(
+					$c->make( TemplateAssignmentService::class ),
+					$c->make( TemplateRepository::class ),
+					$c->make( SignatureRepository::class ),
+					$c->make( SignatureService::class )
+				);
 			}
 		);
 		// Stored HTML goes stale when profiles / groups / site inputs change (1.3.0).
@@ -442,8 +455,8 @@ final class ServiceProvider {
 		);
 		$container->singleton(
 			GroupsController::class,
-			static function (): GroupsController {
-				return new GroupsController();
+			static function ( Container $c ): GroupsController {
+				return new GroupsController( $c->make( GroupTemplates::class ) );
 			}
 		);
 		$container->singleton(
