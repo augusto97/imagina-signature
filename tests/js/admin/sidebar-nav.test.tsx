@@ -18,6 +18,7 @@ function config(extra: Record<string, unknown>): void {
       editor: '/ed?id=__ID__',
       profile: '/profile',
       groups: '/groups',
+      status: '/status',
     },
     ...extra,
   };
@@ -38,6 +39,7 @@ describe('SidebarNav', () => {
       'My profile',
       'Templates',
       'Groups',
+      'Activity & status',
       'Settings',
       'Back to WP Admin',
     ]);

@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import {
+  Activity,
   FileSignature,
   LayoutTemplate,
   Settings,
@@ -47,6 +48,13 @@ const NAV: NavItem[] = [
     label: () => __('Groups'),
     icon: Users,
     href: 'groups',
+    requiresCap: 'manage_team',
+  },
+  {
+    key: 'status',
+    label: () => __('Activity & status'),
+    icon: Activity,
+    href: 'status',
     requiresCap: 'manage_team',
   },
   {
