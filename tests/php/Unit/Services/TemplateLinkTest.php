@@ -25,6 +25,19 @@ final class TemplateLinkTest extends TestCase {
 		parent::setUp();
 		Monkey\setUp();
 		Functions\when( 'wp_json_encode' )->alias( 'json_encode' );
+		// Profile fields: the canonical keys plus an admin-defined one.
+		Functions\when( 'get_option' )->justReturn(
+			[
+				'custom' => [
+					[
+						'key'   => 'license_no',
+						'label' => 'License',
+						'type'  => 'text',
+					],
+				],
+			]
+		);
+		Functions\when( 'sanitize_text_field' )->returnArg();
 	}
 
 	protected function tearDown(): void {
@@ -131,6 +144,85 @@ final class TemplateLinkTest extends TestCase {
 		$this->assertSame( 'Default tagline', $out['variables']['tagline'] );
 		$this->assertSame( 'c', $out['meta']['created_at'] );
 		$this->assertSame( '2026-11-05T10:00:00Z', $out['meta']['updated_at'] );
+	}
+
+	/**
+	 * A template whose `variables` hold examples for profile fields.
+	 *
+	 * @param string $mode Employee mode.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function template_with_examples( string $mode = TemplateLink::MODE_LOCKED_DESIGN ): array {
+		$template              = self::template( $mode );
+		$template['variables'] = [
+			'tagline'      => 'Default tagline',
+			'job_title'    => 'Directora de Marketing',
+			'phone'        => '+34 910 555 210',
+			'photo_url'    => '{{imgsig_assets_url}}/templates/avatar-1.png',
+			'calendar_url' => 'https://calendar.example.com/lucia',
+			'license_no'   => 'COL-1234',
+			'pronouns'     => '',
+		];
+		return $template;
+	}
+
+	public function test_example_profile_values_never_reach_a_linked_signature(): void {
+		$out = TemplateLink::refresh( self::template_with_examples(), [], '2026-01-01T00:00:00Z' );
+		$this->assertSame( [ 'tagline' => 'Default tagline' ], $out['variables'] );
+	}
+
+	public function test_refresh_keeps_own_values_and_drops_stored_examples(): void {
+		$out = TemplateLink::refresh(
+			self::template_with_examples(),
+			[
+				'variables' => [
+					'tagline'    => 'Default tagline', // Not a profile field: kept.
+					'job_title'  => 'CTO',
+					'phone'      => '+34 910 555 210',
+					'license_no' => 'COL-1234',
+					'photo_url'  => '{{imgsig_assets_url}}/templates/avatar-1.png',
+					'pronouns'   => '',
+					'mobile'     => '',
+				],
+			]
+		);
+		$this->assertSame(
+			[
+				'tagline'   => 'Default tagline',
+				'job_title' => 'CTO',
+				'pronouns'  => '',
+				'mobile'    => '',
+			],
+			$out['variables']
+		);
+		// Stable: the next propagation finds nothing to change.
+		$this->assertTrue( TemplateLink::equivalent( TemplateLink::refresh( self::template_with_examples(), $out ), $out, true ) );
+	}
+
+	public function test_enforce_drops_examples_sent_by_an_old_page(): void {
+		$sent              = self::template_with_examples( TemplateLink::MODE_FIELDS_ONLY );
+		$sent['variables'] = array_merge( $sent['variables'], [ 'phone' => '+34 600 000 001' ] );
+		$out               = TemplateLink::enforce( self::template_with_examples( TemplateLink::MODE_FIELDS_ONLY ), $sent, [] );
+		$this->assertSame(
+			[
+				'tagline'  => 'Default tagline',
+				'phone'    => '+34 600 000 001',
+				'pronouns' => '',
+			],
+			$out['variables']
+		);
+	}
+
+	public function test_a_copy_starts_without_example_profile_values(): void {
+		$copy = TemplateLink::copy_of( self::template_with_examples() );
+		$this->assertSame( [ 'tagline' => 'Default tagline' ], $copy['variables'] );
+		$this->assertCount( count( self::template()['blocks'] ), $copy['blocks'] );
+
+		// Only examples: an empty JSON object, never a list.
+		$template              = self::template();
+		$template['variables'] = [ 'phone' => '+34 910 555 210' ];
+		$this->assertStringContainsString( '"variables":{}', TemplateLink::encode( TemplateLink::copy_of( $template ) ) );
 	}
 
 	public function test_fields_only_never_applies_overrides(): void {

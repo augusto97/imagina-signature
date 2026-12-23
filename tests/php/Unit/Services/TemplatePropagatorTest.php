@@ -195,6 +195,18 @@ final class TemplatePropagatorTest extends TestCase {
 		$this->assertSame( $last, $propagator->progress( 4 ) );
 	}
 
+	public function test_an_upgrade_refreshes_one_batch_and_queues_the_rest(): void {
+		$propagator = $this->propagator( 40 );
+
+		$propagator->propagate_many( [ 4, 5, 6 ] );
+
+		// 40 + 40 fit in a batch of 100; the third template does not.
+		$this->assertSame( 'done', $propagator->progress( 4 )['status'] );
+		$this->assertSame( 'done', $propagator->progress( 5 )['status'] );
+		$this->assertSame( 'queued', $propagator->progress( 6 )['status'] );
+		$this->assertSame( [ [ 6 ] ], array_column( $this->scheduled, 'args' ) );
+	}
+
 	public function test_a_new_update_restarts_the_run(): void {
 		$propagator = $this->propagator( 150 );
 		$propagator->propagate( 4 );

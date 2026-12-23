@@ -47,6 +47,7 @@ final class LinkedSignatureSaveTest extends TestCase {
 		Functions\when( 'wp_json_encode' )->alias( 'json_encode' );
 		Functions\when( 'wp_strip_all_tags' )->alias( 'strip_tags' );
 		Functions\when( 'get_user_meta' )->justReturn( '' );
+		Functions\when( 'get_option' )->justReturn( [] );
 		Functions\when( 'user_can' )->alias(
 			function ( $user_id, $cap ): bool {
 				return ! empty( $this->caps[ $cap ] );

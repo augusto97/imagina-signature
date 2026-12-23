@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Services;
 
+use ImaginaSignatures\Directory\ProfileFields;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 
 defined( 'ABSPATH' ) || exit;
@@ -35,6 +36,13 @@ defined( 'ABSPATH' ) || exit;
  * `variables`, `meta` and applicable `overrides`. {@see enforce()} is the
  * save-time version for employees, and {@see detach()} turns a linked
  * signature into a free copy.
+ *
+ * A template's `variables` hold two kinds of values. Those of profile
+ * fields ({@see ProfileFields::keys()}: job title, phone, photo…) are
+ * EXAMPLES for its preview and never reach a signature; the rest (a
+ * campaign name, an office address…) are part of the design. See
+ * {@see design_variables()} and {@see drop_examples()} — the editor's
+ * `mergeTemplateIntoSchema()` applies the same rule.
  *
  * Every method accepts decoded JSON in either shape the plugin produces
  * (associative arrays, or `stdClass` for empty objects after
@@ -147,6 +155,12 @@ final class TemplateLink {
 	 * (winning over the template's defaults), its `meta`, and its text
 	 * overrides on unlocked text-like blocks — none in `fields_only`.
 	 *
+	 * The template's example profile values are not copied, and a value
+	 * of the signature identical to the example (earlier versions copied
+	 * them) is dropped: the field is blank until the employee or their
+	 * profile fills it in. Someone whose real job title happens to be the
+	 * example sets it in their profile, which always wins.
+	 *
 	 * @since 1.3.0
 	 *
 	 * @param array<string, mixed>|object $template  Template schema.
@@ -163,7 +177,7 @@ final class TemplateLink {
 		$template_variables = self::as_array( $out['variables'] ?? [] );
 		$own_variables      = self::as_array( $signature['variables'] ?? [] );
 		// `+` keeps the keys exactly (array_merge would renumber "123").
-		$out['variables'] = $own_variables + $template_variables;
+		$out['variables'] = self::drop_examples( $own_variables, $template_variables ) + self::design_variables( $template_variables );
 
 		$meta = isset( $signature['meta'] ) ? self::as_array( $signature['meta'] ) : [];
 		if ( [] === $meta ) {
@@ -301,7 +315,7 @@ final class TemplateLink {
 
 	/**
 	 * A template as the starting point of a detached copy (current
-	 * schema, no `overrides`).
+	 * schema, no `overrides`, no example profile values).
 	 *
 	 * @since 1.3.0
 	 *
@@ -312,7 +326,42 @@ final class TemplateLink {
 	public static function copy_of( $template ): array {
 		$schema = SchemaMigration::to_current( self::as_array( $template ) );
 		unset( $schema['overrides'] );
+		$schema['variables'] = self::design_variables( self::as_array( $schema['variables'] ?? [] ) );
 		return $schema;
+	}
+
+	/**
+	 * A template's variables without its example profile values.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param array<int|string, mixed> $variables Template variables.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	public static function design_variables( array $variables ): array {
+		return array_diff_key( $variables, array_flip( ProfileFields::keys() ) );
+	}
+
+	/**
+	 * A signature's variables without the profile values that are just
+	 * its template's examples.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param array<int|string, mixed> $variables Signature variables.
+	 * @param array<int|string, mixed> $examples  Variables of its template.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	public static function drop_examples( array $variables, array $examples ): array {
+		foreach ( ProfileFields::keys() as $key ) {
+			$example = $examples[ $key ] ?? '';
+			if ( '' !== $example && isset( $variables[ $key ] ) && $variables[ $key ] === $example ) {
+				unset( $variables[ $key ] );
+			}
+		}
+		return $variables;
 	}
 
 	/**

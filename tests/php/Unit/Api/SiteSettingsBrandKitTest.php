@@ -220,7 +220,8 @@ final class SiteSettingsBrandKitTest extends TestCase {
 
 	public function test_saves_announce_only_changes_that_reach_compiled_signatures(): void {
 		Functions\when( 'current_user_can' )->justReturn( true );
-		Functions\when( 'wp_kses_post' )->returnArg( 1 );
+		// The real one: a stub would clash with it depending on the test order.
+		imgsig_tests_load_kses();
 		$events = [];
 		Actions\expectDone( 'imgsig/site_settings/changed' )->zeroOrMoreTimes()->whenHappen(
 			static function ( $changed ) use ( &$events ): void {

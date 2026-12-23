@@ -14,6 +14,7 @@ use ImaginaSignatures\Setup\Migrations\Migration_1_1_0;
 use ImaginaSignatures\Setup\Migrations\Migration_1_2_0;
 use ImaginaSignatures\Setup\Migrations\Migration_1_3_0;
 use ImaginaSignatures\Setup\Migrations\Migration_1_5_0;
+use ImaginaSignatures\Setup\Migrations\Migration_1_6_0;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -50,6 +51,7 @@ final class SchemaMigrator {
 		'1.2.0' => Migration_1_2_0::class,
 		'1.3.0' => Migration_1_3_0::class,
 		'1.5.0' => Migration_1_5_0::class,
+		'1.6.0' => Migration_1_6_0::class,
 	];
 
 	/**

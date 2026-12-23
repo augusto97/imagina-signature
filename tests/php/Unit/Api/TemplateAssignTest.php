@@ -76,6 +76,7 @@ final class TemplateAssignTest extends TestCase {
 		Functions\when( 'wp_json_encode' )->alias( 'json_encode' );
 		Functions\when( 'wp_strip_all_tags' )->alias( 'strip_tags' );
 		Functions\when( 'is_user_logged_in' )->justReturn( true );
+		Functions\when( 'get_option' )->justReturn( [] );
 		Functions\when( 'current_user_can' )->alias(
 			function ( $cap ): bool {
 				return ! empty( $this->caps[ $cap ] );
@@ -116,12 +117,14 @@ final class TemplateAssignTest extends TestCase {
 	}
 
 	private function template( string $mode = TemplateLink::MODE_LOCKED_DESIGN ): Template {
+		$schema                       = TemplateLinkTest::template( $mode );
+		$schema['variables']['phone'] = '+34 910 555 210'; // An example, not data.
 		return Template::from_row(
 			[
 				'id'           => 4,
 				'slug'         => 'corp',
 				'name'         => 'Corporate',
-				'json_content' => (string) json_encode( TemplateLinkTest::template( $mode ) ),
+				'json_content' => (string) json_encode( $schema ),
 			]
 		);
 	}
@@ -243,6 +246,33 @@ final class TemplateAssignTest extends TestCase {
 		$this->assertCount( 1, $this->inserted );
 		$this->assertSame( 'detached', $this->inserted[0]['link_mode'] );
 		$this->assertArrayNotHasKey( 'overrides', json_decode( (string) $this->inserted[0]['json_content'], true ) );
+	}
+
+	/**
+	 * @dataProvider provide_modes
+	 *
+	 * @param string $mode Assignment mode.
+	 */
+	public function test_example_profile_values_are_not_assigned( string $mode ): void {
+		$this->assign(
+			[
+				'user_ids' => [ 7 ],
+				'mode'     => $mode,
+			]
+		);
+
+		$stored = json_decode( (string) $this->inserted[0]['json_content'], true );
+		$this->assertSame( [ 'tagline' => 'Default tagline' ], $stored['variables'] );
+	}
+
+	/**
+	 * @return array<string, array{0: string}>
+	 */
+	public static function provide_modes(): array {
+		return [
+			'linked' => [ 'linked' ],
+			'copy'   => [ 'copy' ],
+		];
 	}
 
 	public function test_linked_mode_relinks_an_existing_signature_keeping_its_data(): void {
