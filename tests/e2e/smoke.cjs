@@ -254,6 +254,14 @@ async function tabTo(page, selector, key = 'Tab') {
   check("subscriber cannot read the admin's signature", foreign.status === 403 || foreign.status === 404, `status=${foreign.status}`);
   await openEditor(sp, `${BASE}/signatures/editor/`);
   check('subscriber editor loads on the public route', true);
+  // Addresses from before 1.5.0, and signatures that aren't there (any more).
+  const old = await sp.request.get(`${BASE}/signatures/editor/?id=99999999`, { maxRedirects: 0 });
+  const gone = await sp.request.get(`${BASE}/signatures/editor/99999999/`);
+  check(
+    'old editor addresses redirect, and a missing signature is a 404',
+    old.status() === 302 && old.headers().location.endsWith('/signatures/editor/99999999/') && gone.status() === 404,
+    `old=${old.status()} gone=${gone.status()}`,
+  );
   // Cloudflare Rocket Loader re-creates scripts without their CSP nonce;
   // every plugin script must carry its opt-out (data-cfasync="false").
   const optOut = () =>
