@@ -2,6 +2,7 @@ import { useState, type FC } from 'react';
 import {
   Undo2,
   Redo2,
+  History,
   LayoutTemplate,
   Share2,
   Eye,
@@ -18,11 +19,10 @@ import { useEditorStore } from '@/stores/editorStore';
 import { useHistoryStore } from '@/stores/historyStore';
 import { useSchemaStore } from '@/stores/schemaStore';
 import { usePersistenceStore } from '@/stores/persistenceStore';
-import { useToastStore } from '@/stores/toastStore';
 import { useEditPolicy } from '@/stores/linkStore';
 import { getConfig } from '@/bridge/apiClient';
 import { onBehalfOf } from '@/services/onBehalf';
-import { persistence } from '@/services/persistence';
+import { leaveEditor, persistence } from '@/services/persistence';
 import { __ } from '@/i18n/helpers';
 import { cn } from '@/utils/cn';
 import { CanvasDataToggle } from './CanvasDataToggle';
@@ -42,11 +42,11 @@ const BUNDLE_VERSION = __BUNDLE_VERSION__;
  * Editor topbar — three regions:
  *
  *  - Left:  back-to-dashboard link + plugin label (anchors the user).
- *  - Center: device switcher + undo/redo (canvas-affecting controls).
+ *  - Center: device switcher + undo / redo / version history (canvas-affecting controls).
  *  - Right: save indicator + Preview + Export.
  */
 export const Topbar: FC<{ className?: string }> = ({ className }) => {
-  const { isSaving, isDirty, lastSavedAt, lastError } = usePersistenceStore();
+  const { isSaving, isDirty, lastSavedAt, lastError, conflict } = usePersistenceStore();
   const openModal = useEditorStore((s) => s.openModal);
   const canUndo = useHistoryStore((s) => s.canUndo());
   const canRedo = useHistoryStore((s) => s.canRedo());
@@ -57,32 +57,32 @@ export const Topbar: FC<{ className?: string }> = ({ className }) => {
   // `setSchema`, otherwise calling setSchema clears the history stack
   // and undo collapses to single-step (one Undo wipes the redo stack).
   const replaceSchemaForHistory = useSchemaStore((s) => s.replaceSchemaForHistory);
-  const showToast = useToastStore((s) => s.show);
   const [manualSaving, setManualSaving] = useState(false);
   // A signature that follows a company template can't swap its design (1.3.0).
   const policy = useEditPolicy();
   const designLocked = policy.enforced;
   const fieldsOnly = policy.fieldsOnly;
+  // Re-read whenever a save finishes: a new signature gets its row then.
+  const hasRow = persistence.currentId() > 0;
 
   const onManualSave = async (): Promise<void> => {
     if (manualSaving) return;
     setManualSaving(true);
     try {
+      // The engine says how it went ("Saved.", what failed, or the
+      // conflict dialog).
       await persistence.saveNow();
-      // The engine surfaces a "Save failed" toast on its own when
-      // the API call throws, so we only need to confirm success
-      // here. We intentionally don't second-guess by checking the
-      // returned id — the user clicked Save, the engine ran the
-      // save, that's "Saved" from their perspective.
-      const { lastError } = usePersistenceStore.getState();
-      if (!lastError) {
-        showToast(__('Saved'), 'success');
-      }
-    } catch {
-      // Errors already surfaced as a toast inside the engine.
     } finally {
       setManualSaving(false);
     }
+  };
+
+  const onHistory = async (): Promise<void> => {
+    // Pending changes first, so they are in the list too. When they
+    // can't be stored the history still opens — unless there is a
+    // conflict to settle, whose dialog is showing by now.
+    await persistence.flush();
+    if (!usePersistenceStore.getState().conflict) openModal('history');
   };
 
   const onUndo = () => {
@@ -105,15 +105,13 @@ export const Topbar: FC<{ className?: string }> = ({ className }) => {
       <div className="flex min-w-0 items-center gap-3">
         <a
           href={getConfig().signaturesUrl}
-          onClick={async (e) => {
-            // Flush any pending / in-flight save BEFORE the browser
-            // navigates and aborts the request. Without this, clicking
-            // back during the 1500ms autosave debounce drops the user's
-            // most recent edits.
+          onClick={(e) => {
+            // Store any pending change BEFORE the browser navigates and
+            // aborts the request.
             e.preventDefault();
-            await persistence.saveNow();
-            window.location.href = getConfig().signaturesUrl;
+            void leaveEditor();
           }}
+          aria-label={onBehalfOf() ? __('Back to Team') : __('Back to signatures')}
           className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           title={onBehalfOf() ? __('Back to Team') : __('Back to signatures')}
         >
@@ -144,6 +142,13 @@ export const Topbar: FC<{ className?: string }> = ({ className }) => {
           </IconButton>
           <IconButton title={__('Redo')} onClick={onRedo} disabled={!canRedo}>
             <Redo2 size={16} />
+          </IconButton>
+          <IconButton
+            title={hasRow ? __('Version history') : __('Version history (save the signature first)')}
+            onClick={() => void onHistory()}
+            disabled={!hasRow}
+          >
+            <History size={16} />
           </IconButton>
         </div>
         {!fieldsOnly && (
@@ -179,6 +184,7 @@ export const Topbar: FC<{ className?: string }> = ({ className }) => {
           isSaving={isSaving || manualSaving}
           isDirty={isDirty}
           hasError={Boolean(lastError)}
+          hasConflict={conflict !== null}
           lastSavedAt={lastSavedAt}
         />
         {getConfig().capabilities?.manage_templates && (
@@ -222,6 +228,7 @@ const IconButton: FC<{
   <button
     type="button"
     title={title}
+    aria-label={title}
     onClick={onClick}
     disabled={disabled}
     className="inline-flex h-7 w-8 items-center justify-center rounded text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
@@ -235,23 +242,32 @@ interface SaveButtonProps {
   isSaving: boolean;
   isDirty: boolean;
   hasError: boolean;
+  hasConflict: boolean;
   lastSavedAt: string | null;
 }
 
 /**
- * Manual save button. Five visual states, picked in priority order:
+ * Manual save button. Visual states, picked in priority order:
  *   1. Saving — spinner, disabled.
- *   2. Error — red, "Retry save".
- *   3. Dirty — accent blue, "Save".
- *   4. Saved with timestamp — subtle, "Saved · 14:32".
- *   5. Idle (never saved yet) — outline, "Save".
+ *   2. Conflict — amber, "Choose a version" (reopens the dialog, 1.4.0).
+ *   3. Error — red, "Retry save".
+ *   4. Dirty — accent blue, "Save".
+ *   5. Saved with timestamp — subtle, "Saved · 14:32".
+ *   6. Idle (never saved yet) — outline, "Save".
  *
  * Click in every state runs `persistence.saveNow()` (the
  * Topbar host wires it). Cmd/Ctrl + S calls the same path via the
  * keyboard shortcut hook — this button is the visible counterpart
  * so the user always has a clear "I'm done" lever.
  */
-const SaveButton: FC<SaveButtonProps> = ({ onClick, isSaving, isDirty, hasError, lastSavedAt }) => {
+const SaveButton: FC<SaveButtonProps> = ({
+  onClick,
+  isSaving,
+  isDirty,
+  hasError,
+  hasConflict,
+  lastSavedAt,
+}) => {
   let label = __('Save');
   let icon: React.ReactNode = <Save size={14} />;
   let tone =
@@ -261,6 +277,10 @@ const SaveButton: FC<SaveButtonProps> = ({ onClick, isSaving, isDirty, hasError,
     label = __('Saving…');
     icon = <Loader2 size={14} className="animate-spin" />;
     tone = 'border-[var(--accent)]/30 bg-[var(--bg-selected)] text-[var(--accent)] cursor-wait';
+  } else if (hasConflict) {
+    label = __('Choose a version');
+    icon = <AlertTriangle size={14} />;
+    tone = 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100';
   } else if (hasError) {
     label = __('Retry save');
     icon = <AlertTriangle size={14} />;
@@ -285,7 +305,11 @@ const SaveButton: FC<SaveButtonProps> = ({ onClick, isSaving, isDirty, hasError,
         'inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-[12.5px] font-medium transition-colors disabled:cursor-not-allowed',
         tone,
       )}
-      title={__('Save now (Cmd/Ctrl + S)')}
+      title={
+        hasConflict
+          ? __('This signature was changed somewhere else. Choose which version to keep.')
+          : __('Save now (Cmd/Ctrl + S)')
+      }
     >
       {icon}
       {label}

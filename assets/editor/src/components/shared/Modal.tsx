@@ -1,6 +1,7 @@
 import type { FC, ReactNode } from 'react';
-import { useEffect } from 'react';
 import { X } from 'lucide-react';
+import { useDialogFocus } from '@shared/useDialogFocus';
+import { __ } from '@/i18n/helpers';
 
 interface Props {
   open: boolean;
@@ -11,19 +12,11 @@ interface Props {
 }
 
 /**
- * Lightweight modal — overlay + centred panel, no Radix yet.
- * Sprint 11 polishes this with Framer Motion entry/exit animations
- * and trap-focus / aria-modal semantics.
+ * Lightweight modal — overlay + centred panel. Focus handling and
+ * Escape come from {@link useDialogFocus}.
  */
 export const Modal: FC<Props> = ({ open, title, onClose, children, width = 560 }) => {
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
-  }, [open, onClose]);
+  const panel = useDialogFocus(open, onClose);
 
   if (!open) return null;
 
@@ -33,10 +26,12 @@ export const Modal: FC<Props> = ({ open, title, onClose, children, width = 560 }
       onClick={onClose}
     >
       <div
+        ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative max-h-[90vh] overflow-auto rounded-lg bg-[var(--bg-panel)] shadow-xl"
+        tabIndex={-1}
+        className="relative max-h-[90vh] max-w-[96vw] overflow-auto rounded-lg bg-[var(--bg-panel)] shadow-xl outline-none"
         style={{ width }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -46,6 +41,8 @@ export const Modal: FC<Props> = ({ open, title, onClose, children, width = 560 }
             type="button"
             className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
             onClick={onClose}
+            aria-label={__('Close')}
+            title={__('Close')}
           >
             <X size={16} />
           </button>

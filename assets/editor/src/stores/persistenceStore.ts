@@ -1,7 +1,30 @@
 import { create } from 'zustand';
+import type { SignatureSchema } from '@/core/schema/signature';
 import { __ } from '@/i18n/helpers';
 
 export type SignatureStatus = 'draft' | 'ready' | 'archived';
+
+/**
+ * Somebody (or another tab of the same person) saved a newer version of
+ * the signature, and combining it with the changes made here would lose
+ * something: the user has to choose (1.4.0).
+ */
+export interface SaveConflict {
+  /** Revision of the other version. */
+  revision: number;
+  name: string;
+  status: SignatureStatus;
+  /** The other version. */
+  schema: SignatureSchema;
+  linkMode?: 'linked' | 'detached';
+  templateId: number | null;
+  /** Who saved it; null when unknown. */
+  changedBy: { id: number; name: string; is_you: boolean } | null;
+  /** UTC, `Y-m-d H:i:s`. */
+  changedAt: string | null;
+  /** The signature was moved to the trash meanwhile. */
+  trashed: boolean;
+}
 
 /**
  * Tracks signature-row metadata (id, name, status) + the explicit
@@ -19,7 +42,12 @@ export type SignatureStatus = 'draft' | 'ready' | 'archived';
  *   markDirty()   — user changed something; Save button lights up.
  *   markSaving()  — POST/PATCH in flight.
  *   markSaved()   — server confirmed the row hash; clear dirty + stamp lastSavedAt.
+ *                   `true` = the user kept editing while it was being saved.
  *   setError(msg) — server reported a failure; clear isSaving + store msg.
+ *
+ * 1.4.0: `conflict` holds a newer version the user has to choose about.
+ * Nothing is saved while it is set; `conflictOpen` is whether its dialog
+ * is showing (it can be closed to look at the canvas first).
  */
 interface PersistenceState {
   /**
@@ -32,6 +60,10 @@ interface PersistenceState {
   isSaving: boolean;
   lastSavedAt: string | null;
   lastError: string | null;
+  /** Why the signature could not be opened; nothing is saved until it is. */
+  loadError: string | null;
+  conflict: SaveConflict | null;
+  conflictOpen: boolean;
 
   /**
    * Display name of the signature. Defaults to "Untitled" for new
@@ -47,8 +79,11 @@ interface PersistenceState {
   markLoaded: () => void;
   markDirty: () => void;
   markSaving: () => void;
-  markSaved: () => void;
+  markSaved: (stillDirty?: boolean) => void;
   setError: (message: string | null) => void;
+  setLoadError: (message: string | null) => void;
+  setConflict: (conflict: SaveConflict | null) => void;
+  setConflictOpen: (open: boolean) => void;
 
   setSignatureName: (name: string) => void;
   setSignatureStatus: (status: SignatureStatus) => void;
@@ -62,21 +97,28 @@ export const usePersistenceStore = create<PersistenceState>((set) => ({
   isSaving: false,
   lastSavedAt: null,
   lastError: null,
+  loadError: null,
+  conflict: null,
+  conflictOpen: false,
   // Translated: the bootstrap config (with `translations`) is in place before the bundle runs.
   signatureName: __('Untitled'),
   signatureStatus: 'draft',
 
-  markLoaded: () => set({ isLoaded: true }),
+  markLoaded: () => set({ isLoaded: true, loadError: null }),
   markDirty: () => set({ isDirty: true, lastError: null }),
   markSaving: () => set({ isSaving: true }),
-  markSaved: () =>
+  markSaved: (stillDirty = false) =>
     set({
-      isDirty: false,
+      isDirty: stillDirty,
       isSaving: false,
       lastSavedAt: new Date().toISOString(),
       lastError: null,
     }),
   setError: (message) => set({ lastError: message, isSaving: false }),
+  setLoadError: (loadError) => set({ loadError }),
+  setConflict: (conflict) =>
+    set({ conflict, conflictOpen: conflict !== null, isSaving: false }),
+  setConflictOpen: (conflictOpen) => set({ conflictOpen }),
 
   setSignatureName: (signatureName) => set({ signatureName }),
   setSignatureStatus: (signatureStatus) => set({ signatureStatus }),

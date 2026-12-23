@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import { useToastStore, type ToastVariant } from '@/stores/toastStore';
+import { __ } from '@/i18n/helpers';
 
 const ICONS: Record<ToastVariant, FC<{ size: number }>> = {
   success: ({ size }) => <CheckCircle2 size={size} className="text-green-600" />,
@@ -26,7 +27,10 @@ export const Toaster: FC = () => {
   const dismiss = useToastStore((s) => s.dismiss);
 
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col gap-2">
+    <div
+      aria-live="polite"
+      className="pointer-events-none fixed bottom-4 right-4 z-[60] flex max-w-[380px] flex-col gap-2"
+    >
       <AnimatePresence>
         {toasts.map((toast) => {
           const Icon = ICONS[toast.variant];
@@ -45,6 +49,7 @@ export const Toaster: FC = () => {
                 type="button"
                 className="rounded p-0.5 text-[var(--text-muted)] hover:bg-black/5"
                 onClick={() => dismiss(toast.id)}
+                aria-label={__('Close')}
               >
                 <X size={12} />
               </button>

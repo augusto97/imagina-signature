@@ -2,7 +2,7 @@ import type { FC } from 'react';
 import { ArrowLeft, UserRoundPen } from 'lucide-react';
 import { getConfig } from '@/bridge/apiClient';
 import { onBehalfOf } from '@/services/onBehalf';
-import { persistence } from '@/services/persistence';
+import { leaveEditor } from '@/services/persistence';
 import { __ } from '@/i18n/helpers';
 
 /**
@@ -32,11 +32,10 @@ export const OnBehalfBanner: FC = () => {
       </span>
       <a
         href={getConfig().signaturesUrl}
-        onClick={async (e) => {
-          // Flush the pending autosave before leaving, like the back arrow.
+        onClick={(e) => {
+          // Store pending changes before leaving, like the back arrow.
           e.preventDefault();
-          await persistence.saveNow();
-          window.location.href = getConfig().signaturesUrl;
+          void leaveEditor();
         }}
         className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-amber-300 bg-white px-2.5 text-[11.5px] font-medium text-amber-900 transition-colors hover:bg-amber-100"
       >
