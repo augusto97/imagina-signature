@@ -184,6 +184,8 @@ const main = async () => {
     if (server) server.close();
     restore();
   }
+  // The pages carry the size of every image.
+  execFileSync(process.execPath, [path.join(__dirname, 'docs', 'build.mjs')], { stdio: 'inherit' });
   console.log(`${failed ? `${failed} screenshots failed` : 'Done'} in ${Math.round((Date.now() - started) / 1000)} s`);
   process.exitCode = failed ? 1 : 0;
 };

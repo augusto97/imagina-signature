@@ -70,7 +70,12 @@ exports.start = async ({ browser, site, lang, url, translate }) => {
     /** The open dialog, with square corners: nothing of the page shows behind them. */
     async shootDialog() {
       await last.addStyleTag({ content: '[role=dialog], [role=alertdialog] { border-radius: 0 !important; box-shadow: none !important; }' }).catch(() => null);
-      return run.dialog().screenshot();
+      // Whole pixels only: a dialog centred on half a pixel would show a line
+      // of what's behind it.
+      const box = await run.dialog().boundingBox();
+      const x = Math.ceil(box.x);
+      const y = Math.ceil(box.y);
+      return last.screenshot({ clip: { x, y, width: Math.floor(box.x + box.width) - x, height: Math.floor(box.y + box.height) - y } });
     },
     /** The window without the plugin's side navigation. */
     async main({ top = 0, height } = {}) {
@@ -203,8 +208,12 @@ exports.list = {
   },
 
   address: async (r) => {
-    await r.open('lucia', `${ADMIN}-team&state=address_held`, { width: 1440, height: 720 });
-    return r.main({ top: 190, height: 530 });
+    const page = await r.open('lucia', `${ADMIN}-team&state=address_held`, { width: 1440, height: 900 });
+    // From the notice at the top to the person it's about.
+    const notice = await page.getByText(r.t('%s email address to approve.').replace('%s', '1')).first().boundingBox();
+    const person = await page.locator('main').getByText('ines@miralba.example').last().boundingBox();
+    const top = Math.max(0, Math.round(notice.y) - 27);
+    return r.main({ top, height: Math.round(person.y + 120) - top });
   },
 
   status: async (r) => {
