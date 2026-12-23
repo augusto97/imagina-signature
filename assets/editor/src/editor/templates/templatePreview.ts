@@ -19,9 +19,13 @@ import { __ } from '@/i18n/helpers';
  * preview only. Nothing here is ever saved: applying a template keeps
  * the real tokens, and the canvas shows the real values.
  *
+ * The same goes for the template's own example values (job title,
+ * phone, stock photo): previews show them, applying the template leaves
+ * those fields blank.
+ *
  * QR codes and vCards only reach the export once the editor has
  * uploaded their hosted file (right after the template is applied), so
- * previews point them at a sample QR image / an inert link.
+ * previews point them at a sample QR image / file.
  */
 
 /** Base URL of the plugin's `assets/` folder (the `imgsig_assets_url` system variable). */
@@ -104,13 +108,18 @@ export function withHostedAssets(
 export interface PreviewOptions {
   /** Fill blank profile / brand-kit values with samples (gallery cards). Default true. */
   samples?: boolean;
+  /**
+   * Show the template's example values and stock photo wherever `values`
+   * has nothing. Default true; false previews exactly what ships.
+   */
+  examples?: boolean;
   /** System variables to preview with; default the bootstrap's. */
   system?: Record<string, string>;
 }
 
 /**
  * Compiled HTML of `template` with `values` (signature variables, e.g.
- * the onboarding form) over the template's own examples, with
+ * the onboarding form; blank ones show the example) over the template's own, with
  * placeholder hosted assets and — unless `samples` is false — sample
  * values for blank brand-kit fields. Null when the template cannot be
  * compiled.
@@ -126,14 +135,18 @@ export function previewTemplateHtml(
     const current = schemaNeedsMigration(template) ? migrateSchema(template) : template;
     const system = options.system ?? systemVariables();
     const previewSystem = options.samples === false ? system : previewSystemVariables(system);
-    const own = { ...(current.variables ?? {}), ...values };
+    const examples = options.examples !== false;
+    const own = { ...(current.variables ?? {}) };
+    for (const [key, value] of Object.entries(values)) {
+      if (!examples || value.trim() !== '' || !(key in own)) own[key] = value;
+    }
     const merged = resolvedVariables(own, previewSystem);
     const base = assetsUrl(previewSystem);
     const schema = withHostedAssets({ ...current, variables: merged }, merged, {
       qr: base !== '' ? `${base}/templates/qr-sample.png` : '',
-      vcard: '#',
+      vcard: 'https://www.example.com/contact.vcf',
     });
-    return compileSignature(schema).html;
+    return compileSignature(schema, { samples: examples }).html;
   } catch {
     return null;
   }

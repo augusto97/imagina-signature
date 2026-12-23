@@ -1,6 +1,7 @@
 import type { Block } from '@/core/schema/blocks';
 import type { SignatureSchema } from '@/core/schema/signature';
 import { columnsOf, locateBlock } from '@/core/schema/tree';
+import { profileVariableKeys } from '@/core/compiler/variables';
 import { generateId } from '@/utils/idGenerator';
 
 /**
@@ -99,6 +100,35 @@ export function cloneSchema(schema: SignatureSchema): SignatureSchema {
     : (JSON.parse(JSON.stringify(schema)) as SignatureSchema);
 }
 
+/** A template's `variables` for profile fields: examples, shown in previews only. */
+export function exampleValues(
+  variables: Record<string, string> | undefined,
+  profileKeys: readonly string[] = profileVariableKeys(),
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(variables ?? {}).filter(([key]) => profileKeys.includes(key)),
+  );
+}
+
+/** A template's other `variables`: part of the design, copied when it is applied. */
+export function templateDefaults(
+  variables: Record<string, string> | undefined,
+  profileKeys: readonly string[] = profileVariableKeys(),
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(variables ?? {}).filter(([key]) => !profileKeys.includes(key)),
+  );
+}
+
+/** Whether a stored value is just the template's example for that profile field. */
+export function isExampleValue(
+  key: string,
+  value: string,
+  examples: Record<string, string>,
+): boolean {
+  return value !== '' && examples[key] === value;
+}
+
 /**
  * Builds the schema that results from applying `template` on top of
  * the user's `current` signature:
@@ -108,6 +138,11 @@ export function cloneSchema(schema: SignatureSchema): SignatureSchema {
  *     the template also defines, the template contributes keys the
  *     user doesn't have yet, and the user's other variables are kept
  *     (they may be referenced by text the user pastes back in).
+ *   - The template's values for PROFILE fields (job title, phone,
+ *     photo…) are examples for its preview, not data: they are never
+ *     copied, and a value of the signature identical to the example
+ *     (earlier versions stored them) is dropped. Same rule as
+ *     `TemplateLink::refresh()` on the server.
  *   - `meta.created_at` keeps the signature's original creation date.
  *
  * Returns a fresh object — neither input is mutated. The result may
@@ -120,10 +155,11 @@ export function mergeTemplateIntoSchema(
 ): SignatureSchema {
   const next = cloneSchema(template);
   const now = new Date().toISOString();
-  next.variables = {
-    ...(template.variables ?? {}),
-    ...(current.variables ?? {}),
-  };
+  const examples = exampleValues(template.variables);
+  next.variables = { ...templateDefaults(template.variables) };
+  for (const [key, value] of Object.entries(current.variables ?? {})) {
+    if (!isExampleValue(key, value, examples)) next.variables[key] = value;
+  }
   next.meta = {
     editor_version: next.meta?.editor_version ?? current.meta?.editor_version ?? '1.0.0',
     created_at: current.meta?.created_at ?? now,

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FC } from 'react';
 import { ArrowLeft, Plus, Sparkles } from 'lucide-react';
-import type { SignatureSchema } from '@/core/schema/signature';
 import { systemVariables } from '@/core/compiler/variables';
 import { useEditorStore } from '@/stores/editorStore';
 import { useSchemaStore } from '@/stores/schemaStore';
@@ -11,7 +10,12 @@ import {
   useTemplates,
   type TemplateRow,
 } from '@/stores/templateLibraryStore';
-import { mergeTemplateIntoSchema } from '@/stores/schemaUtils';
+import {
+  exampleValues,
+  isExampleValue,
+  mergeTemplateIntoSchema,
+  templateDefaults,
+} from '@/stores/schemaUtils';
 import { __ } from '@/i18n/helpers';
 import { cn } from '@/utils/cn';
 import { Modal } from '@/components/shared/Modal';
@@ -34,9 +38,10 @@ const PREVIEW_HEIGHT = 360;
  *  1. Choose a template (the library's cards, category chips, search)
  *     or start blank.
  *  2. Your details: a form generated from the template's variables —
- *     profile / brand-kit fields read-only, the rest prefilled with the
- *     template's examples — next to a live preview. "Create signature"
- *     applies the template with those values through the same undoable
+ *     profile / brand-kit fields read-only, the template's examples as
+ *     placeholders of the rest — next to a live preview (which does show
+ *     the examples). "Create signature" applies the template with what
+ *     was typed, blank fields staying blank, through the same undoable
  *     `replaceSchema` path as the template picker.
  */
 export const OnboardingModal: FC = () => {
@@ -165,17 +170,20 @@ const DetailsStep: FC<DetailsStepProps> = ({ template, onBack, onDone }) => {
   const showToast = useToastStore((s) => s.show);
 
   const schema = template.json_content;
-  const examples = useMemo(() => ({ ...(schema.variables ?? {}) }), [schema]);
+  const examples = useMemo(() => exampleValues(schema.variables), [schema]);
+  const defaults = useMemo(() => templateDefaults(schema.variables), [schema]);
   const fields = useMemo(() => detailFields(schema, systemVariables()), [schema]);
   const avatar = useMemo(() => photoAvatar(schema.blocks), [schema]);
-  // The template's examples, except where the signature already has a
-  // value of its own (onboarding reopened on an existing signature).
+  // Blank, except where the signature already has a value of its own
+  // (onboarding reopened on an existing signature).
   const [values, setValues] = useState<Record<string, string>>(() => {
     const own = useSchemaStore.getState().schema.variables ?? {};
-    const initial = { ...examples };
-    for (const field of fields) {
-      if (!field.readOnly && typeof own[field.key] === 'string')
-        initial[field.key] = own[field.key]!;
+    const initial = { ...defaults };
+    for (const { key, readOnly } of fields) {
+      const value = own[key];
+      if (!readOnly && typeof value === 'string' && !isExampleValue(key, value, examples)) {
+        initial[key] = value;
+      }
     }
     return initial;
   });
@@ -185,14 +193,16 @@ const DetailsStep: FC<DetailsStepProps> = ({ template, onBack, onDone }) => {
   }, []);
 
   const variables = useMemo(
-    () => variablesFromForm(fields, values, examples),
-    [fields, values, examples],
+    () => variablesFromForm(fields, values, defaults),
+    [fields, values, defaults],
   );
 
   const create = (): void => {
     const current = useSchemaStore.getState().schema;
-    const next = mergeTemplateIntoSchema(current, { ...schema, variables } as SignatureSchema);
-    // What the user just confirmed in the form wins over older values.
+    const next = mergeTemplateIntoSchema(current, schema);
+    // What the user just confirmed in the form wins over older values,
+    // a field they cleared included.
+    for (const { key, readOnly } of fields) if (!readOnly) delete next.variables[key];
     next.variables = { ...next.variables, ...variables };
     replaceSchema(next, { undoable: true });
     clearSelection();
@@ -213,7 +223,7 @@ const DetailsStep: FC<DetailsStepProps> = ({ template, onBack, onDone }) => {
           <DetailsForm
             fields={fields}
             values={values}
-            defaults={examples}
+            examples={examples}
             onChange={onChange}
             photoAvatar={avatar}
           />
@@ -222,6 +232,7 @@ const DetailsStep: FC<DetailsStepProps> = ({ template, onBack, onDone }) => {
           <DetailsPreview
             schema={schema}
             values={variables}
+            examples
             width={PREVIEW_WIDTH}
             height={PREVIEW_HEIGHT}
           />
