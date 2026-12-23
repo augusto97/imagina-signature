@@ -209,7 +209,9 @@ describe('ImportTab', () => {
 
     expect(await screen.findByText('staff.csv — 150 data rows')).toBeInTheDocument();
     const selects = screen.getAllByRole('combobox', { name: /maps to/i }) as HTMLSelectElement[];
-    expect(selects.map((s) => s.value)).toEqual(['email', 'field:job_title', '', 'group']);
+    await waitFor(() =>
+      expect(selects.map((s) => s.value)).toEqual(['email', 'field:job_title', '', 'group']),
+    );
     // Phone is synced from another meta key: offered but disabled.
     const phoneOption = within(selects[2]!).getByRole('option', { name: /Phone \(synced/ });
     expect(phoneOption).toBeDisabled();
