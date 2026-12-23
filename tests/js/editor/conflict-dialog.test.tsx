@@ -98,7 +98,9 @@ describe('the conflict dialog', () => {
       .getState()
       .setConflict(conflict({ changedBy: { id: 1, name: 'Me', is_you: true } }));
     render(<ConflictDialog />);
-    expect(screen.getByRole('dialog')).toHaveTextContent('You saved it in another window or device');
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      'You saved it in another window or device',
+    );
   });
 
   it('can be closed to look at the canvas, and the Save button brings it back', () => {

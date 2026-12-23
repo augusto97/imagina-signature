@@ -398,7 +398,7 @@ async function waitSaved(page) {
   check('a team manager approves it', approval.status === 200 && approval.json.approved === 1 && !(await heldRow()), `status=${approval.status}`);
   await wpRest(page, 'POST', `/wp/v2/users/${mariaUserId}`, { email: originalEmail });
   check('a change made by an administrator is not held', !(await heldRow()));
-  await rest(page, 'DELETE', `/templates/${lockedId}`);
+  await rest(page, 'DELETE', `/templates/${lockedId}?force=true`);
 
   // ---------- Console / server problems ----------
   const problems = [...admin.problems, ...sub.problems];

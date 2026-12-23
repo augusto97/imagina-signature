@@ -3,12 +3,12 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState, type FC } from 'react';
 import { useDialogFocus } from '@shared/useDialogFocus';
 
-const Dialog: FC<{ name: string; onClose: () => void; auto?: boolean; children?: React.ReactNode }> = ({
-  name,
-  onClose,
-  auto,
-  children,
-}) => {
+const Dialog: FC<{
+  name: string;
+  onClose: () => void;
+  auto?: boolean;
+  children?: React.ReactNode;
+}> = ({ name, onClose, auto, children }) => {
   const ref = useDialogFocus(true, onClose);
   return (
     <div ref={ref} role="dialog" aria-label={name} tabIndex={-1}>

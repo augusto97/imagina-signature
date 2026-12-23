@@ -101,11 +101,15 @@ final class AdminAssetEnqueuer {
 			);
 		}
 
+		// No `?ver=`: chunks loaded on demand import this file by its bare
+		// name. With a query string the browser takes that for another
+		// module, runs the app a second time and mounts it over the first
+		// one. The hash in the name already defeats caches.
 		wp_enqueue_script(
 			self::HANDLE,
 			plugins_url( 'build/' . $js_file, IMGSIG_FILE ),
 			[],
-			$version,
+			null, // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- See above.
 			true
 		);
 
@@ -176,6 +180,8 @@ final class AdminAssetEnqueuer {
 			// `{ msgid: msgstr }` for the user's locale ({} for English).
 			'translations'     => I18n::js_translations( get_user_locale( $user_id ) ),
 			'wpAdminUrl'       => esc_url_raw( admin_url() ),
+			// 1.4.0: icons and example images in template previews.
+			'pluginUrl'        => esc_url_raw( plugins_url( '', IMGSIG_FILE ) ),
 			'urls'             => [
 				'signatures' => esc_url_raw( admin_url( 'admin.php?page=imagina-signatures' ) ),
 				'templates'  => esc_url_raw( admin_url( 'admin.php?page=imagina-signatures-templates' ) ),

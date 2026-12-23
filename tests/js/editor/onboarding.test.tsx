@@ -7,6 +7,7 @@ import { TemplatePicker } from '@/editor/modals/TemplatePicker';
 import { endHistoryBurst, useSchemaStore } from '@/stores/schemaStore';
 import { useHistoryStore } from '@/stores/historyStore';
 import { useEditorStore } from '@/stores/editorStore';
+import { useLinkStore } from '@/stores/linkStore';
 import { usePersistenceStore } from '@/stores/persistenceStore';
 import { useTemplateLibraryStore, type TemplateRow } from '@/stores/templateLibraryStore';
 import { createEmptySchema, type SignatureSchema } from '@/core/schema/signature';
@@ -260,6 +261,22 @@ describe('Your details (topbar)', () => {
       useSchemaStore.getState().undo();
     });
     expect(useSchemaStore.getState().schema.variables.job_title).toBe('Directora de Marketing');
+  });
+
+  it('saves on a signature that follows a company template', async () => {
+    useLinkStore.setState({
+      mode: 'linked',
+      templateId: 4,
+      employeeMode: 'fields_only',
+      canBypassLocks: false,
+    });
+    useSchemaStore.setState({ schema: templateSchema(), hasUserEdited: false });
+    useEditorStore.setState({ modal: 'your-details' });
+    render(<YourDetailsModal />);
+    fireEvent.change(screen.getByLabelText('Job title'), { target: { value: 'CEO' } });
+    fireEvent.click(screen.getByText('Save details'));
+    await waitFor(() => expect(useSchemaStore.getState().schema.variables.job_title).toBe('CEO'));
+    useLinkStore.getState().reset();
   });
 });
 

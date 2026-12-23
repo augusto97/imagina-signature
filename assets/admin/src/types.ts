@@ -30,6 +30,8 @@ export interface AdminConfig {
   ajaxUrl?: string;
   /** WP locale code. */
   locale: string;
+  /** Base URL of the plugin: icons and example images in previews (1.4.0). */
+  pluginUrl?: string;
   /**
    * `{ msgid: msgstr }` for the user's locale (empty for English).
    * Read by `__()` — see `assets/shared/i18n.ts`.
@@ -89,6 +91,10 @@ export interface SignatureRow {
   company_managed?: boolean;
   /** UTC time the server copy of the HTML was compiled (1.3.0). */
   compiled_at?: string | null;
+  /** Goes up every time the design changes (1.4.0). */
+  revision?: number;
+  /** UTC time it was moved to the trash (1.4.0). */
+  deleted_at?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -107,6 +113,10 @@ export interface TemplateRow {
   schema_version: string;
   /** Role slugs this template is visible to. Empty = visible to everyone. */
   visible_to_roles: string[];
+  /** Goes up every time the design changes. */
+  revision?: number;
+  /** UTC time it was moved to the trash (1.4.0). */
+  deleted_at?: string | null;
   created_at: string;
 }
 

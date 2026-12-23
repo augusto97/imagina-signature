@@ -119,7 +119,7 @@ export const VersionHistory: FC<VersionHistoryProps> = ({
 
   return (
     <div className="flex min-h-[320px] flex-col gap-4 md:h-[60vh] md:flex-row">
-      <fieldset className="flex shrink-0 flex-col gap-1 overflow-y-auto md:w-60 md:pr-1">
+      <fieldset className="flex shrink-0 flex-col gap-1 overflow-y-auto p-1 md:w-60">
         <legend className="sr-only">{__('Versions')}</legend>
         <Entry
           title={__('Current version')}

@@ -239,6 +239,8 @@ interface SchemaState {
 
   updateCanvas: (updates: Partial<CanvasConfig>) => void;
   setVariable: (key: string, value: string) => void;
+  /** Sets all of them at once, as one undo step (the "Your details" form). */
+  setVariables: (variables: Record<string, string>) => void;
   removeVariable: (key: string) => void;
   renameVariable: (old_key: string, new_key: string) => void;
 }
@@ -883,6 +885,14 @@ export const useSchemaStore = create<SchemaState>()(
       pushCoalescedSnapshot(`var:${key}`);
       set((state) => {
         state.schema.variables[key] = value;
+        markEdited(state);
+      });
+    },
+
+    setVariables: (variables) => {
+      pushSnapshot();
+      set((state) => {
+        state.schema.variables = { ...variables };
         markEdited(state);
       });
     },
