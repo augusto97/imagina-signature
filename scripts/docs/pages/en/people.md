@@ -39,11 +39,13 @@ They can also do it themselves: [[details]].
 
 A group is a department or an office. It’s good for three things:
 
-- Giving a template to that group only.
+- Giving a template to that group only. Choose it in **Assigned template (optional)**: whoever joins the group gets their signature without you doing anything else.
 - Showing a banner only in their signatures.
 - Using another legal notice: for example, for the office in another country.
 
 Create them in **Groups** → **New group** and add the **Members** there.
+
+> People who already have a finished signature of their own keep it as their main one. The group’s shows up in their list, and you can make it the main one with **Assign a template**.
 
 ## Add your own fields {#fields}
 

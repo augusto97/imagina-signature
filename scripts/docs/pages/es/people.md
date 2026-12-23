@@ -39,11 +39,13 @@ También puede hacerlo cada uno: [[details]].
 
 Un grupo es un departamento o una oficina. Sirve para tres cosas:
 
-- Dar una plantilla solo a ese grupo.
+- Dar una plantilla solo a ese grupo. Elígela en **Plantilla asignada (opcional)**: quien entre en el grupo recibe su firma sin que hagas nada más.
 - Mostrar un banner solo en sus firmas.
 - Usar otro aviso legal: por ejemplo, el de la oficina de otro país.
 
 Créalos en **Grupos** → **Nuevo grupo** y añade ahí a los **Miembros**.
+
+> Quien ya tenga una firma propia terminada la conserva como principal. La del grupo aparece en su lista y puedes marcarla como principal con **Asignar una plantilla**.
 
 ## Añade tus propios datos {#fields}
 
