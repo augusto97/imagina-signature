@@ -147,8 +147,8 @@ final class Plugin {
 		// the stored `imgsig_version` against `IMGSIG_VERSION` and re-run
 		// the (idempotent) `Installer::install()` when it's behind.
 		// Only on admin requests and authenticated REST requests (never
-		// for anonymous front-end traffic), under a lock, with a one-hour
-		// back-off after a failure — see maybe_upgrade().
+		// for anonymous front-end traffic), under a lock, with a pause
+		// after a failure — see Upgrader.
 		add_action( 'admin_init', [ $this, 'maybe_upgrade' ] );
 		add_action( 'rest_api_init', [ $this, 'maybe_upgrade_for_rest' ], 1 );
 
@@ -212,21 +212,6 @@ final class Plugin {
 	}
 
 	/**
-	 * Option used as a mutex while an upgrade install runs.
-	 */
-	private const UPGRADE_LOCK_OPTION = 'imgsig_upgrade_lock';
-
-	/**
-	 * Transient set for an hour after a failed upgrade install.
-	 */
-	private const UPGRADE_BACKOFF_TRANSIENT = 'imgsig_upgrade_backoff';
-
-	/**
-	 * A lock older than this is considered abandoned (seconds).
-	 */
-	private const UPGRADE_LOCK_TTL = 600;
-
-	/**
 	 * `rest_api_init` wrapper: only authenticated REST requests may
 	 * trigger the upgrade.
 	 *
@@ -241,58 +226,15 @@ final class Plugin {
 	}
 
 	/**
-	 * Runs `Installer::install()` when the stored `imgsig_version` is
-	 * behind `IMGSIG_VERSION` — including a missing version ('0.0.0'),
-	 * which is what every subsite of a network activation has, since
-	 * the activation hook only ran on the main site.
-	 *
-	 * Guarded so it can't stampede or loop:
-	 *  - a lock (`add_option`, atomic on the unique option_name) lets a
-	 *    single request run the install; a lock older than 10 minutes is
-	 *    treated as abandoned;
-	 *  - after a failure the attempt is retried at most once an hour
-	 *    (transient back-off) instead of on every request.
+	 * Brings the database and the stored version up to date with the code
+	 * when they are behind. Never throws — see {@see Upgrader}.
 	 *
 	 * @since 1.0.32
 	 *
 	 * @return void
 	 */
 	public function maybe_upgrade(): void {
-		$current_version = defined( 'IMGSIG_VERSION' ) ? (string) IMGSIG_VERSION : '0.0.0';
-		$stored_version  = (string) get_option( 'imgsig_version', '0.0.0' );
-
-		if ( version_compare( $stored_version, $current_version, '>=' ) ) {
-			return;
-		}
-
-		if ( false !== get_transient( self::UPGRADE_BACKOFF_TRANSIENT ) ) {
-			return;
-		}
-
-		if ( ! add_option( self::UPGRADE_LOCK_OPTION, time(), '', 'no' ) ) {
-			$locked_at = (int) get_option( self::UPGRADE_LOCK_OPTION, 0 );
-			if ( $locked_at > time() - self::UPGRADE_LOCK_TTL ) {
-				return; // Another request is upgrading right now.
-			}
-			update_option( self::UPGRADE_LOCK_OPTION, time(), false );
-		}
-
-		try {
-			( new Installer() )->install();
-
-			// New / renamed public routes need their rewrite rules
-			// committed (subsites never ran the activation flush).
-			FrontendRouter::register_rewrite_rules();
-			flush_rewrite_rules( false );
-		} catch ( \Throwable $e ) {
-			set_transient( self::UPGRADE_BACKOFF_TRANSIENT, time(), HOUR_IN_SECONDS );
-			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			error_log(
-				'[imagina-signatures] upgrade install (' . $stored_version . ' → ' . $current_version . ') failed, retrying in 1 hour: ' . $e->getMessage()
-			);
-		} finally {
-			delete_option( self::UPGRADE_LOCK_OPTION );
-		}
+		Upgrader::run();
 	}
 
 	/**

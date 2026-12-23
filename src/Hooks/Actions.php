@@ -226,6 +226,80 @@ final class Actions {
 	public const DEPLOY_ADDRESS_APPROVED = 'imgsig/deploy/address_approved';
 
 	/**
+	 * Fires after a template was saved (metadata or design).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param \ImaginaSignatures\Models\Template $updated  The template as saved.
+	 * @param \ImaginaSignatures\Models\Template $previous The template before.
+	 */
+	public const TEMPLATE_UPDATED = 'imgsig/template/updated';
+
+	/**
+	 * Fires after a storage configuration was saved, whether or not the
+	 * driver changed. Never carries the configuration: it holds secrets.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param string $driver_id   Driver now active.
+	 * @param string $previous_id Driver active before.
+	 */
+	public const STORAGE_CONFIG_SAVED = 'imgsig/storage/config_saved';
+
+	/**
+	 * Fires after the public editor page settings changed (not on a save
+	 * that changed nothing).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param array{enabled: bool, slug: string, roles: string[]} $before Before.
+	 * @param array{enabled: bool, slug: string, roles: string[]} $after  After.
+	 */
+	public const FRONTEND_ACCESS_CHANGED = 'imgsig/frontend_access/changed';
+
+	/**
+	 * Fires after the Google Workspace connection changed: connected,
+	 * disconnected or other options. Both arrays are
+	 * {@see \ImaginaSignatures\Deployment\Gmail\GmailSettings::public_view()}
+	 * and never contain the key.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param array<string, mixed> $before Before.
+	 * @param array<string, mixed> $after  After.
+	 */
+	public const GMAIL_SETTINGS_CHANGED = 'imgsig/gmail/settings_changed';
+
+	/**
+	 * Fires after the Outlook add-in was turned on or off.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param bool $enabled New state.
+	 */
+	public const OUTLOOK_TOGGLED = 'imgsig/outlook/toggled';
+
+	/**
+	 * Fires after one chunk of a CSV profile import was written (never on
+	 * a dry run).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param array<string, mixed> $result Counters of the chunk ({@see \ImaginaSignatures\Directory\ProfileImporter::run()}).
+	 */
+	public const PROFILES_IMPORTED = 'imgsig/profile/imported';
+
+	/**
+	 * Fires when queued work or a database upgrade failed.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param string $task    A {@see \ImaginaSignatures\Core\BackgroundWork} `KIND_*` constant, or `upgrade`.
+	 * @param string $message Technical message (may name database users or paths: don't show it to everyone).
+	 */
+	public const BACKGROUND_FAILED = 'imgsig/background/failed';
+
+	/**
 	 * Constructor is private — this class is a static registry.
 	 */
 	private function __construct() {}

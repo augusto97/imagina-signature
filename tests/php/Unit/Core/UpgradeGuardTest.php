@@ -12,10 +12,12 @@ namespace ImaginaSignatures\Tests\Unit\Core;
 use Brain\Monkey;
 use Brain\Monkey\Functions;
 use ImaginaSignatures\Core\Plugin;
+use ImaginaSignatures\Core\Upgrader;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \ImaginaSignatures\Core\Plugin::maybe_upgrade
+ * @covers \ImaginaSignatures\Core\Upgrader
  * @covers \ImaginaSignatures\Core\Plugin::maybe_upgrade_for_rest
  */
 final class UpgradeGuardTest extends TestCase {
@@ -105,12 +107,33 @@ final class UpgradeGuardTest extends TestCase {
 		Plugin::instance()->maybe_upgrade();
 
 		$this->assertSame( 1, $this->install_attempts );
-		$this->assertArrayHasKey( 'imgsig_upgrade_backoff', $this->transients );
+		$this->assertSame( 'simulated install failure', $this->options[ Upgrader::ERROR_OPTION ]['message'] );
 		$this->assertArrayNotHasKey( 'imgsig_upgrade_lock', $this->options, 'Lock is released.' );
 
 		// Backed off: no retry on the next request.
 		Plugin::instance()->maybe_upgrade();
 		$this->assertSame( 1, $this->install_attempts );
+
+		// The button in the status screen doesn't wait.
+		$this->assertFalse( Upgrader::run( true ) );
+		$this->assertSame( 2, $this->install_attempts );
+
+		// Ten minutes later it is tried again.
+		$this->options[ Upgrader::ERROR_OPTION ]['at'] = time() - Upgrader::RETRY_SECONDS - 1;
+		Plugin::instance()->maybe_upgrade();
+		$this->assertSame( 3, $this->install_attempts );
+	}
+
+	public function test_the_error_is_forgotten_once_nothing_is_pending(): void {
+		$this->options['imgsig_version'] = IMGSIG_VERSION;
+		$this->options[ Upgrader::ERROR_OPTION ] = [
+			'version' => '1.0.0',
+			'message' => 'old',
+			'at'      => time(),
+		];
+
+		$this->assertTrue( Upgrader::run( true ) );
+		$this->assertNull( Upgrader::last_error() );
 	}
 
 	public function test_fresh_lock_held_by_another_request_skips(): void {

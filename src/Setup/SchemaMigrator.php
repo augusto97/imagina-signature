@@ -80,8 +80,9 @@ final class SchemaMigrator {
 
 			/** @var object{up: callable} $migration */
 			$migration = new $migration_class();
+			$errors    = self::logged_db_errors();
 			$migration->up();
-			$this->assert_applied( $migration, $version );
+			$this->assert_applied( $migration, $version, array_slice( self::logged_db_errors(), count( $errors ) ) );
 
 			update_option( self::VERSION_OPTION, $version );
 			$current = $version;
@@ -98,14 +99,15 @@ final class SchemaMigrator {
 	 *
 	 * @since 1.4.0
 	 *
-	 * @param object $migration Applied migration.
-	 * @param string $version   Its version.
+	 * @param object   $migration Applied migration.
+	 * @param string   $version   Its version.
+	 * @param string[] $errors    What the database said while it ran.
 	 *
 	 * @return void
 	 *
 	 * @throws \RuntimeException When a table or column is missing.
 	 */
-	private function assert_applied( $migration, string $version ): void {
+	private function assert_applied( $migration, string $version, array $errors ): void {
 		if ( ! method_exists( $migration, 'expected_columns' ) ) {
 			return;
 		}
@@ -121,9 +123,23 @@ final class SchemaMigrator {
 		}
 		if ( ! empty( $missing ) ) {
 			throw new \RuntimeException(
-				sprintf( 'Schema %1$s was not applied, missing: %2$s. Database said: %3$s', $version, implode( ', ', $missing ), $wpdb->last_error ? $wpdb->last_error : 'nothing' )
+				sprintf( 'Schema %1$s was not applied, missing: %2$s. Database said: %3$s', $version, implode( ', ', $missing ), empty( $errors ) ? 'nothing' : implode( ' | ', array_slice( array_unique( $errors ), 0, 3 ) ) )
 			);
 		}
+	}
+
+	/**
+	 * Every database error of this request, oldest first. `$wpdb->last_error`
+	 * is reset by the next query, so it is empty by the time we look.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return string[]
+	 */
+	private static function logged_db_errors(): array {
+		global $EZSQL_ERROR; // phpcs:ignore WordPress.NamingConventions.ValidVariableName -- WordPress core's name.
+		// phpcs:ignore WordPress.NamingConventions.ValidVariableName
+		return array_map( 'strval', array_column( is_array( $EZSQL_ERROR ) ? $EZSQL_ERROR : [], 'error_str' ) );
 	}
 
 	/**
