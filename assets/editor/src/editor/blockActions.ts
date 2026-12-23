@@ -47,6 +47,25 @@ export function focusBlock(id: string): void {
   scrollBlockIntoView(id);
 }
 
+/**
+ * Keyboard and screen reader users go on from the canvas (or the block
+ * they were on) when what had the focus is gone and there is no button
+ * to return it to.
+ */
+export function focusCanvas(): void {
+  const active = document.activeElement;
+  if (active && active !== document.body) return;
+  const { selectedBlockId } = useSelectionStore.getState();
+  if (selectedBlockId && blockElement(selectedBlockId)) {
+    focusBlock(selectedBlockId);
+    return;
+  }
+  document
+    .querySelector('.is-canvas-root')
+    ?.closest<HTMLElement>('main')
+    ?.focus({ preventScroll: true });
+}
+
 /** "block 2 of 5", for announcements. */
 function position(id: string): [string, string] {
   const found = getSiblingPosition(blocksNow(), id);

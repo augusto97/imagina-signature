@@ -20,6 +20,7 @@ import {
 import { __ } from '@/i18n/helpers';
 import { cn } from '@/utils/cn';
 import { Modal } from '@/components/shared/Modal';
+import { focusCanvas } from '@/editor/blockActions';
 import { TemplateBrowser } from '@/editor/templates/TemplateGallery';
 import { isUsableTemplate } from '@/editor/templates/templateLibrary';
 import { detailFields, photoAvatar, variablesFromForm } from '@/editor/templates/templateDetails';
@@ -55,18 +56,24 @@ export const OnboardingModal: FC = () => {
   const [step, setStep] = useState<Step>('pick');
   const [template, setTemplate] = useState<TemplateRow | null>(null);
 
+  const wasOpen = useRef(false);
   useEffect(() => {
     if (!open) {
       setStep('pick');
       setTemplate(null);
+      if (wasOpen.current) focusCanvas();
     }
+    wasOpen.current = open;
   }, [open]);
 
-  // Each step starts at its top.
+  // Each step starts at its top, with the focus of the button that is gone.
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const body = top.current?.closest('.is-modal-body');
     if (body) body.scrollTop = 0;
+    if (document.activeElement === document.body) {
+      top.current?.closest<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true });
+    }
   }, [step]);
 
   const pick = useCallback((row: TemplateRow) => {

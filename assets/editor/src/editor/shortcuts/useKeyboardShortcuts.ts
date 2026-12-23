@@ -87,6 +87,7 @@ function hasTextSelection(): boolean {
  *  - Backspace / Delete                 — delete selected block
  *  - ArrowUp / ArrowDown                — select previous / next sibling block
  *  - Esc                                — close the open sheet, then clear selection
+ *                                         (in the settings panel: back to the block)
  *
  * Blocks on the canvas handle their own keys first (`useCanvasKeyboard`).
  *

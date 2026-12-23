@@ -1,5 +1,6 @@
 import { useEffect, useRef, type FC, type PointerEvent, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { focusCanvas } from '@/editor/blockActions';
 import { __ } from '@/i18n/helpers';
 
 interface Props {
@@ -30,8 +31,12 @@ export const Sheet: FC<Props> = ({ title, name, onClose, children }) => {
     return () => {
       const active = document.activeElement;
       const lost = active === null || active === document.body || node?.contains(active) === true;
-      if (lost && opener instanceof HTMLElement && opener.isConnected) {
+      if (!lost) return;
+      if (opener instanceof HTMLElement && opener !== document.body && opener.isConnected) {
         opener.focus({ preventScroll: true });
+      } else {
+        // The bar, and its button with it, made room for the sheet.
+        requestAnimationFrame(focusCanvas);
       }
     };
   }, []);
@@ -54,6 +59,11 @@ export const Sheet: FC<Props> = ({ title, name, onClose, children }) => {
       tabIndex={-1}
       className="is-sheet"
       data-imgsig-properties=""
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        onClose();
+      }}
     >
       <div
         className="is-sheet-head"

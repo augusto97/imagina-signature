@@ -295,6 +295,23 @@ describe('onboarding', () => {
     expect(useSchemaStore.getState().schema.variables.photo_url).toBe('');
   });
 
+  it('keeps the focus: on the dialog between steps, on the canvas once closed', async () => {
+    stubTemplates();
+    const canvas = document.createElement('main');
+    canvas.tabIndex = -1;
+    canvas.innerHTML = '<div class="is-canvas-root"></div>';
+    document.body.append(canvas);
+    useEditorStore.setState({ modal: 'onboarding' });
+    render(<OnboardingModal />);
+    const card = await screen.findByRole('button', { name: /Corporate sidebar/ });
+    card.focus();
+    fireEvent.click(card);
+    expect(screen.getByRole('dialog')).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'Create signature' }));
+    expect(canvas).toHaveFocus();
+    canvas.remove();
+  });
+
   it('"Start blank" just closes the dialog', async () => {
     stubTemplates();
     useEditorStore.setState({ modal: 'onboarding' });

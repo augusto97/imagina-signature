@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { EditorShell } from '@/editor/EditorShell';
 import { useCanvasDataStore } from '@/stores/canvasDataStore';
 import { useDeviceStore } from '@/stores/deviceStore';
@@ -115,6 +115,17 @@ describe('editor on a phone', () => {
     expect(useSelectionStore.getState().selectedBlockId).toBe('a');
   });
 
+  it('closes a sheet with Escape while typing, and goes on from the block', async () => {
+    open(text('a', 'Ana'));
+    fireEvent.click(onCanvas('a'));
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Edit' }));
+    const field = within(screen.getByRole('region', { name: 'Text' })).getAllByRole('textbox')[0]!;
+    act(() => field.focus());
+    fireEvent.keyDown(field, { key: 'Escape' });
+    expect(screen.queryByRole('region', { name: 'Text' })).toBeNull();
+    await waitFor(() => expect(onCanvas('a').parentElement).toHaveFocus());
+  });
+
   it('closes the settings of a block that is gone', () => {
     open(text('a', 'Ana'), text('b'));
     fireEvent.click(onCanvas('a'));
@@ -162,5 +173,21 @@ describe('editor on a desktop', () => {
     expect(screen.queryByRole('navigation', { name: 'Tools' })).toBeNull();
     fireEvent.click(onCanvas('a'));
     expect(screen.getByRole('toolbar', { name: 'Block actions' })).toBeInTheDocument();
+  });
+
+  it('goes to the settings with Enter and back to the block with Escape', async () => {
+    screenWidth(1280);
+    open(text('a', 'Ana'));
+    const block = screen.getByRole('treeitem', { name: 'Text: Ana' });
+    act(() => block.focus());
+    fireEvent.keyDown(block, { key: 'Enter' }); // selects it
+    fireEvent.keyDown(block, { key: 'Enter' });
+    const settings = screen.getByRole('complementary', { name: 'Settings' });
+    await waitFor(() => expect(settings).toHaveFocus());
+    const field = within(settings).getAllByRole('textbox')[0]!;
+    act(() => field.focus());
+    fireEvent.keyDown(field, { key: 'Escape' });
+    expect(block).toHaveFocus();
+    expect(useSelectionStore.getState().selectedBlockId).toBe('a');
   });
 });

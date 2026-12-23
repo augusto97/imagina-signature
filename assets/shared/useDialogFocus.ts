@@ -17,9 +17,15 @@ const stack: OpenDialog[] = [];
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
 
+/** Inside a `<details>` that is closed; its `<summary>` always shows. */
+function isFolded(el: HTMLElement): boolean {
+  const details = el.closest('details:not([open])');
+  return details !== null && !(el.tagName === 'SUMMARY' && el.parentElement === details);
+}
+
 function focusableIn(panel: HTMLElement): HTMLElement[] {
   return Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-    (el) => el.tabIndex >= 0 && el.closest('[hidden], [inert]') === null,
+    (el) => el.tabIndex >= 0 && el.closest('[hidden], [inert]') === null && !isFolded(el),
   );
 }
 

@@ -91,8 +91,9 @@ export const Canvas: FC = () => {
   return (
     <main
       ref={area}
+      tabIndex={-1}
       className={cn(
-        'flex min-h-0 min-w-0 flex-1 flex-col items-center overflow-auto bg-[var(--bg-primary)]',
+        'flex min-h-0 min-w-0 flex-1 flex-col items-center overflow-auto bg-[var(--bg-primary)] outline-none',
         compact ? 'py-4' : 'px-6 py-10',
       )}
       onClick={() => {

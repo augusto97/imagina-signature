@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import { Settings2 } from 'lucide-react';
+import { focusBlock } from '@/editor/blockActions';
 import { useSchemaStore, findBlockByIdDeep } from '@/stores/schemaStore';
 import { useSelectionStore } from '@/stores/selectionStore';
 import { __ } from '@/i18n/helpers';
@@ -9,7 +10,8 @@ import { SettingsPanel } from './SettingsPanel';
 /**
  * Right sidebar — switches between block properties and canvas
  * properties depending on whether anything is selected. Header
- * surfaces the selected block's type as a small breadcrumb.
+ * surfaces the selected block's type as a small breadcrumb. Enter on a
+ * block comes here, Escape goes back to it.
  */
 export const RightSidebar: FC = () => {
   const selectedId = useSelectionStore((s) => s.selectedBlockId);
@@ -24,6 +26,12 @@ export const RightSidebar: FC = () => {
       aria-label={__('Settings')}
       tabIndex={-1}
       data-imgsig-properties=""
+      onKeyDown={(event) => {
+        // The way back from Enter on a block; menus close first on their own.
+        if (event.key !== 'Escape' || event.nativeEvent.isComposing || !block) return;
+        event.preventDefault();
+        focusBlock(block.id);
+      }}
       className="flex w-72 shrink-0 flex-col border-l border-[var(--border-default)] bg-[var(--bg-panel)]"
     >
       <div className="flex h-12 shrink-0 items-center gap-2 border-b border-[var(--border-default)] px-4">

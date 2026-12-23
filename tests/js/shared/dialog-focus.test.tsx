@@ -80,6 +80,20 @@ describe('useDialogFocus', () => {
     expect(screen.getByRole('button', { name: 'outer first' })).toHaveFocus();
   });
 
+  it('does not count what a closed <details> hides as the last stop', () => {
+    render(
+      <Dialog name="outer" onClose={() => undefined}>
+        <details>
+          <summary>More</summary>
+          <button type="button">hidden</button>
+        </details>
+      </Dialog>,
+    );
+    screen.getByText('More').focus();
+    press('Tab');
+    expect(screen.getByRole('button', { name: 'outer first' })).toHaveFocus();
+  });
+
   it('Escape closes one dialog at a time', () => {
     render(<Page />);
     click('open');
