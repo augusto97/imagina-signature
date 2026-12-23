@@ -2,6 +2,11 @@
 
 All notable changes to Imagina Signatures are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.1] — 2026-12-23
+
+### Fixed
+- **Icons and shipped images with `http://` on https sites.** When the hosting runs scheduled tasks with PHP from the command line (`php wp-cron.php`) or WP-CLI, 1.4.0 drew signatures with insecure image addresses, which some email programs block, and the next visit drew them again, so Gmail received them over and over. The address now comes from the site's own settings. Affected signatures are corrected by themselves after updating.
+
 ## [1.4.0] — 2026-12-23
 
 Robustness: signatures keep themselves up to date, nobody loses work, and it is easy to see whether everything is running. Upgrades tested from 1.3.1 and 1.3.3, with every template and with visitors arriving during the upgrade.

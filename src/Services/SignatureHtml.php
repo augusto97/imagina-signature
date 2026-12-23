@@ -12,6 +12,7 @@ namespace ImaginaSignatures\Services;
 use ImaginaSignatures\Models\Signature;
 use ImaginaSignatures\Render\Signature as Renderer;
 use ImaginaSignatures\Repositories\SignatureRepository;
+use ImaginaSignatures\Settings\SystemVariables;
 use ImaginaSignatures\Storage\AssetStore;
 
 defined( 'ABSPATH' ) || exit;
@@ -121,7 +122,7 @@ class SignatureHtml {
 		$locale   = (string) ( $inputs['locale'] ?? '' );
 		$switched = '' !== $locale && determine_locale() !== $locale && switch_to_locale( $locale );
 		try {
-			$out = Renderer::render( $design, $inputs, plugins_url( '', IMGSIG_FILE ), $files );
+			$out = Renderer::render( $design, $inputs, SystemVariables::plugin_url(), $files );
 		} finally {
 			if ( $switched ) {
 				restore_previous_locale();

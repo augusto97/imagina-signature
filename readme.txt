@@ -4,7 +4,7 @@ Tags: email, signature, signatures, editor, email-signature
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,9 @@ Yes. PHP 7.4+, MySQL 5.7+, no exec() or shell_exec(), no Node on the server.
 Yes. Pick "Custom S3-compatible" under Settings and supply your endpoint URL.
 
 == Changelog ==
+
+= 1.4.1 =
+* Fix: on https sites whose scheduled tasks run with PHP from the command line, signatures could get icons with http:// addresses and be sent to Gmail again and again. They are corrected by themselves after updating.
 
 = 1.4.0 =
 * The server draws every signature itself: a change in a profile, a group, the brand kit, the footer, a campaign or a template reaches Gmail, Outlook and the installation pages at once. "Recompile" is gone.

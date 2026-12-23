@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later license.
 msgid ""
 msgstr ""
-"Project-Id-Version: Imagina Signatures 1.4.0\n"
+"Project-Id-Version: Imagina Signatures 1.4.1\n"
 "Report-Msgid-Bugs-To: https://github.com/augusto97/imagina-signature/issues\n"
 "Last-Translator: Imagina WP\n"
 "Language-Team: Español\n"
@@ -41,7 +41,7 @@ msgstr "Imagina Signatures"
 
 #: src/Admin/AdminMenu.php:110
 #: src/Admin/AdminMenu.php:111
-#: src/Frontend/FrontendPage.php:123
+#: src/Frontend/FrontendPage.php:124
 #: assets/admin/src/components/SidebarNav.tsx:30
 #: assets/admin/src/pages/SignaturesPage.tsx:275
 msgid "My Signatures"
@@ -75,7 +75,7 @@ msgstr "Editar firma"
 
 #: src/Admin/DirectoryPages.php:63
 #: src/Admin/DirectoryPages.php:64
-#: src/Frontend/FrontendPage.php:123
+#: src/Frontend/FrontendPage.php:124
 #: assets/admin/src/components/SidebarNav.tsx:31
 #: assets/admin/src/pages/ProfilePage.tsx:15
 msgid "My profile"
@@ -2287,32 +2287,32 @@ msgstr ""
 msgid "Synced from “%s” — edit it where that data is managed."
 msgstr "Se sincroniza desde “%s”: edítalo donde se gestionan esos datos."
 
-#: src/Frontend/FrontendPage.php:155
+#: src/Frontend/FrontendPage.php:156
 msgid "Signature Editor"
 msgstr "Editor de firmas"
 
-#: src/Frontend/FrontendPage.php:377
+#: src/Frontend/FrontendPage.php:378
 msgid "Log in to access your signatures"
 msgstr "Inicia sesión para acceder a tus firmas"
 
-#: src/Frontend/FrontendPage.php:389
+#: src/Frontend/FrontendPage.php:390
 msgid "You need to log in"
 msgstr "Necesitas iniciar sesión"
 
-#: src/Frontend/FrontendPage.php:390
+#: src/Frontend/FrontendPage.php:391
 msgid "Sign in to your account to manage your email signatures."
 msgstr "Inicia sesión en tu cuenta para gestionar tus firmas de correo."
 
-#: src/Frontend/FrontendPage.php:391
+#: src/Frontend/FrontendPage.php:392
 msgid "Log in"
 msgstr "Iniciar sesión"
 
-#: src/Frontend/FrontendPage.php:458
-#: src/Frontend/FrontendPage.php:468
+#: src/Frontend/FrontendPage.php:459
+#: src/Frontend/FrontendPage.php:469
 msgid "Access denied"
 msgstr "Acceso denegado"
 
-#: src/Frontend/FrontendPage.php:469
+#: src/Frontend/FrontendPage.php:470
 msgid ""
 "Your account does not have permission to use Imagina Signatures. Ask a site "
 "administrator to grant access."
