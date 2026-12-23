@@ -278,8 +278,88 @@ final class TeamRowsTest extends TestCase {
 				'install_outdated'  => 1,
 				'not_installed'     => 1,
 				'address_held'      => 0,
+				'attention'         => 4,
+				'draft'             => 3,
+				'outdated'          => 0,
+				'not_in_use'        => 0,
+				'up_to_date'        => 0,
 			],
 			TeamRows::summarize( $rows )
 		);
+	}
+
+	/**
+	 * @return array<string, array{0: string, 1: array<string, mixed>, 2: mixed, 3?: mixed, 4?: array<string, bool>}>
+	 */
+	public static function statuses(): array {
+		$current = [
+			'installed_at' => '2026-11-02 08:00:00',
+			'hash'         => 'h-20',
+		];
+		$old     = [
+			'installed_at' => '2026-11-02 08:00:00',
+			'hash'         => 'h-old',
+		];
+		$ready   = [ 'status' => 'ready' ];
+		$hold    = [
+			'from' => 'a@acme.test',
+			'to'   => 'b@acme.test',
+			'at'   => '2026-11-01 08:00:00',
+		];
+		return [
+			'a held address comes before everything'    => [ 'address_held', $ready, [ 'gmail' => [ 'error' => 'x' ] ], $hold ],
+			'a draft is never deployed'                 => [ 'draft', [ 'status' => 'draft' ], [ 'install' => $current ] ],
+			'Gmail refused it'                          => [ 'gmail_failed', $ready, [ 'gmail' => [ 'error' => 'x' ], 'install' => $current ] ],
+			'Gmail has it, the old link does not count' => [ 'up_to_date', $ready, [ 'gmail' => [ 'hash' => 'h-20' ], 'install' => $old ] ],
+			'installed by hand'                         => [ 'up_to_date', $ready, [ 'install' => $current ] ],
+			'add-in fetched it'                         => [ 'up_to_date', $ready, [ 'outlook' => [ 'hash' => 'h-20' ] ] ],
+			'installed by hand before the change'       => [ 'outdated', $ready, [ 'install' => $old ] ],
+			'Gmail behind, updated by a button'         => [ 'outdated', $ready, [ 'gmail' => [ 'hash' => 'h-old' ] ] ],
+			'Gmail behind, updates on its own'          => [ 'waiting', $ready, [ 'gmail' => [ 'hash' => 'h-old' ] ], null, [ 'gmail_auto' => true ] ],
+			'add-in fetches it with the next message'   => [ 'waiting', $ready, [ 'outlook' => [ 'hash' => 'h-old' ] ] ],
+			'invited'                                   => [ 'waiting', $ready, [ 'install' => [ 'invited_at' => '2026-11-01 08:00:00' ] ] ],
+			'opened the link'                           => [ 'waiting', $ready, [ 'install' => [ 'opened_at' => '2026-11-01 08:00:00' ] ] ],
+			'nothing sent yet'                          => [ 'not_installed', $ready, null ],
+			'Gmail skipped it, never sent'              => [ 'not_installed', $ready, [ 'gmail' => [ 'status' => 'domain_not_allowed' ] ] ],
+		];
+	}
+
+	/**
+	 * @dataProvider statuses
+	 *
+	 * @param string               $expected Status.
+	 * @param array<string, mixed> $primary  Primary signature fields.
+	 * @param mixed                $deploy   Deployment records.
+	 * @param mixed                $hold     Address hold.
+	 * @param array<string, bool>  $extra    Extra channel flags.
+	 */
+	public function test_each_person_has_one_status( string $expected, array $primary, $deploy, $hold = null, array $extra = [] ): void {
+		$row = TeamRows::state(
+			2,
+			[ self::sig( $primary + [ 'id' => 20 ] ) ],
+			0,
+			$deploy,
+			$extra + [
+				'gmail'   => true,
+				'outlook' => true,
+			],
+			$hold
+		);
+		$this->assertSame( $expected, $row['status'] );
+
+		// "Needs attention", "not in use" and "up to date" split the team
+		// with nobody missing and nobody counted twice.
+		$summary = TeamRows::summarize( [ $row ] );
+		$this->assertSame( 1, $summary['attention'] + $summary['not_in_use'] + $summary['up_to_date'] );
+	}
+
+	public function test_nobody_without_a_signature_is_lost(): void {
+		$row = TeamRows::state( 1, [], 0, null, [] );
+		$this->assertSame( 'no_signature', $row['status'] );
+		$this->assertTrue( TeamRows::matches( $row, 'attention' ) );
+		$this->assertFalse( TeamRows::matches( $row, 'draft' ) );
+		foreach ( TeamRows::STATES as $state ) {
+			$this->assertIsBool( TeamRows::matches( $row, $state ) );
+		}
 	}
 }

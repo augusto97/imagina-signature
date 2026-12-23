@@ -96,11 +96,72 @@ class TeamDirectory {
 	public function query( array $args ): array {
 		$per_page = max( 1, min( self::MAX_PER_PAGE, (int) ( $args['per_page'] ?? self::PER_PAGE ) ) );
 		$page     = max( 1, (int) ( $args['page'] ?? 1 ) );
-		$state    = in_array( $args['state'] ?? '', TeamRows::STATES, true ) ? (string) $args['state'] : TeamRows::STATE_ALL;
 		$channels = $this->channels();
-		$flags    = [
-			'gmail'   => $channels['gmail']['configured'],
-			'outlook' => $channels['outlook']['enabled'],
+		$rows     = $this->rows( $args, $channels );
+
+		$summary = TeamRows::summarize( $rows );
+		// Signatures (of anyone) the server is about to draw again.
+		$summary['updating'] = $this->signatures->count_stale();
+
+		$matching = self::filter( $rows, $args );
+		$total    = count( $matching );
+		$slice    = array_slice( $matching, ( $page - 1 ) * $per_page, $per_page );
+
+		return [
+			'items'       => $this->decorate( $slice ),
+			'total'       => $total,
+			'page'        => $page,
+			'per_page'    => $per_page,
+			'total_pages' => (int) ceil( $total / $per_page ),
+			'summary'     => $summary,
+			'channels'    => $channels,
+		];
+	}
+
+	/**
+	 * Everybody the same filter shows, on every page — for an action on
+	 * all of them ({@see TeamSelection}).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param array<string, mixed> $args    `search`, `group`, `state`.
+	 * @param int[]                $exclude People taken out by hand.
+	 *
+	 * @return array{user_ids: int[], total: int, with_signature: int, address_held: int}
+	 */
+	public function select( array $args, array $exclude = [] ): array {
+		$skip = array_fill_keys( array_map( 'intval', $exclude ), true );
+		$out  = [
+			'user_ids'       => [],
+			'total'          => 0,
+			'with_signature' => 0,
+			'address_held'   => 0,
+		];
+		foreach ( self::filter( $this->rows( $args, $this->channels() ), $args ) as $row ) {
+			if ( isset( $skip[ $row['user_id'] ] ) ) {
+				continue;
+			}
+			$out['user_ids'][] = $row['user_id'];
+			++$out['total'];
+			$out['with_signature'] += null !== $row['primary'] ? 1 : 0;
+			$out['address_held']   += null !== $row['address_hold'] ? 1 : 0;
+		}
+		return $out;
+	}
+
+	/**
+	 * The rows of the `search` / `group` scope, whatever their state.
+	 *
+	 * @param array<string, mixed>               $args     `search`, `group`.
+	 * @param array<string, array<string, bool>> $channels {@see channels()}.
+	 *
+	 * @return array<int, array<string, mixed>> {@see TeamRows::state()} rows.
+	 */
+	private function rows( array $args, array $channels ): array {
+		$flags = [
+			'gmail'      => $channels['gmail']['configured'],
+			'gmail_auto' => $channels['gmail']['configured'] && ( $channels['gmail']['auto_push'] || $this->gmail->daily_sync() ),
+			'outlook'    => $channels['outlook']['enabled'],
 		];
 
 		$ids  = $this->candidate_ids( (string) ( $args['search'] ?? '' ), (int) ( $args['group'] ?? 0 ) );
@@ -120,33 +181,30 @@ class TeamDirectory {
 			}
 		}
 
-		$summary = TeamRows::summarize( $rows );
-		// Signatures (of anyone) the server is about to draw again.
-		$summary['updating'] = $this->signatures->count_stale();
+		return $rows;
+	}
 
-		$matching = TeamRows::STATE_ALL === $state
-			? $rows
-			: array_values(
-				array_filter(
-					$rows,
-					static function ( array $row ) use ( $state ): bool {
-						return TeamRows::matches( $row, $state );
-					}
-				)
-			);
-
-		$total = count( $matching );
-		$slice = array_slice( $matching, ( $page - 1 ) * $per_page, $per_page );
-
-		return [
-			'items'       => $this->decorate( $slice ),
-			'total'       => $total,
-			'page'        => $page,
-			'per_page'    => $per_page,
-			'total_pages' => (int) ceil( $total / $per_page ),
-			'summary'     => $summary,
-			'channels'    => $channels,
-		];
+	/**
+	 * The rows that pass the `state` filter.
+	 *
+	 * @param array<int, array<string, mixed>> $rows {@see rows()}.
+	 * @param array<string, mixed>             $args `state`.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function filter( array $rows, array $args ): array {
+		$state = in_array( $args['state'] ?? '', TeamRows::STATES, true ) ? (string) $args['state'] : TeamRows::STATE_ALL;
+		if ( TeamRows::STATE_ALL === $state ) {
+			return $rows;
+		}
+		return array_values(
+			array_filter(
+				$rows,
+				static function ( array $row ) use ( $state ): bool {
+					return TeamRows::matches( $row, $state );
+				}
+			)
+		);
 	}
 
 	/**
@@ -186,8 +244,12 @@ class TeamDirectory {
 			'capability'  => CapabilitiesInstaller::CAP_USE,
 			'fields'      => 'ID',
 			'number'      => -1,
-			'orderby'     => 'display_name',
-			'order'       => 'ASC',
+			// Two people can share a name: without the id, they would swap
+			// places between pages.
+			'orderby'     => [
+				'display_name' => 'ASC',
+				'ID'           => 'ASC',
+			],
 			'count_total' => false,
 		];
 

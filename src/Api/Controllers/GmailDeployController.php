@@ -23,6 +23,7 @@ use ImaginaSignatures\Exceptions\ImaginaSignaturesException;
 use ImaginaSignatures\Hooks\Actions;
 use ImaginaSignatures\Services\SignatureService;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
+use ImaginaSignatures\Team\TeamSelection;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -35,7 +36,7 @@ defined( 'ABSPATH' ) || exit;
  *  - `DELETE settings` — forget the service account.
  *  - `POST   test`     — `{email}` → impersonate and list send-as addresses,
  *                        with a diagnosis on failure.
- *  - `POST   push`     — `{user_ids?: int[], all?: bool, force?: bool, offset?: int}`
+ *  - `POST   push`     — `{user_ids?: int[], selection?: string, all?: bool, force?: bool, offset?: int}`
  *                        → ≤ 20 users per call: `{results, next_offset|null, total, processed}`.
  *  - `GET    status`   — `?user_ids=1,2,3` → each user's `gmail` deployment record.
  *
@@ -186,14 +187,16 @@ final class GmailDeployController extends BaseController {
 					'callback'            => [ $this, 'push' ],
 					'permission_callback' => $permission,
 					'args'                => [
-						'user_ids'         => [
+						'user_ids'           => [
 							'type'  => 'array',
 							'items' => [ 'type' => 'integer' ],
 						],
-						'all'              => [ 'type' => 'boolean' ],
-						'force'            => [ 'type' => 'boolean' ],
-						'include_problems' => [ 'type' => 'boolean' ],
-						'offset'           => [
+						'all'                => [ 'type' => 'boolean' ],
+						// "Select all results" in the team console (1.5.0).
+						TeamSelection::PARAM => TeamSelection::route_arg(),
+						'force'              => [ 'type' => 'boolean' ],
+						'include_problems'   => [ 'type' => 'boolean' ],
+						'offset'             => [
 							'type'    => 'integer',
 							'minimum' => 0,
 						],
@@ -446,7 +449,11 @@ final class GmailDeployController extends BaseController {
 
 		$include_problems = rest_sanitize_boolean( $request->get_param( 'include_problems' ) ?? false );
 
-		$ids = $this->read_user_ids( $request->get_param( 'user_ids' ), self::MAX_PUSH_IDS );
+		$selected = TeamSelection::from_request( $request );
+		if ( is_wp_error( $selected ) ) {
+			return $selected;
+		}
+		$ids = $selected ?? $this->read_user_ids( $request->get_param( 'user_ids' ), self::MAX_PUSH_IDS );
 
 		if ( ! empty( $ids ) ) {
 			$total = count( $ids );

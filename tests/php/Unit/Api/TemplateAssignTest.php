@@ -87,6 +87,22 @@ final class TemplateAssignTest extends TestCase {
 				return 'imgsig_use_signatures' === $cap && ! in_array( (int) $user_id, $this->no_use, true );
 			}
 		);
+		// Only the people who may use signatures, like the real query.
+		Functions\when( 'get_users' )->alias(
+			function ( array $args ): array {
+				return array_map( 'strval', array_values( array_diff( $args['include'] ?? [], $this->no_use ) ) );
+			}
+		);
+		Functions\when( 'cache_users' )->justReturn( null );
+		Functions\when( 'is_wp_error' )->alias( static fn( $value ): bool => $value instanceof \WP_Error );
+		Functions\when( 'get_userdata' )->alias(
+			static fn( $id ) => new \WP_User(
+				[
+					'ID'           => (int) $id,
+					'display_name' => 'Person ' . $id,
+				]
+			)
+		);
 		Functions\when( 'get_user_meta' )->alias(
 			function ( $user_id ) {
 				return (string) ( $this->primary[ (int) $user_id ] ?? '' );
@@ -351,7 +367,13 @@ final class TemplateAssignTest extends TestCase {
 		$this->no_use = [ 12 ];
 		Functions\when( 'taxonomy_exists' )->justReturn( true );
 		Functions\expect( 'get_objects_in_term' )->once()->with( [ 3 ], 'imgsig_group' )->andReturn( [ '11', '12' ] );
-		Functions\when( 'get_users' )->justReturn( [ '20', '7' ] );
+		$queries = 0;
+		Functions\when( 'get_users' )->alias(
+			function ( array $args ) use ( &$queries ): array {
+				++$queries;
+				return isset( $args['include'] ) ? array_map( 'strval', array_diff( $args['include'], $this->no_use ) ) : [ '20', '7' ];
+			}
+		);
 
 		$service = new TemplateAssignmentService( $this->createMock( SignatureService::class ), $this->createMock( SignatureRepository::class ) );
 
@@ -365,15 +387,78 @@ final class TemplateAssignTest extends TestCase {
 				]
 			)
 		);
+		$this->assertSame( 2, $queries, 'The role and one access check for the whole list.' );
+	}
+
+	public function test_a_fixed_list_keeps_its_offsets_when_somebody_loses_access(): void {
+		$this->no_use = [ 2 ];
+		$signatures   = $this->createMock( SignatureService::class );
+		$signatures->method( 'create' )->willReturnCallback( static fn( int $user_id ): Signature => Signature::from_row( [ 'id' => $user_id, 'user_id' => $user_id ] ) );
+		$service = new TemplateAssignmentService( $signatures, $this->createMock( SignatureRepository::class ) );
+
+		$first = $service->assign(
+			$this->template(),
+			[
+				'selection' => [ 5, 2, 9 ],
+				'chunk'     => 2,
+			]
+		);
+		$this->assertSame( 3, $first['total'] );
+		$this->assertSame( 2, $first['next_offset'] );
+		$this->assertSame( 1, $first['created'] );
+		$this->assertSame( 1, $first['failed'] );
+		$this->assertSame(
+			[
+				[
+					'user_id' => 2,
+					'name'    => 'Person 2',
+					'message' => 'This person can no longer use signatures.',
+				],
+			],
+			$first['failures']
+		);
+
+		$last = $service->assign(
+			$this->template(),
+			[
+				'selection' => [ 5, 2, 9 ],
+				'chunk'     => 2,
+				'offset'    => 2,
+			]
+		);
+		$this->assertSame( 1, $last['created'], 'Nobody is skipped.' );
+		$this->assertNull( $last['next_offset'] );
+	}
+
+	public function test_an_unexpected_error_only_stops_that_person(): void {
+		$signatures = $this->createMock( SignatureService::class );
+		$signatures->method( 'create' )->willReturnCallback(
+			static function ( int $user_id ): Signature {
+				if ( 2 === $user_id ) {
+					throw new \Error( 'Call to a member function on null' );
+				}
+				return Signature::from_row( [ 'id' => 10 + $user_id, 'user_id' => $user_id ] );
+			}
+		);
+		$service = new TemplateAssignmentService( $signatures, $this->createMock( SignatureRepository::class ) );
+
+		$log    = ini_set( 'error_log', '/dev/null' );
+		$result = $service->assign( $this->template(), [ 'user_ids' => [ 1, 2, 3 ] ] );
+		ini_set( 'error_log', (string) $log );
+
+		$this->assertSame( 2, $result['created'] );
+		$this->assertSame( [ 2 ], array_column( $result['failures'], 'user_id' ) );
+		$this->assertStringNotContainsString( 'null', $result['failures'][0]['message'] );
 	}
 
 	public function test_all_targets_every_signature_user(): void {
-		Functions\expect( 'get_users' )->once()->with(
-			[
-				'capability' => 'imgsig_use_signatures',
-				'fields'     => 'ID',
-			]
-		)->andReturn( [ '9', '3' ] );
+		$queries = [];
+		Functions\when( 'get_users' )->alias(
+			static function ( array $args ) use ( &$queries ): array {
+				$queries[] = $args;
+				return [ '9', '3' ];
+			}
+		);
 
 		$result = $this->assign(
 			[
@@ -382,6 +467,15 @@ final class TemplateAssignTest extends TestCase {
 			]
 		);
 
+		$this->assertSame(
+			[
+				[
+					'capability' => 'imgsig_use_signatures',
+					'fields'     => 'ID',
+				],
+			],
+			$queries
+		);
 		$this->assertSame( 2, $result['total'] );
 		$this->assertSame( [ 3, 9 ], array_map( 'intval', array_column( $this->inserted, 'user_id' ) ) );
 	}

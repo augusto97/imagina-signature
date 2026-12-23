@@ -21,6 +21,7 @@ use ImaginaSignatures\Services\TemplatePropagator;
 use ImaginaSignatures\Services\TemplateService;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 use ImaginaSignatures\Setup\DefaultTemplatesSeeder;
+use ImaginaSignatures\Team\TeamSelection;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -203,33 +204,35 @@ final class TemplatesController extends BaseController {
 					'callback'            => [ $this, 'assign' ],
 					'permission_callback' => CapabilityCheck::require_capability( CapabilitiesInstaller::CAP_MANAGE_TEAM ),
 					'args'                => [
-						'user_ids'     => [
+						'user_ids'           => [
 							'type'  => 'array',
 							'items' => [ 'type' => 'integer' ],
 						],
-						'group_ids'    => [
+						'group_ids'          => [
 							'type'  => 'array',
 							'items' => [ 'type' => 'integer' ],
 						],
-						'role'         => [
+						'role'               => [
 							'type'              => 'string',
 							'sanitize_callback' => 'sanitize_key',
 						],
+						// "Select all results" in the team console (1.5.0).
+						TeamSelection::PARAM => TeamSelection::route_arg(),
 						// Every user who can use signatures.
-						'all'          => [
+						'all'                => [
 							'type'    => 'boolean',
 							'default' => false,
 						],
-						'mode'         => [
+						'mode'               => [
 							'type'    => 'string',
 							'enum'    => [ TemplateAssignmentService::MODE_LINKED, TemplateAssignmentService::MODE_COPY ],
 							'default' => TemplateAssignmentService::MODE_LINKED,
 						],
-						'make_primary' => [
+						'make_primary'       => [
 							'type'    => 'boolean',
 							'default' => false,
 						],
-						'offset'       => [
+						'offset'             => [
 							'type'    => 'integer',
 							'minimum' => 0,
 							'default' => 0,
@@ -436,9 +439,10 @@ final class TemplatesController extends BaseController {
 	 * `offset = next_offset` until it is null.
 	 *
 	 * Body: `{ user_ids?: int[], group_ids?: int[], role?: string,
-	 * all?: bool, mode: 'linked'|'copy', make_primary: bool, offset?: int }`.
+	 * all?: bool, selection?: string, mode: 'linked'|'copy',
+	 * make_primary: bool, offset?: int }`.
 	 * Response: `{ template_id, processed, created, updated, skipped,
-	 * failed, total, next_offset }`.
+	 * failed, failures: [{ user_id, name, message }], total, next_offset }`.
 	 *
 	 * @since 1.3.0
 	 *
@@ -456,10 +460,16 @@ final class TemplatesController extends BaseController {
 			);
 		}
 
+		$selected = TeamSelection::from_request( $request );
+		if ( is_wp_error( $selected ) ) {
+			return $selected;
+		}
+
 		try {
 			$result = $this->assignment->assign(
 				$template,
 				[
+					'selection'    => $selected,
 					'user_ids'     => (array) ( $request->get_param( 'user_ids' ) ?? [] ),
 					'group_ids'    => (array) ( $request->get_param( 'group_ids' ) ?? [] ),
 					'role'         => (string) ( $request->get_param( 'role' ) ?? '' ),

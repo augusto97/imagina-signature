@@ -15,6 +15,7 @@ use ImaginaSignatures\Deployment\DeployAddress;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 use ImaginaSignatures\Team\TeamDirectory;
 use ImaginaSignatures\Team\TeamRows;
+use ImaginaSignatures\Team\TeamSelection;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -29,7 +30,8 @@ defined( 'ABSPATH' ) || exit;
  *   total, page, per_page, total_pages,
  *   summary: { users, with_signature, without_signature,
  *              gmail_pushed, gmail_failed, outlook_delivered, installed,
- *              install_outdated, not_installed, updating },
+ *              install_outdated, not_installed, address_held, attention,
+ *              draft, outdated, not_in_use, up_to_date, updating },
  *   channels: { gmail: { configured, auto_push }, outlook: { enabled } } }
  * ```
  * plus `X-WP-Total` / `X-WP-TotalPages`. Every user who can use
@@ -42,6 +44,9 @@ defined( 'ABSPATH' ) || exit;
  * @since 1.3.0
  */
 final class TeamConsoleController extends BaseController {
+
+	/** People approved per request of a selection. @since 1.5.0 */
+	public const APPROVE_BATCH = 100;
 
 	/**
 	 * @var TeamDirectory
@@ -106,12 +111,49 @@ final class TeamConsoleController extends BaseController {
 					'callback'            => [ $this, 'approve_address' ],
 					'permission_callback' => CapabilityCheck::require_capability( CapabilitiesInstaller::CAP_MANAGE_TEAM ),
 					'args'                => [
-						'user_ids' => [
+						'user_ids'           => [
 							'type'     => 'array',
 							'items'    => [ 'type' => 'integer' ],
-							'minItems' => 1,
 							'maxItems' => 500,
-							'required' => true,
+						],
+						TeamSelection::PARAM => TeamSelection::route_arg(),
+						'offset'             => [
+							'type'    => 'integer',
+							'minimum' => 0,
+							'default' => 0,
+						],
+					],
+				],
+			]
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/admin/team/selection',
+			[
+				[
+					'methods'             => 'POST',
+					'callback'            => [ $this, 'select' ],
+					'permission_callback' => CapabilityCheck::require_capability( CapabilitiesInstaller::CAP_MANAGE_TEAM ),
+					'args'                => [
+						'search'  => [
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						],
+						'group'   => [
+							'type'    => 'integer',
+							'minimum' => 0,
+						],
+						'state'   => [
+							'type'    => 'string',
+							'enum'    => TeamRows::STATES,
+							'default' => TeamRows::STATE_ALL,
+						],
+						'exclude' => [
+							'type'     => 'array',
+							'items'    => [ 'type' => 'integer' ],
+							'maxItems' => TeamSelection::MAX_EXCLUDED,
+							'default'  => [],
 						],
 					],
 				],
@@ -120,23 +162,95 @@ final class TeamConsoleController extends BaseController {
 	}
 
 	/**
+	 * `POST /admin/team/selection` — everybody the filter shows, minus
+	 * `exclude`, as a reference other endpoints accept in place of
+	 * `user_ids` ({@see TeamSelection}).
+	 *
+	 * Response: `{ selection, total, with_signature, address_held }`.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param \WP_REST_Request $request Inbound.
+	 *
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function select( \WP_REST_Request $request ) {
+		$found = $this->directory->select( self::filter_args( $request ), (array) $request->get_param( 'exclude' ) );
+		if ( 0 === $found['total'] ) {
+			return new \WP_Error(
+				'imgsig_empty_selection',
+				__( 'Nobody matches this filter any more. Refresh the list and select again.', 'imagina-signatures' ),
+				[ 'status' => 409 ]
+			);
+		}
+		$user_ids = $found['user_ids'];
+		unset( $found['user_ids'] );
+		return rest_ensure_response( [ 'selection' => TeamSelection::create( $user_ids, get_current_user_id() ) ] + $found );
+	}
+
+	/**
 	 * `POST /admin/team/approve-address`: deploy to the address these
 	 * people set themselves ({@see DeployAddress}).
+	 *
+	 * `user_ids` (≤ 500) are approved at once; a `selection` (1.5.0) in
+	 * batches of {@see APPROVE_BATCH}: repeat with `offset = next_offset`
+	 * until it is null. Approving somebody twice changes nothing.
 	 *
 	 * @since 1.3.2
 	 *
 	 * @param \WP_REST_Request $request Inbound.
 	 *
-	 * @return \WP_REST_Response
+	 * @return \WP_REST_Response|\WP_Error `{ approved, processed, total, next_offset }`.
 	 */
-	public function approve_address( \WP_REST_Request $request ): \WP_REST_Response {
-		$approved = 0;
-		foreach ( array_unique( array_map( 'intval', (array) $request->get_param( 'user_ids' ) ) ) as $user_id ) {
-			if ( $user_id > 0 && DeployAddress::approve( $user_id ) ) {
-				++$approved;
-			}
+	public function approve_address( \WP_REST_Request $request ) {
+		$selected = TeamSelection::from_request( $request );
+		if ( is_wp_error( $selected ) ) {
+			return $selected;
 		}
-		return rest_ensure_response( [ 'approved' => $approved ] );
+		$user_ids = $selected ?? array_values( array_unique( array_filter( array_map( 'intval', (array) $request->get_param( 'user_ids' ) ) ) ) );
+		if ( empty( $user_ids ) ) {
+			return new \WP_Error(
+				'imgsig_no_people',
+				__( 'Select at least one person.', 'imagina-signatures' ),
+				[ 'status' => 400 ]
+			);
+		}
+
+		$offset = max( 0, (int) $request->get_param( 'offset' ) );
+		$batch  = array_slice( $user_ids, $offset, null === $selected ? null : self::APPROVE_BATCH );
+		update_meta_cache( 'user', $batch );
+
+		$approved = 0;
+		foreach ( $batch as $user_id ) {
+			$approved += DeployAddress::approve( $user_id ) ? 1 : 0;
+		}
+
+		$next = $offset + count( $batch );
+		return rest_ensure_response(
+			[
+				'approved'    => $approved,
+				'processed'   => count( $batch ),
+				'total'       => count( $user_ids ),
+				'next_offset' => $next < count( $user_ids ) ? $next : null,
+			]
+		);
+	}
+
+	/**
+	 * The `search` / `group` / `state` filter of a request.
+	 *
+	 * @param \WP_REST_Request $request Inbound.
+	 *
+	 * @return array{search: string, group: int, state: string}
+	 */
+	private static function filter_args( \WP_REST_Request $request ): array {
+		$state  = $request->get_param( 'state' );
+		$search = $request->get_param( 'search' );
+		return [
+			'search' => is_string( $search ) ? $search : '',
+			'group'  => max( 0, (int) $request->get_param( 'group' ) ),
+			'state'  => is_string( $state ) ? $state : TeamRows::STATE_ALL,
+		];
 	}
 
 	/**
@@ -149,13 +263,8 @@ final class TeamConsoleController extends BaseController {
 	 * @return \WP_REST_Response
 	 */
 	public function index( \WP_REST_Request $request ): \WP_REST_Response {
-		$state  = $request->get_param( 'state' );
-		$search = $request->get_param( 'search' );
 		$result = $this->directory->query(
-			[
-				'search'   => is_string( $search ) ? $search : '',
-				'group'    => max( 0, (int) $request->get_param( 'group' ) ),
-				'state'    => is_string( $state ) ? $state : TeamRows::STATE_ALL,
+			self::filter_args( $request ) + [
 				'page'     => $this->read_int( $request, 'page', 1 ),
 				'per_page' => min( TeamDirectory::MAX_PER_PAGE, $this->read_int( $request, 'per_page', TeamDirectory::PER_PAGE ) ),
 			]

@@ -17,6 +17,7 @@ use ImaginaSignatures\Deployment\Install\InvitationMailer;
 use ImaginaSignatures\Deployment\Install\InvitationQueue;
 use ImaginaSignatures\Exceptions\ImaginaSignaturesException;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
+use ImaginaSignatures\Team\TeamSelection;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -82,14 +83,16 @@ final class DeployInvitationsController extends BaseController {
 					'callback'            => [ $this, 'create' ],
 					'permission_callback' => $require_team,
 					'args'                => [
-						'user_ids'         => $id_list,
-						'group_ids'        => $id_list,
-						'all'              => [ 'type' => 'boolean' ],
-						'message'          => [
+						'user_ids'           => $id_list,
+						'group_ids'          => $id_list,
+						'all'                => [ 'type' => 'boolean' ],
+						// "Select all results" in the team console (1.5.0).
+						TeamSelection::PARAM => TeamSelection::route_arg(),
+						'message'            => [
 							'type'              => 'string',
 							'sanitize_callback' => 'sanitize_textarea_field',
 						],
-						'include_problems' => [ 'type' => 'boolean' ],
+						'include_problems'   => [ 'type' => 'boolean' ],
 					],
 				],
 				[
@@ -150,7 +153,11 @@ final class DeployInvitationsController extends BaseController {
 		}
 
 		$warnings = [];
-		$ids      = $this->resolve_recipients( $request, $warnings );
+		$selected = TeamSelection::from_request( $request );
+		if ( is_wp_error( $selected ) ) {
+			return $selected;
+		}
+		$ids = $selected ?? $this->resolve_recipients( $request, $warnings );
 		if ( empty( $ids ) ) {
 			return new \WP_Error(
 				'imgsig_no_recipients',
