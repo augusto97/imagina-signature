@@ -24,4 +24,4 @@ The warning gives you a line to copy. In your hosting panel, look for *Cron jobs
 
 ## How each person is doing {#people}
 
-That’s in **Team**. The **State** filter shows only people who need something: no signature, a failed push or an outdated one.
+That’s in **Team**. The **Status** filter shows only people who need something: no signature, a failed push or an outdated one.

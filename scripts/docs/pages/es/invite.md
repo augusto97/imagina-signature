@@ -19,7 +19,7 @@ En la misma página, marca **Enviar recordatorios automáticamente**, elige cada
 
 ## Mira quién falta {#pending}
 
-En **Equipo**, la columna **Enlace de instalación** dice en qué punto está cada uno: **Sin invitar**, **Invitada**, **Abierta** o **Instalada**. Para ver solo a quien falta, elige el estado **Aún sin instalar**.
+En **Equipo**, la columna **Estado** dice en qué punto está cada persona: si se le envió la invitación, si abrió su enlace o si ya está **Al día**. Para ver solo a quien falta, elige el estado **No la han instalado a mano**.
 
 ## Envía el enlace por otro lado {#copy}
 
@@ -27,6 +27,6 @@ En el menú de la persona, pulsa **Copiar enlace de instalación** y pégalo en 
 
 ## Cuando cambia el diseño {#outdated}
 
-Quien pegó su firma tiene una copia, y las copias no cambian solas. En **Equipo**, elige el estado **Instalada, pero desactualizada**, marca a esas personas y pulsa **Enviar invitaciones** para que la peguen otra vez.
+Quien pegó su firma tiene una copia, y las copias no cambian solas. En **Equipo**, elige el estado **Instalada a mano, pero desactualizada**, marca a esas personas y pulsa **Enviar invitaciones** para que la peguen otra vez.
 
 > ¿No llegan los correos? Tu web los envía con el sistema de WordPress, que en muchos hostings acaba en correo no deseado. Un plugin de SMTP lo resuelve.

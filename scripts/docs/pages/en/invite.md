@@ -19,7 +19,7 @@ On the same page, tick **Send reminders automatically**, choose how many days ap
 
 ## See who’s missing {#pending}
 
-In **Team**, the **Install link** column says how far each person has got: **Not invited**, **Invited**, **Opened** or **Installed**. To see only those who are missing, choose the state **Not installed yet**.
+In **Team**, the **Status** column says how far each person has got: whether they were invited, opened their link or are already **Up to date**. To see only those who are missing, choose the status **Not installed by hand**.
 
 ## Send the link another way {#copy}
 
@@ -27,6 +27,6 @@ In the person’s menu, press **Copy install link** and paste it into a chat. Ea
 
 ## When the design changes {#outdated}
 
-People who pasted their signature have a copy, and copies don’t change by themselves. In **Team**, choose the state **Installed, but outdated**, tick those people and press **Send invitations** so they paste it again.
+People who pasted their signature have a copy, and copies don’t change by themselves. In **Team**, choose the status **Installed by hand, but outdated**, tick those people and press **Send invitations** so they paste it again.
 
 > Emails not arriving? Your website sends them with WordPress, and on many hosts they end up in spam. An SMTP plugin fixes it.

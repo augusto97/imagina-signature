@@ -33,23 +33,28 @@ msgstr ""
 #: src/Admin/SiteHealth.php:162
 #: src/Privacy/UserDataManager.php:162
 #: src/Privacy/UserDataManager.php:180
-#: assets/admin/src/components/SidebarNav.tsx:119
+#: assets/admin/src/components/Layout.tsx:97
+#: assets/admin/src/components/Layout.tsx:114
+#: assets/admin/src/components/SidebarNav.tsx:121
+#: assets/admin/src/components/SidebarNav.tsx:183
 msgid "Imagina Signatures"
 msgstr ""
 
 #: src/Admin/AdminMenu.php:110
 #: src/Admin/AdminMenu.php:111
 #: src/Frontend/FrontendPage.php:124
-#: assets/admin/src/components/SidebarNav.tsx:30
-#: assets/admin/src/pages/SignaturesPage.tsx:275
+#: assets/admin/src/components/SidebarNav.tsx:31
+#: assets/admin/src/pages/SignaturesPage.tsx:324
+#: assets/admin/src/pages/signatures/SignatureList.tsx:50
+#: assets/admin/src/pages/signatures/SignatureList.tsx:115
 msgid "My Signatures"
 msgstr ""
 
 #: src/Admin/AdminMenu.php:119
 #: src/Admin/AdminMenu.php:120
-#: assets/admin/src/components/SidebarNav.tsx:34
-#: assets/admin/src/pages/TemplatesPage.tsx:138
-#: assets/admin/src/pages/TemplatesPage.tsx:159
+#: assets/admin/src/components/SidebarNav.tsx:35
+#: assets/admin/src/pages/TemplatesPage.tsx:109
+#: assets/admin/src/pages/TemplatesPage.tsx:132
 #: assets/admin/src/pages/status/activityText.ts:14
 msgid "Templates"
 msgstr ""
@@ -59,8 +64,8 @@ msgid "Storage Settings"
 msgstr ""
 
 #: src/Admin/AdminMenu.php:129
-#: assets/admin/src/components/SidebarNav.tsx:62
-#: assets/admin/src/pages/SettingsPage.tsx:155
+#: assets/admin/src/components/SidebarNav.tsx:63
+#: assets/admin/src/pages/SettingsPage.tsx:165
 #: assets/admin/src/pages/status/activityText.ts:19
 msgid "Settings"
 msgstr ""
@@ -74,31 +79,33 @@ msgstr ""
 #: src/Admin/DirectoryPages.php:63
 #: src/Admin/DirectoryPages.php:64
 #: src/Frontend/FrontendPage.php:124
-#: assets/admin/src/components/SidebarNav.tsx:31
-#: assets/admin/src/pages/ProfilePage.tsx:15
+#: assets/admin/src/components/SidebarNav.tsx:32
+#: assets/admin/src/pages/ProfilePage.tsx:14
 msgid "My profile"
 msgstr ""
 
 #: src/Admin/DirectoryPages.php:72
 #: src/Admin/DirectoryPages.php:73
-#: assets/admin/src/components/SidebarNav.tsx:41
-#: assets/admin/src/pages/TeamPage.tsx:296
+#: assets/admin/src/components/SidebarNav.tsx:42
+#: assets/admin/src/pages/TeamPage.tsx:305
 msgid "Team"
 msgstr ""
 
+#. translators: plural form (any other count)
 #: src/Admin/DirectoryPages.php:81
 #: src/Admin/DirectoryPages.php:82
-#: assets/admin/src/components/AssignTemplateDialog.tsx:338
-#: assets/admin/src/components/SidebarNav.tsx:48
-#: assets/admin/src/pages/GroupsPage.tsx:60
-#: assets/admin/src/pages/GroupsPage.tsx:67
+#: assets/admin/src/components/AssignTemplateDialog.tsx:392
+#: assets/admin/src/components/SidebarNav.tsx:49
+#: assets/admin/src/pages/GroupsPage.tsx:61
+#: assets/admin/src/pages/GroupsPage.tsx:68
+#: assets/admin/src/pages/team/PeopleList.tsx:344
 msgid "Groups"
 msgstr ""
 
 #: src/Admin/DirectoryPages.php:90
 #: src/Admin/DirectoryPages.php:91
-#: assets/admin/src/components/SidebarNav.tsx:55
-#: assets/admin/src/pages/StatusPage.tsx:48
+#: assets/admin/src/components/SidebarNav.tsx:56
+#: assets/admin/src/pages/StatusPage.tsx:47
 msgid "Activity & status"
 msgstr ""
 
@@ -161,7 +168,7 @@ msgid "Never"
 msgstr ""
 
 #: src/Admin/SiteHealth.php:113
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:210
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:202
 msgid "Version"
 msgstr ""
 
@@ -198,7 +205,7 @@ msgid "Public page on"
 msgstr ""
 
 #: src/Admin/SiteHealth.php:167
-#: assets/admin/src/components/BackgroundWork.tsx:91
+#: assets/admin/src/components/BackgroundWork.tsx:96
 msgid "Open Activity & status"
 msgstr ""
 
@@ -218,6 +225,9 @@ msgstr ""
 
 #: src/Admin/SystemStatus.php:169
 #: assets/admin/src/components/TrashView.tsx:87
+#: assets/admin/src/pages/SignaturesPage.tsx:443
+#: assets/admin/src/pages/TeamPage.tsx:353
+#: assets/admin/src/pages/TemplatesPage.tsx:161
 #: assets/editor/src/components/shared/ErrorBoundary.tsx:45
 #: assets/editor/src/editor/modals/LoadErrorDialog.tsx:29
 #: assets/shared/VersionHistory.tsx:170
@@ -574,33 +584,41 @@ msgid_plural "%s signatures to update with their template"
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: %s: number of signatures.
+#. translators: %s: number of people.
 #: src/Admin/SystemStatus.php:664
+#, php-format
+msgid "%s person to get the template of their group"
+msgid_plural "%s people to get the template of their group"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of signatures.
+#: src/Admin/SystemStatus.php:667
 #, php-format
 msgid "%s signature to send to Gmail"
 msgid_plural "%s signatures to send to Gmail"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/SystemStatus.php:666
+#: src/Admin/SystemStatus.php:669
 msgid "Daily check of every Gmail signature"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:683
+#: src/Admin/SystemStatus.php:686
 msgid "The check takes a few seconds."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:686
+#: src/Admin/SystemStatus.php:689
 msgid "Check now"
 msgstr ""
 
 #. translators: %s: time span, e.g. "2 hours".
-#: src/Admin/SystemStatus.php:699
+#: src/Admin/SystemStatus.php:702
 #, php-format
 msgid "Checked %s ago."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:712
+#: src/Admin/SystemStatus.php:715
 msgid "Open settings"
 msgstr ""
 
@@ -640,68 +658,73 @@ msgid ""
 "emails already sent."
 msgstr ""
 
-#: src/Api/Controllers/DeployInvitationsController.php:157
+#: src/Api/Controllers/DeployInvitationsController.php:164
 msgid "Choose at least one person to invite."
 msgstr ""
 
-#: src/Api/Controllers/DeployInvitationsController.php:312
+#: src/Api/Controllers/DeployInvitationsController.php:319
 msgid ""
 "Invitations are still being sent. Wait for them to finish, or cancel them "
 "first."
 msgstr ""
 
-#: src/Api/Controllers/GmailDeployController.php:349
+#: src/Api/Controllers/GmailDeployController.php:353
 msgid "Enter the email address of a user in your Google Workspace."
 msgstr ""
 
-#: src/Api/Controllers/GmailDeployController.php:356
+#: src/Api/Controllers/GmailDeployController.php:360
 msgid "Upload the service-account JSON key first."
 msgstr ""
 
 #. translators: 1: email domain, 2: comma-separated allowed domains.
-#: src/Api/Controllers/GmailDeployController.php:367
+#: src/Api/Controllers/GmailDeployController.php:371
 #, php-format
 msgid ""
 "%1$s is outside the allowed domains (%2$s). Add it to the allowed domains "
 "and save, or test with an address in one of them."
 msgstr ""
 
-#: src/Api/Controllers/GmailDeployController.php:390
+#: src/Api/Controllers/GmailDeployController.php:394
 msgid ""
 "No allowed domains are saved yet: pushes skip every user until you add your "
 "Workspace domain(s)."
 msgstr ""
 
 #. translators: 1: number of addresses, 2: email address.
-#: src/Api/Controllers/GmailDeployController.php:400
+#: src/Api/Controllers/GmailDeployController.php:404
 #, php-format
 msgid "Connected. Gmail returned %1$d send-as address for %2$s."
 msgid_plural "Connected. Gmail returned %1$d send-as addresses for %2$s."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Api/Controllers/GmailDeployController.php:439
+#: src/Api/Controllers/GmailDeployController.php:443
 msgid ""
 "Google Workspace is not connected yet: upload the service-account key first."
 msgstr ""
 
-#: src/Api/Controllers/GmailDeployController.php:460
+#: src/Api/Controllers/GmailDeployController.php:468
 msgid "Pass user_ids or all: true."
 msgstr ""
 
-#: src/Api/Controllers/GmailDeployController.php:506
+#: src/Api/Controllers/GmailDeployController.php:484
+#: src/Services/TemplateAssignmentService.php:172
+msgid "Something went wrong on the server. Try this person again."
+msgstr ""
+
+#: src/Api/Controllers/GmailDeployController.php:524
 msgid "Pass user_ids."
 msgstr ""
 
-#: src/Api/Controllers/GroupsController.php:220
+#: src/Api/Controllers/GroupsController.php:249
 msgid "Send the members as a list of user ids."
 msgstr ""
 
-#: src/Api/Controllers/GroupsController.php:227
+#: src/Api/Controllers/GroupsController.php:256
 msgid "Too many members in one request."
 msgstr ""
 
-#: src/Api/Controllers/GroupsController.php:388
+#: src/Api/Controllers/GroupsController.php:417
 #: src/Directory/Groups.php:710
 msgid "Group not found."
 msgstr ""
@@ -711,9 +734,9 @@ msgid "That version is not available any more. Only the latest ones are kept."
 msgstr ""
 
 #: src/Api/Controllers/HistoryController.php:421
-#: src/Api/Controllers/TemplatesController.php:325
-#: src/Api/Controllers/TemplatesController.php:454
-#: src/Api/Controllers/TemplatesController.php:571
+#: src/Api/Controllers/TemplatesController.php:328
+#: src/Api/Controllers/TemplatesController.php:458
+#: src/Api/Controllers/TemplatesController.php:600
 #: src/Services/TemplateService.php:228
 msgid "Template not found."
 msgstr ""
@@ -861,17 +884,25 @@ msgstr ""
 msgid "Some storage settings are invalid."
 msgstr ""
 
-#: src/Api/Controllers/TemplatesController.php:392
+#: src/Api/Controllers/TeamConsoleController.php:182
+msgid "Nobody matches this filter any more. Refresh the list and select again."
+msgstr ""
+
+#: src/Api/Controllers/TeamConsoleController.php:214
+msgid "Select at least one person."
+msgstr ""
+
+#: src/Api/Controllers/TemplatesController.php:395
 msgid ""
 "The template could not be saved because of a server error. Please try again; "
 "if it keeps failing, check the site's error log."
 msgstr ""
 
-#: src/Api/Controllers/TemplatesController.php:582
+#: src/Api/Controllers/TemplatesController.php:611
 msgid "This template has invalid json_content; bulk apply aborted."
 msgstr ""
 
-#: src/Api/Controllers/TemplatesController.php:615
+#: src/Api/Controllers/TemplatesController.php:644
 msgid "No users matched the supplied scope."
 msgstr ""
 
@@ -992,8 +1023,9 @@ msgstr ""
 msgid ""
 "Google refused to act on behalf of %1$s: domain-wide delegation is not "
 "granted to this service account, or not with the right scope. In the Google "
-"Admin console go to Security → API controls → Domain-wide delegation and add "
-"client ID %2$s with the scope %3$s (changes can take a few minutes to apply)."
+"Admin console go to Security → Access and data control → API controls → "
+"Domain-wide delegation and add client ID %2$s with the scope %3$s (Google "
+"can take up to 24 hours to apply it, usually much less)."
 msgstr ""
 
 #: src/Deployment/Gmail/GmailErrorMapper.php:94
@@ -1055,8 +1087,8 @@ msgstr ""
 #, php-format
 msgid ""
 "The access token does not carry the scope Gmail needs. In the Google Admin "
-"console → Security → API controls → Domain-wide delegation, edit this client "
-"ID so its scopes include exactly %s."
+"console → Security → Access and data control → API controls → Domain-wide "
+"delegation, edit this client ID so its scopes include exactly %s."
 msgstr ""
 
 #. translators: %s: user email.
@@ -1385,7 +1417,7 @@ msgid ""
 msgstr ""
 
 #: src/Deployment/Install/InstallPage.php:326
-#: assets/admin/src/pages/TemplatesPage.tsx:574
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:228
 #: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:338
 #: assets/editor/src/editor/topbar/Topbar.tsx:277
 msgid "Saving…"
@@ -1401,8 +1433,7 @@ msgid "Could not save — please try again in a moment."
 msgstr ""
 
 #: src/Deployment/Install/InstallPage.php:329
-#: assets/admin/src/pages/team/model.ts:94
-#: assets/admin/src/pages/team/model.ts:95
+#: assets/admin/src/pages/team/model.ts:166
 msgid "Installed"
 msgstr ""
 
@@ -1413,6 +1444,8 @@ msgstr ""
 
 #: src/Deployment/Install/InstallPage.php:331
 #: src/Deployment/OutlookManifest.php:160
+#: assets/admin/src/pages/team/PeopleList.tsx:62
+#: assets/admin/src/pages/team/PeopleList.tsx:312
 #: assets/editor/src/core/compiler/issues.ts:64
 #: assets/editor/src/editor/modals/ExportModal.tsx:170
 msgid "Signature"
@@ -1462,8 +1495,9 @@ msgid "Open %s settings"
 msgstr ""
 
 #: src/Deployment/Install/InstallPage.php:392
-#: assets/admin/src/pages/TeamPage.tsx:569
 #: assets/admin/src/pages/status/activityText.ts:15
+#: assets/admin/src/pages/team/PeopleList.tsx:334
+#: assets/admin/src/pages/team/model.ts:59
 #: assets/editor/src/editor/modals/ExportModal.tsx:703
 #: assets/editor/src/editor/modals/PreviewModal.tsx:44
 msgid "Gmail"
@@ -1929,7 +1963,7 @@ msgstr ""
 #: src/Directory/ProfileFields.php:111
 #: src/Render/Icons.php:56
 #: src/Render/PlainText.php:167
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:29
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:30
 #: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:65
 #: assets/editor/src/core/blocks/contact-row/normalize.ts:396
 #: assets/editor/src/core/blocks/social-icons/iconSet.ts:48
@@ -2025,7 +2059,7 @@ msgstr ""
 
 #. translators: %s: user meta key the field is read from.
 #: src/Directory/ProfileScreen.php:117
-#: assets/admin/src/components/ProfileForm.tsx:278
+#: assets/admin/src/components/ProfileForm.tsx:300
 #, php-format
 msgid "Synced from “%s” — edit it where that data is managed."
 msgstr ""
@@ -2038,24 +2072,24 @@ msgstr ""
 msgid "Log in to access your signatures"
 msgstr ""
 
-#: src/Frontend/FrontendPage.php:390
+#: src/Frontend/FrontendPage.php:391
 msgid "You need to log in"
 msgstr ""
 
-#: src/Frontend/FrontendPage.php:391
+#: src/Frontend/FrontendPage.php:392
 msgid "Sign in to your account to manage your email signatures."
 msgstr ""
 
-#: src/Frontend/FrontendPage.php:392
+#: src/Frontend/FrontendPage.php:393
 msgid "Log in"
 msgstr ""
 
-#: src/Frontend/FrontendPage.php:459
-#: src/Frontend/FrontendPage.php:469
+#: src/Frontend/FrontendPage.php:460
+#: src/Frontend/FrontendPage.php:470
 msgid "Access denied"
 msgstr ""
 
-#: src/Frontend/FrontendPage.php:470
+#: src/Frontend/FrontendPage.php:471
 msgid ""
 "Your account does not have permission to use Imagina Signatures. Ask a site "
 "administrator to grant access."
@@ -2066,19 +2100,20 @@ msgid "Email signatures"
 msgstr ""
 
 #: src/Privacy/UserDataManager.php:233
-#: assets/admin/src/pages/SignaturesPage.tsx:444
-#: assets/admin/src/pages/TemplatesPage.tsx:444
-#: assets/admin/src/pages/TemplatesPage.tsx:580
-#: assets/admin/src/pages/groups/GroupDialog.tsx:151
+#: assets/admin/src/pages/groups/GroupDialog.tsx:167
+#: assets/admin/src/pages/signatures/SignatureList.tsx:56
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:99
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:234
 #: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:224
 msgid "Name"
 msgstr ""
 
 #: src/Privacy/UserDataManager.php:237
-#: assets/admin/src/pages/SignaturesPage.tsx:318
-#: assets/admin/src/pages/SignaturesPage.tsx:445
-#: assets/admin/src/pages/StatusPage.tsx:67
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:829
+#: assets/admin/src/pages/SignaturesPage.tsx:366
+#: assets/admin/src/pages/StatusPage.tsx:65
+#: assets/admin/src/pages/signatures/SignatureList.tsx:57
+#: assets/admin/src/pages/team/PeopleList.tsx:65
+#: assets/admin/src/pages/team/TeamFilters.tsx:76
 msgid "Status"
 msgstr ""
 
@@ -2099,12 +2134,12 @@ msgid "Signature uploads"
 msgstr ""
 
 #: src/Privacy/UserDataManager.php:272
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:30
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:31
 msgid "URL"
 msgstr ""
 
 #: src/Privacy/UserDataManager.php:276
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:179
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:172
 #: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:96
 msgid "Type"
 msgstr ""
@@ -2209,7 +2244,7 @@ msgid "QR code"
 msgstr ""
 
 #: src/Render/Icons.php:52
-#: assets/admin/src/pages/settings/BrandingTab.tsx:201
+#: assets/admin/src/pages/settings/BrandingTab.tsx:197
 #: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:57
 #: assets/editor/src/core/blocks/contact-row/normalize.ts:400
 #: assets/editor/src/core/blocks/social-icons/iconSet.ts:46
@@ -2219,8 +2254,8 @@ msgstr ""
 
 #: src/Render/Icons.php:54
 #: src/Render/PlainText.php:166
-#: assets/admin/src/pages/settings/BrandingTab.tsx:202
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:31
+#: assets/admin/src/pages/settings/BrandingTab.tsx:198
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:32
 #: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:75
 #: assets/editor/src/core/blocks/contact-row/normalize.ts:394
 #: assets/editor/src/core/blocks/social-icons/iconSet.ts:47
@@ -2311,11 +2346,11 @@ msgid "Removed markup from a variable value."
 msgstr ""
 
 #: src/Services/SignatureService.php:191
-#: src/Services/SignatureService.php:559
-#: src/Services/SignatureService.php:970
-#: src/Services/SignatureService.php:978
-#: src/Services/SignatureService.php:1044
-#: src/Services/SignatureService.php:1146
+#: src/Services/SignatureService.php:577
+#: src/Services/SignatureService.php:988
+#: src/Services/SignatureService.php:996
+#: src/Services/SignatureService.php:1062
+#: src/Services/SignatureService.php:1164
 msgid "Signature not found or not owned by the caller."
 msgstr ""
 
@@ -2329,77 +2364,87 @@ msgstr ""
 msgid "Ask an administrator to change it."
 msgstr ""
 
-#: src/Services/SignatureService.php:540
+#: src/Services/SignatureService.php:558
 msgid "This signature was changed somewhere else while you were editing it."
 msgstr ""
 
-#: src/Services/SignatureService.php:541
+#: src/Services/SignatureService.php:559
 msgid "This signature is in the trash. Restore it to keep working on it."
 msgstr ""
 
-#: src/Services/SignatureService.php:702
+#: src/Services/SignatureService.php:720
 msgid ""
 "This signature follows a company template and cannot be detached from it."
 msgstr ""
 
-#: src/Services/SignatureService.php:706
+#: src/Services/SignatureService.php:724
 msgid "Ask an administrator to detach it."
 msgstr ""
 
-#: src/Services/SignatureService.php:1049
+#: src/Services/SignatureService.php:1067
 msgid "Your company manages this signature, so it cannot be deleted."
 msgstr ""
 
-#: src/Services/SignatureService.php:1053
+#: src/Services/SignatureService.php:1071
 msgid "Ask an administrator to remove it."
 msgstr ""
 
 #. translators: %s: original signature name.
-#: src/Services/SignatureService.php:1163
+#: src/Services/SignatureService.php:1181
 #, php-format
 msgid "%s (copy)"
 msgstr ""
 
-#: src/Services/SignatureService.php:1208
+#: src/Services/SignatureService.php:1226
 msgid "Invalid status value."
 msgstr ""
 
-#: src/Services/SignatureService.php:1212
+#: src/Services/SignatureService.php:1230
 msgid "Status must be one of: draft, ready, archived."
 msgstr ""
 
-#: src/Services/SignatureService.php:1228
+#: src/Services/SignatureService.php:1246
 msgid "Invalid link mode."
 msgstr ""
 
-#: src/Services/SignatureService.php:1232
+#: src/Services/SignatureService.php:1250
 msgid "link_mode must be \"linked\" or \"detached\"."
 msgstr ""
 
-#: src/Services/SignatureService.php:1246
+#: src/Services/SignatureService.php:1264
 #: src/Services/TemplateService.php:493
 msgid "json_content must be a JSON object."
 msgstr ""
 
-#: src/Services/SignatureService.php:1250
+#: src/Services/SignatureService.php:1268
 #: src/Services/TemplateService.php:497
 msgid "Could not decode payload."
 msgstr ""
 
-#: src/Services/TemplateAssignmentService.php:104
+#: src/Services/TemplateAssignmentService.php:110
 msgid "This template has invalid content and cannot be assigned."
 msgstr ""
 
-#: src/Services/TemplateAssignmentService.php:108
+#: src/Services/TemplateAssignmentService.php:114
 msgid "Could not decode the template."
 msgstr ""
 
-#: src/Services/TemplateAssignmentService.php:120
+#: src/Services/TemplateAssignmentService.php:127
 msgid "No users matched the selection."
 msgstr ""
 
-#: src/Services/TemplateAssignmentService.php:124
+#: src/Services/TemplateAssignmentService.php:131
 msgid "Pick users, groups or a role whose members can use signatures."
+msgstr ""
+
+#: src/Services/TemplateAssignmentService.php:204
+msgid "This person can no longer use signatures."
+msgstr ""
+
+#. translators: %d: user id of a deleted account.
+#: src/Services/TemplateAssignmentService.php:221
+#, php-format
+msgid "Deleted user %d"
 msgstr ""
 
 #: src/Services/TemplateService.php:117
@@ -2759,7 +2804,7 @@ msgid "Serif typography with a short rule."
 msgstr ""
 
 #: src/Setup/DefaultTemplatesSeeder.php:622
-#: assets/admin/src/pages/TemplatesPage.tsx:449
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:105
 msgid "Sales Active"
 msgstr ""
 
@@ -2929,58 +2974,93 @@ msgstr ""
 msgid "URL-only mode active — no storage backend to test."
 msgstr ""
 
+#: src/Team/TeamSelection.php:105
+msgid ""
+"This selection is no longer available. Close this window, select the people "
+"again and repeat the action."
+msgstr ""
+
 #: assets/admin/src/api.ts:95
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:110
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:114
 #: assets/editor/src/bridge/apiClient.ts:128
 #, javascript-format
 msgid "Request failed (%s)"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:145
-msgid "Select at least one user."
+#: assets/admin/src/components/AssignTemplateDialog.tsx:113
+#: assets/admin/src/pages/team/model.ts:132
+msgid "Failed"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:153
+#: assets/admin/src/components/AssignTemplateDialog.tsx:172
 msgid "Pick a role."
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:160
+#: assets/admin/src/components/AssignTemplateDialog.tsx:179
 msgid "Pick at least one group."
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:170
+#: assets/admin/src/components/AssignTemplateDialog.tsx:189
 msgid "Provide at least one user ID."
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:180
+#: assets/admin/src/components/AssignTemplateDialog.tsx:214
 msgid "Pick a template."
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:237
+#. translators: singular form (count = 1)
+#: assets/admin/src/components/AssignTemplateDialog.tsx:229
+#, javascript-format
+msgid "%s person has it"
+msgstr ""
+
+#. translators: plural form (any other count)
+#: assets/admin/src/components/AssignTemplateDialog.tsx:229
+#, javascript-format
+msgid "%s people have it"
+msgstr ""
+
+#. translators: singular form (count = 1)
+#. translators: plural form (any other count)
+#: assets/admin/src/components/AssignTemplateDialog.tsx:231
+#, javascript-format
+msgid "%s already had it"
+msgstr ""
+
+#. translators: singular form (count = 1)
+#. translators: plural form (any other count)
+#: assets/admin/src/components/AssignTemplateDialog.tsx:234
+#: assets/admin/src/pages/team/DeployDialogs.tsx:265
+#, javascript-format
+msgid "%s failed"
+msgstr ""
+
+#: assets/admin/src/components/AssignTemplateDialog.tsx:253
 #, javascript-format
 msgid "Apply “%s”"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:237
-#: assets/admin/src/pages/TeamPage.tsx:259
-#: assets/admin/src/pages/TeamPage.tsx:474
+#: assets/admin/src/components/AssignTemplateDialog.tsx:253
+#: assets/admin/src/pages/TeamPage.tsx:263
+#: assets/admin/src/pages/team/ResultsBar.tsx:19
 msgid "Assign a template"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:242
-#: assets/admin/src/pages/team/DeployDialogs.tsx:249
-msgid "Done"
+#. translators: singular form (count = 1)
+#. translators: plural form (any other count)
+#: assets/admin/src/components/AssignTemplateDialog.tsx:265
+#: assets/admin/src/pages/team/DeployDialogs.tsx:302
+#, javascript-format
+msgid "Try the %s that failed again"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:247
-#: assets/admin/src/components/ConfirmDialog.tsx:36
-#: assets/admin/src/pages/GroupsPage.tsx:207
-#: assets/admin/src/pages/TemplatesPage.tsx:430
-#: assets/admin/src/pages/TemplatesPage.tsx:566
-#: assets/admin/src/pages/groups/GroupDialog.tsx:134
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:399
-#: assets/admin/src/pages/team/DeployDialogs.tsx:79
-#: assets/admin/src/pages/team/DeployDialogs.tsx:254
+#: assets/admin/src/components/AssignTemplateDialog.tsx:279
+#: assets/admin/src/components/ConfirmDialog.tsx:40
+#: assets/admin/src/pages/groups/GroupDialog.tsx:150
+#: assets/admin/src/pages/team/DeployDialogs.tsx:99
+#: assets/admin/src/pages/team/DeployDialogs.tsx:282
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:90
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:225
 #: assets/editor/src/editor/modals/AssetLibraryModal.tsx:506
 #: assets/editor/src/editor/modals/ConfirmDialog.tsx:78
 #: assets/editor/src/editor/modals/ImageCropperModal.tsx:195
@@ -2989,23 +3069,19 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:255
-msgid "Applying…"
-msgstr ""
-
-#: assets/admin/src/components/AssignTemplateDialog.tsx:255
-#: assets/admin/src/pages/TemplatesPage.tsx:254
+#: assets/admin/src/components/AssignTemplateDialog.tsx:282
+#: assets/admin/src/pages/TemplatesPage.tsx:231
 msgid "Apply"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:271
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:166
+#: assets/admin/src/components/AssignTemplateDialog.tsx:316
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:169
 #: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:260
 msgid "Template"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:278
-#: assets/admin/src/pages/status/ActivitySection.tsx:129
+#: assets/admin/src/components/AssignTemplateDialog.tsx:323
+#: assets/admin/src/pages/status/ActivitySection.tsx:134
 #: assets/editor/src/editor/modals/AssetLibraryModal.tsx:447
 #: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:266
 #: assets/editor/src/editor/modals/TemplatePicker.tsx:102
@@ -3013,149 +3089,199 @@ msgstr ""
 msgid "Loading…"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:279
-#: assets/admin/src/pages/TemplatesPage.tsx:197
+#: assets/admin/src/components/AssignTemplateDialog.tsx:324
+#: assets/admin/src/pages/TemplatesPage.tsx:171
 msgid "No templates yet"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:290
-msgid "Users"
-msgstr ""
-
-#: assets/admin/src/components/AssignTemplateDialog.tsx:294
-msgid "1 selected user"
-msgstr ""
-
-#: assets/admin/src/components/AssignTemplateDialog.tsx:295
+#. translators: singular form (count = 1)
+#: assets/admin/src/components/AssignTemplateDialog.tsx:336
 #, javascript-format
-msgid "%s selected users"
+msgid "For %s selected person"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:300
+#. translators: plural form (any other count)
+#: assets/admin/src/components/AssignTemplateDialog.tsx:336
+#, javascript-format
+msgid "For %s selected people"
+msgstr ""
+
+#: assets/admin/src/components/AssignTemplateDialog.tsx:346
+msgid "Who gets it"
+msgstr ""
+
+#: assets/admin/src/components/AssignTemplateDialog.tsx:350
 msgid "All eligible users"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:301
+#: assets/admin/src/components/AssignTemplateDialog.tsx:351
 msgid "Everyone with the “Use signatures” capability."
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:307
+#: assets/admin/src/components/AssignTemplateDialog.tsx:358
 msgid "By role"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:308
+#: assets/admin/src/components/AssignTemplateDialog.tsx:359
 msgid "Limit to a single WordPress role."
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:329
+#: assets/admin/src/components/AssignTemplateDialog.tsx:368
+msgid "Role"
+msgstr ""
+
+#: assets/admin/src/components/AssignTemplateDialog.tsx:382
 msgid "By group"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:330
+#: assets/admin/src/components/AssignTemplateDialog.tsx:383
 msgid "Members of one or more groups."
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:365
+#: assets/admin/src/components/AssignTemplateDialog.tsx:421
 msgid "Specific user IDs"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:366
+#: assets/admin/src/components/AssignTemplateDialog.tsx:422
 msgid "Comma-separated WP user IDs. Useful for targeted campaigns."
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:384
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:201
+#: assets/admin/src/components/AssignTemplateDialog.tsx:433
+msgid "User IDs"
+msgstr ""
+
+#: assets/admin/src/components/AssignTemplateDialog.tsx:443
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:204
 msgid "Mode"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:386
+#: assets/admin/src/components/AssignTemplateDialog.tsx:446
 msgid "Linked (recommended)"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:387
+#: assets/admin/src/components/AssignTemplateDialog.tsx:447
 msgid ""
 "Signatures follow this template: when you edit it, everyone gets the new "
 "design. Employees keep their details and text."
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:394
+#: assets/admin/src/components/AssignTemplateDialog.tsx:455
 msgid "Independent copy"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:395
+#: assets/admin/src/components/AssignTemplateDialog.tsx:456
 msgid ""
 "Each user gets an independent copy. Later template changes don’t reach it; "
 "users who already have a copy are skipped."
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:412
+#: assets/admin/src/components/AssignTemplateDialog.tsx:472
 msgid ""
 "Make it each user’s primary signature (the one deployed to Gmail and Outlook)"
 msgstr ""
 
-#: assets/admin/src/components/AssignTemplateDialog.tsx:421
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:317
-#: assets/admin/src/pages/team/DeployDialogs.tsx:283
-msgid "Progress"
-msgstr ""
-
-#: assets/admin/src/components/AssignTemplateDialog.tsx:432
-#, javascript-format
-msgid "%1$s of %2$s users"
-msgstr ""
-
-#: assets/admin/src/components/AssignTemplateDialog.tsx:433
-msgid "created"
-msgstr ""
-
-#: assets/admin/src/components/AssignTemplateDialog.tsx:434
-msgid "updated"
-msgstr ""
-
-#: assets/admin/src/components/AssignTemplateDialog.tsx:434
-msgid "skipped"
-msgstr ""
-
-#: assets/admin/src/components/AssignTemplateDialog.tsx:437
-msgid "failed"
-msgstr ""
-
 #. translators: singular form (count = 1)
-#: assets/admin/src/components/BackgroundWork.tsx:61
+#: assets/admin/src/components/BackgroundWork.tsx:66
 #, javascript-format
 msgid "Finishing pending work: %s item left. Keep this page open."
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/components/BackgroundWork.tsx:61
+#: assets/admin/src/components/BackgroundWork.tsx:66
 #, javascript-format
 msgid "Finishing pending work: %s items left. Keep this page open."
 msgstr ""
 
-#: assets/admin/src/components/BackgroundWork.tsx:73
+#: assets/admin/src/components/BackgroundWork.tsx:78
 msgid ""
 "Scheduled tasks aren’t running on this server, so automatic sends only move "
 "forward while this page is open."
 msgstr ""
 
-#: assets/admin/src/components/BackgroundWork.tsx:76
+#: assets/admin/src/components/BackgroundWork.tsx:81
 msgid "How to fix it"
 msgstr ""
 
-#: assets/admin/src/components/BackgroundWork.tsx:83
+#: assets/admin/src/components/BackgroundWork.tsx:88
 msgid ""
 "Ask whoever manages this WordPress site to open “Activity & status”: the "
 "solution is there."
 msgstr ""
 
-#: assets/admin/src/components/BackgroundWork.tsx:100
-#: assets/admin/src/components/BackgroundWork.tsx:101
+#: assets/admin/src/components/BackgroundWork.tsx:105
+#: assets/admin/src/components/BackgroundWork.tsx:106
 msgid "Hide this notice for a week"
 msgstr ""
 
+#: assets/admin/src/components/BatchProgress.tsx:40
+#, javascript-format
+msgid "%1$s of %2$s people"
+msgstr ""
+
+#: assets/admin/src/components/BatchProgress.tsx:54
+msgid "The connection failed. Trying again in a few seconds…"
+msgstr ""
+
+#: assets/admin/src/components/BatchProgress.tsx:55
+msgid "Stopping after this batch…"
+msgstr ""
+
+#: assets/admin/src/components/BatchProgress.tsx:56
+#, javascript-format
+msgid "It stopped at %s"
+msgstr ""
+
+#: assets/admin/src/components/BatchProgress.tsx:57
+#, javascript-format
+msgid "Stopped at %s"
+msgstr ""
+
+#: assets/admin/src/components/BatchProgress.tsx:58
+msgid "Finished, but not for everyone"
+msgstr ""
+
+#: assets/admin/src/components/BatchProgress.tsx:58
+msgid "Finished"
+msgstr ""
+
+#: assets/admin/src/components/BatchProgress.tsx:90
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:301
+msgid "Progress"
+msgstr ""
+
+#: assets/admin/src/components/BatchProgress.tsx:109
+msgid "What was already done stays done; press “Continue” to go on from here."
+msgstr ""
+
+#: assets/admin/src/components/BatchProgress.tsx:129
+msgid "Stopping…"
+msgstr ""
+
+#: assets/admin/src/components/BatchProgress.tsx:129
+msgid "Stop"
+msgstr ""
+
+#: assets/admin/src/components/BatchProgress.tsx:138
+#: assets/admin/src/components/Modal.tsx:79
+#: assets/admin/src/components/Notice.tsx:65
+#: assets/editor/src/components/shared/Modal.tsx:44
+#: assets/editor/src/components/shared/Modal.tsx:45
+#: assets/editor/src/components/shared/Toaster.tsx:52
+#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:69
+msgid "Close"
+msgstr ""
+
+#: assets/admin/src/components/BatchProgress.tsx:147
+msgid "Continue"
+msgstr ""
+
+#: assets/admin/src/components/BatchProgress.tsx:147
+msgid "Done"
+msgstr ""
+
 #: assets/admin/src/components/CronHelp.tsx:36
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:198
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:337
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:132
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:348
 msgid "Copied"
 msgstr ""
 
@@ -3192,14 +3318,18 @@ msgstr ""
 msgid "Complete line for a crontab file"
 msgstr ""
 
-#: assets/admin/src/components/Modal.tsx:55
-#: assets/admin/src/components/Modal.tsx:56
-#: assets/admin/src/components/Notice.tsx:65
-#: assets/editor/src/components/shared/Modal.tsx:44
-#: assets/editor/src/components/shared/Modal.tsx:45
-#: assets/editor/src/components/shared/Toaster.tsx:52
-#: assets/editor/src/editor/onboarding/YourDetailsModal.tsx:69
-msgid "Close"
+#: assets/admin/src/components/Layout.tsx:56
+msgid "Skip to content"
+msgstr ""
+
+#: assets/admin/src/components/Layout.tsx:88
+#: assets/admin/src/components/Layout.tsx:107
+#: assets/admin/src/components/SidebarNav.tsx:171
+msgid "Menu"
+msgstr ""
+
+#: assets/admin/src/components/Layout.tsx:119
+msgid "Close menu"
 msgstr ""
 
 #: assets/admin/src/components/ProfileForm.tsx:25
@@ -3227,35 +3357,44 @@ msgstr ""
 msgid "e.g. she/her"
 msgstr ""
 
-#: assets/admin/src/components/ProfileForm.tsx:104
-#: assets/admin/src/pages/TeamPage.tsx:768
+#: assets/admin/src/components/ProfileForm.tsx:109
+#: assets/admin/src/pages/TeamPage.tsx:573
 msgid "Profile saved."
 msgstr ""
 
-#: assets/admin/src/components/ProfileForm.tsx:134
+#: assets/admin/src/components/ProfileForm.tsx:139
 #: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:128
 #: assets/editor/src/services/uploads.ts:75
 msgid "Upload failed."
 msgstr ""
 
-#: assets/admin/src/components/ProfileForm.tsx:205
+#: assets/admin/src/components/ProfileForm.tsx:212
 #: assets/editor/src/editor/onboarding/DetailsForm.tsx:230
 msgid "Upload photo"
 msgstr ""
 
-#: assets/admin/src/components/ProfileForm.tsx:229
+#: assets/admin/src/components/ProfileForm.tsx:237
 msgid "Discard changes"
 msgstr ""
 
-#: assets/admin/src/components/ProfileForm.tsx:238
+#: assets/admin/src/components/ProfileForm.tsx:246
 msgid "Save profile"
 msgstr ""
 
-#: assets/admin/src/components/SidebarNav.tsx:107
+#: assets/admin/src/components/SidebarNav.tsx:152
+msgid "Help"
+msgstr ""
+
+#: assets/admin/src/components/SidebarNav.tsx:152
+#: assets/admin/src/pages/settings/_shared.tsx:112
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: assets/admin/src/components/SidebarNav.tsx:158
 msgid "Back to home"
 msgstr ""
 
-#: assets/admin/src/components/SidebarNav.tsx:107
+#: assets/admin/src/components/SidebarNav.tsx:158
 msgid "Back to WP Admin"
 msgstr ""
 
@@ -3264,24 +3403,25 @@ msgid "Loading"
 msgstr ""
 
 #: assets/admin/src/components/StatusPill.tsx:13
+#: assets/admin/src/pages/team/model.ts:92
 #: assets/editor/src/editor/topbar/Topbar.tsx:460
 msgid "Draft"
 msgstr ""
 
 #: assets/admin/src/components/StatusPill.tsx:14
-#: assets/admin/src/pages/SignaturesPage.tsx:324
+#: assets/admin/src/pages/SignaturesPage.tsx:372
 #: assets/editor/src/editor/topbar/Topbar.tsx:461
 msgid "Ready"
 msgstr ""
 
 #: assets/admin/src/components/StatusPill.tsx:15
-#: assets/admin/src/pages/SignaturesPage.tsx:325
+#: assets/admin/src/pages/SignaturesPage.tsx:373
 #: assets/editor/src/editor/topbar/Topbar.tsx:462
 msgid "Archived"
 msgstr ""
 
 #: assets/admin/src/components/TrashView.tsx:59
-#: assets/admin/src/pages/TemplatesPage.tsx:110
+#: assets/admin/src/pages/TemplatesPage.tsx:81
 #, javascript-format
 msgid "“%s” is back in the list."
 msgstr ""
@@ -3289,16 +3429,12 @@ msgstr ""
 #: assets/admin/src/components/TrashView.tsx:59
 #: assets/admin/src/components/TrashView.tsx:73
 #: assets/admin/src/components/TrashView.tsx:118
-#: assets/admin/src/components/TrashView.tsx:165
+#: assets/admin/src/components/TrashView.tsx:171
 #: assets/admin/src/pages/SignaturesPage.tsx:188
-#: assets/admin/src/pages/SignaturesPage.tsx:468
-#: assets/admin/src/pages/SignaturesPage.tsx:477
-#: assets/admin/src/pages/SignaturesPage.tsx:504
-#: assets/admin/src/pages/SignaturesPage.tsx:515
-#: assets/admin/src/pages/SignaturesPage.tsx:527
-#: assets/admin/src/pages/SignaturesPage.tsx:536
-#: assets/admin/src/pages/SignaturesPage.tsx:544
-#: assets/admin/src/pages/TeamPage.tsx:651
+#: assets/admin/src/pages/SignaturesPage.tsx:277
+#: assets/admin/src/pages/signatures/SignatureList.tsx:36
+#: assets/admin/src/pages/team/PeopleList.tsx:93
+#: assets/admin/src/pages/team/PeopleList.tsx:316
 #: assets/editor/src/services/persistence.ts:112
 #: assets/editor/src/services/persistence.ts:198
 #: assets/editor/src/services/persistence.ts:503
@@ -3307,7 +3443,7 @@ msgid "Untitled"
 msgstr ""
 
 #: assets/admin/src/components/TrashView.tsx:61
-#: assets/admin/src/pages/TemplatesPage.tsx:112
+#: assets/admin/src/pages/TemplatesPage.tsx:83
 #, javascript-format
 msgid "Could not restore it: %s"
 msgstr ""
@@ -3331,250 +3467,278 @@ msgstr ""
 msgid "What you delete stays here for 30 days, in case you need it back."
 msgstr ""
 
-#: assets/admin/src/components/TrashView.tsx:131
+#: assets/admin/src/components/TrashView.tsx:133
 #, javascript-format
 msgid "Moved to the trash: %s."
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/components/TrashView.tsx:132
+#: assets/admin/src/components/TrashView.tsx:134
 #, javascript-format
 msgid "It will be deleted for good in %s day."
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/components/TrashView.tsx:132
+#: assets/admin/src/components/TrashView.tsx:134
 #, javascript-format
 msgid "It will be deleted for good in %s days."
 msgstr ""
 
-#: assets/admin/src/components/TrashView.tsx:145
+#: assets/admin/src/components/TrashView.tsx:150
 #, javascript-format
 msgid "Restore %s"
 msgstr ""
 
-#: assets/admin/src/components/TrashView.tsx:147
+#: assets/admin/src/components/TrashView.tsx:152
 msgid "Restore"
 msgstr ""
 
-#: assets/admin/src/components/TrashView.tsx:155
+#: assets/admin/src/components/TrashView.tsx:160
 #, javascript-format
 msgid "Delete %s permanently"
 msgstr ""
 
-#: assets/admin/src/components/TrashView.tsx:157
-#: assets/admin/src/components/TrashView.tsx:166
+#: assets/admin/src/components/TrashView.tsx:162
+#: assets/admin/src/components/TrashView.tsx:172
 msgid "Delete permanently"
 msgstr ""
 
-#: assets/admin/src/components/TrashView.tsx:165
+#: assets/admin/src/components/TrashView.tsx:171
 #, javascript-format
 msgid "Delete “%s” permanently?"
 msgstr ""
 
-#: assets/admin/src/components/TrashView.tsx:207
+#: assets/admin/src/components/TrashView.tsx:213
 #: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:311
 msgid "Show"
 msgstr ""
 
-#: assets/admin/src/components/TrashView.tsx:211
+#: assets/admin/src/components/TrashView.tsx:217
 msgid "Trash"
 msgstr ""
 
-#: assets/admin/src/pages/GroupsPage.tsx:46
+#: assets/admin/src/pages/GroupsPage.tsx:47
 #, javascript-format
 msgid "Group “%s” deleted."
 msgstr ""
 
-#: assets/admin/src/pages/GroupsPage.tsx:61
+#: assets/admin/src/pages/GroupsPage.tsx:62
 msgid "Import profiles (CSV)"
 msgstr ""
 
-#: assets/admin/src/pages/GroupsPage.tsx:68
+#: assets/admin/src/pages/GroupsPage.tsx:69
 msgid ""
 "Organise people into departments or offices. A group can carry its own "
 "compliance footer, target banner campaigns and have a template assigned."
 msgstr ""
 
-#: assets/admin/src/pages/GroupsPage.tsx:74
-#: assets/admin/src/pages/groups/GroupDialog.tsx:128
+#: assets/admin/src/pages/GroupsPage.tsx:79
+#: assets/admin/src/pages/groups/GroupDialog.tsx:144
 msgid "New group"
 msgstr ""
 
-#: assets/admin/src/pages/GroupsPage.tsx:116
+#: assets/admin/src/pages/GroupsPage.tsx:86
+msgid "Groups sections"
+msgstr ""
+
+#: assets/admin/src/pages/GroupsPage.tsx:119
 msgid "No groups yet"
 msgstr ""
 
-#: assets/admin/src/pages/GroupsPage.tsx:117
+#: assets/admin/src/pages/GroupsPage.tsx:120
 msgid ""
 "Create groups such as Sales or Madrid office, then add people by hand or "
 "with a CSV import."
 msgstr ""
 
-#: assets/admin/src/pages/GroupsPage.tsx:126
+#: assets/admin/src/pages/GroupsPage.tsx:129
 msgid "Create the first group"
 msgstr ""
 
-#: assets/admin/src/pages/GroupsPage.tsx:154
-msgid "Members get this group’s compliance footer."
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/GroupsPage.tsx:161
+#, javascript-format
+msgid "%s member"
 msgstr ""
 
-#: assets/admin/src/pages/GroupsPage.tsx:157
-msgid "Own footer"
-msgstr ""
-
-#: assets/admin/src/pages/GroupsPage.tsx:162
-msgid "1 member"
-msgstr ""
-
-#: assets/admin/src/pages/GroupsPage.tsx:163
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/GroupsPage.tsx:161
 #, javascript-format
 msgid "%s members"
 msgstr ""
 
-#: assets/admin/src/pages/GroupsPage.tsx:168
-#: assets/admin/src/pages/groups/GroupDialog.tsx:128
+#: assets/admin/src/pages/GroupsPage.tsx:171
+msgid "Members get this group’s compliance footer."
+msgstr ""
+
+#: assets/admin/src/pages/GroupsPage.tsx:174
+msgid "Own footer"
+msgstr ""
+
+#: assets/admin/src/pages/GroupsPage.tsx:181
+#, javascript-format
+msgid "Edit group “%s”"
+msgstr ""
+
+#: assets/admin/src/pages/GroupsPage.tsx:182
+#: assets/admin/src/pages/groups/GroupDialog.tsx:144
 msgid "Edit group"
 msgstr ""
 
-#: assets/admin/src/pages/GroupsPage.tsx:176
-#: assets/admin/src/pages/GroupsPage.tsx:202
+#: assets/admin/src/pages/GroupsPage.tsx:187
+#, javascript-format
+msgid "Delete group “%s”"
+msgstr ""
+
+#: assets/admin/src/pages/GroupsPage.tsx:188
+#: assets/admin/src/pages/GroupsPage.tsx:225
 msgid "Delete group"
 msgstr ""
 
-#: assets/admin/src/pages/GroupsPage.tsx:193
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/GroupsPage.tsx:208
+#, javascript-format
+msgid "Group saved. %s person will get its template, in the background."
+msgstr ""
+
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/GroupsPage.tsx:208
+#, javascript-format
+msgid "Group saved. %s people will get its template, in the background."
+msgstr ""
+
+#: assets/admin/src/pages/GroupsPage.tsx:214
 msgid "Group saved."
 msgstr ""
 
-#: assets/admin/src/pages/GroupsPage.tsx:210
-#: assets/admin/src/pages/SignaturesPage.tsx:545
-#: assets/admin/src/pages/TemplatesPage.tsx:268
-#: assets/editor/src/editor/canvas/BlockToolbar.tsx:114
-#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:531
-#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:317
-msgid "Delete"
-msgstr ""
-
-#: assets/admin/src/pages/GroupsPage.tsx:217
+#: assets/admin/src/pages/GroupsPage.tsx:224
 #, javascript-format
-msgid ""
-"Delete “%s”? Its members keep their profiles and signatures; only the group, "
-"its footer and its campaign targeting go away."
+msgid "Delete the group “%s”?"
 msgstr ""
 
-#: assets/admin/src/pages/ProfilePage.tsx:16
+#: assets/admin/src/pages/GroupsPage.tsx:231
+msgid ""
+"Its members keep their profiles and signatures; only the group, its footer "
+"and its campaign targeting go away."
+msgstr ""
+
+#: assets/admin/src/pages/ProfilePage.tsx:15
 msgid ""
 "These details fill the matching fields of your signatures ({{job_title}}, "
 "{{phone}}, …). Open a signature again to see the new values."
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:33
+#: assets/admin/src/pages/SettingsPage.tsx:34
 msgid "Storage"
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:36
+#: assets/admin/src/pages/SettingsPage.tsx:37
 msgid ""
 "Pick where uploaded images live: WordPress Media Library or any "
 "S3-compatible bucket."
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:40
+#: assets/admin/src/pages/SettingsPage.tsx:41
 msgid "Brand kit"
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:43
+#: assets/admin/src/pages/SettingsPage.tsx:44
 msgid ""
 "Company details, social profiles, typography and colours shared by every "
 "signature, plus the brand palette shown in every editor color picker."
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:49
+#: assets/admin/src/pages/SettingsPage.tsx:50
 msgid "Compliance"
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:52
+#: assets/admin/src/pages/SettingsPage.tsx:53
 msgid ""
 "Optional HTML footer appended to every signature on export (GDPR / CAN-SPAM)."
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:56
+#: assets/admin/src/pages/SettingsPage.tsx:57
 #: assets/shared/templateCategories.ts:58
 msgid "Campaigns"
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:59
+#: assets/admin/src/pages/SettingsPage.tsx:60
 msgid ""
-"Promotional banners auto-injected at the bottom of every signature, with "
-"optional date scheduling and random rotation across active entries."
+"Promotional banners at the bottom of every signature, with optional start "
+"and end dates. When several are active, each person always gets the same one."
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:65
+#: assets/admin/src/pages/SettingsPage.tsx:66
 msgid "Frontend"
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:68
+#: assets/admin/src/pages/SettingsPage.tsx:69
 msgid ""
 "Expose the editor on a public-facing URL so non-admin users (e.g. "
 "subscribers) can manage their own signatures without entering wp-admin."
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:74
-#: assets/admin/src/pages/groups/ImportTab.tsx:450
+#: assets/admin/src/pages/SettingsPage.tsx:75
+#: assets/admin/src/pages/groups/ImportTab.tsx:470
 #: assets/editor/src/tiptap/toolbar/InsertFieldMenu.tsx:44
 msgid "Profile fields"
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:77
+#: assets/admin/src/pages/SettingsPage.tsx:78
 msgid ""
 "Where each employee profile field comes from, plus your own custom fields."
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:81
+#: assets/admin/src/pages/SettingsPage.tsx:82
 #: assets/admin/src/pages/status/activityText.ts:17
 msgid "Invitations"
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:84
+#: assets/admin/src/pages/SettingsPage.tsx:85
 msgid ""
 "Email every employee a personal link to install their signature in a minute, "
 "follow the progress and set up reminders."
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:90
+#: assets/admin/src/pages/SettingsPage.tsx:91
 msgid "Google Workspace"
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:93
+#: assets/admin/src/pages/SettingsPage.tsx:94
 msgid ""
 "Deploy every employee’s signature to Gmail with one click, through a service "
 "account with domain-wide delegation."
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:99
+#: assets/admin/src/pages/SettingsPage.tsx:100
 msgid "Microsoft 365"
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:102
+#: assets/admin/src/pages/SettingsPage.tsx:103
 msgid ""
 "Deploy every employee's signature to Outlook with an add-in, or generate an "
 "Exchange Online mail flow rule."
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:143
+#: assets/admin/src/pages/SettingsPage.tsx:146
 #: assets/shared/templateCategories.ts:16
 msgid "General"
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:148
+#: assets/admin/src/pages/SettingsPage.tsx:151
 msgid "Team & deployment"
 msgstr ""
 
-#: assets/admin/src/pages/SettingsPage.tsx:163
+#: assets/admin/src/pages/SettingsPage.tsx:169
 msgid "Settings sections"
 msgstr ""
 
+#: assets/admin/src/pages/SettingsPage.tsx:210
+msgid "Section"
+msgstr ""
+
 #: assets/admin/src/pages/SignaturesPage.tsx:63
-#: assets/admin/src/pages/TemplatesPage.tsx:89
+#: assets/admin/src/pages/TemplatesPage.tsx:60
 msgid "Server returned an unexpected response shape. Reload to retry."
 msgstr ""
 
@@ -3594,7 +3758,7 @@ msgid "Could not open the install page: %s"
 msgstr ""
 
 #: assets/admin/src/pages/SignaturesPage.tsx:170
-#: assets/admin/src/pages/TemplatesPage.tsx:126
+#: assets/admin/src/pages/TemplatesPage.tsx:97
 #: assets/editor/src/editor/topbar/Topbar.tsx:140
 msgid "Undo"
 msgstr ""
@@ -3637,989 +3801,874 @@ msgstr ""
 msgid "%s signatures are back."
 msgstr ""
 
-#: assets/admin/src/pages/SignaturesPage.tsx:276
-msgid "Visual editor for HTML email signatures. Each user sees only their own."
+#: assets/admin/src/pages/SignaturesPage.tsx:284
+msgid "Install"
 msgstr ""
 
 #: assets/admin/src/pages/SignaturesPage.tsx:285
-#: assets/admin/src/pages/SignaturesPage.tsx:416
-msgid "New signature"
+#, javascript-format
+msgid "Install %s in your email client"
+msgstr ""
+
+#: assets/admin/src/pages/SignaturesPage.tsx:293
+msgid "Make primary"
 msgstr ""
 
 #: assets/admin/src/pages/SignaturesPage.tsx:294
+#, javascript-format
+msgid "Make %s the primary signature"
+msgstr ""
+
+#: assets/admin/src/pages/SignaturesPage.tsx:302
+#: assets/editor/src/editor/canvas/BlockToolbar.tsx:110
+msgid "Duplicate"
+msgstr ""
+
+#: assets/admin/src/pages/SignaturesPage.tsx:303
+#, javascript-format
+msgid "Duplicate %s"
+msgstr ""
+
+#: assets/admin/src/pages/SignaturesPage.tsx:311
+#: assets/admin/src/pages/TemplatesPage.tsx:245
+#: assets/editor/src/editor/canvas/BlockToolbar.tsx:114
+#: assets/editor/src/editor/modals/AssetLibraryModal.tsx:531
+#: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:317
+msgid "Delete"
+msgstr ""
+
+#: assets/admin/src/pages/SignaturesPage.tsx:312
+#: assets/admin/src/pages/TemplatesPage.tsx:244
+#, javascript-format
+msgid "Delete %s"
+msgstr ""
+
+#: assets/admin/src/pages/SignaturesPage.tsx:325
+msgid "Visual editor for HTML email signatures. Each user sees only their own."
+msgstr ""
+
+#: assets/admin/src/pages/SignaturesPage.tsx:334
+#: assets/admin/src/pages/SignaturesPage.tsx:472
+msgid "New signature"
+msgstr ""
+
+#: assets/admin/src/pages/SignaturesPage.tsx:341
 #: assets/admin/src/pages/status/activityText.ts:13
 #: assets/editor/src/editor/modals/ExportModal.tsx:91
 msgid "Signatures"
 msgstr ""
 
-#: assets/admin/src/pages/SignaturesPage.tsx:309
-#: assets/admin/src/pages/SignaturesPage.tsx:310
+#: assets/admin/src/pages/SignaturesPage.tsx:357
+#: assets/admin/src/pages/SignaturesPage.tsx:358
 msgid "Search by name…"
 msgstr ""
 
-#: assets/admin/src/pages/SignaturesPage.tsx:322
+#: assets/admin/src/pages/SignaturesPage.tsx:370
 msgid "All statuses"
 msgstr ""
 
-#: assets/admin/src/pages/SignaturesPage.tsx:323
+#: assets/admin/src/pages/SignaturesPage.tsx:371
 msgid "Drafts"
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/SignaturesPage.tsx:330
+#: assets/admin/src/pages/SignaturesPage.tsx:378
 msgid "One signature"
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/SignaturesPage.tsx:330
+#: assets/admin/src/pages/SignaturesPage.tsx:378
 #, javascript-format
 msgid "%s signatures"
 msgstr ""
 
+#: assets/admin/src/pages/SignaturesPage.tsx:385
+msgid "Selected signatures"
+msgstr ""
+
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/SignaturesPage.tsx:340
+#: assets/admin/src/pages/SignaturesPage.tsx:389
 #, javascript-format
 msgid "%s signature selected"
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/SignaturesPage.tsx:340
+#: assets/admin/src/pages/SignaturesPage.tsx:389
 #, javascript-format
 msgid "%s signatures selected"
 msgstr ""
 
-#: assets/admin/src/pages/SignaturesPage.tsx:355
+#: assets/admin/src/pages/SignaturesPage.tsx:404
 msgid "Clear"
 msgstr ""
 
-#: assets/admin/src/pages/SignaturesPage.tsx:364
+#: assets/admin/src/pages/SignaturesPage.tsx:413
 msgid "Delete selected"
 msgstr ""
 
-#: assets/admin/src/pages/SignaturesPage.tsx:375
+#: assets/admin/src/pages/SignaturesPage.tsx:429
 msgid ""
 "The signature and its version history are deleted. This can’t be undone."
 msgstr ""
 
-#: assets/admin/src/pages/SignaturesPage.tsx:399
+#: assets/admin/src/pages/SignaturesPage.tsx:455
 msgid "No signatures yet"
 msgstr ""
 
-#: assets/admin/src/pages/SignaturesPage.tsx:400
+#: assets/admin/src/pages/SignaturesPage.tsx:456
 msgid "No signatures match your filters"
 msgstr ""
 
-#: assets/admin/src/pages/SignaturesPage.tsx:404
+#: assets/admin/src/pages/SignaturesPage.tsx:460
 msgid "Create your first signature to get started."
 msgstr ""
 
-#: assets/admin/src/pages/SignaturesPage.tsx:405
+#: assets/admin/src/pages/SignaturesPage.tsx:461
 msgid "Try clearing the search or status filter."
 msgstr ""
 
-#: assets/admin/src/pages/SignaturesPage.tsx:440
-msgid "Select all visible"
-msgstr ""
-
-#: assets/admin/src/pages/SignaturesPage.tsx:446
-msgid "Last edited"
-msgstr ""
-
-#: assets/admin/src/pages/SignaturesPage.tsx:447
-#: assets/admin/src/pages/TeamPage.tsx:578
-#: assets/admin/src/pages/team/RowMenu.tsx:51
-msgid "Actions"
-msgstr ""
-
-#: assets/admin/src/pages/SignaturesPage.tsx:468
-#: assets/admin/src/pages/TeamPage.tsx:593
-#, javascript-format
-msgid "Select %s"
-msgstr ""
-
-#: assets/admin/src/pages/SignaturesPage.tsx:482
-msgid "This is the signature deployed to your email clients."
-msgstr ""
-
-#: assets/admin/src/pages/SignaturesPage.tsx:485
-msgid "Primary"
-msgstr ""
-
-#: assets/admin/src/pages/SignaturesPage.tsx:490
-msgid "Managed by your company"
-msgstr ""
-
-#: assets/admin/src/pages/SignaturesPage.tsx:504
-#, javascript-format
-msgid "Edit %s"
-msgstr ""
-
-#: assets/admin/src/pages/SignaturesPage.tsx:505
-#: assets/admin/src/pages/TemplatesPage.tsx:245
-msgid "Edit"
-msgstr ""
-
-#: assets/admin/src/pages/SignaturesPage.tsx:513
-#, javascript-format
-msgid "Install %s in your email client"
-msgstr ""
-
-#: assets/admin/src/pages/SignaturesPage.tsx:517
-msgid "Install"
-msgstr ""
-
-#: assets/admin/src/pages/SignaturesPage.tsx:525
-#, javascript-format
-msgid "Make %s the primary signature"
-msgstr ""
-
-#: assets/admin/src/pages/SignaturesPage.tsx:529
-msgid "Make primary"
-msgstr ""
-
-#: assets/admin/src/pages/SignaturesPage.tsx:536
-#, javascript-format
-msgid "Duplicate %s"
-msgstr ""
-
-#: assets/admin/src/pages/SignaturesPage.tsx:537
-#: assets/editor/src/editor/canvas/BlockToolbar.tsx:110
-msgid "Duplicate"
-msgstr ""
-
-#: assets/admin/src/pages/SignaturesPage.tsx:544
-#: assets/admin/src/pages/TemplatesPage.tsx:267
-#, javascript-format
-msgid "Delete %s"
-msgstr ""
-
-#: assets/admin/src/pages/StatusPage.tsx:49
+#: assets/admin/src/pages/StatusPage.tsx:48
 msgid "Whether everything is working, and who changed what."
 msgstr ""
 
-#: assets/admin/src/pages/StatusPage.tsx:56
+#: assets/admin/src/pages/StatusPage.tsx:55
 msgid "Checking…"
 msgstr ""
 
-#: assets/admin/src/pages/StatusPage.tsx:56
+#: assets/admin/src/pages/StatusPage.tsx:55
 msgid "Check again"
 msgstr ""
 
-#: assets/admin/src/pages/StatusPage.tsx:88
+#: assets/admin/src/pages/StatusPage.tsx:86
+#: assets/admin/src/pages/status/ActivitySection.tsx:87
 msgid "Recent activity"
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:66
-msgid "Copy the link:"
+#: assets/admin/src/pages/TeamPage.tsx:179
+msgid "Nobody among them has an address to approve."
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:183
+#: assets/admin/src/pages/TeamPage.tsx:201
+msgid "Nobody among them has a signature yet. Assign them a template first."
+msgstr ""
+
+#: assets/admin/src/pages/TeamPage.tsx:225
 #, javascript-format
 msgid "Install link of %s copied to the clipboard."
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:212
-msgid "Send their signature to these mailboxes from now on?"
-msgstr ""
-
-#. translators: singular form (count = 1)
-#: assets/admin/src/pages/TeamPage.tsx:223
-#, javascript-format
-msgid "%s address approved."
-msgstr ""
-
-#. translators: plural form (any other count)
-#: assets/admin/src/pages/TeamPage.tsx:223
-#, javascript-format
-msgid "%s addresses approved."
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:236
+#: assets/admin/src/pages/TeamPage.tsx:240
+#: assets/admin/src/pages/team/PeopleList.tsx:307
 msgid "Approve this address"
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:245
+#: assets/admin/src/pages/TeamPage.tsx:249
 msgid "Edit signature on their behalf"
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:253
+#: assets/admin/src/pages/TeamPage.tsx:257
 #: assets/editor/src/editor/FieldsOnlyView.tsx:91
 #: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:112
 msgid "Edit profile"
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:265
+#: assets/admin/src/pages/TeamPage.tsx:269
 msgid "Send install invitation"
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:272
+#: assets/admin/src/pages/TeamPage.tsx:276
 msgid "Copy install link"
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:280
-#: assets/admin/src/pages/TeamPage.tsx:491
-#: assets/admin/src/pages/team/DeployDialogs.tsx:238
+#: assets/admin/src/pages/TeamPage.tsx:284
+#: assets/admin/src/pages/team/DeployDialogs.tsx:275
+#: assets/admin/src/pages/team/ResultsBar.tsx:21
 msgid "Push to Gmail"
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:297
-msgid ""
-"Everyone who can use signatures: their primary signature and where it is "
-"deployed."
+#: assets/admin/src/pages/TeamPage.tsx:306
+msgid "Everyone who can use signatures, and whether theirs is in their email."
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/TeamPage.tsx:310
+#: assets/admin/src/pages/TeamPage.tsx:316
 #, javascript-format
 msgid "%s signature is being updated with the latest changes."
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/TeamPage.tsx:310
+#: assets/admin/src/pages/TeamPage.tsx:316
 #, javascript-format
 msgid "%s signatures are being updated with the latest changes."
 msgstr ""
 
-#. translators: singular form (count = 1)
-#: assets/admin/src/pages/TeamPage.tsx:379
+#: assets/admin/src/pages/TeamPage.tsx:351
 #, javascript-format
-msgid "%s email address to approve."
+msgid "The list couldn’t be loaded: %s"
 msgstr ""
 
-#. translators: plural form (any other count)
-#: assets/admin/src/pages/TeamPage.tsx:379
-#, javascript-format
-msgid "%s email addresses to approve."
+#: assets/admin/src/pages/TeamPage.tsx:369
+#: assets/admin/src/pages/team/model.ts:268
+msgid "People"
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:386
-msgid ""
-"These people set their own address. Nothing is sent to Gmail or Outlook "
-"until you confirm it is really theirs."
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:392
-msgid "Review"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:401
-msgid "Search"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:413
-#: assets/admin/src/pages/status/PersonFilter.tsx:74
-msgid "Name or email"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:420
-msgid "Group"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:429
-msgid "All groups"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:439
-msgid "State"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:458
-msgid "Selected people"
-msgstr ""
-
-#. translators: singular form (count = 1)
-#: assets/admin/src/pages/TeamPage.tsx:462
-#, javascript-format
-msgid "%s person selected"
-msgstr ""
-
-#. translators: plural form (any other count)
-#: assets/admin/src/pages/TeamPage.tsx:462
-#, javascript-format
-msgid "%s people selected"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:482
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:258
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:306
-msgid "Send invitations"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:500
-msgid "Approve addresses"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:511
-msgid "Clear selection"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:531
+#: assets/admin/src/pages/TeamPage.tsx:376
 msgid "Nobody can use signatures yet"
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:532
+#: assets/admin/src/pages/TeamPage.tsx:376
+#: assets/admin/src/pages/TeamPage.tsx:588
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:506
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:549
 msgid "Nobody matches"
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:536
+#: assets/admin/src/pages/TeamPage.tsx:379
 msgid "Give a role the “Use signatures” capability to see people here."
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:537
-msgid "Try another search, group or state."
+#: assets/admin/src/pages/TeamPage.tsx:381
+msgid "Try another name, email or group."
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:558
-msgid "Select everyone on this page"
+#: assets/admin/src/pages/TeamPage.tsx:382
+msgid "Nobody is in this situation with these filters."
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:563
-#: assets/admin/src/pages/status/PersonFilter.tsx:45
-#: assets/admin/src/pages/status/PersonFilter.tsx:67
-msgid "Person"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:566
-msgid "Primary signature"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:572
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:156
-#: assets/admin/src/pages/team/model.ts:181
-msgid "Outlook add-in"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:575
-msgid "Install link"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:623
-#, javascript-format
-msgid "Changed from %s — to approve"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:624
-msgid "Signed up with this address — to approve"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:658
-#, javascript-format
-msgid "%s signatures in total"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:664
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:56
-msgid "No signature yet"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:679
-#, javascript-format
-msgid "Actions for %s"
-msgstr ""
-
-#: assets/admin/src/pages/TeamPage.tsx:692
-msgid "Pages"
-msgstr ""
-
-#. translators: singular form (count = 1)
-#: assets/admin/src/pages/TeamPage.tsx:695
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:191
-#, javascript-format
-msgid "%s person"
+#: assets/admin/src/pages/TeamPage.tsx:392
+#: assets/admin/src/pages/status/PersonFilter.tsx:50
+#: assets/admin/src/pages/status/PersonFilter.tsx:51
+msgid "Show everyone"
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/TeamPage.tsx:695
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:191
+#: assets/admin/src/pages/TeamPage.tsx:430
+#: assets/admin/src/pages/team/ResultsBar.tsx:85
 #, javascript-format
-msgid "%s people"
+msgid "All %s results selected"
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:702
+#: assets/admin/src/pages/TeamPage.tsx:454
+msgid "Pages"
+msgstr ""
+
+#: assets/admin/src/pages/TeamPage.tsx:462
 msgid "Previous"
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:704
+#: assets/admin/src/pages/TeamPage.tsx:465
 #, javascript-format
 msgid "Page %1$s of %2$s"
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:710
+#: assets/admin/src/pages/TeamPage.tsx:476
 msgid "Next"
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/TeamPage.tsx:733
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:207
+#: assets/admin/src/pages/TeamPage.tsx:503
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:372
 #, javascript-format
 msgid "%s invitation queued. It is sent in the background."
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/TeamPage.tsx:733
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:207
+#: assets/admin/src/pages/TeamPage.tsx:503
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:372
 #, javascript-format
 msgid "%s invitations queued. They are sent in batches in the background."
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:755
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/TeamPage.tsx:529
+#, javascript-format
+msgid "%s address approved."
+msgstr ""
+
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/TeamPage.tsx:529
+#, javascript-format
+msgid "%s addresses approved."
+msgstr ""
+
+#: assets/admin/src/pages/TeamPage.tsx:542
+#, javascript-format
+msgid "Install link of %s"
+msgstr ""
+
+#: assets/admin/src/pages/TeamPage.tsx:547
+msgid "The browser didn’t let us copy it. Select it and copy it by hand:"
+msgstr ""
+
+#: assets/admin/src/pages/TeamPage.tsx:561
 #, javascript-format
 msgid "Profile of %s"
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:755
+#: assets/admin/src/pages/TeamPage.tsx:561
 msgid "Profile"
 msgstr ""
 
-#: assets/admin/src/pages/TeamPage.tsx:767
+#: assets/admin/src/pages/TeamPage.tsx:572
 msgid "Profile saved. Their signatures show the new details."
 msgstr ""
 
-#: assets/admin/src/pages/TemplatesPage.tsx:26
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:50
-msgid "Free"
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/TeamPage.tsx:589
+#, javascript-format
+msgid "%s person"
 msgstr ""
 
-#: assets/admin/src/pages/TemplatesPage.tsx:27
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:51
-msgid "Employees can change everything except locked blocks."
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/TeamPage.tsx:589
+#, javascript-format
+msgid "%s people"
 msgstr ""
 
-#: assets/admin/src/pages/TemplatesPage.tsx:31
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:55
-msgid "Locked design"
+#: assets/admin/src/pages/TeamPage.tsx:591
+#, javascript-format
+msgid "%1$s–%2$s of %3$s people"
 msgstr ""
 
-#: assets/admin/src/pages/TemplatesPage.tsx:33
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:57
-msgid ""
-"Employees can only change the text of unlocked text blocks. Layout and "
-"styles are fixed."
-msgstr ""
-
-#: assets/admin/src/pages/TemplatesPage.tsx:39
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:63
-msgid "Fields only"
-msgstr ""
-
-#: assets/admin/src/pages/TemplatesPage.tsx:41
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:65
-msgid ""
-"Employees only fill in their details (variables and profile). No canvas "
-"editing."
-msgstr ""
-
-#: assets/admin/src/pages/TemplatesPage.tsx:122
+#: assets/admin/src/pages/TemplatesPage.tsx:93
 #, javascript-format
 msgid "“%s” was moved to the trash. Signatures that use it keep their design."
 msgstr ""
 
-#: assets/admin/src/pages/TemplatesPage.tsx:129
+#: assets/admin/src/pages/TemplatesPage.tsx:100
 #, javascript-format
 msgid "Could not delete: %s"
 msgstr ""
 
-#: assets/admin/src/pages/TemplatesPage.tsx:141
+#: assets/admin/src/pages/TemplatesPage.tsx:112
 msgid ""
 "Global signature templates. Tag with roles to scope visibility, or apply in "
 "bulk to seed a signature for every user."
 msgstr ""
 
-#: assets/admin/src/pages/TemplatesPage.tsx:144
+#: assets/admin/src/pages/TemplatesPage.tsx:115
 msgid "Browse the signature templates available on this site."
 msgstr ""
 
-#: assets/admin/src/pages/TemplatesPage.tsx:149
+#: assets/admin/src/pages/TemplatesPage.tsx:124
 #: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:206
 msgid "New template"
 msgstr ""
 
-#: assets/admin/src/pages/TemplatesPage.tsx:173
+#: assets/admin/src/pages/TemplatesPage.tsx:146
 msgid ""
 "Signatures that follow it keep their current design, but no longer follow a "
 "template. This can’t be undone."
 msgstr ""
 
-#: assets/admin/src/pages/TemplatesPage.tsx:200
+#: assets/admin/src/pages/TemplatesPage.tsx:174
 msgid "Use “New template” to seed one."
 msgstr ""
 
-#: assets/admin/src/pages/TemplatesPage.tsx:201
+#: assets/admin/src/pages/TemplatesPage.tsx:175
 msgid "Templates are typically seeded on plugin activation."
 msgstr ""
 
-#: assets/admin/src/pages/TemplatesPage.tsx:219
-msgid "System"
-msgstr ""
-
-#: assets/admin/src/pages/TemplatesPage.tsx:224
+#: assets/admin/src/pages/TemplatesPage.tsx:197
 msgid "No description provided."
 msgstr ""
 
-#: assets/admin/src/pages/TemplatesPage.tsx:260
+#: assets/admin/src/pages/TemplatesPage.tsx:200
+msgid "About this template"
+msgstr ""
+
+#: assets/admin/src/pages/TemplatesPage.tsx:204
+msgid "Comes with the plugin"
+msgstr ""
+
+#: assets/admin/src/pages/TemplatesPage.tsx:218
+#: assets/admin/src/pages/signatures/SignatureList.tsx:87
+#, javascript-format
+msgid "Edit %s"
+msgstr ""
+
+#: assets/admin/src/pages/TemplatesPage.tsx:221
+#: assets/admin/src/pages/signatures/SignatureList.tsx:88
+#: assets/admin/src/pages/signatures/SignatureList.tsx:139
+msgid "Edit"
+msgstr ""
+
+#: assets/admin/src/pages/TemplatesPage.tsx:228
+#, javascript-format
+msgid "Apply %s"
+msgstr ""
+
+#: assets/admin/src/pages/TemplatesPage.tsx:237
 #, javascript-format
 msgid "Version history of %s"
 msgstr ""
 
-#: assets/admin/src/pages/TemplatesPage.tsx:261
+#: assets/admin/src/pages/TemplatesPage.tsx:238
 #: assets/editor/src/editor/modals/VersionHistoryModal.tsx:36
 #: assets/editor/src/editor/topbar/Topbar.tsx:147
 msgid "Version history"
 msgstr ""
 
-#: assets/admin/src/pages/TemplatesPage.tsx:330
-msgid "Visible to all users with the imgsig_use_signatures capability."
-msgstr ""
-
-#: assets/admin/src/pages/TemplatesPage.tsx:332
-msgid "All roles"
-msgstr ""
-
-#: assets/admin/src/pages/TemplatesPage.tsx:425
-#: assets/admin/src/pages/TemplatesPage.tsx:438
-msgid "Create template"
-msgstr ""
-
-#: assets/admin/src/pages/TemplatesPage.tsx:438
-msgid "Creating…"
-msgstr ""
-
-#: assets/admin/src/pages/TemplatesPage.tsx:455
-#: assets/admin/src/pages/TemplatesPage.tsx:589
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:235
-msgid "Category"
-msgstr ""
-
-#: assets/admin/src/pages/TemplatesPage.tsx:456
-msgid "Used to group templates in the picker (e.g. “sales”, “medical”)."
-msgstr ""
-
-#: assets/admin/src/pages/TemplatesPage.tsx:465
-#: assets/admin/src/pages/TemplatesPage.tsx:597
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:244
-msgid "Description"
-msgstr ""
-
-#: assets/admin/src/pages/TemplatesPage.tsx:561
-msgid "Edit template"
-msgstr ""
-
-#: assets/admin/src/pages/TemplatesPage.tsx:574
-#: assets/admin/src/pages/settings/FrontendTab.tsx:210
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:677
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:196
-#: assets/editor/src/editor/topbar/Topbar.tsx:271
-#: assets/editor/src/editor/topbar/Topbar.tsx:289
-msgid "Save"
-msgstr ""
-
-#: assets/admin/src/pages/TemplatesPage.tsx:606
-msgid "Visible to roles"
-msgstr ""
-
-#: assets/admin/src/pages/TemplatesPage.tsx:607
-msgid "Empty = visible to all users with “Use signatures”. Tick to scope."
-msgstr ""
-
-#: assets/admin/src/pages/TemplatesPage.tsx:633
-#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:277
-msgid "Employee mode"
-msgstr ""
-
-#. translators: singular form (count = 1)
-#: assets/admin/src/pages/TemplatesPage.tsx:652
+#: assets/admin/src/pages/TemplatesPage.tsx:323
 #, javascript-format
-msgid "Saved. %s linked signature was updated."
+msgid "%s more"
 msgstr ""
 
-#. translators: plural form (any other count)
-#: assets/admin/src/pages/TemplatesPage.tsx:652
-#, javascript-format
-msgid "Saved. %s linked signatures were updated."
-msgstr ""
-
-#. translators: singular form (count = 1)
-#: assets/admin/src/pages/TemplatesPage.tsx:658
-#, javascript-format
-msgid "Saved. %s linked signature is being updated in the background."
-msgstr ""
-
-#. translators: plural form (any other count)
-#: assets/admin/src/pages/TemplatesPage.tsx:658
-#, javascript-format
-msgid "Saved. %s linked signatures are being updated in the background."
-msgstr ""
-
-#: assets/admin/src/pages/groups/GroupDialog.tsx:142
+#: assets/admin/src/pages/groups/GroupDialog.tsx:158
 msgid "Save group"
 msgstr ""
 
-#: assets/admin/src/pages/groups/GroupDialog.tsx:142
+#: assets/admin/src/pages/groups/GroupDialog.tsx:158
 msgid "Create group"
 msgstr ""
 
-#: assets/admin/src/pages/groups/GroupDialog.tsx:157
+#: assets/admin/src/pages/groups/GroupDialog.tsx:173
 msgid "e.g. Sales, Madrid office…"
 msgstr ""
 
-#: assets/admin/src/pages/groups/GroupDialog.tsx:163
+#: assets/admin/src/pages/groups/GroupDialog.tsx:177
 msgid "Colour"
 msgstr ""
 
-#: assets/admin/src/pages/groups/GroupDialog.tsx:170
+#: assets/admin/src/pages/groups/GroupDialog.tsx:183
 #, javascript-format
 msgid "Use colour %s"
 msgstr ""
 
-#: assets/admin/src/pages/groups/GroupDialog.tsx:184
+#: assets/admin/src/pages/groups/GroupDialog.tsx:197
 msgid "Description (optional)"
 msgstr ""
 
-#: assets/admin/src/pages/groups/GroupDialog.tsx:189
+#: assets/admin/src/pages/groups/GroupDialog.tsx:202
 msgid "Assigned template (optional)"
 msgstr ""
 
-#: assets/admin/src/pages/groups/GroupDialog.tsx:190
-msgid "The template this group’s members should use."
+#: assets/admin/src/pages/groups/GroupDialog.tsx:203
+msgid ""
+"Whoever joins the group gets a signature linked to this template, in the "
+"background. It becomes their main one if they had none finished, or if "
+"theirs came from this group’s previous template or from a group they left."
 msgstr ""
 
-#: assets/admin/src/pages/groups/GroupDialog.tsx:196
+#: assets/admin/src/pages/groups/GroupDialog.tsx:214
 msgid "— None —"
 msgstr ""
 
-#: assets/admin/src/pages/groups/GroupDialog.tsx:198
+#: assets/admin/src/pages/groups/GroupDialog.tsx:216
 #, javascript-format
 msgid "Template #%s"
 msgstr ""
 
-#: assets/admin/src/pages/groups/GroupDialog.tsx:218
+#: assets/admin/src/pages/groups/GroupDialog.tsx:230
+msgid "Also give it to the current members"
+msgstr ""
+
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/groups/GroupDialog.tsx:231
+#, javascript-format
+msgid ""
+"%s person is in the group now. The signatures they already have are kept."
+msgstr ""
+
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/groups/GroupDialog.tsx:231
+#, javascript-format
+msgid ""
+"%s people are in the group now. The signatures they already have are kept."
+msgstr ""
+
+#: assets/admin/src/pages/groups/GroupDialog.tsx:244
 msgid "Own compliance footer"
 msgstr ""
 
-#: assets/admin/src/pages/groups/GroupDialog.tsx:221
+#: assets/admin/src/pages/groups/GroupDialog.tsx:245
 msgid ""
 "Replaces the site-wide footer for members. Leave the HTML empty to ship no "
 "footer. If a user is in several groups with their own footer, the first "
 "group alphabetically wins."
 msgstr ""
 
-#: assets/admin/src/pages/groups/GroupDialog.tsx:233
-#: assets/admin/src/pages/settings/ComplianceTab.tsx:110
+#: assets/admin/src/pages/groups/GroupDialog.tsx:254
+msgid "HTML of the group’s footer"
+msgstr ""
+
+#: assets/admin/src/pages/groups/GroupDialog.tsx:256
+#: assets/admin/src/pages/settings/ComplianceTab.tsx:101
 msgid "Paste or write the HTML disclaimer here…"
 msgstr ""
 
-#: assets/admin/src/pages/groups/GroupDialog.tsx:240
-#: assets/admin/src/pages/groups/MemberPicker.tsx:54
+#: assets/admin/src/pages/groups/GroupDialog.tsx:263
+#: assets/admin/src/pages/groups/MemberPicker.tsx:69
 msgid "Members"
 msgstr ""
 
-#: assets/admin/src/pages/groups/GroupDialog.tsx:240
+#: assets/admin/src/pages/groups/GroupDialog.tsx:263
 #, javascript-format
 msgid "Members (%s)"
 msgstr ""
 
-#: assets/admin/src/pages/groups/GroupDialog.tsx:250
+#: assets/admin/src/pages/groups/GroupDialog.tsx:274
 msgid ""
 "Not every member could be loaded, so the member list is read-only here. Use "
 "the CSV import to add people to this group."
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:36
+#: assets/admin/src/pages/groups/ImportTab.tsx:38
 msgid "Comma"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:37
+#: assets/admin/src/pages/groups/ImportTab.tsx:39
 msgid "Semicolon"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:38
+#: assets/admin/src/pages/groups/ImportTab.tsx:40
 msgid "Tab"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:39
+#: assets/admin/src/pages/groups/ImportTab.tsx:41
 msgid "Pipe"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:84
-#: assets/admin/src/pages/groups/ImportTab.tsx:272
+#: assets/admin/src/pages/groups/ImportTab.tsx:86
+#: assets/admin/src/pages/groups/ImportTab.tsx:283
 #: assets/editor/src/core/blocks/container/ContainerProperties.tsx:261
 #: assets/editor/src/editor/sidebar-left/LayersPanel.tsx:332
 #, javascript-format
 msgid "Column %s"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:119
+#: assets/admin/src/pages/groups/ImportTab.tsx:121
 msgid "Map exactly one column to “Email address”."
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:129
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:135
+#: assets/admin/src/pages/groups/ImportTab.tsx:131
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:92
 msgid "The file could not be read."
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:189
+#: assets/admin/src/pages/groups/ImportTab.tsx:191
 msgid "Import profiles from a CSV file"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:190
+#: assets/admin/src/pages/groups/ImportTab.tsx:192
 msgid ""
 "One row per employee, matched by email address. Empty cells never erase "
 "existing values. Run a dry run first to see what would change."
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:197
+#: assets/admin/src/pages/groups/ImportTab.tsx:199
 msgid "Choose another file"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:197
+#: assets/admin/src/pages/groups/ImportTab.tsx:199
 msgid "Choose a CSV file"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:208
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/groups/ImportTab.tsx:210
 #, javascript-format
-msgid "%1$s — %2$s data rows"
+msgid "%1$s — %2$s row"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:215
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/groups/ImportTab.tsx:210
+#, javascript-format
+msgid "%1$s — %2$s rows"
+msgstr ""
+
+#: assets/admin/src/pages/groups/ImportTab.tsx:222
+#: assets/admin/src/pages/groups/ImportTab.tsx:223
 msgid "Remove file"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:226
+#: assets/admin/src/pages/groups/ImportTab.tsx:232
 msgid "Delimiter"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:227
+#: assets/admin/src/pages/groups/ImportTab.tsx:233
 msgid "Detected automatically; change it if the columns look wrong."
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:240
+#: assets/admin/src/pages/groups/ImportTab.tsx:246
 msgid "Header row"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:249
+#: assets/admin/src/pages/groups/ImportTab.tsx:254
 msgid "The first row contains column names"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:259
+#: assets/admin/src/pages/groups/ImportTab.tsx:264
 #: assets/editor/src/core/blocks/container/ContainerProperties.tsx:57
 msgid "Columns"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:260
+#: assets/admin/src/pages/groups/ImportTab.tsx:265
 msgid "Choose what each column contains. Unmapped columns are ignored."
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:275
+#: assets/admin/src/pages/groups/ImportTab.tsx:269
+msgid "First rows of the file"
+msgstr ""
+
+#: assets/admin/src/pages/groups/ImportTab.tsx:286
 #, javascript-format
 msgid "Column %s maps to"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:317
+#: assets/admin/src/pages/groups/ImportTab.tsx:328
 #, javascript-format
 msgid "Showing the first %1$s of %2$s rows."
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:329
+#: assets/admin/src/pages/groups/ImportTab.tsx:344
 msgid "Options"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:338
+#: assets/admin/src/pages/groups/ImportTab.tsx:352
 msgid "Create groups that do not exist yet"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:350
+#: assets/admin/src/pages/groups/ImportTab.tsx:363
 msgid "Create a WordPress user for unknown email addresses"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:356
+#: assets/admin/src/pages/groups/ImportTab.tsx:369
 msgid "Role for new users"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:357
+#: assets/admin/src/pages/groups/ImportTab.tsx:370
 msgid "Administrative roles are not offered."
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:367
+#: assets/admin/src/pages/groups/ImportTab.tsx:380
 msgid "Welcome email"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:376
+#: assets/admin/src/pages/groups/ImportTab.tsx:388
 msgid "Send new users the WordPress account email"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:390
+#: assets/admin/src/pages/groups/ImportTab.tsx:405
 #, javascript-format
 msgid "%1$s of %2$s rows…"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:399
+#: assets/admin/src/pages/groups/ImportTab.tsx:414
 msgid "Dry run"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:406
+#: assets/admin/src/pages/groups/ImportTab.tsx:421
 msgid "Run a dry run first."
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:408
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/groups/ImportTab.tsx:423
+#, javascript-format
+msgid "Import %s row"
+msgstr ""
+
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/groups/ImportTab.tsx:423
 #, javascript-format
 msgid "Import %s rows"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:442
+#: assets/admin/src/pages/groups/ImportTab.tsx:462
 msgid "Basics"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:444
+#: assets/admin/src/pages/groups/ImportTab.tsx:464
 msgid "— Ignore —"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:445
+#: assets/admin/src/pages/groups/ImportTab.tsx:465
 msgid "Email address"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:446
+#: assets/admin/src/pages/groups/ImportTab.tsx:466
 msgid "Groups (separate several with |)"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:453
+#: assets/admin/src/pages/groups/ImportTab.tsx:473
 #, javascript-format
 msgid "%s (synced, skipped)"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:458
+#: assets/admin/src/pages/groups/ImportTab.tsx:478
 msgid "New users only"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:460
+#: assets/admin/src/pages/groups/ImportTab.tsx:480
 #: assets/editor/src/editor/templates/templateDetails.ts:80
 msgid "First name"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:461
+#: assets/admin/src/pages/groups/ImportTab.tsx:481
 #: assets/editor/src/editor/templates/templateDetails.ts:82
 msgid "Last name"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:462
+#: assets/admin/src/pages/groups/ImportTab.tsx:482
 msgid "Display name"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:470
+#: assets/admin/src/pages/groups/ImportTab.tsx:490
 msgid "Rows read"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:471
+#: assets/admin/src/pages/groups/ImportTab.tsx:491
 msgid "Users matched"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:473
+#: assets/admin/src/pages/groups/ImportTab.tsx:493
 msgid "Users to create"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:473
+#: assets/admin/src/pages/groups/ImportTab.tsx:493
 msgid "Users created"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:476
+#: assets/admin/src/pages/groups/ImportTab.tsx:496
 msgid "Unknown emails"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:477
+#: assets/admin/src/pages/groups/ImportTab.tsx:497
 msgid "Invalid rows"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:479
+#: assets/admin/src/pages/groups/ImportTab.tsx:499
 msgid "Users that would change"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:479
+#: assets/admin/src/pages/groups/ImportTab.tsx:499
 msgid "Users updated"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:483
+#: assets/admin/src/pages/groups/ImportTab.tsx:503
 msgid "Field values to change"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:483
+#: assets/admin/src/pages/groups/ImportTab.tsx:503
 msgid "Field values changed"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:487
+#: assets/admin/src/pages/groups/ImportTab.tsx:507
 msgid "Group memberships to add"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:487
+#: assets/admin/src/pages/groups/ImportTab.tsx:507
 msgid "Group memberships added"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:497
+#: assets/admin/src/pages/groups/ImportTab.tsx:517
 msgid "Dry run — nothing was changed"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:497
+#: assets/admin/src/pages/groups/ImportTab.tsx:517
 msgid "Import finished"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:517
+#: assets/admin/src/pages/groups/ImportTab.tsx:537
 #, javascript-format
 msgid "Groups to create: %s"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:518
+#: assets/admin/src/pages/groups/ImportTab.tsx:538
 #, javascript-format
 msgid "Groups created: %s"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:523
+#: assets/admin/src/pages/groups/ImportTab.tsx:543
 #, javascript-format
 msgid "Groups not found (not assigned): %s"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:528
+#: assets/admin/src/pages/groups/ImportTab.tsx:548
 #, javascript-format
 msgid "Skipped columns synced from another source: %s"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:534
+#: assets/admin/src/pages/groups/ImportTab.tsx:554
 #, javascript-format
 msgid "Unknown email addresses (%s)"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:544
+#: assets/admin/src/pages/groups/ImportTab.tsx:564
 #, javascript-format
 msgid "Rows with problems (%s)"
 msgstr ""
 
-#: assets/admin/src/pages/groups/ImportTab.tsx:550
+#: assets/admin/src/pages/groups/ImportTab.tsx:570
 #, javascript-format
 msgid "Line %1$s: %2$s"
 msgstr ""
 
-#: assets/admin/src/pages/groups/MemberPicker.tsx:52
+#: assets/admin/src/pages/groups/MemberPicker.tsx:48
+#: assets/admin/src/pages/groups/MemberPicker.tsx:128
+msgid "No users found."
+msgstr ""
+
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/groups/MemberPicker.tsx:49
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:507
+#, javascript-format
+msgid "%s person found"
+msgstr ""
+
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/groups/MemberPicker.tsx:49
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:507
+#, javascript-format
+msgid "%s people found"
+msgstr ""
+
+#: assets/admin/src/pages/groups/MemberPicker.tsx:66
 msgid "No members yet."
 msgstr ""
 
-#: assets/admin/src/pages/groups/MemberPicker.tsx:69
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:549
+#: assets/admin/src/pages/groups/MemberPicker.tsx:87
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:592
 #, javascript-format
 msgid "Remove %s"
 msgstr ""
 
-#: assets/admin/src/pages/groups/MemberPicker.tsx:88
+#: assets/admin/src/pages/groups/MemberPicker.tsx:97
+#: assets/admin/src/pages/team/ReadinessReview.tsx:256
+#: assets/admin/src/pages/team/ResultList.tsx:55
+#, javascript-format
+msgid "Show %s more"
+msgstr ""
+
+#: assets/admin/src/pages/groups/MemberPicker.tsx:114
 msgid "Search users by name or email…"
 msgstr ""
 
-#: assets/admin/src/pages/groups/MemberPicker.tsx:98
-msgid "No users found."
+#: assets/admin/src/pages/groups/MemberPicker.tsx:115
+msgid "Search people to add"
 msgstr ""
 
-#: assets/admin/src/pages/groups/MemberPicker.tsx:124
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:530
+#: assets/admin/src/pages/groups/MemberPicker.tsx:123
+#: assets/admin/src/pages/status/PersonFilter.tsx:80
+msgid "People found"
+msgstr ""
+
+#: assets/admin/src/pages/groups/MemberPicker.tsx:152
+#, javascript-format
+msgid "%s: added"
+msgstr ""
+
+#: assets/admin/src/pages/groups/MemberPicker.tsx:152
+#, javascript-format
+msgid "Add %s"
+msgstr ""
+
+#: assets/admin/src/pages/groups/MemberPicker.tsx:158
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:573
 msgid "Added"
 msgstr ""
 
-#: assets/admin/src/pages/groups/MemberPicker.tsx:128
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:530
+#: assets/admin/src/pages/groups/MemberPicker.tsx:162
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:573
 #: assets/editor/src/core/blocks/container/ContainerProperties.tsx:385
 msgid "Add"
 msgstr ""
@@ -4648,146 +4697,154 @@ msgstr ""
 msgid "Brand kit saved."
 msgstr ""
 
-#: assets/admin/src/pages/settings/BrandingTab.tsx:171
+#: assets/admin/src/pages/settings/BrandingTab.tsx:167
 #: assets/shared/VersionHistory.tsx:46
 msgid "Unsaved changes"
 msgstr ""
 
-#: assets/admin/src/pages/settings/BrandingTab.tsx:179
+#: assets/admin/src/pages/settings/BrandingTab.tsx:175
 msgid "Save brand kit"
 msgstr ""
 
-#: assets/admin/src/pages/settings/BrandingTab.tsx:203
+#: assets/admin/src/pages/settings/BrandingTab.tsx:199
 #: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:139
 msgid "Logo URL"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:81
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:88
 msgid "Campaigns saved."
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:106
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:109
 msgid "Banner campaigns"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:107
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:110
 msgid ""
-"Promotional banners auto-injected at the bottom of every signature on "
-"export. Multiple active campaigns rotate randomly per export."
+"Promotional banners added at the bottom of every signature. When several are "
+"active at once they are shared out: each person always gets the same one."
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:114
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:117
 msgid "No campaigns yet."
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:123
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:126
 msgid "Add first campaign"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:148
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:146
 msgid "Add another campaign"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:160
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:158
 msgid "Save campaigns"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:181
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:179
 msgid "Active"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:185
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:183
 msgid "Scheduled"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:189
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:187
 msgid "Expired"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:193
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:191
 msgid "Disabled"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:223
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:221
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:222
 msgid "Campaign name"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:244
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:242
 msgid "Enabled"
 msgstr ""
 
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:248
+#, javascript-format
+msgid "Remove campaign “%s”"
+msgstr ""
+
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:248
 #: assets/admin/src/pages/settings/CampaignsTab.tsx:250
 msgid "Remove campaign"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:259
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:258
 #: assets/editor/src/core/blocks/image/ImageSourceField.tsx:49
 #: assets/editor/src/editor/modals/AssetLibraryModal.tsx:467
 msgid "Image URL"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:268
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:267
 #: assets/editor/src/core/blocks/banner/BannerProperties.tsx:120
 #: assets/editor/src/core/blocks/button-cta/definition.tsx:66
 msgid "Link URL"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:277
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:276
 #: assets/editor/src/core/blocks/image/fields.tsx:34
 msgid "Alt text"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:282
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:281
 msgid "Describe the banner for screen readers"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:286
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:285
 #: assets/editor/src/core/blocks/banner/BannerProperties.tsx:90
 #: assets/editor/src/editor/sidebar-right/inputs/ImageSizeInput.tsx:78
 msgid "Width (px)"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:296
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:295
 msgid "Start date (optional)"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:304
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:303
 msgid "End date (optional)"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:316
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:314
 msgid "Show to"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:342
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:317
 msgid "Everyone sees this campaign. Pick groups to limit it to their members."
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:343
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:318
 msgid "Only members of the selected groups see this campaign."
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:351
-#: assets/admin/src/pages/settings/ComplianceTab.tsx:127
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:354
+#: assets/admin/src/pages/settings/ComplianceTab.tsx:116
+#: assets/admin/src/pages/templates/TemplateThumbnail.tsx:57
 #: assets/editor/src/editor/FieldsOnlyView.tsx:99
 #: assets/editor/src/editor/modals/PreviewModal.tsx:137
 #: assets/editor/src/editor/topbar/Topbar.tsx:207
 msgid "Preview"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:359
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:357
 msgid "Open link"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:383
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:380
 msgid "Active window:"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:384
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:380
 msgid "any time"
 msgstr ""
 
-#: assets/admin/src/pages/settings/CampaignsTab.tsx:384
+#: assets/admin/src/pages/settings/CampaignsTab.tsx:381
 msgid "forever"
 msgstr ""
 
@@ -4795,700 +4852,623 @@ msgstr ""
 msgid "Compliance footer saved."
 msgstr ""
 
-#: assets/admin/src/pages/settings/ComplianceTab.tsx:77
+#: assets/admin/src/pages/settings/ComplianceTab.tsx:73
 msgid "Compliance footer"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ComplianceTab.tsx:78
+#: assets/admin/src/pages/settings/ComplianceTab.tsx:74
 msgid ""
 "Optional HTML appended to every signature on export. Useful for GDPR / "
 "CAN-SPAM disclaimers an admin wants enforced site-wide."
 msgstr ""
 
-#: assets/admin/src/pages/settings/ComplianceTab.tsx:82
+#: assets/admin/src/pages/settings/ComplianceTab.tsx:81
 msgid "Enable footer"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ComplianceTab.tsx:92
+#: assets/admin/src/pages/settings/ComplianceTab.tsx:84
 msgid "Footer is appended to every signature."
 msgstr ""
 
-#: assets/admin/src/pages/settings/ComplianceTab.tsx:93
+#: assets/admin/src/pages/settings/ComplianceTab.tsx:85
 msgid "Footer is currently disabled — signatures ship without it."
 msgstr ""
 
-#: assets/admin/src/pages/settings/ComplianceTab.tsx:99
+#: assets/admin/src/pages/settings/ComplianceTab.tsx:90
 msgid "Footer HTML"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ComplianceTab.tsx:100
+#: assets/admin/src/pages/settings/ComplianceTab.tsx:91
 msgid ""
 "Allowed tags: standard post-content set (paragraph, link, strong, em, br, "
 "etc.). Scripts and styles are stripped server-side."
 msgstr ""
 
-#: assets/admin/src/pages/settings/ComplianceTab.tsx:116
+#: assets/admin/src/pages/settings/ComplianceTab.tsx:106
 msgid "Quick templates:"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ComplianceTab.tsx:119
+#: assets/admin/src/pages/settings/ComplianceTab.tsx:108
 msgid "GDPR-style"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ComplianceTab.tsx:122
+#: assets/admin/src/pages/settings/ComplianceTab.tsx:111
 msgid "CAN-SPAM-style"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ComplianceTab.tsx:131
+#: assets/admin/src/pages/settings/ComplianceTab.tsx:120
 msgid "Rendered"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ComplianceTab.tsx:149
+#: assets/admin/src/pages/settings/ComplianceTab.tsx:138
 msgid "Save footer"
 msgstr ""
 
-#: assets/admin/src/pages/settings/FrontendTab.tsx:77
+#: assets/admin/src/pages/settings/FrontendTab.tsx:82
 msgid "Slug must be lowercase letters, numbers, and dashes only."
 msgstr ""
 
-#: assets/admin/src/pages/settings/FrontendTab.tsx:95
+#: assets/admin/src/pages/settings/FrontendTab.tsx:99
 msgid "Frontend access saved."
 msgstr ""
 
-#: assets/admin/src/pages/settings/FrontendTab.tsx:113
+#: assets/admin/src/pages/settings/FrontendTab.tsx:117
 msgid "Public access"
 msgstr ""
 
-#: assets/admin/src/pages/settings/FrontendTab.tsx:114
+#: assets/admin/src/pages/settings/FrontendTab.tsx:118
 msgid ""
 "Expose the editor on a public-facing URL so users without wp-admin access "
 "(e.g. subscribers) can manage their own signatures. Each user only sees the "
 "signatures they own."
 msgstr ""
 
-#: assets/admin/src/pages/settings/FrontendTab.tsx:127
+#: assets/admin/src/pages/settings/FrontendTab.tsx:125
 msgid "Enable frontend access"
 msgstr ""
 
-#: assets/admin/src/pages/settings/FrontendTab.tsx:130
+#: assets/admin/src/pages/settings/FrontendTab.tsx:126
 msgid ""
 "When off the URL returns a 404. Capabilities granted below stay on the "
 "assigned roles even when off, so logged-in users with the cap can still "
 "access the wp-admin path."
 msgstr ""
 
-#: assets/admin/src/pages/settings/FrontendTab.tsx:139
+#: assets/admin/src/pages/settings/FrontendTab.tsx:133
 msgid "URL slug"
 msgstr ""
 
-#: assets/admin/src/pages/settings/FrontendTab.tsx:140
+#: assets/admin/src/pages/settings/FrontendTab.tsx:134
 msgid ""
 "First path segment under the site root. The editor will be reachable at the "
 "URL shown below."
 msgstr ""
 
-#: assets/admin/src/pages/settings/FrontendTab.tsx:144
+#: assets/admin/src/pages/settings/FrontendTab.tsx:139
 msgid "Slug"
 msgstr ""
 
-#: assets/admin/src/pages/settings/FrontendTab.tsx:144
+#: assets/admin/src/pages/settings/FrontendTab.tsx:140
 msgid "Lowercase letters, numbers, and dashes only."
 msgstr ""
 
-#: assets/admin/src/pages/settings/FrontendTab.tsx:163
+#: assets/admin/src/pages/settings/FrontendTab.tsx:161
 msgid "Open"
 msgstr ""
 
-#: assets/admin/src/pages/settings/FrontendTab.tsx:170
+#: assets/admin/src/pages/settings/FrontendTab.tsx:168
 msgid "Roles with access"
 msgstr ""
 
-#: assets/admin/src/pages/settings/FrontendTab.tsx:171
+#: assets/admin/src/pages/settings/FrontendTab.tsx:169
 msgid ""
 "Roles selected here receive the imgsig_use_signatures capability. "
 "Administrators always have access; deselecting them here has no effect."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:93
-#: assets/admin/src/pages/team/DeployDialogs.tsx:149
-#: assets/admin/src/pages/team/model.ts:48
-msgid "Pushed"
+#: assets/admin/src/pages/settings/FrontendTab.tsx:208
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:532
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:188
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:228
+#: assets/editor/src/editor/topbar/Topbar.tsx:271
+#: assets/editor/src/editor/topbar/Topbar.tsx:289
+msgid "Save"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:94
-msgid "Up to date"
-msgstr ""
-
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:95
-#: assets/admin/src/pages/team/DeployDialogs.tsx:151
-msgid "No signature"
-msgstr ""
-
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:96
-#: assets/admin/src/pages/team/DeployDialogs.tsx:152
-msgid "Still a draft"
-msgstr ""
-
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:97
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:55
-#: assets/admin/src/pages/team/DeployDialogs.tsx:155
-#: assets/admin/src/pages/team/model.ts:133
-msgid "Address to approve"
-msgstr ""
-
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:98
-#: assets/admin/src/pages/team/DeployDialogs.tsx:156
-msgid "No longer has access"
-msgstr ""
-
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:99
-#: assets/admin/src/pages/team/DeployDialogs.tsx:153
-msgid "Empty or not generated"
-msgstr ""
-
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:100
-#: assets/admin/src/pages/team/DeployDialogs.tsx:154
-msgid "Left out: something to fix"
-msgstr ""
-
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:101
-#: assets/admin/src/pages/team/DeployDialogs.tsx:157
-msgid "Other domain"
-msgstr ""
-
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:102
-#: assets/admin/src/pages/team/DeployDialogs.tsx:158
-msgid "No email"
-msgstr ""
-
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:103
-#: assets/admin/src/pages/team/DeployDialogs.tsx:159
-msgid "Unknown user"
-msgstr ""
-
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:104
-#: assets/admin/src/pages/team/DeployDialogs.tsx:160
-#: assets/admin/src/pages/team/model.ts:43
-#: assets/admin/src/pages/team/model.ts:169
-msgid "Not connected"
-msgstr ""
-
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:105
-#: assets/admin/src/pages/team/DeployDialogs.tsx:161
-msgid "Will retry"
-msgstr ""
-
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:106
-#: assets/admin/src/pages/team/DeployDialogs.tsx:162
-msgid "Error"
-msgstr ""
-
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:188
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:122
 #, javascript-format
 msgid "Copy %s"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:198
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:337
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:132
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:348
 msgid "Copy"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:313
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:195
 msgid ""
 "Deploying to Google Workspace requires the \"Manage team\" permission "
 "(imgsig_manage_team), which administrators have by default."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:340
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:220
 msgid "That file is too large to be a service-account key (JSON)."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:364
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:244
 msgid "Google Workspace settings saved."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:375
-msgid ""
-"Remove the service-account key? Gmail pushes stop until a new key is "
-"uploaded. Signatures already in Gmail are not changed."
-msgstr ""
-
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:387
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:258
 msgid "Service-account key removed."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:456
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:311
 msgid "Set up Google Workspace (once)"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:457
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:312
 msgid ""
 "A Google Workspace administrator authorises a service account once; the "
 "plugin then writes every employee’s Gmail signature itself. Nobody has to "
 "sign in with Google."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:464
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:319
 msgid "Create a Google Cloud project"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:466
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:321
 msgid "(or pick an existing one)."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:468
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:323
 msgid "Open Google Cloud"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:473
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:328
 msgid "Enable the Gmail API"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:475
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:330
 msgid "in APIs & Services → Library."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:477
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:332
 msgid "Gmail API"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:482
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:337
 msgid "Create a service account and a JSON key"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:484
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:339
 msgid ""
 "in IAM & Admin → Service accounts → Create, then Keys → Add key → JSON. Keep "
 "the downloaded file safe: it is a password."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:488
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:343
 msgid "Service accounts"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:493
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:348
 msgid "Upload the JSON key below"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:495
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:350
 msgid "and save. The private key is stored encrypted and is never shown again."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:499
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:354
 msgid "Grant domain-wide delegation"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:501
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:356
 msgid ""
-"in the Google Admin console → Security → API controls → Domain-wide "
-"delegation → Add new, with this client ID and exactly this scope:"
+"in the Google Admin console → Security → Access and data control → API "
+"controls → Domain-wide delegation → Add new, with this client ID and exactly "
+"this scope:"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:505
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:360
 msgid "Google Admin console"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:509
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:364
 msgid "Client ID"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:511
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:366
 msgid "Shown after you upload the key"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:513
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:368
 msgid "Scope"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:518
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:373
 msgid "Add your Workspace domains, then test with an email."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:520
-msgid "Delegation can take a few minutes to start working."
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:375
+msgid ""
+"Google can take up to 24 hours to apply the delegation, usually much less."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:526
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:537
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:381
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:392
 msgid "Service account"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:529
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:384
 msgid ""
 "Connected. Upload a new key to replace this one (for example after rotating "
 "it)."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:532
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:387
 msgid "Paste the contents of the JSON key file, or upload the file."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:541
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:396
 msgid "Project"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:543
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:398
 msgid "Key ID"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:547
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:402
 msgid "Fingerprint"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:558
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:413
 msgid "Service-account key (JSON)"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:559
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:414
 msgid "Starts with {\"type\": \"service_account\", … }."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:568
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:423
 msgid "Paste the JSON key here…"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:589
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:444
 msgid "Upload JSON file"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:593
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:448
 msgid "Replace key"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:604
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:459
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:623
 msgid "Remove key"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:611
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:466
 msgid "Domains and automation"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:612
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:467
 msgid ""
 "Only users whose email address is in one of these domains are pushed. Add "
 "every domain of your Google Workspace (secondary domains too)."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:617
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:472
 msgid "Allowed domains"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:618
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:473
 msgid "Comma-separated, e.g. acme.com, acme.co.uk"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:631
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:486
 msgid "Push automatically when a signature changes"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:632
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:487
 msgid ""
 "About a minute after someone saves their primary signature, it is written to "
 "their Gmail."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:639
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:494
 msgid "Daily sync"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:640
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:495
 msgid ""
 "Once a day, re-push everyone whose Gmail signature is out of date (in "
 "batches, in the background)."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:647
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:502
 msgid "Also update send-as aliases"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:648
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:503
 msgid ""
 "Write the same signature on every verified alias of the user that is in an "
 "allowed domain, not only on their main address."
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:655
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:510
 #, javascript-format
 msgid "Daily sync in progress: %d user checked so far."
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:655
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:510
 #, javascript-format
 msgid "Daily sync in progress: %d users checked so far."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:661
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:516
 #, javascript-format
 msgid "Last daily sync (UTC %1$s): %2$d pushed, %3$d failed."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:684
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:539
 msgid "Test with an email"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:685
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:540
 msgid ""
 "Acts as this user and lists their Gmail send-as addresses. Nothing is "
 "changed in their mailbox."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:696
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:551
 msgid "Email to test"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:703
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:558
 msgid "Test"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:723
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:578
 msgid "primary"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:735
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:854
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:589
 #, javascript-format
 msgid "Google said: %s"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:740
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:592
 msgid "Open the page to fix it"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:748
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:775
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:599
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:615
 msgid "Push to everyone now"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:749
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:600
 msgid ""
-"Writes every user’s primary signature to Gmail now. Users whose Gmail "
-"already has the current version are skipped unless you force it."
+"Writes everyone’s signature to their Gmail. You see first who is ready and "
+"who has something to fix."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:755
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:607
 msgid "Re-push even when Gmail is already up to date"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:766
-msgid "Stop"
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:622
+msgid "Remove the service-account key?"
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:785
-msgid "Push progress"
+#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:629
+msgid ""
+"Nothing more is sent to Gmail until a new key is uploaded. Signatures "
+"already in Gmail are not changed."
 msgstr ""
 
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:797
-#, javascript-format
-msgid "Pushing… %1$d of %2$d users"
-msgstr ""
-
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:799
-#, javascript-format
-msgid "Stopped after %1$d of %2$d users."
-msgstr ""
-
-#. translators: singular form (count = 1)
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:800
-#, javascript-format
-msgid "Done: %d user processed."
-msgstr ""
-
-#. translators: plural form (any other count)
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:800
-#, javascript-format
-msgid "Done: %d users processed."
-msgstr ""
-
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:828
-msgid "User"
-msgstr ""
-
-#: assets/admin/src/pages/settings/GoogleWorkspaceTab.tsx:830
-msgid "Details"
-msgstr ""
-
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:52
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:56
 msgid "User no longer exists"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:53
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:57
 msgid "No access to signatures"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:54
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:58
 msgid "No valid email address"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:57
-msgid "Signature still a draft — mark it as Ready in the editor"
-msgstr ""
-
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:58
-msgid "Signature not ready — open it in the editor and save it"
-msgstr ""
-
 #: assets/admin/src/pages/settings/InvitationsTab.tsx:59
-msgid "Something to fix — open Team and send it from there to see what"
+#: assets/admin/src/pages/team/DeployDialogs.tsx:181
+#: assets/admin/src/pages/team/model.ts:82
+#: assets/admin/src/pages/team/model.ts:240
+msgid "Address to approve"
 msgstr ""
 
 #: assets/admin/src/pages/settings/InvitationsTab.tsx:60
-msgid "Already installed"
+#: assets/admin/src/pages/team/PeopleList.tsx:331
+msgid "No signature yet"
 msgstr ""
 
 #: assets/admin/src/pages/settings/InvitationsTab.tsx:61
+msgid "Signature still a draft — mark it as Ready in the editor"
+msgstr ""
+
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:62
+msgid "Signature not ready — open it in the editor and save it"
+msgstr ""
+
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:63
+msgid "Something to fix — open Team and send it from there to see what"
+msgstr ""
+
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:64
+msgid "Already installed"
+msgstr ""
+
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:65
 msgid "The email could not be sent"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:168
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:173
 msgid ""
 "Sending invitations requires the \"Manage team\" permission "
 "(imgsig_manage_team)."
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:190
-msgid "everyone with access to signatures"
-msgstr ""
-
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:192
-#, javascript-format
-msgid "Email the install link to %s?"
-msgstr ""
-
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:241
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:225
 msgid "Reminder settings saved."
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:259
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:242
+#: assets/admin/src/pages/team/ResultsBar.tsx:20
+msgid "Send invitations"
+msgstr ""
+
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:243
 msgid ""
 "Emails each person a personal link where they install their signature in "
 "about a minute. Only people whose signature is ready receive it; everyone "
 "else is listed in the report below."
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:263
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:247
 msgid "Recipients"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:271
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:255
 msgid "Everyone with access to signatures"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:280
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:264
 msgid "Choose people"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:287
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:271
 msgid "Message (optional)"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:288
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:272
 msgid "Shown in the email above the install button. Plain text."
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:295
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:279
 msgid "Hi team, here is our new email signature…"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:310
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:290
+msgid "Review and send"
+msgstr ""
+
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:294
 msgid "Wait until the current run finishes."
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:317
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:326
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:301
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:310
 msgid "Reminders"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:327
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:311
 msgid ""
 "Once a day, people who were invited but have not pressed \"I've installed "
 "it\" get a reminder."
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:338
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:322
 msgid "Send reminders automatically"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:342
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:326
 msgid "Days between reminders"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:343
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:327
 msgid "Counted from the invitation, then from the last reminder."
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:354
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:338
 msgid "Maximum reminders"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:354
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:338
 msgid "Per invitation."
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:372
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:356
 msgid "Save reminder settings"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:388
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:393
 #, javascript-format
 msgid "Sending… %s of %s"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:390
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:395
 #, javascript-format
 msgid "Cancelled after %s of %s"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:391
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:396
 #, javascript-format
 msgid "Finished: %s of %s processed"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:409
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:404
+msgid "Stop sending"
+msgstr ""
+
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:414
 msgid "Invitations sent"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:420
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:425
 #, javascript-format
 msgid "Sent: %s"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:421
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:427
 #, javascript-format
 msgid "Skipped: %s"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:422
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:430
 #, javascript-format
 msgid "Failed: %s"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:426
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:435
 msgid "Groups are not available on this site; only people were invited."
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:432
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:441
 #, javascript-format
 msgid "%s person not emailed"
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:432
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:441
 #, javascript-format
 msgid "%s people not emailed"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:509
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:450
+msgid "People not emailed"
+msgstr ""
+
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:538
 msgid "Search people by name or email…"
 msgstr ""
 
-#: assets/admin/src/pages/settings/InvitationsTab.tsx:510
+#: assets/admin/src/pages/settings/InvitationsTab.tsx:539
 msgid "Search people"
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:69
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:71
 msgid "Only team managers can configure the Microsoft 365 deployment."
 msgstr ""
 
@@ -5496,27 +5476,28 @@ msgstr ""
 msgid "Microsoft 365 settings saved."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:111
-msgid ""
-"Generate a new deployment key? The manifest you uploaded to Microsoft 365 "
-"stops working until you upload the new one."
-msgstr ""
-
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:125
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:116
 msgid ""
 "New key generated. Download the manifest again and update the add-in in "
 "Microsoft 365."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:142
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:134
 msgid "Manifest URL copied. Keep it private: it contains the deployment key."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:144
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:136
 msgid "Could not copy to the clipboard."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:157
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:148
+#: assets/admin/src/pages/team/PeopleList.tsx:337
+#: assets/admin/src/pages/team/TeamSummary.tsx:109
+#: assets/admin/src/pages/team/model.ts:60
+msgid "Outlook add-in"
+msgstr ""
+
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:149
 msgid ""
 "Your Microsoft 365 administrator deploys the add-in once and Outlook inserts "
 "each employee's signature automatically in new messages and meetings: "
@@ -5524,262 +5505,286 @@ msgid ""
 "Outlook for Windows and, where supported, Outlook mobile."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:165
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:157
 msgid ""
 "This site does not use HTTPS. Microsoft 365 only loads add-ins served over "
 "HTTPS, so Outlook will refuse this one. Switch the WordPress and site "
 "addresses (Settings → General) to https:// first."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:175
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:167
 msgid "Enable the Outlook add-in"
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:176
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:168
 msgid ""
 "When off, the add-in finds no signatures and inserts nothing, and the "
 "manifest cannot be downloaded."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:183
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:175
 msgid "Replace the user's own Outlook signature"
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:184
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:176
 msgid ""
 "Turns off the signature each person set up in Outlook (it becomes "
 "\"(none)\") so it doesn't appear under the company one. Users can turn "
 "theirs back on in Outlook settings."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:202
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:194
 msgid "Deploy to Microsoft 365"
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:203
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:195
 msgid ""
 "The manifest describes the add-in to Microsoft 365. It includes a private "
 "deployment key: share it only with your Microsoft 365 administrators."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:208
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:200
 msgid "Add-in name"
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:212
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:204
 msgid "Deployment key"
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:223
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:232
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:215
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:224
 msgid "Download manifest"
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:230
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:222
 msgid "Enable and save the add-in first."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:240
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:232
 msgid "Copy manifest URL"
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:248
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:240
 msgid "Regenerate key"
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:253
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:245
 msgid "Enable the add-in above, save, and download the manifest."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:255
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:247
 msgid ""
 "Open the Microsoft 365 admin center and go to Settings → Integrated apps."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:266
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:253
 msgid ""
 "Choose \"Upload custom apps\", select \"Office Add-in\" as the app type and "
 "upload the manifest file (or paste the manifest URL)."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:271
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:258
 msgid ""
 "Assign the add-in to the users or groups who should get the company "
 "signature, then finish the wizard."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:276
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:263
 msgid ""
 "Wait for it to propagate: it can take up to 24 hours to reach every mailbox. "
 "People may need to restart Outlook."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:281
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:268
 msgid ""
 "From then on, each person sees their signature in new messages, replies and "
 "meeting invitations. It is the primary signature they keep up to date here."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:287
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:274
 msgid ""
 "Each person needs a WordPress account with the same email address as their "
 "mailbox. After regenerating the key, upload the new manifest to update the "
 "add-in."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:294
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:281
 msgid "Classic Outlook for Windows also reads"
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:304
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:286
 msgid "which WordPress serves automatically while the add-in is enabled."
 msgstr ""
 
-#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:309
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:291
 msgid ""
 "Classic Outlook for Windows needs this file at the root of your domain, "
 "which WordPress cannot serve from a sub-directory. Publish it yourself at:"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:28
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:298
+msgid "Contents of the file"
+msgstr ""
+
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:312
+msgid "Generate a new deployment key?"
+msgstr ""
+
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:313
+msgid "Generate a new key"
+msgstr ""
+
+#: assets/admin/src/pages/settings/Microsoft365Tab.tsx:319
+msgid ""
+"The manifest you uploaded to Microsoft 365 stops working until you download "
+"the new one and upload it there."
+msgstr ""
+
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:29
 #: assets/editor/src/core/blocks/heading/definition.tsx:86
 #: assets/editor/src/editor/sidebar-right/LockedBlockPanel.tsx:57
 #: assets/editor/src/i18n/dynamic-strings.ts:22
 msgid "Text"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:68
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:69
 msgid ""
 "Use lower-case letters, digits and _ (not wp_ / company_ or a built-in key)."
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:70
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:71
 msgid "This key is already used."
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:90
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:91
 msgid "Profile fields saved."
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:122
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:113
 msgid "Field sources"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:123
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:114
 msgid ""
 "Keep a field in the plugin (people edit it in their profile) or read it from "
 "user data another plugin already keeps, e.g. an ACF field or WooCommerce "
 "“billing_phone”. Fields read from elsewhere are read-only here."
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:141
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:132
 msgid "Custom fields"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:142
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:133
 msgid ""
 "Extra fields for your organisation (employee number, licence, extension…). "
 "Each one is available in signatures as {{key}}."
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:147
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:138
 msgid "No custom fields yet."
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:158
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:149
 msgid "Key"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:160
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:153
 msgid "key"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:169
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:171
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:162
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:164
 #: assets/editor/src/core/blocks/button-cta/definition.tsx:58
 #: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:128
 msgid "Label"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:197
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:192
+#, javascript-format
+msgid "Remove field “%s”"
+msgstr ""
+
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:193
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:195
 msgid "Remove field"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:210
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:211
 msgid "Source"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:226
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:227
 msgid "Add custom field"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:238
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:239
 msgid "Save profile fields"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:270
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:277
 #, javascript-format
 msgid "Source of %s"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:275
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:282
 msgid "Profile field (editable)"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:276
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:283
 msgid "Existing user data"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:282
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:289
 #, javascript-format
 msgid "User meta key for %s"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:284
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:291
 msgid "Meta key, e.g. billing_phone"
 msgstr ""
 
-#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:290
+#: assets/admin/src/pages/settings/ProfileFieldsTab.tsx:297
 msgid "Edited in each person’s profile."
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:32
+#: assets/admin/src/pages/settings/StorageTab.tsx:33
 msgid "Custom S3-compatible"
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:80
+#: assets/admin/src/pages/settings/StorageTab.tsx:81
 msgid "Settings saved."
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:122
+#: assets/admin/src/pages/settings/StorageTab.tsx:119
 msgid "Backend"
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:122
+#: assets/admin/src/pages/settings/StorageTab.tsx:119
 msgid "Where uploaded files are stored."
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:123
+#: assets/admin/src/pages/settings/StorageTab.tsx:120
 msgid "Driver"
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:125
+#: assets/admin/src/pages/settings/StorageTab.tsx:122
 msgid "WordPress Media Library (default)"
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:126
+#: assets/admin/src/pages/settings/StorageTab.tsx:123
 msgid "S3-compatible (R2, S3, Spaces, …)"
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:127
+#: assets/admin/src/pages/settings/StorageTab.tsx:124
 msgid "External URLs only (no uploads)"
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:134
+#: assets/admin/src/pages/settings/StorageTab.tsx:130
 msgid "URL-only mode"
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:137
+#: assets/admin/src/pages/settings/StorageTab.tsx:132
 msgid ""
 "No files will be hosted by this site. Users can paste external image URLs "
 "(e.g. from a CDN you already run) but the editor will not show upload, crop, "
@@ -5787,77 +5792,130 @@ msgid ""
 "readable."
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:147
+#: assets/admin/src/pages/settings/StorageTab.tsx:142
 msgid "S3 configuration"
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:148
+#: assets/admin/src/pages/settings/StorageTab.tsx:143
 msgid ""
 "Credentials are encrypted at rest with AES-256 + HKDF derived from AUTH_KEY."
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:150
+#: assets/admin/src/pages/settings/StorageTab.tsx:147
 msgid "Provider"
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:160
+#: assets/admin/src/pages/settings/StorageTab.tsx:157
 msgid "Bucket"
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:170
+#: assets/admin/src/pages/settings/StorageTab.tsx:167
 msgid "Region"
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:171
+#: assets/admin/src/pages/settings/StorageTab.tsx:168
 msgid "e.g. us-east-1 — see your provider for the exact code."
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:183
+#: assets/admin/src/pages/settings/StorageTab.tsx:180
 msgid "Cloudflare account ID"
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:184
+#: assets/admin/src/pages/settings/StorageTab.tsx:181
 msgid "Used to build the R2 endpoint URL."
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:196
+#: assets/admin/src/pages/settings/StorageTab.tsx:193
 msgid "Custom endpoint URL"
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:197
+#: assets/admin/src/pages/settings/StorageTab.tsx:194
 msgid "Full https:// URL for your S3-compatible endpoint."
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:207
+#: assets/admin/src/pages/settings/StorageTab.tsx:204
 msgid "Access key"
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:217
+#: assets/admin/src/pages/settings/StorageTab.tsx:214
 msgid "Secret key"
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:220
+#: assets/admin/src/pages/settings/StorageTab.tsx:217
 msgid ""
 "A secret is stored. Leave blank to keep it; type a new value to replace it."
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:233
+#: assets/admin/src/pages/settings/StorageTab.tsx:232
 msgid "Public URL base (optional)"
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:234
+#: assets/admin/src/pages/settings/StorageTab.tsx:233
 msgid "CDN or custom-domain prefix. Blank uses the endpoint directly."
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:252
+#: assets/admin/src/pages/settings/StorageTab.tsx:251
 msgid "Test connection"
 msgstr ""
 
-#: assets/admin/src/pages/settings/StorageTab.tsx:260
+#: assets/admin/src/pages/settings/StorageTab.tsx:259
 msgid "Save settings"
 msgstr ""
 
-#: assets/admin/src/pages/settings/_shared.tsx:59
+#: assets/admin/src/pages/settings/UninstallPanel.tsx:41
+msgid "Saved. Deleting the plugin will erase everything."
+msgstr ""
+
+#: assets/admin/src/pages/settings/UninstallPanel.tsx:42
+msgid "Saved. Deleting the plugin will keep everything."
+msgstr ""
+
+#: assets/admin/src/pages/settings/UninstallPanel.tsx:55
+msgid "If the plugin is deleted"
+msgstr ""
+
+#: assets/admin/src/pages/settings/UninstallPanel.tsx:56
+msgid "Updating or deactivating the plugin never erases anything."
+msgstr ""
+
+#: assets/admin/src/pages/settings/UninstallPanel.tsx:62
+msgid "Erase everything when the plugin is deleted"
+msgstr ""
+
+#: assets/admin/src/pages/settings/UninstallPanel.tsx:63
+msgid ""
+"Off: deleting the plugin keeps every signature, template and setting, ready "
+"for when you install it again. On: deleting it erases them for good, with "
+"the uploaded files."
+msgstr ""
+
+#: assets/admin/src/pages/settings/UninstallPanel.tsx:74
+msgid "Erase everything when the plugin is deleted?"
+msgstr ""
+
+#: assets/admin/src/pages/settings/UninstallPanel.tsx:75
+msgid "Turn it on"
+msgstr ""
+
+#: assets/admin/src/pages/settings/UninstallPanel.tsx:81
+msgid ""
+"Nothing is erased now. From then on, whoever deletes the plugin, even to "
+"install it again, erases for good:"
+msgstr ""
+
+#: assets/admin/src/pages/settings/UninstallPanel.tsx:86
+msgid "everyone’s signatures and their earlier versions"
+msgstr ""
+
+#: assets/admin/src/pages/settings/UninstallPanel.tsx:87
+msgid "templates, groups, employee details and settings"
+msgstr ""
+
+#: assets/admin/src/pages/settings/UninstallPanel.tsx:88
+msgid "uploaded images and files: those in emails already sent stop showing"
+msgstr ""
+
+#: assets/admin/src/pages/settings/_shared.tsx:216
 msgid "Dismiss"
 msgstr ""
 
@@ -5902,44 +5960,38 @@ msgid "Upload logo"
 msgstr ""
 
 #: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:195
-#: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:103
-#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:117
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:436
-#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:437
-#: assets/editor/src/core/blocks/social-icons/SocialIconsProperties.tsx:106
-#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:289
-msgid "Remove"
+msgid "Remove logo"
 msgstr ""
 
-#: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:203
+#: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:204
 msgid "Logo preview"
 msgstr ""
 
-#: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:208
+#: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:209
 #: assets/editor/src/editor/templates/templateDetails.ts:116
 msgid "Company logo"
 msgstr ""
 
-#: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:216
+#: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:217
 msgid "This image could not be loaded."
 msgstr ""
 
-#: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:216
+#: assets/admin/src/pages/settings/brand-kit/CompanySection.tsx:217
 msgid "No logo yet"
 msgstr ""
 
-#: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:38
+#: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:39
 #, javascript-format
 msgid "Palette is full (max %s colours)."
 msgstr ""
 
-#: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:58
+#: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:59
 #: assets/editor/src/editor/sidebar-right/inputs/ColorInput.tsx:67
 #: assets/editor/src/tiptap/toolbar/ColorMenu.tsx:61
 msgid "Brand palette"
 msgstr ""
 
-#: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:59
+#: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:60
 #, javascript-format
 msgid ""
 "Up to %s colours that appear as quick-pick swatches under every ColorInput "
@@ -5947,21 +5999,35 @@ msgid ""
 "new one."
 msgstr ""
 
-#: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:67
+#: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:68
 msgid "No swatches yet. Use a starter set or add your own below."
 msgstr ""
 
-#: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:70
+#: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:71
 msgid "Use starter palette"
 msgstr ""
 
-#: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:87
+#: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:88
 msgid "Click to edit colour"
 msgstr ""
 
-#: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:94
+#: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:95
 #, javascript-format
 msgid "Edit colour %s"
+msgstr ""
+
+#: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:103
+#, javascript-format
+msgid "Remove colour %s"
+msgstr ""
+
+#: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:104
+#: assets/editor/src/core/blocks/contact-row/ContactRowProperties.tsx:117
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:436
+#: assets/editor/src/core/blocks/container/ContainerProperties.tsx:437
+#: assets/editor/src/core/blocks/social-icons/SocialIconsProperties.tsx:106
+#: assets/editor/src/editor/sidebar-right/VariablesEditor.tsx:289
+msgid "Remove"
 msgstr ""
 
 #: assets/admin/src/pages/settings/brand-kit/PaletteSection.tsx:121
@@ -6013,15 +6079,30 @@ msgstr ""
 msgid "Accent colour"
 msgstr ""
 
-#: assets/admin/src/pages/settings/brand-kit/TypographySection.tsx:155
+#: assets/admin/src/pages/settings/brand-kit/TypographySection.tsx:103
+#, javascript-format
+msgid "%s: pick it"
+msgstr ""
+
+#: assets/admin/src/pages/settings/brand-kit/TypographySection.tsx:117
+#, javascript-format
+msgid "%s: code"
+msgstr ""
+
+#: assets/admin/src/pages/settings/brand-kit/TypographySection.tsx:129
+#, javascript-format
+msgid "Use %s"
+msgstr ""
+
+#: assets/admin/src/pages/settings/brand-kit/TypographySection.tsx:156
 msgid "Sample"
 msgstr ""
 
-#: assets/admin/src/pages/settings/brand-kit/TypographySection.tsx:167
+#: assets/admin/src/pages/settings/brand-kit/TypographySection.tsx:168
 msgid "Your company"
 msgstr ""
 
-#: assets/admin/src/pages/settings/brand-kit/TypographySection.tsx:169
+#: assets/admin/src/pages/settings/brand-kit/TypographySection.tsx:170
 msgid "Your tagline goes here"
 msgstr ""
 
@@ -6065,97 +6146,106 @@ msgid ""
 "will carry two signatures."
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:159
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:162
 msgid "There are no templates yet. Create one in Templates first."
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:176
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:179
 msgid "Rule name"
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:177
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:180
 msgid "Re-running the script updates the rule with this name."
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:188
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:191
 msgid "Guard word"
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:189
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:192
 msgid ""
 "Hidden in the signature; messages that already contain it are not signed "
 "again."
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:206
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:209
 msgid "Enforce (add the signature)"
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:207
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:210
 msgid "Test (log only, change nothing)"
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:219
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:300
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:217
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:311
 msgid "Shorten the HTML so more designs fit in the limit"
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:221
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:218
 msgid ""
 "The design looks the same; in Outlook for Windows, buttons get square "
 "corners."
 msgstr ""
 
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:225
 #: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:230
 msgid "How variables are filled in"
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:245
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:236
+msgid "Variable"
+msgstr ""
+
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:237
+msgid "In Exchange"
+msgstr ""
+
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:253
 msgid ""
 "Other company_* variables use the brand kit; anything else is left empty."
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:256
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:264
 msgid "Generate PowerShell script"
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:292
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:303
 #, javascript-format
 msgid ""
 "The signature is %1$s characters; Exchange accepts at most %2$s and will "
 "reject the rule. Remove blocks or pick a simpler template."
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:300
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:311
 #, javascript-format
 msgid "Tick “%s” first."
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:306
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:317
 msgid ""
 "This template uses no personal variables, so every sender gets exactly the "
 "same text."
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:311
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:322
 #, javascript-format
 msgid "No directory equivalent, left empty: %s"
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:329
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:340
 #, javascript-format
 msgid "%1$s / %2$s characters"
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:340
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:351
 msgid "Download .ps1"
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:361
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:372
 msgid "PowerShell script"
 msgstr ""
 
-#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:366
+#: assets/admin/src/pages/settings/microsoft365/TransportRuleGenerator.tsx:377
 msgid ""
 "Run it in PowerShell with the ExchangeOnlineManagement module, signed in as "
 "an Exchange administrator. Allow a few minutes before the rule applies."
@@ -6165,37 +6255,78 @@ msgstr ""
 msgid "This template has no signature content."
 msgstr ""
 
-#: assets/admin/src/pages/status/ActivitySection.tsx:63
+#: assets/admin/src/pages/signatures/SignatureList.tsx:58
+msgid "Last edited"
+msgstr ""
+
+#: assets/admin/src/pages/signatures/SignatureList.tsx:59
+#: assets/admin/src/pages/team/PeopleList.tsx:68
+#: assets/admin/src/pages/team/ResultsBar.tsx:140
+msgid "Actions"
+msgstr ""
+
+#: assets/admin/src/pages/signatures/SignatureList.tsx:135
+#: assets/admin/src/pages/team/PeopleList.tsx:110
+#: assets/admin/src/pages/team/PeopleList.tsx:167
+#, javascript-format
+msgid "Actions for %s"
+msgstr ""
+
+#: assets/admin/src/pages/signatures/SignatureList.tsx:182
+msgid "This is the signature deployed to your email clients."
+msgstr ""
+
+#: assets/admin/src/pages/signatures/SignatureList.tsx:185
+msgid "Primary"
+msgstr ""
+
+#: assets/admin/src/pages/signatures/SignatureList.tsx:189
+msgid "Managed by your company"
+msgstr ""
+
+#: assets/admin/src/pages/signatures/SignatureList.tsx:213
+msgid "Select all visible"
+msgstr ""
+
+#: assets/admin/src/pages/signatures/SignatureList.tsx:228
+#: assets/admin/src/pages/team/PeopleList.tsx:220
+#, javascript-format
+msgid "Select %s"
+msgstr ""
+
+#: assets/admin/src/pages/status/ActivitySection.tsx:62
 msgid "What"
 msgstr ""
 
-#: assets/admin/src/pages/status/ActivitySection.tsx:119
+#: assets/admin/src/pages/status/ActivitySection.tsx:124
 msgid "Nothing matches this filter."
 msgstr ""
 
-#: assets/admin/src/pages/status/ActivitySection.tsx:121
+#: assets/admin/src/pages/status/ActivitySection.tsx:126
 msgid "Nothing yet. Changes made from now on will be listed here for 180 days."
 msgstr ""
 
-#: assets/admin/src/pages/status/ActivitySection.tsx:129
+#: assets/admin/src/pages/status/ActivitySection.tsx:134
 msgid "Show older"
 msgstr ""
 
-#: assets/admin/src/pages/status/PersonFilter.tsx:52
-#: assets/admin/src/pages/status/PersonFilter.tsx:53
-msgid "Show everyone"
+#: assets/admin/src/pages/status/PersonFilter.tsx:44
+#: assets/admin/src/pages/status/PersonFilter.tsx:64
+#: assets/admin/src/pages/team/PeopleList.tsx:59
+msgid "Person"
 msgstr ""
 
-#: assets/admin/src/pages/status/PersonFilter.tsx:81
+#: assets/admin/src/pages/status/PersonFilter.tsx:70
+#: assets/admin/src/pages/team/TeamFilters.tsx:51
+msgid "Name or email"
+msgstr ""
+
+#: assets/admin/src/pages/status/PersonFilter.tsx:77
 msgid "Nobody found"
 msgstr ""
 
-#: assets/admin/src/pages/status/PersonFilter.tsx:84
-msgid "People found"
-msgstr ""
-
 #: assets/admin/src/pages/status/StatusSection.tsx:11
-#: assets/admin/src/pages/team/ReadinessReview.tsx:95
+#: assets/admin/src/pages/team/ReadinessReview.tsx:102
 #: assets/editor/src/editor/modals/ExportModal.tsx:745
 msgid "Problem"
 msgstr ""
@@ -6378,490 +6509,663 @@ msgid "updating signatures with their template"
 msgstr ""
 
 #: assets/admin/src/pages/status/activityText.ts:88
-msgid "updating signatures with the latest details"
+msgid "giving the template of a group to its members"
 msgstr ""
 
 #: assets/admin/src/pages/status/activityText.ts:89
+msgid "updating signatures with the latest details"
+msgstr ""
+
+#: assets/admin/src/pages/status/activityText.ts:90
 msgid "updating the database"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:93
-msgid "the Media Library"
-msgstr ""
-
-#: assets/admin/src/pages/status/activityText.ts:94
-msgid "an external storage"
+#: assets/admin/src/pages/status/activityText.ts:91
+msgid "doing the daily maintenance"
 msgstr ""
 
 #: assets/admin/src/pages/status/activityText.ts:95
+msgid "the Media Library"
+msgstr ""
+
+#: assets/admin/src/pages/status/activityText.ts:96
+msgid "an external storage"
+msgstr ""
+
+#: assets/admin/src/pages/status/activityText.ts:97
 msgid "web addresses only"
-msgstr ""
-
-#: assets/admin/src/pages/status/activityText.ts:99
-#, javascript-format
-msgid "%s changed the brand kit"
-msgstr ""
-
-#: assets/admin/src/pages/status/activityText.ts:100
-#, javascript-format
-msgid "%s changed the legal footer"
 msgstr ""
 
 #: assets/admin/src/pages/status/activityText.ts:101
 #, javascript-format
-msgid "%s changed the campaigns"
+msgid "%s changed the brand kit"
 msgstr ""
 
 #: assets/admin/src/pages/status/activityText.ts:102
 #, javascript-format
+msgid "%s changed the legal footer"
+msgstr ""
+
+#: assets/admin/src/pages/status/activityText.ts:103
+#, javascript-format
+msgid "%s changed the campaigns"
+msgstr ""
+
+#: assets/admin/src/pages/status/activityText.ts:104
+#, javascript-format
 msgid "%s changed the profile fields"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:107
+#: assets/admin/src/pages/status/activityText.ts:109
 msgid "The plugin"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:108
+#: assets/admin/src/pages/status/activityText.ts:110
 msgid "someone"
-msgstr ""
-
-#: assets/admin/src/pages/status/activityText.ts:113
-#, javascript-format
-msgid "%1$s edited %2$s’s signature"
 msgstr ""
 
 #: assets/admin/src/pages/status/activityText.ts:115
 #, javascript-format
-msgid "%1$s moved %2$s’s signature “%3$s” to the trash"
+msgid "%1$s edited %2$s’s signature"
 msgstr ""
 
 #: assets/admin/src/pages/status/activityText.ts:117
 #, javascript-format
-msgid "%1$s restored %2$s’s signature “%3$s”"
+msgid "%1$s moved %2$s’s signature “%3$s” to the trash"
 msgstr ""
 
 #: assets/admin/src/pages/status/activityText.ts:119
 #, javascript-format
-msgid "%1$s deleted %2$s’s signature “%3$s”"
+msgid "%1$s restored %2$s’s signature “%3$s”"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:122
+#: assets/admin/src/pages/status/activityText.ts:121
 #, javascript-format
-msgid "%1$s created the template “%2$s”"
+msgid "%1$s deleted %2$s’s signature “%3$s”"
 msgstr ""
 
 #: assets/admin/src/pages/status/activityText.ts:124
 #, javascript-format
-msgid "%1$s changed the design of the template “%2$s”"
+msgid "%1$s created the template “%2$s”"
 msgstr ""
 
 #: assets/admin/src/pages/status/activityText.ts:126
 #, javascript-format
-msgid "%1$s changed the details of the template “%2$s”"
+msgid "%1$s changed the design of the template “%2$s”"
 msgstr ""
 
 #: assets/admin/src/pages/status/activityText.ts:128
 #, javascript-format
-msgid "%1$s moved the template “%2$s” to the trash"
+msgid "%1$s changed the details of the template “%2$s”"
 msgstr ""
 
 #: assets/admin/src/pages/status/activityText.ts:130
 #, javascript-format
-msgid "%1$s restored the template “%2$s”"
+msgid "%1$s moved the template “%2$s” to the trash"
 msgstr ""
 
 #: assets/admin/src/pages/status/activityText.ts:132
 #, javascript-format
-msgid "%1$s deleted the template “%2$s”"
+msgid "%1$s restored the template “%2$s”"
 msgstr ""
 
 #: assets/admin/src/pages/status/activityText.ts:134
+#, javascript-format
+msgid "%1$s deleted the template “%2$s”"
+msgstr ""
+
+#: assets/admin/src/pages/status/activityText.ts:136
 #, javascript-format
 msgid "%1$s assigned the template “%2$s” to %3$s"
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/status/activityText.ts:136
+#: assets/admin/src/pages/status/activityText.ts:138
 #, javascript-format
 msgid "%1$s assigned the template “%2$s” to %3$s person"
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/status/activityText.ts:136
+#: assets/admin/src/pages/status/activityText.ts:138
 #, javascript-format
 msgid "%1$s assigned the template “%2$s” to %3$s people"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:149
+#: assets/admin/src/pages/status/activityText.ts:151
 #, javascript-format
 msgid "%1$s now saves images in %2$s"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:150
+#: assets/admin/src/pages/status/activityText.ts:152
 #, javascript-format
 msgid "%s changed the storage settings"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:154
+#: assets/admin/src/pages/status/activityText.ts:156
 #, javascript-format
 msgid "%s changed the public page"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:156
+#: assets/admin/src/pages/status/activityText.ts:158
 #, javascript-format
 msgid "%s turned the public page on"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:157
+#: assets/admin/src/pages/status/activityText.ts:159
 #, javascript-format
 msgid "%s turned the public page off"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:161
+#: assets/admin/src/pages/status/activityText.ts:163
 #, javascript-format
 msgid "%s connected Gmail"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:163
+#: assets/admin/src/pages/status/activityText.ts:165
 #, javascript-format
 msgid "%s disconnected Gmail"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:165
+#: assets/admin/src/pages/status/activityText.ts:167
 #, javascript-format
 msgid "%s changed the Gmail settings"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:170
+#: assets/admin/src/pages/status/activityText.ts:172
 #, javascript-format
 msgid "%1$s couldn’t send %2$s’s signature to Gmail"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:171
+#: assets/admin/src/pages/status/activityText.ts:173
 #, javascript-format
 msgid "%s couldn’t send the signatures to Gmail"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:173
+#: assets/admin/src/pages/status/activityText.ts:175
 #, javascript-format
 msgid "%1$s sent %2$s’s signature to Gmail"
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/status/activityText.ts:174
+#: assets/admin/src/pages/status/activityText.ts:176
 #, javascript-format
 msgid "%1$s sent %2$s signature to Gmail"
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/status/activityText.ts:174
+#: assets/admin/src/pages/status/activityText.ts:176
 #, javascript-format
 msgid "%1$s sent %2$s signatures to Gmail"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:184
+#: assets/admin/src/pages/status/activityText.ts:186
 #, javascript-format
 msgid "%s turned the Outlook add-in on"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:186
+#: assets/admin/src/pages/status/activityText.ts:188
 #, javascript-format
 msgid "%s turned the Outlook add-in off"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:188
+#: assets/admin/src/pages/status/activityText.ts:190
 #, javascript-format
 msgid "%s created a new key for the Outlook add-in"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:192
+#: assets/admin/src/pages/status/activityText.ts:194
 #, javascript-format
 msgid "%1$s changed %2$s’s email address, which waits for approval"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:193
+#: assets/admin/src/pages/status/activityText.ts:195
 #, javascript-format
 msgid "%s changed their own email address, which waits for approval"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:195
+#: assets/admin/src/pages/status/activityText.ts:197
 #, javascript-format
 msgid "%1$s approved %2$s’s email address"
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/status/activityText.ts:201
+#: assets/admin/src/pages/status/activityText.ts:203
 #, javascript-format
 msgid "%1$s sent %2$s invitation"
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/status/activityText.ts:201
+#: assets/admin/src/pages/status/activityText.ts:203
 #, javascript-format
 msgid "%1$s sent %2$s invitations"
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/status/activityText.ts:202
+#: assets/admin/src/pages/status/activityText.ts:204
 #, javascript-format
 msgid "%1$s sent %2$s reminder"
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/status/activityText.ts:202
+#: assets/admin/src/pages/status/activityText.ts:204
 #, javascript-format
 msgid "%1$s sent %2$s reminders"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:206
+#: assets/admin/src/pages/status/activityText.ts:208
 #, javascript-format
 msgid "%1$s created the group “%2$s”"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:208
+#: assets/admin/src/pages/status/activityText.ts:210
 #, javascript-format
 msgid "%1$s changed the group “%2$s”"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:210
+#: assets/admin/src/pages/status/activityText.ts:212
 #, javascript-format
 msgid "%1$s deleted the group “%2$s”"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:212
+#: assets/admin/src/pages/status/activityText.ts:214
 #, javascript-format
 msgid "%1$s changed who is in the group “%2$s”"
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/status/activityText.ts:215
+#: assets/admin/src/pages/status/activityText.ts:217
 #, javascript-format
 msgid "%1$s imported the details of %2$s person"
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/status/activityText.ts:215
+#: assets/admin/src/pages/status/activityText.ts:217
 #, javascript-format
 msgid "%1$s imported the details of %2$s people"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:226
+#: assets/admin/src/pages/status/activityText.ts:228
 #, javascript-format
 msgid "Something failed while %s"
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/status/activityText.ts:243
+#: assets/admin/src/pages/status/activityText.ts:245
 #, javascript-format
 msgid "%s person added"
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/status/activityText.ts:243
+#: assets/admin/src/pages/status/activityText.ts:245
 #, javascript-format
 msgid "%s people added"
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/status/activityText.ts:245
+#: assets/admin/src/pages/status/activityText.ts:247
 #, javascript-format
 msgid "%s person removed"
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/status/activityText.ts:245
+#: assets/admin/src/pages/status/activityText.ts:247
 #, javascript-format
 msgid "%s people removed"
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/status/activityText.ts:252
+#: assets/admin/src/pages/status/activityText.ts:254
 #, javascript-format
 msgid "Failed for %s person"
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/status/activityText.ts:252
+#: assets/admin/src/pages/status/activityText.ts:254
 #, javascript-format
 msgid "Failed for %s people"
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/status/activityText.ts:254
+#: assets/admin/src/pages/status/activityText.ts:256
 #, javascript-format
 msgid "%s person left out"
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/status/activityText.ts:254
+#: assets/admin/src/pages/status/activityText.ts:256
 #, javascript-format
 msgid "%s people left out"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:255
+#: assets/admin/src/pages/status/activityText.ts:257
 msgid "stopped before the end"
 msgstr ""
 
-#: assets/admin/src/pages/status/activityText.ts:262
+#: assets/admin/src/pages/status/activityText.ts:264
 #, javascript-format
 msgid "Reasons: %s"
 msgstr ""
 
-#: assets/admin/src/pages/team/DeployDialogs.tsx:73
-msgid "Send install invitations"
-msgstr ""
-
-#: assets/admin/src/pages/team/DeployDialogs.tsx:88
-#: assets/editor/src/editor/modals/ExportModal.tsx:276
-msgid "Sending…"
+#: assets/admin/src/pages/team/ApproveDialog.tsx:68
+#: assets/admin/src/pages/team/ResultsBar.tsx:22
+msgid "Approve addresses"
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/team/DeployDialogs.tsx:90
-#: assets/admin/src/pages/team/DeployDialogs.tsx:263
+#: assets/admin/src/pages/team/ApproveDialog.tsx:97
+msgid "Approve this address?"
+msgstr ""
+
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/team/ApproveDialog.tsx:97
+#, javascript-format
+msgid "Approve %s addresses?"
+msgstr ""
+
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/team/ApproveDialog.tsx:98
+msgid "Approve"
+msgstr ""
+
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/team/ApproveDialog.tsx:98
+#: assets/admin/src/pages/team/model.ts:310
+#, javascript-format
+msgid "Approve %s addresses"
+msgstr ""
+
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/team/ApproveDialog.tsx:110
+msgid ""
+"From now on their signature is sent to this mailbox. Check that it is really "
+"theirs:"
+msgstr ""
+
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/team/ApproveDialog.tsx:110
+msgid ""
+"From now on their signatures are sent to these mailboxes. Check that they "
+"are really theirs:"
+msgstr ""
+
+#. translators: singular form (count = 1)
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/team/ApproveDialog.tsx:122
+#, javascript-format
+msgid "and %s more"
+msgstr ""
+
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/team/DeployDialogs.tsx:28
 #, javascript-format
 msgid "Send to %s person"
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/team/DeployDialogs.tsx:90
-#: assets/admin/src/pages/team/DeployDialogs.tsx:263
+#: assets/admin/src/pages/team/DeployDialogs.tsx:28
 #, javascript-format
 msgid "Send to %s people"
 msgstr ""
 
-#: assets/admin/src/pages/team/DeployDialogs.tsx:91
-#: assets/admin/src/pages/team/DeployDialogs.tsx:264
+#: assets/admin/src/pages/team/DeployDialogs.tsx:29
 msgid "Send"
 msgstr ""
 
-#: assets/admin/src/pages/team/DeployDialogs.tsx:98
+#: assets/admin/src/pages/team/DeployDialogs.tsx:93
+msgid "Send install invitations"
+msgstr ""
+
+#: assets/admin/src/pages/team/DeployDialogs.tsx:107
+#: assets/editor/src/editor/modals/ExportModal.tsx:276
+msgid "Sending…"
+msgstr ""
+
+#: assets/admin/src/pages/team/DeployDialogs.tsx:114
 msgid ""
 "Each person gets an email with their own link to install their signature."
 msgstr ""
 
-#: assets/admin/src/pages/team/DeployDialogs.tsx:109
+#: assets/admin/src/pages/team/DeployDialogs.tsx:129
 msgid "Personal message (optional)"
 msgstr ""
 
-#: assets/admin/src/pages/team/DeployDialogs.tsx:120
+#: assets/admin/src/pages/team/DeployDialogs.tsx:140
 msgid "You can follow the sending in Settings → Invitations."
 msgstr ""
 
-#: assets/admin/src/pages/team/DeployDialogs.tsx:150
+#: assets/admin/src/pages/team/DeployDialogs.tsx:175
+#: assets/admin/src/pages/team/model.ts:123
+msgid "Pushed"
+msgstr ""
+
+#: assets/admin/src/pages/team/DeployDialogs.tsx:176
 msgid "Already up to date"
 msgstr ""
 
-#: assets/admin/src/pages/team/DeployDialogs.tsx:249
-msgid "Pushing…"
+#: assets/admin/src/pages/team/DeployDialogs.tsx:177
+#: assets/admin/src/pages/team/model.ts:88
+msgid "No signature"
 msgstr ""
 
-#: assets/admin/src/pages/team/DeployDialogs.tsx:294
-#, javascript-format
-msgid "%1$s of %2$s people"
+#: assets/admin/src/pages/team/DeployDialogs.tsx:178
+msgid "Still a draft"
+msgstr ""
+
+#: assets/admin/src/pages/team/DeployDialogs.tsx:179
+msgid "Empty or not generated"
+msgstr ""
+
+#: assets/admin/src/pages/team/DeployDialogs.tsx:180
+msgid "Left out: something to fix"
+msgstr ""
+
+#: assets/admin/src/pages/team/DeployDialogs.tsx:182
+msgid "No longer has access"
+msgstr ""
+
+#: assets/admin/src/pages/team/DeployDialogs.tsx:183
+msgid "Other domain"
+msgstr ""
+
+#: assets/admin/src/pages/team/DeployDialogs.tsx:184
+msgid "No email"
+msgstr ""
+
+#: assets/admin/src/pages/team/DeployDialogs.tsx:185
+msgid "Unknown user"
+msgstr ""
+
+#: assets/admin/src/pages/team/DeployDialogs.tsx:186
+#: assets/admin/src/pages/team/TeamSummary.tsx:106
+#: assets/admin/src/pages/team/model.ts:117
+msgid "Not connected"
+msgstr ""
+
+#: assets/admin/src/pages/team/DeployDialogs.tsx:187
+msgid "Will retry"
+msgstr ""
+
+#: assets/admin/src/pages/team/DeployDialogs.tsx:188
+msgid "Error"
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/team/DeployDialogs.tsx:295
+#: assets/admin/src/pages/team/DeployDialogs.tsx:259
 #, javascript-format
 msgid "%s signature pushed"
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/team/DeployDialogs.tsx:295
+#: assets/admin/src/pages/team/DeployDialogs.tsx:259
 #, javascript-format
 msgid "%s signatures pushed"
 msgstr ""
 
-#: assets/admin/src/pages/team/ReadinessReview.tsx:25
-msgid "Complete their details"
+#. translators: singular form (count = 1)
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/team/DeployDialogs.tsx:261
+#, javascript-format
+msgid "%s already up to date"
+msgstr ""
+
+#. translators: singular form (count = 1)
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/team/DeployDialogs.tsx:263
+#, javascript-format
+msgid "%s left out"
+msgstr ""
+
+#: assets/admin/src/pages/team/PeopleList.tsx:50
+msgid "People, their signature and its status"
+msgstr ""
+
+#: assets/admin/src/pages/team/PeopleList.tsx:148
+#: assets/admin/src/pages/team/PeopleList.tsx:203
+msgid "Select everyone on this page"
+msgstr ""
+
+#: assets/admin/src/pages/team/PeopleList.tsx:277
+#, javascript-format
+msgid "Details of %s"
+msgstr ""
+
+#: assets/admin/src/pages/team/PeopleList.tsx:278
+msgid "Details"
+msgstr ""
+
+#: assets/admin/src/pages/team/PeopleList.tsx:299
+#, javascript-format
+msgid ""
+"They changed their address from %1$s to %2$s. Nothing is sent to it until "
+"you approve it."
+msgstr ""
+
+#: assets/admin/src/pages/team/PeopleList.tsx:304
+#, javascript-format
+msgid "They signed up with %s. Nothing is sent to it until you approve it."
+msgstr ""
+
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/team/PeopleList.tsx:321
+#, javascript-format
+msgid "%s signature in total"
+msgstr ""
+
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/team/PeopleList.tsx:321
+#, javascript-format
+msgid "%s signatures in total"
+msgstr ""
+
+#: assets/admin/src/pages/team/PeopleList.tsx:327
+#, javascript-format
+msgid "Changed on %s"
+msgstr ""
+
+#: assets/admin/src/pages/team/PeopleList.tsx:340
+msgid "Installation link"
+msgstr ""
+
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/team/PeopleList.tsx:344
+#: assets/admin/src/pages/team/TeamFilters.tsx:59
+msgid "Group"
 msgstr ""
 
 #: assets/admin/src/pages/team/ReadinessReview.tsx:28
+msgid "Complete their details"
+msgstr ""
+
+#: assets/admin/src/pages/team/ReadinessReview.tsx:31
 msgid "Open the signature"
 msgstr ""
 
-#: assets/admin/src/pages/team/ReadinessReview.tsx:32
+#: assets/admin/src/pages/team/ReadinessReview.tsx:35
 msgid "Open the brand kit"
 msgstr ""
 
-#: assets/admin/src/pages/team/ReadinessReview.tsx:35
+#: assets/admin/src/pages/team/ReadinessReview.tsx:38
 msgid "Review the address"
 msgstr ""
 
-#: assets/admin/src/pages/team/ReadinessReview.tsx:39
+#: assets/admin/src/pages/team/ReadinessReview.tsx:42
 msgid "Open their WordPress account"
 msgstr ""
 
-#: assets/admin/src/pages/team/ReadinessReview.tsx:66
+#: assets/admin/src/pages/team/ReadinessReview.tsx:69
 msgid "opens in a new tab"
 msgstr ""
 
-#: assets/admin/src/pages/team/ReadinessReview.tsx:95
+#: assets/admin/src/pages/team/ReadinessReview.tsx:102
 #: assets/editor/src/editor/modals/ExportModal.tsx:741
 msgid "Warning"
 msgstr ""
 
-#: assets/admin/src/pages/team/ReadinessReview.tsx:123
+#: assets/admin/src/pages/team/ReadinessReview.tsx:166
 #, javascript-format
 msgid "The signatures couldn’t be reviewed: %s"
 msgstr ""
 
-#: assets/admin/src/pages/team/ReadinessReview.tsx:134
+#: assets/admin/src/pages/team/ReadinessReview.tsx:178
+#, javascript-format
+msgid "Reviewing %1$s of %2$s signatures…"
+msgstr ""
+
+#: assets/admin/src/pages/team/ReadinessReview.tsx:179
 msgid "Reviewing the signatures…"
 msgstr ""
 
 #. translators: singular form (count = 1)
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/team/ReadinessReview.tsx:146
+#: assets/admin/src/pages/team/ReadinessReview.tsx:191
 #, javascript-format
 msgid "%s ready"
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/team/ReadinessReview.tsx:149
+#: assets/admin/src/pages/team/ReadinessReview.tsx:194
 #, javascript-format
 msgid "%s ready with a warning"
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/team/ReadinessReview.tsx:149
+#: assets/admin/src/pages/team/ReadinessReview.tsx:194
 #, javascript-format
 msgid "%s ready with warnings"
 msgstr ""
 
 #. translators: singular form (count = 1)
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/team/ReadinessReview.tsx:157
+#: assets/admin/src/pages/team/ReadinessReview.tsx:202
 #, javascript-format
 msgid "%s with problems"
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/team/ReadinessReview.tsx:184
+#: assets/admin/src/pages/team/ReadinessReview.tsx:229
 #, javascript-format
 msgid "It affects %s person."
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/team/ReadinessReview.tsx:184
+#: assets/admin/src/pages/team/ReadinessReview.tsx:229
 #, javascript-format
 msgid "It affects %s people."
 msgstr ""
 
-#: assets/admin/src/pages/team/ReadinessReview.tsx:193
+#: assets/admin/src/pages/team/ReadinessReview.tsx:244
 msgid "What to fix"
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/team/ReadinessReview.tsx:206
+#: assets/admin/src/pages/team/ReadinessReview.tsx:264
 msgid ""
 "The person with problems is left out. Fix it and send again whenever you "
 "want."
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/team/ReadinessReview.tsx:206
+#: assets/admin/src/pages/team/ReadinessReview.tsx:264
 msgid ""
 "The people with problems are left out. Fix them and send again whenever you "
 "want."
@@ -6869,138 +7173,436 @@ msgstr ""
 
 #. translators: singular form (count = 1)
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/team/ReadinessReview.tsx:223
+#: assets/admin/src/pages/team/ReadinessReview.tsx:281
 #, javascript-format
 msgid "Send it anyway to %s of them, as it is now"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:35
+#: assets/admin/src/pages/team/ResultList.tsx:33
+msgid "Results"
+msgstr ""
+
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/team/ResultsBar.tsx:85
+msgid "The only result is selected"
+msgstr ""
+
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/team/ResultsBar.tsx:91
+#, javascript-format
+msgid "%s person selected"
+msgstr ""
+
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/team/ResultsBar.tsx:91
+#, javascript-format
+msgid "%s people selected"
+msgstr ""
+
+#: assets/admin/src/pages/team/ResultsBar.tsx:105
+#, javascript-format
+msgid "Select all %s results"
+msgstr ""
+
+#: assets/admin/src/pages/team/ResultsBar.tsx:119
+#: assets/admin/src/pages/team/ResultsBar.tsx:153
+msgid "Selected people"
+msgstr ""
+
+#: assets/admin/src/pages/team/ResultsBar.tsx:126
+#: assets/admin/src/pages/team/ResultsBar.tsx:172
+msgid "Clear selection"
+msgstr ""
+
+#: assets/admin/src/pages/team/ResultsBar.tsx:136
+#: assets/admin/src/pages/team/ResultsBar.tsx:140
+msgid "Preparing…"
+msgstr ""
+
+#: assets/admin/src/pages/team/ResultsBar.tsx:136
+msgid "Actions for the selected people"
+msgstr ""
+
+#: assets/admin/src/pages/team/TeamFilters.tsx:32
+msgid "Find people"
+msgstr ""
+
+#: assets/admin/src/pages/team/TeamFilters.tsx:38
+msgid "Search"
+msgstr ""
+
+#: assets/admin/src/pages/team/TeamFilters.tsx:66
+msgid "All groups"
+msgstr ""
+
+#: assets/admin/src/pages/team/TeamSummary.tsx:31
+#, javascript-format
+msgid "%1$s of %2$s"
+msgstr ""
+
+#: assets/admin/src/pages/team/TeamSummary.tsx:34
+msgid "Summary"
+msgstr ""
+
+#: assets/admin/src/pages/team/TeamSummary.tsx:70
+msgid "Why they need attention"
+msgstr ""
+
+#: assets/admin/src/pages/team/TeamSummary.tsx:105
+msgid "In Gmail"
+msgstr ""
+
+#: assets/admin/src/pages/team/TeamSummary.tsx:110
+#: assets/editor/src/editor/modals/PreviewModal.tsx:194
+msgid "Off"
+msgstr ""
+
+#: assets/admin/src/pages/team/TeamSummary.tsx:112
+#: assets/admin/src/pages/team/model.ts:61
+#: assets/admin/src/pages/team/model.ts:224
+msgid "Installed by hand"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:50
 msgid "a template"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:36
+#: assets/admin/src/pages/team/model.ts:51
 #, javascript-format
 msgid "Linked to %s"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:37
+#: assets/admin/src/pages/team/model.ts:52
 #, javascript-format
 msgid "Copy of %s"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:38
+#: assets/admin/src/pages/team/model.ts:53
 msgid "Own design"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:52
-#: assets/admin/src/pages/team/model.ts:79
-#: assets/admin/src/pages/team/model.ts:100
-msgid "Outdated"
+#: assets/admin/src/pages/team/model.ts:68
+msgid "Gmail gets the change on its own"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:53
-msgid "Last pushed"
+#: assets/admin/src/pages/team/model.ts:69
+msgid "Outlook updates with their next message"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:56
-msgid "Failed"
-msgstr ""
-
-#: assets/admin/src/pages/team/model.ts:58
-msgid "Skipped"
-msgstr ""
-
-#: assets/admin/src/pages/team/model.ts:60
-msgid "Never pushed"
-msgstr ""
-
-#: assets/admin/src/pages/team/model.ts:66
-msgid "Add-in off"
+#: assets/admin/src/pages/team/model.ts:71
+#, javascript-format
+msgid "Opened their link %s"
 msgstr ""
 
 #: assets/admin/src/pages/team/model.ts:73
-msgid "In use"
+#, javascript-format
+msgid "Invited %s"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:74
-#: assets/admin/src/pages/team/model.ts:80
-msgid "Last fetched"
+#: assets/admin/src/pages/team/model.ts:84
+#, javascript-format
+msgid "Changed from %s"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:83
-msgid "Not seen yet"
+#: assets/admin/src/pages/team/model.ts:85
+msgid "Signed up with this address"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:101
-msgid "Installed before the latest change — invite them again."
+#: assets/admin/src/pages/team/model.ts:93
+msgid "Not sent until it is marked as ready"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:96
+msgid "Gmail failed"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:100
+#: assets/admin/src/pages/team/model.ts:127
+#: assets/admin/src/pages/team/model.ts:151
+#: assets/admin/src/pages/team/model.ts:170
+msgid "Outdated"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:103
+msgid "Installed before the latest change"
 msgstr ""
 
 #: assets/admin/src/pages/team/model.ts:104
+msgid "Gmail has an older version"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:107
+msgid "Waiting"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:109
+#: assets/admin/src/pages/team/model.ts:220
+#: assets/admin/src/pages/team/model.ts:271
+msgid "Up to date"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:111
+msgid "Not sent yet"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:128
+#, javascript-format
+msgid "Last pushed %s"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:134
+msgid "Skipped"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:136
+msgid "Never pushed"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:142
+msgid "Add-in off"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:146
+#, javascript-format
+msgid "Last fetched %s"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:149
+msgid "In use"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:153
+msgid "Not seen yet"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:171
+msgid "Installed before the latest change — invite them again."
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:175
 msgid "Opened"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:108
-#: assets/admin/src/pages/team/model.ts:118
+#: assets/admin/src/pages/team/model.ts:180
 msgid "Invited"
 msgstr ""
 
 #. translators: singular form (count = 1)
-#: assets/admin/src/pages/team/model.ts:111
+#: assets/admin/src/pages/team/model.ts:184
 #, javascript-format
 msgid "%1$s · %2$s reminder"
 msgstr ""
 
 #. translators: plural form (any other count)
-#: assets/admin/src/pages/team/model.ts:111
+#: assets/admin/src/pages/team/model.ts:184
 #, javascript-format
 msgid "%1$s · %2$s reminders"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:121
+#: assets/admin/src/pages/team/model.ts:195
 msgid "Not invited"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:128
+#: assets/admin/src/pages/team/model.ts:207
 msgid "Everyone"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:129
-#: assets/admin/src/pages/team/model.ts:161
+#: assets/admin/src/pages/team/model.ts:209
+#: assets/admin/src/pages/team/model.ts:269
+msgid "Need attention"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:211
+msgid "Anything that needs attention"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:216
+msgid "Everything else"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:218
+#: assets/admin/src/pages/team/model.ts:270
+msgid "Not in use yet"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:219
+msgid "Waiting: invited or on its way"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:226
+msgid "Not installed by hand"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:227
+msgid "Installed by hand, but outdated"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:241
 msgid "Without a signature"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:130
-msgid "Gmail push failed"
+#: assets/admin/src/pages/team/model.ts:242
+msgid "Signature is a draft"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:131
-msgid "Not installed yet"
+#: assets/admin/src/pages/team/model.ts:243
+msgid "Gmail refused it"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:132
-msgid "Installed, but outdated"
+#: assets/admin/src/pages/team/model.ts:244
+msgid "Using an older version"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:150
+#: assets/admin/src/pages/team/model.ts:306
+msgid ""
+"These people set their own address. Nothing is sent to Gmail or Outlook "
+"until you confirm it is really theirs."
+msgstr ""
+
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/team/model.ts:310
 #, javascript-format
-msgid "%1$s of %2$s"
+msgid "Approve %s address"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:154
-msgid "People"
+#: assets/admin/src/pages/team/model.ts:314
+msgid ""
+"Assign them a template: each one gets a signature with their own details."
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:168
-msgid "In Gmail"
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/team/model.ts:317
+#, javascript-format
+msgid "Assign a template to %s person"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:182
-#: assets/editor/src/editor/modals/PreviewModal.tsx:194
-msgid "Off"
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/team/model.ts:317
+#, javascript-format
+msgid "Assign a template to %s people"
 msgstr ""
 
-#: assets/admin/src/pages/team/model.ts:188
-msgid "Installed by hand"
+#: assets/admin/src/pages/team/model.ts:321
+msgid "A draft is never sent. Open it, check it and mark it as ready."
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:327
+msgid ""
+"Each person shows the reason. Once it is fixed, send the signature again."
+msgstr ""
+
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/team/model.ts:329
+#, javascript-format
+msgid "Try again with %s person"
+msgstr ""
+
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/team/model.ts:329
+#, javascript-format
+msgid "Try again with %s people"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:334
+msgid ""
+"The signature changed after they got it. Invite them to install the new one."
+msgstr ""
+
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/team/model.ts:336
+#, javascript-format
+msgid "Invite %s person again"
+msgstr ""
+
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/team/model.ts:336
+#, javascript-format
+msgid "Invite %s people again"
+msgstr ""
+
+#: assets/admin/src/pages/team/model.ts:340
+msgid ""
+"Their signature is ready, but it isn’t in their email yet. Send them their "
+"link to install it."
+msgstr ""
+
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/team/model.ts:344
+#, javascript-format
+msgid "Invite %s person"
+msgstr ""
+
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/team/model.ts:344
+#, javascript-format
+msgid "Invite %s people"
+msgstr ""
+
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:85
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:93
+msgid "Create template"
+msgstr ""
+
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:93
+msgid "Creating…"
+msgstr ""
+
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:111
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:244
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:235
+msgid "Category"
+msgstr ""
+
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:112
+msgid "Used to group templates in the picker (e.g. “sales”, “medical”)."
+msgstr ""
+
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:121
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:252
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:244
+msgid "Description"
+msgstr ""
+
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:220
+msgid "Edit template"
+msgstr ""
+
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:261
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:264
+msgid "Visible to roles"
+msgstr ""
+
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:262
+msgid "Empty = visible to all users with “Use signatures”. Tick to scope."
+msgstr ""
+
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:289
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:277
+msgid "Employee mode"
+msgstr ""
+
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:311
+#, javascript-format
+msgid "Saved. %s linked signature was updated."
+msgstr ""
+
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:311
+#, javascript-format
+msgid "Saved. %s linked signatures were updated."
+msgstr ""
+
+#. translators: singular form (count = 1)
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:317
+#, javascript-format
+msgid "Saved. %s linked signature is being updated in the background."
+msgstr ""
+
+#. translators: plural form (any other count)
+#: assets/admin/src/pages/templates/TemplateDialogs.tsx:317
+#, javascript-format
+msgid "Saved. %s linked signatures are being updated in the background."
 msgstr ""
 
 #: assets/admin/src/pages/templates/TemplateHistoryDialog.tsx:37
@@ -7008,10 +7610,44 @@ msgstr ""
 msgid "Version history of “%s”"
 msgstr ""
 
-#: assets/admin/src/pages/templates/TemplateVersionPreview.tsx:27
+#: assets/admin/src/pages/templates/TemplateVersionPreview.tsx:34
 #: assets/editor/src/editor/modals/VersionHistoryModal.tsx:46
 #: assets/shared/VersionHistory.tsx:151
 msgid "Preview of the selected version"
+msgstr ""
+
+#: assets/admin/src/pages/templates/employeeMode.ts:12
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:50
+msgid "Free"
+msgstr ""
+
+#: assets/admin/src/pages/templates/employeeMode.ts:13
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:51
+msgid "Employees can change everything except locked blocks."
+msgstr ""
+
+#: assets/admin/src/pages/templates/employeeMode.ts:17
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:55
+msgid "Locked design"
+msgstr ""
+
+#: assets/admin/src/pages/templates/employeeMode.ts:19
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:57
+msgid ""
+"Employees can only change the text of unlocked text blocks. Layout and "
+"styles are fixed."
+msgstr ""
+
+#: assets/admin/src/pages/templates/employeeMode.ts:25
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:63
+msgid "Fields only"
+msgstr ""
+
+#: assets/admin/src/pages/templates/employeeMode.ts:27
+#: assets/editor/src/editor/modals/SaveAsTemplateModal.tsx:65
+msgid ""
+"Employees only fill in their details (variables and profile). No canvas "
+"editing."
 msgstr ""
 
 #. translators: singular form (count = 1)

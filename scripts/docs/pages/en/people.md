@@ -57,6 +57,6 @@ If another plugin already keeps something, choose **Existing user data** and typ
 
 If someone changes their email address *on their own*, the plugin stops sending them the signature until you approve it. This keeps a company signature out of a stranger’s mailbox.
 
-![address](Notice of one email address to approve, and the person who changed it)
+![address](The filter for addresses to approve, and the person who changed theirs)
 
-In **Team**, press **Review**. If you recognise the address, open the person’s menu and press **Approve this address**. When you change it yourself, there’s nothing to approve.
+In **Team**, press **Address to approve**. If you recognise the address, open the person’s menu and press **Approve this address**. When you change it yourself, there’s nothing to approve.

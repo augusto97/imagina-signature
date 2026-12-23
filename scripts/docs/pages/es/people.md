@@ -57,6 +57,6 @@ Si otro plugin ya guarda un dato, elige **Datos de usuario existentes** y escrib
 
 Si alguien cambia *por su cuenta* su dirección de correo, el plugin deja de enviarle la firma hasta que la apruebas. Evita que una firma de la empresa acabe en un buzón ajeno.
 
-![address](Aviso de una dirección de correo por aprobar y la persona que la cambió)
+![address](El filtro de direcciones por aprobar y la persona que la cambió)
 
-En **Equipo**, pulsa **Revisar**. Si reconoces la dirección, abre el menú de la persona y pulsa **Aprobar esta dirección**. Si la cambias tú, no hay que aprobar nada.
+En **Equipo**, pulsa **Dirección por aprobar**. Si reconoces la dirección, abre el menú de la persona y pulsa **Aprobar esta dirección**. Si la cambias tú, no hay que aprobar nada.

@@ -171,7 +171,7 @@ exports.list = {
 
   assign: async (r) => {
     const page = await r.open('lucia', `${ADMIN}-templates`);
-    await r.button('Apply').click();
+    await page.getByRole('button', { name: new RegExp(`^${r.t('Apply')} `) }).first().click();
     await r.dialog().waitFor();
     await page.waitForTimeout(250);
     return r.shootDialog();
@@ -210,7 +210,7 @@ exports.list = {
   address: async (r) => {
     const page = await r.open('lucia', `${ADMIN}-team&state=address_held`, { width: 1440, height: 900 });
     // From the notice at the top to the person it's about.
-    const notice = await page.getByText(r.t('%s email address to approve.').replace('%s', '1')).first().boundingBox();
+    const notice = await page.getByText(r.t('Why they need attention')).first().boundingBox();
     const person = await page.locator('main').getByText('ines@miralba.example').last().boundingBox();
     const top = Math.max(0, Math.round(notice.y) - 27);
     return r.main({ top, height: Math.round(person.y + 120) - top });
