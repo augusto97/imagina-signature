@@ -9,10 +9,16 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Privacy;
 
+use ImaginaSignatures\Deployment\DeploymentStatus;
+use ImaginaSignatures\Deployment\Install\InstallTokens;
+use ImaginaSignatures\Directory\ProfileFields;
 use ImaginaSignatures\Models\Asset;
 use ImaginaSignatures\Repositories\AssetRepository;
+use ImaginaSignatures\Repositories\RevisionRepository;
 use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Security\Encryption;
+use ImaginaSignatures\Services\AssetUsage;
+use ImaginaSignatures\Services\SignatureService;
 use ImaginaSignatures\Storage\Drivers\MediaLibraryDriver;
 use ImaginaSignatures\Storage\Drivers\S3Driver;
 use ImaginaSignatures\Storage\StorageManager;
@@ -24,14 +30,20 @@ defined( 'ABSPATH' ) || exit;
  * Wires the plugin's per-user data into WordPress' privacy tools and
  * user lifecycle:
  *
- *  - Tools → Export Personal Data: every signature (name, status,
- *    dates, full JSON content) and every uploaded asset (URL, type,
- *    size, date) of the user.
- *  - Tools → Erase Personal Data: deletes those signatures and assets,
- *    including the stored files (Media Library attachments, S3
- *    objects).
- *  - `delete_user`: reassigns signatures + assets to the reassign user
- *    when the admin chose one, otherwise deletes them and their files.
+ *  - Tools → Export Personal Data: the user's profile details, every
+ *    signature (name, status, dates, full JSON content) and every
+ *    uploaded asset (URL, type, size, date).
+ *  - Tools → Erase Personal Data: deletes those signatures (with their
+ *    earlier versions), profile details, install link, delivery status
+ *    and assets, including the stored files (Media Library attachments,
+ *    S3 objects).
+ *  - `delete_user`: when the admin chose a reassign user, uploads move
+ *    to them and signatures go to their trash; otherwise both are
+ *    deleted with their files.
+ *
+ * Files that templates, company settings or colleagues' signatures show
+ * are kept in every case and become company files ({@see AssetUsage},
+ * 1.4.0).
  *  - `wpmu_delete_user` (network-level delete): the same purge on every
  *    site of the user.
  *
@@ -50,6 +62,18 @@ final class UserDataManager {
 	private const PAGE_SIZE = 50;
 
 	/**
+	 * Everything the plugin keeps about a person on their WordPress user.
+	 * (An address on hold stays held: erasing must not approve it.)
+	 */
+	private const USER_META = [
+		UploadPolicy::TOKEN_META_KEY,
+		ProfileFields::META_KEY,
+		InstallTokens::META_KEY,
+		DeploymentStatus::META_KEY,
+		SignatureService::PRIMARY_META_KEY,
+	];
+
+	/**
 	 * @var SignatureRepository
 	 */
 	private SignatureRepository $signatures;
@@ -65,14 +89,28 @@ final class UserDataManager {
 	private StorageManager $storage;
 
 	/**
-	 * @param SignatureRepository $signatures Signature repository.
-	 * @param AssetRepository     $assets     Asset repository.
-	 * @param StorageManager      $storage    Storage manager (file deletion).
+	 * @var AssetUsage
 	 */
-	public function __construct( SignatureRepository $signatures, AssetRepository $assets, StorageManager $storage ) {
+	private AssetUsage $usage;
+
+	/**
+	 * @var RevisionRepository|null
+	 */
+	private ?RevisionRepository $revisions;
+
+	/**
+	 * @param SignatureRepository     $signatures Signature repository.
+	 * @param AssetRepository         $assets     Asset repository.
+	 * @param StorageManager          $storage    Storage manager (file deletion).
+	 * @param AssetUsage|null         $usage      Who else needs a file.
+	 * @param RevisionRepository|null $revisions  Earlier signature versions.
+	 */
+	public function __construct( SignatureRepository $signatures, AssetRepository $assets, StorageManager $storage, ?AssetUsage $usage = null, ?RevisionRepository $revisions = null ) {
 		$this->signatures = $signatures;
 		$this->assets     = $assets;
 		$this->storage    = $storage;
+		$this->usage      = $usage ?? new AssetUsage();
+		$this->revisions  = $revisions;
 	}
 
 	/**
@@ -149,6 +187,10 @@ final class UserDataManager {
 		$signature_count = $this->signatures->count_by_user( $user_id );
 		$signature_pages = (int) ceil( $signature_count / self::PAGE_SIZE );
 		$data            = [];
+
+		if ( 1 === $page ) {
+			$data = $this->export_profile( $user_id );
+		}
 
 		if ( $page <= $signature_pages ) {
 			$rows = $this->signatures->find_by_user(
@@ -232,6 +274,36 @@ final class UserDataManager {
 	}
 
 	/**
+	 * The details the user filled in for their signature.
+	 *
+	 * @param int $user_id User.
+	 *
+	 * @return array<int, array<string, mixed>> Zero or one export item.
+	 */
+	private function export_profile( int $user_id ): array {
+		$fields = [];
+		foreach ( ProfileFields::stored( $user_id ) as $key => $value ) {
+			if ( is_string( $value ) && '' !== $value ) {
+				$fields[] = [
+					'name'  => (string) $key,
+					'value' => $value,
+				];
+			}
+		}
+		if ( [] === $fields ) {
+			return [];
+		}
+		return [
+			[
+				'group_id'    => 'imgsig-profile',
+				'group_label' => __( 'Signature details', 'imagina-signatures' ),
+				'item_id'     => 'imgsig-profile-' . $user_id,
+				'data'        => $fields,
+			],
+		];
+	}
+
+	/**
 	 * Personal-data eraser: deletes assets (with files) in batches, then
 	 * all signatures.
 	 *
@@ -261,6 +333,16 @@ final class UserDataManager {
 		$batch   = $this->assets->find_batch_by_user( $user_id, self::PAGE_SIZE );
 
 		foreach ( $batch as $asset ) {
+			if ( $this->usage->is_shared( $asset ) ) {
+				$this->assets->release( $asset->id );
+				$response['items_retained'] = true;
+				$response['messages'][]     = sprintf(
+					/* translators: %s: file URL. */
+					__( 'The file %s is used by company templates, settings or other people\'s signatures. It was kept without its link to this user.', 'imagina-signatures' ),
+					$asset->public_url
+				);
+				continue;
+			}
 			if ( ! $this->delete_asset_file( $asset ) ) {
 				$response['items_retained'] = true;
 				$response['messages'][]     = sprintf(
@@ -278,11 +360,18 @@ final class UserDataManager {
 			return $response;
 		}
 
+		if ( null !== $this->revisions ) {
+			$this->revisions->delete_for_owner( $user_id );
+		}
 		if ( $this->signatures->delete_by_user( $user_id ) > 0 ) {
 			$response['items_removed'] = true;
 		}
 
-		delete_user_meta( $user_id, UploadPolicy::TOKEN_META_KEY );
+		foreach ( self::USER_META as $key ) {
+			if ( delete_user_meta( $user_id, $key ) ) {
+				$response['items_removed'] = true;
+			}
+		}
 
 		return $response;
 	}
@@ -379,11 +468,18 @@ final class UserDataManager {
 			$previous_first = $batch[0]->id;
 
 			foreach ( $batch as $asset ) {
+				if ( $this->usage->is_shared( $asset ) ) {
+					$this->assets->release( $asset->id );
+					continue;
+				}
 				$this->delete_asset_file( $asset, $storage );
 				$this->assets->delete( $asset->id );
 			}
 		} while ( $batch_size >= self::PAGE_SIZE );
 
+		if ( null !== $this->revisions ) {
+			$this->revisions->delete_for_owner( $user_id );
+		}
 		$this->signatures->delete_by_user( $user_id );
 	}
 

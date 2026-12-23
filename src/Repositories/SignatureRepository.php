@@ -123,7 +123,10 @@ class SignatureRepository extends BaseRepository {
 	}
 
 	/**
-	 * Moves every signature of `$from_user_id` to `$to_user_id`.
+	 * Hands every signature of a user who is being deleted to someone
+	 * else, into their trash: a signature carries its owner's name, so it
+	 * must never become the new owner's active one, but nothing is lost
+	 * until the trash is emptied (1.4.0).
 	 *
 	 * @since 1.0.40
 	 *
@@ -136,9 +139,12 @@ class SignatureRepository extends BaseRepository {
 		$this->owned_cache = [];
 		$rows              = $this->wpdb->update(
 			$this->table(),
-			[ 'user_id' => $to_user_id ],
+			[
+				'user_id'    => $to_user_id,
+				'deleted_at' => gmdate( 'Y-m-d H:i:s' ),
+			],
 			[ 'user_id' => $from_user_id ],
-			[ '%d' ],
+			[ '%d', '%s' ],
 			[ '%d' ]
 		);
 		return is_int( $rows ) ? $rows : 0;
@@ -350,6 +356,22 @@ class SignatureRepository extends BaseRepository {
 				$revision
 			)
 		);
+	}
+
+	/**
+	 * Marks a signature as ready. Not a design change: the stored HTML
+	 * stays valid, so `updated_at` is left alone.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $id Signature.
+	 *
+	 * @return void
+	 */
+	public function mark_ready( int $id ): void {
+		$this->forget( $id );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$this->wpdb->update( $this->table(), [ 'status' => Signature::STATUS_READY ], [ 'id' => $id ], [ '%s' ], [ '%d' ] );
 	}
 
 	/**

@@ -129,7 +129,7 @@ class OutlookSignatureService {
 		}
 
 		$signature = $this->signatures->primary_for_user( (int) $user->ID );
-		if ( null === $signature || null === $signature->html_cache ) {
+		if ( null === $signature || ! $signature->is_ready() || null === $signature->html_cache ) {
 			return null;
 		}
 

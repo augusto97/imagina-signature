@@ -17,6 +17,8 @@
 
 import { apiCall, ApiError, getConfig } from '@/bridge/apiClient';
 import { useSchemaStore } from '@/stores/schemaStore';
+import { detachedSchema } from '@/core/schema/locks';
+import { useLinkStore } from '@/stores/linkStore';
 import { usePersistenceStore } from '@/stores/persistenceStore';
 import { useToastStore } from '@/stores/toastStore';
 import type { SignatureSchema } from '@/core/schema/signature';
@@ -44,7 +46,15 @@ interface SaveResponse {
   json_content: unknown;
   name: string;
   status: 'draft' | 'ready' | 'archived';
+  link_mode?: 'linked' | 'detached';
   sanitization_notes?: SanitizationNote[];
+}
+
+/** A schema without the text overrides of linked signatures. */
+function withoutOverrides(schema: unknown): unknown {
+  if (schema === null || typeof schema !== 'object' || Array.isArray(schema)) return schema;
+  const { overrides: _overrides, ...rest } = schema as Record<string, unknown>;
+  return rest;
 }
 
 /**
@@ -266,9 +276,30 @@ class Persistence {
     showToast: (message: string, kind: 'success' | 'error' | 'info') => void,
   ): void {
     const stored = response.json_content;
-    if (sameJson(sent, stored)) return;
+
+    // The owner redesigned a signature that followed a template: the
+    // server made it their own copy so updates can't undo it (1.4.0).
+    const link = useLinkStore.getState();
+    const becameOwnCopy = response.link_mode === 'detached' && link.mode === 'linked';
+    if (becameOwnCopy) link.setLink({ mode: 'detached' });
 
     const notes = Array.isArray(response.sanitization_notes) ? response.sanitization_notes : [];
+    // `overrides` is bookkeeping of linked signatures, not content.
+    const sameContent = sameJson(withoutOverrides(sent), withoutOverrides(stored));
+    if (becameOwnCopy && notes.length === 0) {
+      if (useSchemaStore.getState().schema === sent) {
+        useSchemaStore.getState().replaceSchemaForHistory(detachedSchema(sent));
+      }
+      showToast(
+        __(
+          'You changed the design, so this signature is now your own copy. Future changes to the company template will not affect it.',
+        ),
+        'info',
+      );
+      return;
+    }
+    if (sameContent) return;
+
     const looksLikeSchema =
       stored !== null &&
       typeof stored === 'object' &&

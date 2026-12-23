@@ -24,7 +24,8 @@ export interface AssetLibrary {
    * Deletes an asset on the server, then drops it from the list.
    * Rejects (list untouched) when the server refuses.
    */
-  remove: (id: number) => Promise<void>;
+  /** `force`: delete it although the user's own signatures use it. */
+  remove: (id: number, force?: boolean) => Promise<void>;
   /** Puts a freshly uploaded asset at the top (deduplicated by id). */
   add: (asset: LibraryAsset) => void;
 }
@@ -103,8 +104,8 @@ export function useAssetLibrary(enabled: boolean, perPage = ASSET_PAGE_SIZE): As
       });
   }, [hasMore, loadingMore, perPage]);
 
-  const remove = useCallback(async (assetId: number) => {
-    await deleteAsset(assetId);
+  const remove = useCallback(async (assetId: number, force = false) => {
+    await deleteAsset(assetId, force);
     if (itemsRef.current.some((a) => a.id === assetId)) {
       offset.current = Math.max(0, offset.current - 1);
       itemsRef.current = itemsRef.current.filter((a) => a.id !== assetId);

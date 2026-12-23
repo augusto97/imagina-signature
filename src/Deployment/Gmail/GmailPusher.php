@@ -153,6 +153,9 @@ class GmailPusher {
 		if ( null === $signature ) {
 			return $this->skip( $user_id, $email, $name, PushResult::NO_SIGNATURE, __( 'This user has no signature yet.', 'imagina-signatures' ) );
 		}
+		if ( ! $signature->is_ready() ) {
+			return $this->skip( $user_id, $email, $name, PushResult::DRAFT, __( 'The signature is still a draft. Mark it as ready to send it.', 'imagina-signatures' ) );
+		}
 
 		$html = (string) $signature->html_cache;
 		if ( ! $signature->has_html || '' === trim( $html ) || $signature->is_html_stale() ) {

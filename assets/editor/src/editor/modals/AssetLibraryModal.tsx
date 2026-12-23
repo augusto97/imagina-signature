@@ -22,6 +22,7 @@ import { ACCEPTED_IMAGE_TYPES, optimizeAndUpload } from '@/services/imageOptimiz
 import { probeImageSize } from '@/services/imageDecode';
 import { slugFilename, uploadErrorMessage } from '@/services/uploads';
 import {
+  AssetInUseError,
   assetFilename,
   filterAssets,
   formatBytes,
@@ -101,6 +102,8 @@ export const AssetLibraryModal: FC<AssetLibraryModalProps> = ({
   const [jobs, setJobs] = useState<UploadJob[]>([]);
   const [dragActive, setDragActive] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<LibraryAsset | null>(null);
+  /** The server's answer when something still shows the image. */
+  const [inUse, setInUse] = useState<AssetInUseError | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [url, setUrl] = useState('');
   const [urlState, setUrlState] = useState<{ busy: boolean; error: string | null; unverified: boolean }>(
@@ -199,16 +202,29 @@ export const AssetLibraryModal: FC<AssetLibraryModalProps> = ({
     setDragActive(false);
   };
 
+  const closeDelete = (): void => {
+    setConfirmDelete(null);
+    setInUse(null);
+  };
+
   const doDelete = async (): Promise<void> => {
     if (!confirmDelete) return;
+    if (inUse && !inUse.canForce) {
+      closeDelete();
+      return;
+    }
     const target = confirmDelete;
     setDeleting(true);
     try {
-      await library.remove(target.id);
+      await library.remove(target.id, inUse !== null);
       if (selectedId === target.id) setSelectedId(null);
       showToast(__('Image deleted.'), 'success');
-      setConfirmDelete(null);
+      closeDelete();
     } catch (e) {
+      if (e instanceof AssetInUseError) {
+        setInUse(e);
+        return;
+      }
       showToast(__('Could not delete the image: %s', uploadErrorMessage(e)), 'error');
     } finally {
       setDeleting(false);
@@ -507,16 +523,22 @@ export const AssetLibraryModal: FC<AssetLibraryModalProps> = ({
 
       <ConfirmDialog
         open={confirmDelete !== null}
-        title={__('Delete this image?')}
-        confirmLabel={deleting ? __('Deleting…') : __('Delete')}
-        tone="danger"
-        onCancel={() => (deleting ? undefined : setConfirmDelete(null))}
+        title={inUse ? __('This image is in use') : __('Delete this image?')}
+        confirmLabel={
+          deleting
+            ? __('Deleting…')
+            : !inUse
+              ? __('Delete')
+              : inUse.canForce
+                ? __('Delete anyway')
+                : __('Keep it')
+        }
+        tone={inUse && !inUse.canForce ? 'default' : 'danger'}
+        onCancel={() => (deleting ? undefined : closeDelete())}
         onConfirm={() => void doDelete()}
       >
-        <p>
-          {__('It is removed from your library and from storage. Signatures that still use it will show a broken image.')}
-        </p>
-        {confirmDelete && usedInSignature(confirmDelete) && (
+        <p>{inUse ? inUse.message : __('It is removed from your library and from storage.')}</p>
+        {!inUse && confirmDelete && usedInSignature(confirmDelete) && (
           <p className="mt-1.5 font-medium text-red-700">
             {__('This signature uses this image right now.')}
           </p>

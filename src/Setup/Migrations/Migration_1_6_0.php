@@ -52,6 +52,50 @@ final class Migration_1_6_0 {
 		foreach ( self::tables_sql( $wpdb->prefix, $wpdb->get_charset_collate() ) as $sql ) {
 			dbDelta( $sql );
 		}
+
+		self::mark_used_signatures_ready();
+	}
+
+	/**
+	 * Until 1.4.0 a "draft" was deployed like any other. Now only "ready"
+	 * ones are, so the signature each person uses today becomes ready:
+	 * the one they marked, or — when nothing is marked nor ready — their
+	 * most recently updated one.
+	 *
+	 * @return void
+	 */
+	private static function mark_used_signatures_ready(): void {
+		global $wpdb;
+		$table = $wpdb->prefix . 'imgsig_signatures';
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- plugin table.
+		$wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$table} s
+				 INNER JOIN {$wpdb->usermeta} m ON m.user_id = s.user_id AND m.meta_key = %s AND m.meta_value = s.id
+				 SET s.status = 'ready'
+				 WHERE s.status = 'draft'",
+				'imgsig_primary_signature'
+			)
+		);
+		$wpdb->query(
+			"UPDATE {$table} s
+			 INNER JOIN (
+				SELECT MAX( latest.id ) AS id
+				FROM {$table} latest
+				INNER JOIN (
+					SELECT user_id, MAX( updated_at ) AS updated_at
+					FROM {$table}
+					WHERE status <> 'archived'
+					GROUP BY user_id
+					HAVING SUM( status = 'ready' ) = 0
+				) newest ON newest.user_id = latest.user_id AND newest.updated_at = latest.updated_at
+				WHERE latest.status = 'draft'
+				GROUP BY latest.user_id
+			 ) used ON used.id = s.id
+			 SET s.status = 'ready'"
+		);
+		// phpcs:enable
 	}
 
 	/**

@@ -1,3 +1,4 @@
+import { getConfig } from '@/bridge/apiClient';
 import { create } from 'zustand';
 import { __ } from '@/i18n/helpers';
 
@@ -41,7 +42,7 @@ interface PersistenceState {
    * user explicitly clicks Save / hits Cmd-S.
    */
   signatureName: string;
-  /** Status — controls how the row is grouped in the listing. */
+  /** Only `ready` signatures are sent to Gmail, Outlook and install links. */
   signatureStatus: SignatureStatus;
 
   markLoaded: () => void;
@@ -52,6 +53,12 @@ interface PersistenceState {
 
   setSignatureName: (name: string) => void;
   setSignatureStatus: (status: SignatureStatus) => void;
+  /**
+   * A brand-new signature started from a template (or the welcome
+   * wizard) is usable from its first save; a blank one starts as a
+   * draft. No-op once the signature exists (1.4.0).
+   */
+  markNewSignatureReady: () => void;
   /** Bulk set used by `useLoadSignature` after fetching the row. */
   hydrateRowMeta: (meta: { name: string; status: SignatureStatus }) => void;
 }
@@ -80,6 +87,10 @@ export const usePersistenceStore = create<PersistenceState>((set) => ({
 
   setSignatureName: (signatureName) => set({ signatureName }),
   setSignatureStatus: (signatureStatus) => set({ signatureStatus }),
+  markNewSignatureReady: () =>
+    set((state) =>
+      state.lastSavedAt === null && getConfig().signatureId <= 0 ? { signatureStatus: 'ready' } : {},
+    ),
   hydrateRowMeta: ({ name, status }) =>
     set({ signatureName: name, signatureStatus: status }),
 }));

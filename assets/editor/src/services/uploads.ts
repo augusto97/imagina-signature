@@ -124,7 +124,13 @@ export async function uploadBlob(
   const init = await guard(() =>
     apiCall<InitResponse>('/upload/init', {
       method: 'POST',
-      body: { filename: name, mime_type: mime, size_bytes: blob.size, hash_sha256: hash },
+      body: {
+        filename: name,
+        mime_type: mime,
+        size_bytes: blob.size,
+        hash_sha256: hash,
+        ...onBehalf(),
+      },
     }),
   );
 
@@ -143,6 +149,7 @@ export async function uploadBlob(
       mime_type: mime,
       size_bytes: blob.size,
       hash_sha256: hash,
+      ...onBehalf(),
     };
     if (meta.width) finalizeBody.width = Math.round(meta.width);
     if (meta.height) finalizeBody.height = Math.round(meta.height);
@@ -171,10 +178,21 @@ async function guard<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
+/**
+ * Editing a colleague's signature: the file goes to its owner's library,
+ * not to the manager's (1.4.0).
+ */
+function onBehalf(): { signature_id?: number } {
+  const config = getConfig();
+  return config.onBehalfOf && config.signatureId > 0 ? { signature_id: config.signatureId } : {};
+}
+
 async function postMultipart(url: string, blob: Blob, filename: string): Promise<AssetPayload> {
   const config = getConfig();
   const form = new FormData();
   form.append('file', blob, filename);
+  const owner = onBehalf();
+  if (owner.signature_id) form.append('signature_id', String(owner.signature_id));
 
   const headers: Record<string, string> = { Accept: 'application/json' };
   // Only hand the REST nonce to our own WordPress origin.

@@ -104,6 +104,7 @@ final class OutlookSignatureServiceTest extends TestCase {
 			[
 				'id'          => 12,
 				'user_id'     => 7,
+				'status'      => 'ready',
 				'html_cache'  => self::HTML,
 				'html_hash'   => hash( 'sha256', self::HTML ),
 				'compiled_at' => '2026-01-01 10:00:00',

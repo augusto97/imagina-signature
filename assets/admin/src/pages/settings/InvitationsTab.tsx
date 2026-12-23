@@ -54,6 +54,7 @@ const REASONS: Record<string, () => string> = {
   no_email: () => __('No valid email address'),
   address_held: () => __('Address to approve'),
   no_signature: () => __('No signature yet'),
+  draft: () => __('Signature still a draft — mark it as Ready in the editor'),
   not_ready: () => __('Signature not ready — open it in the editor and save it'),
   already_installed: () => __('Already installed'),
   mail_failed: () => __('The email could not be sent'),

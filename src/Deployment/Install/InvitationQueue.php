@@ -63,6 +63,7 @@ class InvitationQueue {
 	public const REASON_ADDRESS_HELD = 'address_held';
 	public const REASON_NO_SIGNATURE = 'no_signature';
 	public const REASON_NOT_READY    = 'not_ready';
+	public const REASON_DRAFT        = 'draft';
 	public const REASON_INSTALLED    = 'already_installed';
 	public const REASON_MAIL_FAILED  = 'mail_failed';
 
@@ -323,6 +324,9 @@ class InvitationQueue {
 		$signature = $this->service->primary( $user_id );
 		if ( null === $signature ) {
 			return self::skipped( self::REASON_NO_SIGNATURE );
+		}
+		if ( ! $signature->is_ready() ) {
+			return self::skipped( self::REASON_DRAFT );
 		}
 		if ( ! InstallService::is_deployable( $signature ) ) {
 			return self::skipped( self::REASON_NOT_READY );

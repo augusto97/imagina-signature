@@ -19,6 +19,7 @@ defined( 'ABSPATH' ) || exit;
  *  - `pushed`             signature written to Gmail.
  *  - `up_to_date`         same HTML already pushed — skipped.
  *  - `no_signature`       the user has no signature.
+ *  - `draft`              the signature isn't marked as ready (1.4.0).
  *  - `needs_recompile`    no server-side HTML, or it predates the last edit.
  *  - `domain_not_allowed` the user's address is outside the allowed domains.
  *  - `no_email`           the user has no valid email address.
@@ -34,6 +35,7 @@ final class PushResult {
 	public const PUSHED             = 'pushed';
 	public const UP_TO_DATE         = 'up_to_date';
 	public const NO_SIGNATURE       = 'no_signature';
+	public const DRAFT              = 'draft';
 	public const NEEDS_RECOMPILE    = 'needs_recompile';
 	public const DOMAIN_NOT_ALLOWED = 'domain_not_allowed';
 	public const NO_EMAIL           = 'no_email';

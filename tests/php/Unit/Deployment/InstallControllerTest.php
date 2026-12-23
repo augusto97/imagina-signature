@@ -92,9 +92,9 @@ final class InstallControllerTest extends TestCase {
 		return new \WP_REST_Request( [ 'token' => $token ] + $body );
 	}
 
-	public function test_permission_requires_a_valid_token_and_rate_limits_by_ip_first(): void {
+	public function test_permission_requires_a_valid_token_and_only_wrong_ones_count_against_the_ip(): void {
 		$limiter = $this->createMock( RateLimiter::class );
-		$limiter->expects( $this->exactly( 2 ) )
+		$limiter->expects( $this->once() )
 			->method( 'check_site' )
 			->with( $this->stringStartsWith( 'install_ip_' ), 60, HOUR_IN_SECONDS );
 		$controller = $this->controller( $limiter );
@@ -110,7 +110,10 @@ final class InstallControllerTest extends TestCase {
 		$limiter = $this->createMock( RateLimiter::class );
 		$limiter->method( 'check_site' )->willThrowException( new RateLimitException( 'slow down', 120 ) );
 
-		$result = $this->controller( $limiter )->check_token( $this->request( $this->token ) );
+		// People with their own link never pay for someone else's guesses.
+		$this->assertTrue( $this->controller( $limiter )->check_token( $this->request( $this->token ) ) );
+
+		$result = $this->controller( $limiter )->check_token( $this->request( str_repeat( 'b', 64 ) ) );
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( 429, $result->get_error_data()['status'] );
 	}

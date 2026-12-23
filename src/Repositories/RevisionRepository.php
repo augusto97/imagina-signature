@@ -158,6 +158,21 @@ class RevisionRepository extends BaseRepository {
 	}
 
 	/**
+	 * Removes the versions of every signature of a user (before the
+	 * signatures themselves go).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $user_id Owner.
+	 *
+	 * @return void
+	 */
+	public function delete_for_owner( int $user_id ): void {
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		$this->wpdb->query( $this->wpdb->prepare( "DELETE FROM {$this->table()} WHERE object_type = %s AND object_id IN ( SELECT id FROM {$this->wpdb->prefix}imgsig_signatures WHERE user_id = %d )", self::TYPE_SIGNATURE, $user_id ) );
+	}
+
+	/**
 	 * Removes every version of an object (it was deleted for good).
 	 *
 	 * @since 1.4.0

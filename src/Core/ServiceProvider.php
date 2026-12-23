@@ -46,6 +46,7 @@ use ImaginaSignatures\Services\JsonSchemaValidator;
 use ImaginaSignatures\Services\SchemaSanitizer;
 use ImaginaSignatures\Services\SignatureService;
 use ImaginaSignatures\Services\StaleHtmlMarker;
+use ImaginaSignatures\Services\AssetUsage;
 use ImaginaSignatures\Services\LinkedSignatures;
 use ImaginaSignatures\Services\TemplateAssignmentService;
 use ImaginaSignatures\Services\TemplatePropagator;
@@ -289,7 +290,9 @@ final class ServiceProvider {
 				return new UploadController(
 					$c->make( StorageManager::class ),
 					$c->make( AssetRepository::class ),
-					$c->make( RateLimiter::class )
+					$c->make( RateLimiter::class ),
+					null,
+					$c->make( SignatureRepository::class )
 				);
 			}
 		);
@@ -298,7 +301,8 @@ final class ServiceProvider {
 			static function ( Container $c ): AssetsController {
 				return new AssetsController(
 					$c->make( AssetRepository::class ),
-					$c->make( StorageManager::class )
+					$c->make( StorageManager::class ),
+					new AssetUsage()
 				);
 			}
 		);
@@ -364,7 +368,9 @@ final class ServiceProvider {
 				return new UserDataManager(
 					$c->make( SignatureRepository::class ),
 					$c->make( AssetRepository::class ),
-					$c->make( StorageManager::class )
+					$c->make( StorageManager::class ),
+					new AssetUsage(),
+					$c->make( RevisionRepository::class )
 				);
 			}
 		);

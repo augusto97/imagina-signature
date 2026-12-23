@@ -120,9 +120,10 @@ class SignatureService {
 	public const MAX_TEXT_BYTES = 20 * 1024;
 
 	/**
-	 * The signature a user deploys: the one they marked as primary if
-	 * it still exists, else their most recently updated "ready" one,
-	 * else their most recently updated one. Null when they have none.
+	 * A user's main signature: the one they marked as primary, else their
+	 * most recently updated "ready" one, else their most recent draft.
+	 * Null when they have none. Archived ones never count. It is only
+	 * deployed while it is ready ({@see Signature::is_ready()}).
 	 *
 	 * @since 1.3.0
 	 *
@@ -134,21 +135,21 @@ class SignatureService {
 		$marked = (int) get_user_meta( $user_id, self::PRIMARY_META_KEY, true );
 		if ( $marked > 0 ) {
 			$signature = $this->repo->find_owned_by( $marked, $user_id );
-			if ( null !== $signature ) {
+			if ( null !== $signature && Signature::STATUS_ARCHIVED !== $signature->status ) {
 				return $signature;
 			}
 		}
 
-		foreach ( [ Signature::STATUS_READY, '' ] as $status ) {
-			$args = [
-				'per_page' => 1,
-				'order_by' => 'updated_at',
-				'order'    => 'desc',
-			];
-			if ( '' !== $status ) {
-				$args['status'] = $status;
-			}
-			$rows = $this->repo->find_by_user( $user_id, $args );
+		foreach ( [ Signature::STATUS_READY, Signature::STATUS_DRAFT ] as $status ) {
+			$rows = $this->repo->find_by_user(
+				$user_id,
+				[
+					'per_page' => 1,
+					'order_by' => 'updated_at',
+					'order'    => 'desc',
+					'status'   => $status,
+				]
+			);
 			if ( ! empty( $rows ) ) {
 				return $rows[0];
 			}
@@ -192,6 +193,11 @@ class SignatureService {
 			}
 		}
 		update_user_meta( $user_id, self::PRIMARY_META_KEY, $signature_id );
+		if ( ! $signature->is_ready() ) {
+			// Choosing it as the main one is saying it is ready to be used.
+			$this->repo->mark_ready( $signature_id );
+			$signature->status = Signature::STATUS_READY;
+		}
 
 		/**
 		 * Fires after a user's primary signature changes.
