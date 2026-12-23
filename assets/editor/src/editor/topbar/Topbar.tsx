@@ -127,7 +127,7 @@ export const Topbar: FC<{ className?: string }> = ({ className }) => {
             <FileSignature size={14} />
           </span>
           <SignatureNameInput />
-          <SignatureStatusSelect />
+          {!designLocked && <SignatureStatusSelect />}
           <VersionPill />
         </div>
       </div>

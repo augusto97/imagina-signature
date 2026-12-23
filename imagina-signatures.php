@@ -5,7 +5,7 @@
  * Description:       Visual email signature editor for WordPress with an isolated React 18 iframe editor and S3-compatible storage.
  * Version:           1.3.1
  * Requires at least: 6.0
- * Tested up to:      6.7
+ * Tested up to:      7.2
  * Requires PHP:      7.4
  * Author:            Imagina WP
  * Author URI:        https://imagina.wp

@@ -312,7 +312,9 @@ final class SignaturesController extends BaseController {
 		foreach ( $items as $signature ) {
 			$row               = $full ? $signature->to_array() : $signature->to_summary_array();
 			$row['is_primary'] = $signature->id === $primary_id;
-			$payload[]         = $row;
+			// The owner can't delete it or choose another main one (1.3.2).
+			$row['company_managed'] = $this->service->is_company_managed( $signature );
+			$payload[]              = $row;
 		}
 
 		return $this->paginated_response( $payload, $total, (int) $args['per_page'] );

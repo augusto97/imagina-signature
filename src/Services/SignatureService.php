@@ -77,6 +77,14 @@ class SignatureService {
 	private ?TemplateRepository $templates;
 
 	/**
+	 * Whether a template restricts what employees change, by template id
+	 * (per request).
+	 *
+	 * @var array<int, bool>
+	 */
+	private array $managed_templates = [];
+
+	/**
 	 * @param SignatureRepository     $repo      Signature repository.
 	 * @param JsonSchemaValidator     $validator Schema validator.
 	 * @param SchemaSanitizer|null    $sanitizer Recursive schema sanitizer (defaults to a fresh one).
@@ -569,9 +577,14 @@ class SignatureService {
 		if ( ! $signature->is_linked() || TemplateLink::can_bypass_locks( $signature->user_id ) ) {
 			return false;
 		}
-		$template = null !== $this->templates ? $this->templates->find( (int) $signature->template_id ) : null;
-		$schema   = null !== $template ? json_decode( $template->json_content, true ) : null;
-		return is_array( $schema ) && TemplateLink::MODE_FREE !== TemplateLink::employee_mode( $schema );
+		$template_id = (int) $signature->template_id;
+		if ( ! isset( $this->managed_templates[ $template_id ] ) ) {
+			$template = null !== $this->templates ? $this->templates->find( $template_id ) : null;
+			$schema   = null !== $template ? json_decode( $template->json_content, true ) : null;
+
+			$this->managed_templates[ $template_id ] = is_array( $schema ) && TemplateLink::MODE_FREE !== TemplateLink::employee_mode( $schema );
+		}
+		return $this->managed_templates[ $template_id ];
 	}
 
 	/**

@@ -303,7 +303,9 @@ class TemplateAssignmentService {
 		}
 
 		if ( $make_primary && null !== $target ) {
-			$this->signatures->set_primary( $user_id, $target->id );
+			// Assigned by someone who manages the team: allowed to replace a
+			// company-managed signature.
+			$this->signatures->set_primary( $user_id, $target->id, true );
 		}
 
 		return $outcome;
