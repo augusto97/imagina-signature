@@ -187,6 +187,29 @@ final class Filters {
 	public const SIGNATURE_STALE_META_KEYS = 'imgsig/signature/stale_meta_keys';
 
 	/**
+	 * Filters whether an email address change needs no approval before
+	 * signatures are deployed to it — e.g. a directory sync that runs as a
+	 * regular user.
+	 *
+	 * @since 1.3.2
+	 *
+	 * @param bool   $trusted True when made by an administrator, WP-CLI, cron or a confirmed change.
+	 * @param int    $user_id User whose address changed.
+	 */
+	public const DEPLOY_ADDRESS_IS_TRUSTED = 'imgsig/deploy/address_is_trusted';
+
+	/**
+	 * Filters the script / style handles kept on the plugin's full-screen
+	 * wp-admin pages besides its own; everything else is dequeued there.
+	 *
+	 * @since 1.3.2
+	 *
+	 * @param string[] $handles     Handles to keep (none by default).
+	 * @param string   $hook_suffix Current admin page.
+	 */
+	public const ADMIN_KEEP_ASSETS = 'imgsig/admin/keep_assets';
+
+	/**
 	 * Constructor is private — this class is a static registry.
 	 */
 	private function __construct() {}

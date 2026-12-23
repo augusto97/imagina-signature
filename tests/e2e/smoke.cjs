@@ -345,6 +345,61 @@ async function waitSaved(page) {
   const behalfBanner = await page.locator('[role="status"]', { hasText: /Editing|Editando/ }).first().isVisible().catch(() => false);
   check('the editor says whose signature it is', behalfBanner);
 
+  // ---------- 1.3.2: company designs and deploy addresses can't be bypassed ----------
+  const mariaUserId = behalfRead.json && behalfRead.json.user_id;
+  const library = await rest(page, 'GET', '/templates?per_page=100');
+  const baseTemplate = await rest(page, 'GET', `/templates/${(library.json || [])[0].id}`);
+  const lockedTemplate = await rest(page, 'POST', '/templates', {
+    name: `Locked E2E ${runTag}`,
+    slug: `locked-e2e-${runTag}`,
+    category: 'general',
+    json_content: { ...baseTemplate.json.json_content, settings: { employee_mode: 'fields_only' } },
+  });
+  const lockedId = lockedTemplate.json && lockedTemplate.json.id;
+  const assigned = await rest(page, 'POST', `/admin/templates/${lockedId}/assign`, {
+    user_ids: [mariaUserId],
+    mode: 'linked',
+    make_primary: true,
+  });
+  const mariaList = await rest(sp, 'GET', '/signatures?per_page=100');
+  const managed = (Array.isArray(mariaList.json) ? mariaList.json : []).find((r) => r.template_id === lockedId);
+  check('an assigned company design is marked as managed', !!managed && managed.company_managed === true && managed.is_primary === true, `assign=${assigned.status}`);
+  if (managed) {
+    const own = await rest(sp, 'GET', `/signatures/${managed.id}`);
+    await rest(sp, 'PATCH', `/signatures/${managed.id}`, {
+      json_content: own.json.json_content,
+      html: '<table><tr><td>FORGED</td></tr></table>',
+    });
+    const stored = await rest(page, 'GET', `/signatures/${managed.id}`);
+    check("HTML sent by the employee isn't stored for a company design", !String(stored.json.html_cache || '').includes('FORGED'));
+    const removal = await rest(sp, 'DELETE', `/signatures/${managed.id}`);
+    const swap = await rest(sp, 'POST', `/signatures/${mariaId}/primary`);
+    check('the employee cannot delete or replace it', removal.status === 400 && swap.status === 400, `delete=${removal.status} primary=${swap.status}`);
+  }
+
+  const wpRest = (p, method, route, body) =>
+    p.evaluate(
+      async ([m, r, b]) => {
+        const c = window.IMGSIG_ADMIN_CONFIG || window.IMGSIG_EDITOR_CONFIG;
+        const res = await fetch(c.apiBase.replace('/imagina-signatures/v1', '') + r, {
+          method: m,
+          headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': c.restNonce },
+          body: b ? JSON.stringify(b) : undefined,
+        });
+        return { status: res.status, json: await res.json().catch(() => null) };
+      },
+      [method, route, body],
+    );
+  const originalEmail = (await wpRest(sp, 'GET', '/wp/v2/users/me?context=edit')).json.email;
+  await wpRest(sp, 'POST', '/wp/v2/users/me', { email: `ceo-${runTag}@example.com` });
+  const heldRow = async () => ((await rest(page, 'GET', '/admin/team?state=address_held&per_page=100')).json.items || []).find((r) => r.id === mariaUserId);
+  check('an address the user changed is held for approval', !!(await heldRow()));
+  const approval = await rest(page, 'POST', '/admin/team/approve-address', { user_ids: [mariaUserId] });
+  check('a team manager approves it', approval.status === 200 && approval.json.approved === 1 && !(await heldRow()), `status=${approval.status}`);
+  await wpRest(page, 'POST', `/wp/v2/users/${mariaUserId}`, { email: originalEmail });
+  check('a change made by an administrator is not held', !(await heldRow()));
+  await rest(page, 'DELETE', `/templates/${lockedId}`);
+
   // ---------- Console / server problems ----------
   const problems = [...admin.problems, ...sub.problems];
   check('no page errors, console errors or 5xx responses', problems.length === 0, problems.slice(0, 5).join(' | '));

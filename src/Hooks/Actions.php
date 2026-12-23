@@ -202,6 +202,30 @@ final class Actions {
 	public const SITE_SETTINGS_CHANGED = 'imgsig/site_settings/changed';
 
 	/**
+	 * Fires when someone sets their own email address (REST, profile page,
+	 * membership plugin or self-registration) without proving it is theirs:
+	 * nothing is deployed to it until a team manager approves it —
+	 * {@see \ImaginaSignatures\Deployment\DeployAddress}.
+	 *
+	 * @since 1.3.2
+	 *
+	 * @param int    $user_id User.
+	 * @param string $from    Address they had before ('' for a new account).
+	 * @param string $to      Address they set.
+	 */
+	public const DEPLOY_ADDRESS_HELD = 'imgsig/deploy/address_held';
+
+	/**
+	 * Fires after a held address was approved (Team page).
+	 *
+	 * @since 1.3.2
+	 *
+	 * @param int                  $user_id User.
+	 * @param array<string, mixed> $held    `from`, `to`, `at` of the hold.
+	 */
+	public const DEPLOY_ADDRESS_APPROVED = 'imgsig/deploy/address_approved';
+
+	/**
 	 * Constructor is private — this class is a static registry.
 	 */
 	private function __construct() {}

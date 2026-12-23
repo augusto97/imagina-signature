@@ -167,14 +167,16 @@ export const SignaturesPage: FC = () => {
    * touched so the user can't accidentally bulk-delete an archived
    * signature they can't see.
    */
-  const allVisibleSelected = filtered.length > 0 && filtered.every((row) => selected.has(row.id));
-  const someVisibleSelected = filtered.some((row) => selected.has(row.id)) && !allVisibleSelected;
+  const selectable = filtered.filter((row) => !row.company_managed);
+  const allVisibleSelected =
+    selectable.length > 0 && selectable.every((row) => selected.has(row.id));
+  const someVisibleSelected = selectable.some((row) => selected.has(row.id)) && !allVisibleSelected;
 
   const toggleAllVisible = (on: boolean): void => {
     setSelected((prev) => {
       const next = new Set(prev);
       if (on) {
-        for (const row of filtered) next.add(row.id);
+        for (const row of selectable) next.add(row.id);
       } else {
         for (const row of filtered) next.delete(row.id);
       }
@@ -231,6 +233,9 @@ export const SignaturesPage: FC = () => {
   };
 
   const clearSelection = (): void => setSelected(new Set());
+
+  // The company decides the main signature: don't offer to replace it.
+  const primaryLocked = (items ?? []).some((row) => row.is_primary && row.company_managed);
 
   return (
     <div className="flex h-full flex-col">
@@ -402,6 +407,7 @@ export const SignaturesPage: FC = () => {
                         <input
                           type="checkbox"
                           checked={checked}
+                          disabled={row.company_managed}
                           onChange={(e) => toggleSelected(row.id, e.target.checked)}
                           aria-label={__('Select %s', row.name || __('Untitled'))}
                           className="!h-4 !w-4 cursor-pointer"
@@ -422,6 +428,11 @@ export const SignaturesPage: FC = () => {
                             <Star size={10} className="fill-current" />
                             {__('Primary')}
                           </span>
+                        )}
+                        {row.company_managed && (
+                          <p className="mt-0.5 text-[11.5px] text-[var(--text-secondary)]">
+                            {__('Managed by your company')}
+                          </p>
                         )}
                       </td>
                       <td className="px-5 py-4">
@@ -452,7 +463,7 @@ export const SignaturesPage: FC = () => {
                               onClick={() => void onInstall(row)}
                             />
                           )}
-                          {!row.is_primary && (
+                          {!row.is_primary && !primaryLocked && (
                             <IconAction
                               icon={<Star size={14} />}
                               label={__(
@@ -471,14 +482,16 @@ export const SignaturesPage: FC = () => {
                             disabled={busy}
                             onClick={() => void onDuplicate(row)}
                           />
-                          <IconAction
-                            icon={<Trash2 size={14} />}
-                            label={__('Delete %s', row.name || __('Untitled'))}
-                            tooltip={__('Delete')}
-                            destructive
-                            disabled={busy}
-                            onClick={() => void onDelete(row)}
-                          />
+                          {!row.company_managed && (
+                            <IconAction
+                              icon={<Trash2 size={14} />}
+                              label={__('Delete %s', row.name || __('Untitled'))}
+                              tooltip={__('Delete')}
+                              destructive
+                              disabled={busy}
+                              onClick={() => void onDelete(row)}
+                            />
+                          )}
                         </div>
                       </td>
                     </tr>

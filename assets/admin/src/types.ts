@@ -85,6 +85,8 @@ export interface SignatureRow {
   schema_version: string;
   /** The one deployed to Gmail / Outlook / install links (1.3.0). */
   is_primary?: boolean;
+  /** Follows a company template the owner can't change: no delete, no replacing it as primary (1.3.2). */
+  company_managed?: boolean;
   /** UTC time the server copy of the HTML was compiled (1.3.0). */
   compiled_at?: string | null;
   created_at: string;
