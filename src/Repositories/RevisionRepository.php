@@ -19,6 +19,11 @@ defined( 'ABSPATH' ) || exit;
  * saves by the same person within {@see self::COALESCE_SECONDS} share one
  * version — the one from before they started.
  *
+ * A row's `author_id` / `created_at` say who replaced that version and
+ * when. Rows with `revision` 0 are different: work somebody never got to
+ * save, kept by {@see set_aside()} when they chose another person's
+ * version instead.
+ *
  * Not `final` so PHPUnit can double it.
  *
  * @since 1.4.0
@@ -65,25 +70,80 @@ class RevisionRepository extends BaseRepository {
 		}
 
 		$latest = $this->latest( $type, $object_id );
-		if ( null !== $latest ) {
+		// Only the same person's rows are merged: `last_author()` relies on
+		// the newest row naming whoever wrote last.
+		if ( null !== $latest && (int) $latest['author_id'] === $author_id ) {
 			if ( hash_equals( md5( (string) $latest['json_content'] ), md5( $json ) ) ) {
 				return false;
 			}
 			$age = time() - (int) strtotime( $latest['created_at'] . ' UTC' );
-			if ( ! $force && (int) $latest['author_id'] === $author_id && $age >= 0 && $age < self::COALESCE_SECONDS ) {
+			if ( ! $force && $age >= 0 && $age < self::COALESCE_SECONDS ) {
 				return false;
 			}
 		}
 
+		return $this->store( $type, $object_id, (string) ( $version['name'] ?? '' ), $json, max( 1, (int) ( $version['revision'] ?? 1 ) ), $author_id );
+	}
+
+	/**
+	 * Keeps work that was never saved, because its author chose the
+	 * version somebody else saved meanwhile.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param string $type      Object type.
+	 * @param int    $object_id Row id.
+	 * @param string $name      Name it had in the editor.
+	 * @param string $json      Its (sanitised) content.
+	 * @param int    $author_id Whose work it is.
+	 *
+	 * @return bool Whether it is in the history now.
+	 */
+	public function set_aside( string $type, int $object_id, string $name, string $json, int $author_id ): bool {
+		if ( '' === $json || $object_id <= 0 ) {
+			return false;
+		}
+		return $this->store( $type, $object_id, $name, $json, 0, $author_id );
+	}
+
+	/**
+	 * Who wrote the current content, as far as the history knows (0 =
+	 * nobody recorded).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param string $type      Object type.
+	 * @param int    $object_id Row id.
+	 *
+	 * @return int
+	 */
+	public function last_author( string $type, int $object_id ): int {
+		$latest = $this->latest( $type, $object_id );
+		return null === $latest ? 0 : (int) $latest['author_id'];
+	}
+
+	/**
+	 * Inserts a row and drops the ones beyond {@see KEEP}.
+	 *
+	 * @param string $type      Object type.
+	 * @param int    $object_id Row id.
+	 * @param string $name      Name at that moment.
+	 * @param string $json      Content.
+	 * @param int    $revision  Revision it had (0 = never saved).
+	 * @param int    $author_id Who.
+	 *
+	 * @return bool
+	 */
+	private function store( string $type, int $object_id, string $name, string $json, int $revision, int $author_id ): bool {
 		$inserted = $this->wpdb->insert(
 			$this->table(),
 			[
 				'object_type'  => $type,
 				'object_id'    => $object_id,
 				'author_id'    => $author_id,
-				'name'         => (string) ( $version['name'] ?? '' ),
+				'name'         => $name,
 				'json_content' => $json,
-				'revision'     => (int) ( $version['revision'] ?? 1 ),
+				'revision'     => $revision,
 				'created_at'   => $this->now(),
 			],
 			[ '%s', '%d', '%d', '%s', '%s', '%d', '%s' ]
@@ -158,21 +218,6 @@ class RevisionRepository extends BaseRepository {
 	}
 
 	/**
-	 * Removes the versions of every signature of a user (before the
-	 * signatures themselves go).
-	 *
-	 * @since 1.4.0
-	 *
-	 * @param int $user_id Owner.
-	 *
-	 * @return void
-	 */
-	public function delete_for_owner( int $user_id ): void {
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		$this->wpdb->query( $this->wpdb->prepare( "DELETE FROM {$this->table()} WHERE object_type = %s AND object_id IN ( SELECT id FROM {$this->wpdb->prefix}imgsig_signatures WHERE user_id = %d )", self::TYPE_SIGNATURE, $user_id ) );
-	}
-
-	/**
 	 * Removes every version of an object (it was deleted for good).
 	 *
 	 * @since 1.4.0
@@ -194,7 +239,25 @@ class RevisionRepository extends BaseRepository {
 	}
 
 	/**
-	 * Newest version of an object.
+	 * Removes every version of several objects.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param string $type       Object type.
+	 * @param int[]  $object_ids Row ids.
+	 *
+	 * @return void
+	 */
+	public function delete_for_many( string $type, array $object_ids ): void {
+		foreach ( array_chunk( array_map( 'intval', $object_ids ), 500 ) as $chunk ) {
+			$placeholders = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- placeholders built above.
+			$this->wpdb->query( $this->wpdb->prepare( "DELETE FROM {$this->table()} WHERE object_type = %s AND object_id IN ({$placeholders})", $type, ...$chunk ) );
+		}
+	}
+
+	/**
+	 * Newest replaced version of an object (set-aside work doesn't count).
 	 *
 	 * @param string $type      Object type.
 	 * @param int    $object_id Row id.
@@ -203,7 +266,7 @@ class RevisionRepository extends BaseRepository {
 	 */
 	private function latest( string $type, int $object_id ): ?array {
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		$row = $this->wpdb->get_row( $this->wpdb->prepare( "SELECT author_id, json_content, created_at FROM {$this->table()} WHERE object_type = %s AND object_id = %d ORDER BY id DESC LIMIT 1", $type, $object_id ), ARRAY_A );
+		$row = $this->wpdb->get_row( $this->wpdb->prepare( "SELECT author_id, json_content, created_at FROM {$this->table()} WHERE object_type = %s AND object_id = %d AND revision > 0 ORDER BY id DESC LIMIT 1", $type, $object_id ), ARRAY_A );
 		return is_array( $row ) ? $row : null;
 	}
 

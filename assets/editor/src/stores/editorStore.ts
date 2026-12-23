@@ -13,6 +13,7 @@ type Modal =
   | 'save-as-template'
   | 'onboarding'
   | 'your-details'
+  | 'history'
   | null;
 
 interface EditorState {

@@ -22,6 +22,9 @@ import { persistence } from '@/services/persistence';
  *   3. Install a `beforeunload` warning that fires whenever the
  *      document is dirty / a save is in flight / a save is pending,
  *      so accidental tab-close can't drop work.
+ *   4. When the user comes back to this window, pick up a newer version
+ *      saved somewhere else (1.4.0) — before they start editing on top
+ *      of an old one.
  *
  * The Save button + Cmd-S still preempt the autosave timer when the
  * user wants to commit immediately.
@@ -61,5 +64,17 @@ export function useAutosave(): void {
     };
     window.addEventListener('beforeunload', handler);
     return () => window.removeEventListener('beforeunload', handler);
+  }, []);
+
+  useEffect(() => {
+    const onReturn = (): void => {
+      if (document.visibilityState === 'visible') void persistence.refresh();
+    };
+    window.addEventListener('focus', onReturn);
+    document.addEventListener('visibilitychange', onReturn);
+    return () => {
+      window.removeEventListener('focus', onReturn);
+      document.removeEventListener('visibilitychange', onReturn);
+    };
   }, []);
 }

@@ -5,12 +5,14 @@ import { useSchemaStore } from '@/stores/schemaStore';
 import { useLinkStore } from '@/stores/linkStore';
 import { useToastStore } from '@/stores/toastStore';
 import { useTemplateLibraryStore } from '@/stores/templateLibraryStore';
-import { apiCall, ApiError } from '@/bridge/apiClient';
+import { apiCall, getConfig } from '@/bridge/apiClient';
+import { conflictingRow, errorMessage } from '@/services/persistence';
 import { walkBlocks } from '@/core/schema/tree';
 import { templateJsonFor } from '@/core/schema/locks';
 import type { EmployeeMode } from '@/core/schema/signature';
 import { __, _n } from '@/i18n/helpers';
 import { cn } from '@/utils/cn';
+import { describeChange } from '@/utils/describeChange';
 
 interface Props {
   open: boolean;
@@ -20,6 +22,14 @@ interface Props {
 interface TemplateOption {
   id: number;
   name: string;
+  revision?: number;
+}
+
+/** The template was changed by somebody while this dialog was open. */
+interface TemplateConflict {
+  revision: number;
+  /** Who and when. */
+  text: string;
 }
 
 interface Propagation {
@@ -62,7 +72,9 @@ const EMPLOYEE_MODES: Array<{ value: EmployeeMode; label: () => string; hint: ()
  * Creates a new global template from the current canvas (POST
  * `/templates`) or replaces the design of an existing one (PATCH
  * `/templates/:id`), which the server propagates to every signature
- * linked to it (1.3.0). Either way the admin picks the template's
+ * linked to it (1.3.0). When somebody else saved that template while this
+ * dialog was open, the admin is told before replacing it (1.4.0; the
+ * replaced design stays in the template's version history). Either way the admin picks the template's
  * employee mode; block locks come from the canvas (block toolbar /
  * Layers panel). Slug is derived client-side; the server's
  * `sanitize_title` runs it again so it always lands valid.
@@ -83,6 +95,7 @@ export const SaveAsTemplateModal: FC<Props> = ({ open, onClose }) => {
   const [employeeMode, setEmployeeMode] = useState<EmployeeMode>('free');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [conflict, setConflict] = useState<TemplateConflict | null>(null);
 
   const lockedCount = useMemo(() => {
     let n = 0;
@@ -101,21 +114,27 @@ export const SaveAsTemplateModal: FC<Props> = ({ open, onClose }) => {
     setTemplateId(linked ? linkedTemplateId : null);
     setEmployeeMode(schema.settings?.employee_mode ?? (linked ? linkedEmployeeMode : 'free'));
     setError(null);
+    // The list tells which version of each template would be replaced.
+    setTemplates(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  useEffect(() => setConflict(null), [open, target, templateId]);
 
   useEffect(() => {
     if (!open || target !== 'update' || templates !== null) return;
     let cancelled = false;
-    apiCall<Array<{ id: number; name: string }>>('/templates?per_page=100')
+    apiCall<TemplateOption[]>('/templates?per_page=100')
       .then((rows) => {
         if (cancelled) return;
-        const list = Array.isArray(rows) ? rows.map((r) => ({ id: r.id, name: r.name })) : [];
+        const list = Array.isArray(rows)
+          ? rows.map((r) => ({ id: r.id, name: r.name, revision: r.revision }))
+          : [];
         setTemplates(list);
         setTemplateId((current) => current ?? list[0]?.id ?? null);
       })
       .catch((err) => {
-        if (!cancelled) setError(err instanceof ApiError ? err.message : (err as Error).message);
+        if (!cancelled) setError(errorMessage(err));
       });
     return () => {
       cancelled = true;
@@ -134,9 +153,11 @@ export const SaveAsTemplateModal: FC<Props> = ({ open, onClose }) => {
 
     try {
       if (target === 'update' && templateId !== null) {
+        const expected =
+          conflict?.revision ?? templates?.find((t) => t.id === templateId)?.revision ?? 0;
         const row = await apiCall<TemplateResponse>(`/templates/${templateId}`, {
           method: 'PATCH',
-          body: { json_content: json },
+          body: { json_content: json, ...(expected > 0 ? { expected_revision: expected } : {}) },
         });
         showToast(propagationMessage(row.propagation), 'success');
       } else {
@@ -154,14 +175,23 @@ export const SaveAsTemplateModal: FC<Props> = ({ open, onClose }) => {
         setName('');
         setCategory('general');
         setDescription('');
-        setTemplates(null);
       }
       // The picker / onboarding reload the library next time they open.
       useTemplateLibraryStore.getState().invalidate();
       onClose();
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : (err as Error).message;
-      setError(message);
+      const newer = conflictingRow(err);
+      if (newer) {
+        setConflict({
+          revision: newer.revision ?? 0,
+          text: describeChange(
+            { changedBy: newer.changed_by ?? null, changedAt: newer.changed_at ?? null },
+            getConfig().locale,
+          ),
+        });
+      } else {
+        setError(errorMessage(err));
+      }
     } finally {
       setSubmitting(false);
     }
@@ -270,8 +300,22 @@ export const SaveAsTemplateModal: FC<Props> = ({ open, onClose }) => {
           {__('Lock blocks from the block toolbar or the Layers panel.')}
         </p>
 
+        {conflict && (
+          <div
+            role="alert"
+            className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900"
+          >
+            <strong className="font-semibold">{__('This template has just been changed.')}</strong>{' '}
+            {conflict.text}{' '}
+            {__('If you replace it, that design stays in the template’s version history.')}
+          </div>
+        )}
+
         {error && (
-          <div className="rounded-md border border-[var(--danger)] bg-red-50 px-3 py-2 text-[var(--danger)]">
+          <div
+            role="alert"
+            className="rounded-md border border-[var(--danger)] bg-red-50 px-3 py-2 text-[var(--danger)]"
+          >
             {error}
           </div>
         )}
@@ -293,7 +337,9 @@ export const SaveAsTemplateModal: FC<Props> = ({ open, onClose }) => {
             {submitting
               ? __('Saving…')
               : target === 'update'
-                ? __('Update template')
+                ? conflict
+                  ? __('Replace it anyway')
+                  : __('Update template')
                 : __('Save as template')}
           </button>
         </div>

@@ -1,5 +1,6 @@
-import { useEffect, type FC, type ReactNode } from 'react';
+import { useId, type FC, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { useDialogFocus } from '@shared/useDialogFocus';
 import { __ } from '@admin/i18n';
 
 interface Props {
@@ -15,7 +16,7 @@ interface Props {
 /**
  * Lightweight modal — backdrop + centred panel + header. Closes on
  * Esc and on backdrop click; the dialog itself swallows clicks so
- * only chrome dismisses it.
+ * only chrome dismisses it. Focus handling: {@link useDialogFocus}.
  *
  * Intentionally small (no animation library, no portal): wp-admin
  * has no other Imagina overlays competing for the same z-index, and
@@ -23,14 +24,8 @@ interface Props {
  * a stacking context.
  */
 export const Modal: FC<Props> = ({ open, title, onClose, children, footer, width = 480 }) => {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  const panel = useDialogFocus(open, onClose);
+  const titleId = useId();
 
   if (!open) return null;
 
@@ -40,18 +35,22 @@ export const Modal: FC<Props> = ({ open, title, onClose, children, footer, width
       onClick={onClose}
     >
       <div
+        ref={panel}
         role="dialog"
         aria-modal="true"
-        className="flex max-h-full flex-col overflow-hidden rounded-xl bg-[var(--bg-panel)] shadow-[var(--shadow-lg)] ring-1 ring-black/5"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="flex max-h-full flex-col overflow-hidden rounded-xl bg-[var(--bg-panel)] shadow-[var(--shadow-lg)] outline-none ring-1 ring-black/5"
         style={{ width }}
         onClick={(e) => e.stopPropagation()}
       >
         <header className="flex items-center justify-between border-b border-[var(--border-default)] px-5 py-3.5">
-          <h2 className="text-[14px] font-semibold text-[var(--text-primary)]">{title}</h2>
+          <h2 id={titleId} className="text-[14px] font-semibold text-[var(--text-primary)]">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]"
+            aria-label={__('Close')}
             title={__('Close')}
           >
             <X size={14} />

@@ -126,6 +126,11 @@
     box-shadow: none;
     text-shadow: none;
   }
+  /* Inside a dialog the keyboard is the only way around: show where it is. */
+  [aria-modal='true'] button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 
   /* Compact native form controls inside the editor surfaces. */
   input[type='text'],

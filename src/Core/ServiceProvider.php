@@ -14,6 +14,7 @@ use ImaginaSignatures\Api\Controllers\DeployInvitationsController;
 use ImaginaSignatures\Api\Controllers\InstallController;
 use ImaginaSignatures\Api\Controllers\FrontendAccessController;
 use ImaginaSignatures\Api\Controllers\GroupsController;
+use ImaginaSignatures\Api\Controllers\HistoryController;
 use ImaginaSignatures\Api\Controllers\MeController;
 use ImaginaSignatures\Api\Controllers\OutlookController;
 use ImaginaSignatures\Api\Controllers\ProfileController;
@@ -51,6 +52,7 @@ use ImaginaSignatures\Services\LinkedSignatures;
 use ImaginaSignatures\Services\TemplateAssignmentService;
 use ImaginaSignatures\Services\TemplatePropagator;
 use ImaginaSignatures\Services\TemplateService;
+use ImaginaSignatures\Services\VersionHistory;
 use ImaginaSignatures\Storage\StorageManager;
 use ImaginaSignatures\Team\TeamDirectory;
 
@@ -150,7 +152,21 @@ final class ServiceProvider {
 			}
 		);
 
+		$container->singleton(
+			RevisionRepository::class,
+			static function (): RevisionRepository {
+				global $wpdb;
+				return new RevisionRepository( $wpdb );
+			}
+		);
+
 		// Domain services.
+		$container->singleton(
+			VersionHistory::class,
+			static function ( Container $c ): VersionHistory {
+				return new VersionHistory( $c->make( RevisionRepository::class ) );
+			}
+		);
 		$container->singleton(
 			SignatureService::class,
 			static function ( Container $c ): SignatureService {
@@ -159,7 +175,8 @@ final class ServiceProvider {
 					$c->make( JsonSchemaValidator::class ),
 					$c->make( SchemaSanitizer::class ),
 					$c->make( TemplateRepository::class ),
-					$c->make( LinkedSignatures::class )
+					$c->make( LinkedSignatures::class ),
+					$c->make( VersionHistory::class )
 				);
 			}
 		);
@@ -170,7 +187,7 @@ final class ServiceProvider {
 				return new TemplatePropagator(
 					$c->make( SignatureRepository::class ),
 					$c->make( TemplateRepository::class ),
-					$c->make( LinkedSignatures::class )
+					$c->make( LinkedSignatures::class ),
 				);
 			}
 		);
@@ -214,7 +231,8 @@ final class ServiceProvider {
 				return new TemplateService(
 					$c->make( TemplateRepository::class ),
 					$c->make( JsonSchemaValidator::class ),
-					$c->make( SchemaSanitizer::class )
+					$c->make( SchemaSanitizer::class ),
+					$c->make( VersionHistory::class )
 				);
 			}
 		);
@@ -247,6 +265,20 @@ final class ServiceProvider {
 					$c->make( SignatureRepository::class ),
 					$c->make( TemplateAssignmentService::class ),
 					$c->make( TemplatePropagator::class )
+				);
+			}
+		);
+		$container->singleton(
+			HistoryController::class,
+			static function ( Container $c ): HistoryController {
+				return new HistoryController(
+					$c->make( VersionHistory::class ),
+					$c->make( SignatureService::class ),
+					$c->make( SignatureRepository::class ),
+					$c->make( TemplateService::class ),
+					$c->make( TemplateRepository::class ),
+					$c->make( TemplatePropagator::class ),
+					$c->make( RateLimiter::class )
 				);
 			}
 		);
