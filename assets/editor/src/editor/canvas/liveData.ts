@@ -1,5 +1,11 @@
-import type { Block } from '@/core/schema/blocks';
+import type { AvatarBlock, Block, ContactRowBlock } from '@/core/schema/blocks';
+import type { CanvasConfig } from '@/core/schema/signature';
 import { columnsOf, isContainer, mapChildren } from '@/core/schema/tree';
+import { hasPhoto, resolveAvatar } from '@/core/blocks/avatar/model';
+import { shippedItem } from '@/core/blocks/contact-row/normalize';
+import { resolveRichContent, richTextToPlain } from '@/core/blocks/text/richText';
+import { cleanBlankFields, cleanBlankText, hasBlankVariables } from '@/core/compiler/blank-fields';
+import { compileBlock } from '@/core/compiler/compile-block';
 import { replaceVariables, substituteVariables } from '@/core/compiler/variables';
 
 /**
@@ -15,10 +21,15 @@ import { replaceVariables, substituteVariables } from '@/core/compiler/variables
  * the sidebar keeps editing tokens and autosave stores tokens).
  *
  * Field rules:
+ *  - Variables without a value take their separators and labels with
+ *    them, by the same rule as the export (`compiler/blank-fields.ts`).
  *  - HTML fields ({@link HTML_FIELDS}, rendered with
  *    `dangerouslySetInnerHTML`) get HTML-escaped values, as in the
  *    compiled HTML; every other string gets the raw value (React
- *    escapes it when rendering).
+ *    escapes it when rendering). Headings and disclaimers are resolved
+ *    in their rich form, with the plain mirror derived from it.
+ *  - Contact items that would not ship are left out; an avatar showing
+ *    a template's sample portrait shows the "no photo" placeholder.
  *  - Structural keys (`id`, `type`, `*_hash`) are copied verbatim.
  *  - {@link EXPORT_LITERAL_FIELDS} are copied verbatim too: the block
  *    resolves them itself when it renders its hosted file (the QR
@@ -30,6 +41,9 @@ import { replaceVariables, substituteVariables } from '@/core/compiler/variables
 const HTML_FIELDS: Readonly<Record<string, ReadonlySet<string>>> = {
   text: new Set(['content']),
 };
+
+/** Blocks stored as `content` + `content_html` (`text/richText.ts`). */
+const RICH_CONTENT: ReadonlySet<string> = new Set(['heading', 'disclaimer']);
 
 /** Per block type, fields the block resolves on its own (see the module doc). */
 const EXPORT_LITERAL_FIELDS: Readonly<Record<string, ReadonlySet<string>>> = {
@@ -60,15 +74,25 @@ export function resolveBlockVariables<T extends Block>(
   const literal = EXPORT_LITERAL_FIELDS[block.type];
   const copy: Record<string, unknown> = {};
 
-  for (const [key, value] of Object.entries(block)) {
+  const source = block.type === 'contact_row' ? withShippedItems(block, variables) : block;
+
+  for (const [key, value] of Object.entries(source)) {
     if (key === 'columns' && isContainer(block) && Array.isArray(value)) continue;
     if (isStructuralKey(key) || literal?.has(key)) {
       copy[key] = cloneValue(value);
     } else if (typeof value === 'string' && html?.has(key)) {
-      copy[key] = substituteVariables(value, variables).html;
+      copy[key] = resolveHtml(value, variables);
     } else {
       copy[key] = resolveValue(value, variables);
     }
+  }
+
+  if (RICH_CONTENT.has(block.type)) {
+    const rich = resolveHtml(resolveRichContent(block as { content: string }), variables);
+    copy.content_html = rich;
+    copy.content = richTextToPlain(rich);
+  } else if (block.type === 'avatar') {
+    if (!hasPhoto(resolveAvatar(copy as unknown as AvatarBlock), {})) copy.src = '';
   }
 
   if (!isContainer(block) || !Array.isArray(block.columns)) return copy as T;
@@ -85,13 +109,60 @@ export function resolveBlockVariables<T extends Block>(
   );
 }
 
+function resolveHtml(html: string, variables: Record<string, string>): string {
+  const { text } = cleanBlankFields(html, variables, 'html');
+  return substituteVariables(text, variables).html;
+}
+
+function withShippedItems(
+  block: ContactRowBlock,
+  variables: Record<string, string>,
+): ContactRowBlock {
+  if (!Array.isArray(block.items)) return block;
+  const items = block.items.map((item) =>
+    // An item without a value yet keeps its place while it is being typed.
+    hasBlankVariables(JSON.stringify(item), variables) ? shippedItem(item, variables) : item,
+  );
+  return { ...block, items: items.filter((item) => item !== null) };
+}
+
+/**
+ * Whether the export leaves `block` out because its variables have no
+ * value yet. The compiler answers, so the canvas cannot disagree with
+ * it. Blocks that miss something else (an image that was never chosen,
+ * a button without a link) keep their own placeholder or look.
+ */
+export function isLeftOut(
+  block: Block,
+  variables: Record<string, string>,
+  canvas: CanvasConfig,
+): boolean {
+  if (isContainer(block) || block.type === 'avatar') return false;
+  if (!hasBlankVariables(JSON.stringify(block), variables)) return false;
+  return (
+    compileBlock(block, {
+      variables,
+      canvas,
+      issues: [],
+      warnings: [],
+      availableWidth: canvas.width,
+    }) === ''
+  );
+}
+
 function isStructuralKey(key: string): boolean {
   return key === 'id' || key === 'type' || key.endsWith('_hash');
 }
 
+/** `https://…`, `mailto:…` — but not "Tel: {{phone}}". */
+const IS_URL = /^\s*[a-z][a-z0-9+.-]*:\S/i;
+
 /** Deep copy of a JSON-ish value with tokens in every string resolved. */
 function resolveValue(value: unknown, variables: Record<string, string>): unknown {
-  if (typeof value === 'string') return replaceVariables(value, variables).text;
+  if (typeof value === 'string') {
+    const text = IS_URL.test(value) ? value : cleanBlankText(value, variables);
+    return replaceVariables(text, variables).text;
+  }
   if (Array.isArray(value)) return value.map((item) => resolveValue(item, variables));
   if (isPlainObject(value)) {
     const out: Record<string, unknown> = {};
