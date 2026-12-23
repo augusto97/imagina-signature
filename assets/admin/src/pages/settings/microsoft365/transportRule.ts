@@ -1,4 +1,5 @@
 import type { BrandKit } from '@shared/brandKit';
+import { PROFILE_KEYS } from '@shared/profileFields';
 
 /**
  * Exchange Online mail flow rule ("transport rule") generator — the
@@ -90,15 +91,25 @@ export interface ExchangeVariableMap {
  * Resolves each referenced variable for a server-side rule:
  *  1. a per-sender attribute → its Exchange token;
  *  2. a `company_*` brand-kit field → the kit's value (same for everyone);
- *  3. a value the template itself defines → kept;
- *  4. anything else → '' (reported in `emptied`).
+ *  3. the plugin's hosted images → their URL;
+ *  4. a value the template itself defines → kept, except for employee
+ *     profile fields, where it is only an example for the preview;
+ *  5. anything else → '' (reported in `emptied`).
  */
 export function exchangeVariables(
   names: string[],
-  options: { brandKit?: BrandKit | null; templateVariables?: Record<string, unknown> } = {},
+  options: {
+    brandKit?: BrandKit | null;
+    templateVariables?: Record<string, unknown>;
+    /** Profile field keys, custom ones included. */
+    profileKeys?: readonly string[];
+    /** Absolute URL of the plugin's folder. */
+    pluginUrl?: string;
+  } = {},
 ): ExchangeVariableMap {
   const kit = brandKitVariables(options.brandKit);
   const own = options.templateVariables ?? {};
+  const examples = new Set<string>([...PROFILE_KEYS, ...(options.profileKeys ?? [])]);
   const values: Record<string, string> = {};
   const mapped: string[] = [];
   const emptied: string[] = [];
@@ -110,7 +121,9 @@ export function exchangeVariables(
       mapped.push(name);
     } else if (Object.prototype.hasOwnProperty.call(kit, name) && kit[name] !== '') {
       values[name] = kit[name]!;
-    } else if (typeof own[name] === 'string' && own[name] !== '') {
+    } else if (name === 'imgsig_assets_url' && options.pluginUrl) {
+      values[name] = `${options.pluginUrl.replace(/\/+$/, '')}/assets`;
+    } else if (!examples.has(name) && typeof own[name] === 'string' && own[name] !== '') {
       values[name] = own[name] as string;
     } else {
       values[name] = '';
@@ -118,6 +131,15 @@ export function exchangeVariables(
     }
   }
   return { values, mapped, emptied };
+}
+
+/**
+ * Undoes the percent-encoding a token got inside a link
+ * (`?query=%25%25City%25%25`): Exchange only fills in the literal
+ * `%%City%%`.
+ */
+export function restoreTokens(html: string): string {
+  return html.replace(/%25%25([A-Za-z]+)%25%25/g, '%%$1%%');
 }
 
 /**

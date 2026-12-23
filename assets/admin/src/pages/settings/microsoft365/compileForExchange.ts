@@ -1,10 +1,12 @@
 import type { BrandKit } from '@shared/brandKit';
 import type { SignatureSchema } from '@/core/schema/signature';
 import { __ } from '@admin/i18n';
+import { compactHtml } from './compactHtml';
 import {
   checkDisclaimerSize,
   collectVariableNames,
   exchangeVariables,
+  restoreTokens,
   toAsciiHtml,
   withGuard,
   type SizeCheck,
@@ -32,14 +34,24 @@ export interface ExchangeCompileResult {
  */
 export async function compileForExchange(
   schemaInput: unknown,
-  options: { brandKit?: BrandKit | null; guard: string },
+  options: {
+    brandKit?: BrandKit | null;
+    guard: string;
+    /** Absolute URL of the plugin's folder: icons and shipped images. */
+    pluginUrl?: string;
+    /** Profile field keys, custom ones included. */
+    profileKeys?: readonly string[];
+    /** Shorten the HTML (default true). */
+    compact?: boolean;
+  },
 ): Promise<ExchangeCompileResult> {
   if (!isSchemaLike(schemaInput)) {
     throw new Error(__('This template has no signature content.'));
   }
 
-  const [{ compileSignature }] = await Promise.all([
+  const [{ compileSignature }, { setAssetsBaseUrl }] = await Promise.all([
     import('@/core/compiler/compile'),
+    import('@/core/compiler/assets'),
     import('@/core/blocks'),
   ]);
 
@@ -48,12 +60,22 @@ export async function compileForExchange(
   const { values, mapped, emptied } = exchangeVariables(names, {
     brandKit: options.brandKit,
     templateVariables: (schema.variables ?? {}) as Record<string, unknown>,
+    profileKeys: options.profileKeys,
+    pluginUrl: options.pluginUrl,
   });
 
-  const result = compileSignature({ ...schema, variables: values });
-  const html = toAsciiHtml(withGuard(result.fragment, options.guard));
-
-  return { html, size: checkDisclaimerSize(html), mapped, emptied, errors: result.errors };
+  // Icons are absolute URLs on this site; wp-admin has no editor bootstrap to read it from.
+  setAssetsBaseUrl(options.pluginUrl ?? null);
+  try {
+    const result = compileSignature({ ...schema, variables: values });
+    const fragment = restoreTokens(result.fragment);
+    const html = toAsciiHtml(
+      withGuard(options.compact === false ? fragment : compactHtml(fragment), options.guard),
+    );
+    return { html, size: checkDisclaimerSize(html), mapped, emptied, errors: result.errors };
+  } finally {
+    setAssetsBaseUrl(null);
+  }
 }
 
 function isSchemaLike(value: unknown): boolean {
