@@ -16,6 +16,7 @@ use ImaginaSignatures\Deployment\Readiness;
 use ImaginaSignatures\Deployment\ReadinessReport;
 use ImaginaSignatures\Directory\Groups;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
+use ImaginaSignatures\Team\TeamSelection;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -75,22 +76,24 @@ final class ReadinessController extends BaseController {
 					'callback'            => [ $this, 'review' ],
 					'permission_callback' => CapabilityCheck::require_capability( CapabilitiesInstaller::CAP_MANAGE_TEAM ),
 					'args'                => [
-						'user_ids' => [
+						'user_ids'           => [
 							'type'     => 'array',
 							'items'    => [ 'type' => 'integer' ],
 							'maxItems' => self::MAX_IDS,
 						],
-						'group_id' => [
+						'group_id'           => [
 							'type'    => 'integer',
 							'minimum' => 0,
 						],
-						'all'      => [ 'type' => 'boolean' ],
-						'channel'  => [
+						'all'                => [ 'type' => 'boolean' ],
+						// "Select all results" in the team console (1.5.0).
+						TeamSelection::PARAM => TeamSelection::route_arg(),
+						'channel'            => [
 							'type'    => 'string',
 							'enum'    => [ Readiness::CHANNEL_GMAIL, Readiness::CHANNEL_INSTALL ],
 							'default' => Readiness::CHANNEL_GMAIL,
 						],
-						'offset'   => [
+						'offset'             => [
 							'type'    => 'integer',
 							'minimum' => 0,
 							'default' => 0,
@@ -108,12 +111,19 @@ final class ReadinessController extends BaseController {
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 *
-	 * @return \WP_REST_Response
+	 * @return \WP_REST_Response|\WP_Error
 	 */
-	public function review( \WP_REST_Request $request ): \WP_REST_Response {
-		$offset = (int) $request->get_param( 'offset' );
+	public function review( \WP_REST_Request $request ) {
+		$offset   = (int) $request->get_param( 'offset' );
+		$selected = TeamSelection::from_request( $request );
+		if ( is_wp_error( $selected ) ) {
+			return $selected;
+		}
 
-		if ( rest_sanitize_boolean( $request->get_param( 'all' ) ?? false ) ) {
+		if ( null !== $selected ) {
+			$total = count( $selected );
+			$ids   = array_slice( $selected, $offset, self::PAGE_SIZE );
+		} elseif ( rest_sanitize_boolean( $request->get_param( 'all' ) ?? false ) ) {
 			$ids   = $this->owners->owner_ids_page( $offset, self::PAGE_SIZE );
 			$total = $this->owners->count_owners();
 		} else {

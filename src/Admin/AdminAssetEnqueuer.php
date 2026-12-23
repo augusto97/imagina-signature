@@ -13,6 +13,7 @@ use ImaginaSignatures\Api\Controllers\SiteSettingsController;
 use ImaginaSignatures\Core\I18n;
 use ImaginaSignatures\Core\ScriptTags;
 use ImaginaSignatures\Directory\ProfileFields;
+use ImaginaSignatures\Settings\SystemVariables;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 
 defined( 'ABSPATH' ) || exit;
@@ -183,7 +184,7 @@ final class AdminAssetEnqueuer {
 			'wpAdminUrl'       => esc_url_raw( admin_url() ),
 			// 1.3.2: hosted icons and the fields whose template values are
 			// only examples, for the Exchange rule generator and template previews.
-			'pluginUrl'        => esc_url_raw( plugins_url( '', IMGSIG_FILE ) ),
+			'pluginUrl'        => SystemVariables::plugin_url(),
 			'profileKeys'      => ProfileFields::keys(),
 			'urls'             => [
 				'signatures' => esc_url_raw( admin_url( 'admin.php?page=imagina-signatures' ) ),

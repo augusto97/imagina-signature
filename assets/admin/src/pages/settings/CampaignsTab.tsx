@@ -1,13 +1,23 @@
 import { useEffect, useState, type FC } from 'react';
-import { Plus, Save, Trash2, Calendar, ExternalLink, Users } from 'lucide-react';
+import { Plus, Save, Trash2, Calendar } from 'lucide-react';
 import { Button } from '@admin/components/Button';
+import { IconAction } from '@admin/components/IconAction';
 import { Spinner } from '@admin/components/Spinner';
 import { apiCall, ApiError, getConfig } from '@admin/api';
 import { __ } from '@admin/i18n';
 import { cn } from '@admin/utils/cn';
 import type { BannerCampaign, SiteSettings } from '@admin/types';
 import type { GroupRow } from '@admin/directoryTypes';
-import { Banner, Field, Section, type Flash } from './_shared';
+import {
+  Banner,
+  Field,
+  type Flash,
+  Loading,
+  NewTabLink,
+  Panel,
+  PanelFooter,
+  Section,
+} from './_shared';
 
 const MAX_CAMPAIGNS = 50;
 
@@ -16,9 +26,8 @@ const MAX_CAMPAIGNS = 50;
  * campaign stores: name, image URL, link URL, alt text, width,
  * enabled flag, and an optional date window (start_date / end_date).
  *
- * The compile pipeline picks one currently-active campaign at random
- * each export, so re-running the export rotates between active
- * banners without any per-recipient infrastructure.
+ * When several are active the server shares them out: a person always
+ * shows the same one (`RenderInputs::campaign_for()`).
  *
  * Edits are local until "Save campaigns" — that lets admins reorder /
  * tune multiple entries without one PATCH per keystroke.
@@ -44,9 +53,7 @@ export const CampaignsTab: FC = () => {
   }, []);
 
   const updateCampaign = (id: string, patch: Partial<BannerCampaign>): void => {
-    setCampaigns((prev) =>
-      prev ? prev.map((c) => (c.id === id ? { ...c, ...patch } : c)) : prev,
-    );
+    setCampaigns((prev) => (prev ? prev.map((c) => (c.id === id ? { ...c, ...patch } : c)) : prev));
   };
 
   const removeCampaign = (id: string): void => {
@@ -94,18 +101,14 @@ export const CampaignsTab: FC = () => {
       )}
       {error && <Banner type="error" message={error} onDismiss={() => setError(null)} />}
 
-      {campaigns === null && !error && (
-        <div className="flex justify-center p-10">
-          <Spinner size={20} />
-        </div>
-      )}
+      {campaigns === null && !error && <Loading />}
 
       {campaigns !== null && (
-        <div className="overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]">
+        <Panel>
           <Section
             title={__('Banner campaigns')}
             description={__(
-              'Promotional banners auto-injected at the bottom of every signature on export. Multiple active campaigns rotate randomly per export.',
+              'Promotional banners added at the bottom of every signature. When several are active at once they are shared out: each person always gets the same one.',
             )}
           >
             {campaigns.length === 0 ? (
@@ -139,18 +142,13 @@ export const CampaignsTab: FC = () => {
             )}
 
             {campaigns.length > 0 && campaigns.length < MAX_CAMPAIGNS && (
-              <Button
-                size="sm"
-                variant="ghost"
-                icon={<Plus size={12} />}
-                onClick={addCampaign}
-              >
+              <Button size="sm" variant="ghost" icon={<Plus size={12} />} onClick={addCampaign}>
                 {__('Add another campaign')}
               </Button>
             )}
           </Section>
 
-          <div className="flex justify-end gap-2 border-t border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-5 py-4">
+          <PanelFooter>
             <Button
               variant="primary"
               onClick={() => void onSave()}
@@ -159,8 +157,8 @@ export const CampaignsTab: FC = () => {
             >
               {__('Save campaigns')}
             </Button>
-          </div>
-        </div>
+          </PanelFooter>
+        </Panel>
       )}
     </div>
   );
@@ -191,7 +189,7 @@ const STATUS_STYLES: Record<Status, { label: () => string; cls: string }> = {
   },
   disabled: {
     label: () => __('Disabled'),
-    cls: 'bg-slate-100 text-slate-500 ring-slate-200',
+    cls: 'bg-slate-100 text-slate-600 ring-slate-200',
   },
 };
 
@@ -214,18 +212,19 @@ const CampaignRow: FC<CampaignRowProps> = ({ campaign, status, groups, onChange,
 
   return (
     <li className="overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel-soft)]">
-      <header className="flex items-center justify-between gap-2 border-b border-[var(--border-default)] bg-[var(--bg-panel)] px-4 py-2.5">
-        <div className="flex items-center gap-2 truncate">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-default)] bg-[var(--bg-panel)] px-4 py-2.5">
+        <div className="flex min-w-0 flex-1 basis-56 items-center gap-2">
           <input
             type="text"
             value={campaign.name}
             onChange={(e) => onChange({ name: e.target.value })}
             placeholder={__('Campaign name')}
-            className="!h-7 max-w-[220px] flex-1 !px-2 text-[12.5px] font-medium"
+            aria-label={__('Campaign name')}
+            className="min-w-0 max-w-[260px] flex-1 !px-2 !py-1 text-[12.5px] font-medium"
           />
           <span
             className={cn(
-              'rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ring-1 ring-inset',
+              'rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset',
               statusStyle.cls,
             )}
           >
@@ -234,26 +233,26 @@ const CampaignRow: FC<CampaignRowProps> = ({ campaign, status, groups, onChange,
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-1.5 text-[12px]">
+          <label className="is-touch inline-flex cursor-pointer items-center gap-2 text-[12px]">
             <input
               type="checkbox"
               checked={campaign.enabled}
               onChange={(e) => onChange({ enabled: e.target.checked })}
-              className="!h-4 !w-4 !p-0"
             />
             <span className="text-[var(--text-secondary)]">{__('Enabled')}</span>
           </label>
 
-          <button
-            type="button"
+          <IconAction
+            icon={<Trash2 size={14} aria-hidden />}
+            label={
+              campaign.name ? __('Remove campaign “%s”', campaign.name) : __('Remove campaign')
+            }
+            tooltip={__('Remove campaign')}
+            destructive
             onClick={onRemove}
-            title={__('Remove campaign')}
-            className="inline-flex h-7 w-7 items-center justify-center rounded text-[var(--text-muted)] hover:bg-red-50 hover:text-[var(--danger)]"
-          >
-            <Trash2 size={13} />
-          </button>
+          />
         </div>
-      </header>
+      </div>
 
       <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
         <Field label={__('Image URL')}>
@@ -311,37 +310,41 @@ const CampaignRow: FC<CampaignRowProps> = ({ campaign, status, groups, onChange,
 
         {groups.length > 0 && (
           <div className="sm:col-span-2">
-            <span className="mb-1 flex items-center gap-1 text-[12px] font-medium text-[var(--text-secondary)]">
-              <Users size={12} />
-              {__('Show to')}
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {groups.map((g) => {
-                const on = targeted.includes(g.id);
-                return (
-                  <button
-                    key={g.id}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => toggleGroup(g.id)}
-                    className={cn(
-                      'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors',
-                      on
-                        ? 'border-[var(--accent)] bg-[var(--bg-selected)] text-[var(--accent)]'
-                        : 'border-[var(--border-default)] bg-[var(--bg-panel)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
-                    )}
-                  >
-                    <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: g.color }} />
-                    {g.name}
-                  </button>
-                );
-              })}
-            </div>
-            <span className="mt-1 block text-[11px] text-[var(--text-muted)]">
-              {targeted.length === 0
-                ? __('Everyone sees this campaign. Pick groups to limit it to their members.')
-                : __('Only members of the selected groups see this campaign.')}
-            </span>
+            <Field
+              label={__('Show to')}
+              hint={
+                targeted.length === 0
+                  ? __('Everyone sees this campaign. Pick groups to limit it to their members.')
+                  : __('Only members of the selected groups see this campaign.')
+              }
+            >
+              <div className="flex flex-wrap gap-1.5">
+                {groups.map((g) => {
+                  const on = targeted.includes(g.id);
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => toggleGroup(g.id)}
+                      className={cn(
+                        'is-touch inline-flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors',
+                        on
+                          ? 'border-[var(--accent)] bg-[var(--bg-selected)] text-[var(--accent-hover)]'
+                          : 'border-[var(--border-default)] bg-[var(--bg-panel)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]',
+                      )}
+                    >
+                      <span
+                        aria-hidden
+                        className="h-2 w-2 rounded-full"
+                        style={{ background: g.color }}
+                      />
+                      {g.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </Field>
           </div>
         )}
 
@@ -350,15 +353,9 @@ const CampaignRow: FC<CampaignRowProps> = ({ campaign, status, groups, onChange,
             <div className="mb-1.5 flex items-center justify-between">
               <span className="is-section-label">{__('Preview')}</span>
               {campaign.link_url && (
-                <a
-                  href={campaign.link_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[10.5px] text-[var(--accent)] hover:underline"
-                >
+                <NewTabLink href={campaign.link_url} className="text-[12px]">
                   {__('Open link')}
-                  <ExternalLink size={10} />
-                </a>
+                </NewTabLink>
               )}
             </div>
             <div className="rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] p-3">
@@ -378,10 +375,10 @@ const CampaignRow: FC<CampaignRowProps> = ({ campaign, status, groups, onChange,
         )}
 
         {(campaign.start_date || campaign.end_date) && (
-          <p className="sm:col-span-2 inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-            <Calendar size={11} />
-            {__('Active window:')}{' '}
-            {campaign.start_date || __('any time')} → {campaign.end_date || __('forever')}
+          <p className="inline-flex flex-wrap items-center gap-1.5 text-[12px] sm:col-span-2 text-[var(--text-muted)]">
+            <Calendar size={12} aria-hidden />
+            {__('Active window:')} {campaign.start_date || __('any time')} →{' '}
+            {campaign.end_date || __('forever')}
           </p>
         )}
       </div>

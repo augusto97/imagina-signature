@@ -88,6 +88,17 @@ describe('column mapping guesses', () => {
   });
 });
 
+describe('a "Nombre" column', () => {
+  it('is the full name unless there is one for the last name', () => {
+    expect(guessMapping(['Correo', 'Nombre'], FIELDS)).toEqual(['email', 'user:display_name']);
+    expect(guessMapping(['Nombres', 'Apellido'], FIELDS)).toEqual([
+      'user:first_name',
+      'user:last_name',
+    ]);
+    expect(guessMapping(['Nombre completo', 'Nombre'], FIELDS)).toEqual(['user:display_name', '']);
+  });
+});
+
 describe('chunking and merging', () => {
   it('chunks by 100 and folds results', () => {
     expect(chunk(Array.from({ length: 250 }, (_, i) => i)).map((c) => c.length)).toEqual([
@@ -207,7 +218,7 @@ describe('ImportTab', () => {
     render(<ImportTab />);
     fireEvent.change(await screen.findByTestId('csv-input'), { target: { files: [file] } });
 
-    expect(await screen.findByText('staff.csv — 150 data rows')).toBeInTheDocument();
+    expect(await screen.findByText('staff.csv — 150 rows')).toBeInTheDocument();
     const selects = screen.getAllByRole('combobox', { name: /maps to/i }) as HTMLSelectElement[];
     await waitFor(() =>
       expect(selects.map((s) => s.value)).toEqual(['email', 'field:job_title', '', 'group']),

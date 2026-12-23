@@ -361,6 +361,47 @@ async function waitSaved(page) {
   await page.goto(`${BASE}/wp-admin/admin.php?page=imagina-signatures-team`);
   await page.locator('table').first().waitFor({ timeout: 20000 });
   await page.screenshot({ path: path.join(OUT, 'team.png') });
+  // Acting on every result: the server resolves the filter, once.
+  const everyone = await rest(page, 'POST', '/admin/team/selection', { state: 'all' });
+  const reviewed = await rest(page, 'POST', '/admin/readiness', { selection: (everyone.json || {}).selection, channel: 'install' });
+  check(
+    'every filtered result can be selected at once',
+    everyone.status === 200 && everyone.json.total === team.json.total && reviewed.status === 200,
+    `status=${everyone.status} total=${everyone.json && everyone.json.total}`,
+  );
+  const subSelection = await rest(sp, 'POST', '/admin/team/selection', { state: 'all' });
+  const borrowed = await rest(sp, 'POST', '/admin/readiness', { selection: (everyone.json || {}).selection, channel: 'install' });
+  check('subscriber cannot select the team', subSelection.status === 403 && borrowed.status === 403, `status=${subSelection.status}`);
+  await page.locator('[data-select-page]').first().click();
+  if (team.json.total > 50) {
+    // More people than one page: the whole filter is one click away.
+    await page.locator('[data-select-everyone]').click();
+    const chosen = await page.locator('[data-selected]').getAttribute('data-selected');
+    check('"Select all results" reaches the people of every page', chosen === String(team.json.total), `selected=${chosen}`);
+  } else {
+    const chosen = await page.locator('[data-selected]').getAttribute('data-selected');
+    check('the whole page is selected with one box', chosen === String(team.json.total), `selected=${chosen}`);
+  }
+
+  // ---------- The admin app on a phone ----------
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(`${BASE}/wp-admin/admin.php?page=imagina-signatures-team`);
+  const menuButton = page.locator('#imagina-admin-root header button[aria-expanded]').first();
+  await menuButton.waitFor({ timeout: 20000 });
+  await page.locator('[data-select-page]').first().waitFor({ timeout: 20000 });
+  const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  check('the team page fits a 360 px phone', sideways <= 0, `overflow=${sideways}`);
+  await menuButton.click();
+  const drawer = page.locator('[role="dialog"]');
+  const links = await drawer.locator('nav a').count();
+  const help = await drawer.locator('a[href*="/docs/"][target="_blank"]').count();
+  await page.screenshot({ path: path.join(OUT, 'phone-menu.png') });
+  await page.keyboard.press('Escape');
+  await drawer.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+  const focusBack = await menuButton.evaluate((el) => el === document.activeElement);
+  check('the phone menu opens, has the pages and Help, and gives the focus back', links >= 5 && help === 1 && focusBack, `links=${links} help=${help} focus=${focusBack}`);
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   check('nothing has to be recompiled by hand any more', (await page.getByRole('button', { name: /Recompile|Recompilar/ }).count()) === 0);
   const readiness = await rest(page, 'POST', '/admin/readiness', { user_ids: [adminId], channel: 'install' });
   check('the review before sending answers', readiness.status === 200, `status=${readiness.status}`);

@@ -85,8 +85,10 @@ const TASKS: Record<string, () => string> = {
   invitations: () => __('sending invitations'),
   reminders: () => __('sending reminders'),
   template_propagation: () => __('updating signatures with their template'),
+  group_templates: () => __('giving the template of a group to its members'),
   html_refresh: () => __('updating signatures with the latest details'),
   upgrade: () => __('updating the database'),
+  maintenance: () => __('doing the daily maintenance'),
 };
 
 const STORAGES: Record<string, () => string> = {

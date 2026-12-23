@@ -41,6 +41,9 @@ final class GmailDeployControllerTest extends TestCase {
 	/** @var int Owners reported by the mocked directory. */
 	private int $owner_count = 0;
 
+	/** @var int Person whose push fails unexpectedly. */
+	private int $broken = 0;
+
 	/** @var array<int, Signature> */
 	private array $primary = [];
 
@@ -64,6 +67,9 @@ final class GmailDeployControllerTest extends TestCase {
 		$pusher->method( 'push_user' )->willReturnCallback(
 			function ( int $user_id, bool $force = false ): PushResult {
 				$this->pushes[] = [ $user_id, $force ];
+				if ( $user_id === $this->broken ) {
+					throw new \Error( 'Call to a member function get() on null' );
+				}
 				return new PushResult( $user_id, PushResult::PUSHED );
 			}
 		);
@@ -375,6 +381,19 @@ final class GmailDeployControllerTest extends TestCase {
 
 		$this->assertSame( $ids, array_column( $this->pushes, 0 ) );
 		$this->assertSame( [ false, true ], array_values( array_unique( array_column( $this->pushes, 1 ) ) ) );
+	}
+
+	public function test_one_broken_person_does_not_stop_the_others(): void {
+		$this->configured_settings();
+		$this->broken = 4;
+		Functions\when( 'get_userdata' )->justReturn( false );
+
+		$log  = ini_set( 'error_log', '/dev/null' );
+		$data = $this->controller()->push( $this->request( [ 'user_ids' => [ 3, 4, 5 ] ] ) )->get_data();
+		ini_set( 'error_log', (string) $log );
+
+		$this->assertSame( [ 'pushed', 'error', 'pushed' ], array_column( $data['results'], 'status' ) );
+		$this->assertStringNotContainsString( 'on null', $data['results'][1]['message'] );
 	}
 
 	public function test_bulk_push_accepts_comma_separated_ids_and_dedupes(): void {

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState, type FC } from 'react';
 import { FileUp, PlayCircle, SearchCheck, X } from 'lucide-react';
 import { Button } from '@admin/components/Button';
+import { IconAction } from '@admin/components/IconAction';
 import { Spinner } from '@admin/components/Spinner';
 import { apiCall, ApiError } from '@admin/api';
-import { __ } from '@admin/i18n';
+import { __, _n } from '@admin/i18n';
 import { cn } from '@admin/utils/cn';
+import { formatNumber } from '@admin/utils/format';
 import { Banner, Field, Section, type Flash } from '@admin/pages/settings/_shared';
 import type { ImportChunkResult } from '@admin/directoryTypes';
 import type { ProfileFieldAdminDefinition } from '@shared/profileFields';
@@ -192,31 +194,35 @@ export const ImportTab: FC = () => {
           )}
         >
           <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--bg-panel-soft)] px-4 py-3 text-[12.5px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]">
-              <FileUp size={16} />
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--bg-panel-soft)] px-4 py-3 text-[12.5px] font-medium text-[var(--text-secondary)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--accent)] hover:bg-[var(--bg-hover)]">
+              <FileUp size={16} aria-hidden />
               {file ? __('Choose another file') : __('Choose a CSV file')}
               <input
                 type="file"
                 accept=".csv,text/csv,text/plain"
-                className="hidden"
+                className="sr-only"
                 data-testid="csv-input"
                 onChange={(e) => void onFile(e.target.files?.[0])}
               />
             </label>
             {file && parsed && (
               <span className="text-[12px] text-[var(--text-secondary)]">
-                {__('%1$s — %2$s data rows', file.name, String(dataRows.length))}
+                {_n(
+                  '%1$s — %2$s row',
+                  '%1$s — %2$s rows',
+                  dataRows.length,
+                  file.name,
+                  formatNumber(dataRows.length),
+                )}
               </span>
             )}
             {file && (
-              <button
-                type="button"
+              <IconAction
+                icon={<X size={14} aria-hidden />}
+                label={__('Remove file')}
+                tooltip={__('Remove file')}
                 onClick={() => setFile(null)}
-                title={__('Remove file')}
-                className="inline-flex h-7 w-7 items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-hover)]"
-              >
-                <X size={14} />
-              </button>
+              />
             )}
           </div>
 
@@ -243,7 +249,6 @@ export const ImportTab: FC = () => {
                     type="checkbox"
                     checked={hasHeader}
                     onChange={(e) => setHasHeader(e.target.checked)}
-                    className="!h-4 !w-4 !p-0"
                   />
                   <span className="text-[var(--text-secondary)]">
                     {__('The first row contains column names')}
@@ -259,14 +264,20 @@ export const ImportTab: FC = () => {
             title={__('Columns')}
             description={__('Choose what each column contains. Unmapped columns are ignored.')}
           >
-            <div className="overflow-x-auto rounded-md border border-[var(--border-default)]">
-              <table className="min-w-full text-left text-[12px]">
+            <div
+              role="region"
+              aria-label={__('First rows of the file')}
+              tabIndex={0}
+              className="overflow-x-auto rounded-md border border-[var(--border-default)]"
+            >
+              <table className="min-w-full text-start text-[12px]">
                 <thead className="bg-[var(--bg-panel-soft)]">
                   <tr>
                     {headers.map((header, i) => (
                       <th
                         key={i}
-                        className="min-w-[170px] border-b border-[var(--border-default)] p-2 align-top font-medium"
+                        scope="col"
+                        className="min-w-[170px] border-b border-[var(--border-default)] p-2 text-start align-top font-medium"
                       >
                         <span className="mb-1 block truncate text-[var(--text-primary)]">
                           {header || __('Column %s', String(i + 1))}
@@ -313,7 +324,7 @@ export const ImportTab: FC = () => {
               </table>
             </div>
             {dataRows.length > PREVIEW_ROWS && (
-              <p className="text-[11px] text-[var(--text-muted)]">
+              <p className="text-[12px] text-[var(--text-muted)]">
                 {__(
                   'Showing the first %1$s of %2$s rows.',
                   String(PREVIEW_ROWS),
@@ -321,29 +332,31 @@ export const ImportTab: FC = () => {
                 )}
               </p>
             )}
-            {mappingError && <p className="text-[12px] text-[var(--danger)]">{mappingError}</p>}
+            {mappingError && (
+              <p role="alert" className="text-[12px] font-medium text-[var(--danger)]">
+                {mappingError}
+              </p>
+            )}
           </Section>
         )}
 
         {parsed && headers.length > 0 && (
           <Section title={__('Options')}>
-            <label className="flex cursor-pointer items-start gap-2 text-[12.5px]">
+            <label className="is-touch flex cursor-pointer items-center gap-2.5 text-[12.5px]">
               <input
                 type="checkbox"
                 checked={createGroups}
                 onChange={(e) => setCreateGroups(e.target.checked)}
-                className="mt-0.5 !h-4 !w-4 !p-0"
               />
               <span className="text-[var(--text-secondary)]">
                 {__('Create groups that do not exist yet')}
               </span>
             </label>
-            <label className="flex cursor-pointer items-start gap-2 text-[12.5px]">
+            <label className="is-touch flex cursor-pointer items-center gap-2.5 text-[12.5px]">
               <input
                 type="checkbox"
                 checked={createUsers}
                 onChange={(e) => setCreateUsers(e.target.checked)}
-                className="mt-0.5 !h-4 !w-4 !p-0"
                 disabled={!meta || meta.roles.length === 0}
               />
               <span className="text-[var(--text-secondary)]">
@@ -351,7 +364,7 @@ export const ImportTab: FC = () => {
               </span>
             </label>
             {createUsers && meta && (
-              <div className="ml-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="ms-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field
                   label={__('Role for new users')}
                   hint={__('Administrative roles are not offered.')}
@@ -370,7 +383,6 @@ export const ImportTab: FC = () => {
                       type="checkbox"
                       checked={notify}
                       onChange={(e) => setNotify(e.target.checked)}
-                      className="!h-4 !w-4 !p-0"
                     />
                     <span className="text-[var(--text-secondary)]">
                       {__('Send new users the WordPress account email')}
@@ -383,9 +395,12 @@ export const ImportTab: FC = () => {
         )}
 
         {parsed && headers.length > 0 && (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-5 py-4">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-4 py-4 sm:px-5">
             {running && (
-              <span className="mr-auto inline-flex items-center gap-2 text-[12px] text-[var(--text-secondary)]">
+              <span
+                role="status"
+                className="me-auto inline-flex items-center gap-2 text-[12px] text-[var(--text-secondary)]"
+              >
                 <Spinner size={12} />
                 {__('%1$s of %2$s rows…', String(running.done), String(running.total))}
               </span>
@@ -405,7 +420,12 @@ export const ImportTab: FC = () => {
               onClick={() => void run(false)}
               title={dryResult ? undefined : __('Run a dry run first.')}
             >
-              {__('Import %s rows', String(dataRows.length))}
+              {_n(
+                'Import %s row',
+                'Import %s rows',
+                dataRows.length,
+                formatNumber(dataRows.length),
+              )}
             </Button>
           </div>
         )}
@@ -498,14 +518,14 @@ export const ImportSummary: FC<{ result: ImportChunkResult }> = ({ result }) => 
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {stats.map((s) => (
             <div key={s.label} className="rounded-md bg-[var(--bg-panel-soft)] px-3 py-2">
-              <dt className="text-[11px] text-[var(--text-muted)]">{s.label}</dt>
+              <dt className="text-[12px] text-[var(--text-muted)]">{s.label}</dt>
               <dd
                 className={cn(
                   'text-[18px] font-semibold tabular-nums text-[var(--text-primary)]',
-                  s.tone === 'warn' && s.value > 0 && 'text-amber-700',
+                  s.tone === 'warn' && s.value > 0 && 'text-[var(--warning)]',
                 )}
               >
-                {s.value}
+                {formatNumber(s.value)}
               </dd>
             </div>
           ))}
@@ -519,7 +539,7 @@ export const ImportSummary: FC<{ result: ImportChunkResult }> = ({ result }) => 
           </p>
         )}
         {result.groups_missing.length > 0 && (
-          <p className="text-[12px] text-amber-700">
+          <p className="text-[12px] text-[var(--warning)]">
             {__('Groups not found (not assigned): %s', result.groups_missing.join(', '))}
           </p>
         )}
@@ -530,20 +550,20 @@ export const ImportSummary: FC<{ result: ImportChunkResult }> = ({ result }) => 
         )}
         {result.unknown.length > 0 && (
           <details className="text-[12px]">
-            <summary className="cursor-pointer text-[var(--text-secondary)]">
+            <summary className="is-touch cursor-pointer text-[var(--text-secondary)]">
               {__('Unknown email addresses (%s)', String(result.unknown_count))}
             </summary>
-            <p className="mt-1 break-words font-mono text-[11px] text-[var(--text-muted)]">
+            <p className="mt-1 break-words font-mono text-[12px] text-[var(--text-muted)]">
               {result.unknown.join(', ')}
             </p>
           </details>
         )}
         {result.invalid.length > 0 && (
           <details className="text-[12px]" open>
-            <summary className="cursor-pointer text-[var(--text-secondary)]">
+            <summary className="is-touch cursor-pointer text-[var(--text-secondary)]">
               {__('Rows with problems (%s)', String(result.invalid.length))}
             </summary>
-            <ul className="mt-1 space-y-0.5 text-[11.5px] text-[var(--text-muted)]">
+            <ul className="mt-1 space-y-0.5 text-[12px] text-[var(--text-muted)]">
               {result.invalid.map((item, i) => (
                 <li key={i}>
                   {item.row > 0

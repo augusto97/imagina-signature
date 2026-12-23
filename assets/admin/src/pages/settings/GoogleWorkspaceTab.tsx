@@ -1,22 +1,25 @@
 import { useEffect, useRef, useState, type FC } from 'react';
-import {
-  Check,
-  Copy,
-  ExternalLink,
-  FlaskConical,
-  KeyRound,
-  Play,
-  Save,
-  Square,
-  Trash2,
-  Upload,
-} from 'lucide-react';
+import { Check, Copy, FlaskConical, KeyRound, Play, Save, Trash2, Upload } from 'lucide-react';
 import { Button } from '@admin/components/Button';
+import { ConfirmDialog } from '@admin/components/ConfirmDialog';
 import { Spinner } from '@admin/components/Spinner';
 import { apiCall, ApiError } from '@admin/api';
 import { __, _n, sprintf } from '@admin/i18n';
+import { GmailPushDialog } from '@admin/pages/team/DeployDialogs';
+import { everyone, type Target } from '@admin/pages/team/target';
 import { cn } from '@admin/utils/cn';
-import { Banner, Field, Section, type Flash } from './_shared';
+import { copyText } from './microsoft365/browser';
+import {
+  Banner,
+  Field,
+  type Flash,
+  Loading,
+  NewTabLink,
+  Panel,
+  PanelFooter,
+  Section,
+  Toggle,
+} from './_shared';
 
 /** `GET /admin/deploy/gmail/settings` — never carries the private key. */
 export interface GmailSettingsView {
@@ -63,55 +66,9 @@ export interface GmailTestResult {
   warnings?: string[];
 }
 
-/** One row of `POST /admin/deploy/gmail/push` → `results`. */
-export interface GmailPushRow {
-  user_id: number;
-  status: string;
-  email: string;
-  name: string;
-  message: string;
-  error?: string;
-  error_code?: string;
-  google?: string;
-  help_url?: string;
-  send_as?: string[];
-}
-
-interface GmailPushResponse {
-  results: GmailPushRow[];
-  next_offset: number | null;
-  total: number;
-  processed: number;
-}
-
 const SCOPE_FALLBACK = 'https://www.googleapis.com/auth/gmail.settings.basic';
 const MAX_KEY_FILE_BYTES = 16384;
 const ENDPOINT = '/admin/deploy/gmail';
-
-/** Labels are lazy so they translate at render time. */
-const STATUS: Record<string, { label: () => string; tone: 'ok' | 'muted' | 'warn' | 'bad' }> = {
-  pushed: { label: () => __('Pushed'), tone: 'ok' },
-  up_to_date: { label: () => __('Up to date'), tone: 'muted' },
-  no_signature: { label: () => __('No signature'), tone: 'muted' },
-  draft: { label: () => __('Still a draft'), tone: 'warn' },
-  address_held: { label: () => __('Address to approve'), tone: 'warn' },
-  no_access: { label: () => __('No longer has access'), tone: 'muted' },
-  not_drawn: { label: () => __('Empty or not generated'), tone: 'warn' },
-  not_ready: { label: () => __('Left out: something to fix'), tone: 'warn' },
-  domain_not_allowed: { label: () => __('Other domain'), tone: 'warn' },
-  no_email: { label: () => __('No email'), tone: 'warn' },
-  user_not_found: { label: () => __('Unknown user'), tone: 'muted' },
-  not_configured: { label: () => __('Not connected'), tone: 'bad' },
-  retry: { label: () => __('Will retry'), tone: 'warn' },
-  error: { label: () => __('Error'), tone: 'bad' },
-};
-
-const TONE: Record<'ok' | 'muted' | 'warn' | 'bad', string> = {
-  ok: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  muted: 'bg-slate-100 text-slate-600 ring-slate-200',
-  warn: 'bg-amber-50 text-amber-700 ring-amber-200',
-  bad: 'bg-red-50 text-red-700 ring-red-200',
-};
 
 function errorMessage(e: unknown): string {
   return e instanceof ApiError || e instanceof Error ? e.message : String(e);
@@ -137,29 +94,6 @@ function readText(file: File): Promise<string> {
   });
 }
 
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-const StatusPill: FC<{ status: string }> = ({ status }) => {
-  const meta = STATUS[status] ?? { label: () => status, tone: 'muted' as const };
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset',
-        TONE[meta.tone],
-      )}
-    >
-      {meta.label()}
-    </span>
-  );
-};
-
 /** A value the admin pastes elsewhere (Google Admin console), with a copy button. */
 const CopyValue: FC<{ label: string; value: string; placeholder?: string }> = ({
   label,
@@ -169,8 +103,8 @@ const CopyValue: FC<{ label: string; value: string; placeholder?: string }> = ({
   const [copied, setCopied] = useState(false);
   const empty = value === '';
   return (
-    <div className="flex items-center gap-2 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-3 py-2">
-      <span className="w-20 shrink-0 text-[11.5px] font-medium text-[var(--text-secondary)]">
+    <div className="flex flex-wrap items-center gap-x-2 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel-soft)] py-1.5 pe-1.5 ps-3">
+      <span className="w-full shrink-0 text-[12px] sm:w-20 font-medium text-[var(--text-secondary)]">
         {label}
       </span>
       <code
@@ -201,68 +135,19 @@ const CopyValue: FC<{ label: string; value: string; placeholder?: string }> = ({
   );
 };
 
-const ExternalStep: FC<{ href: string; children: string }> = ({ href, children }) => (
-  <a
-    href={href}
-    target="_blank"
-    rel="noreferrer"
-    className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
-  >
-    {children} <ExternalLink size={11} />
-  </a>
-);
-
-const Toggle: FC<{
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  title: string;
-  description: string;
-}> = ({ checked, onChange, title, description }) => (
-  <label className="flex cursor-pointer items-start gap-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel-soft)] p-3">
-    <input
-      type="checkbox"
-      checked={checked}
-      onChange={(e) => onChange(e.target.checked)}
-      className="mt-0.5"
-    />
-    <div className="flex-1">
-      <div className="text-[13px] font-medium text-[var(--text-primary)]">{title}</div>
-      <div className="mt-0.5 text-[12px] text-[var(--text-secondary)]">{description}</div>
-    </div>
-  </label>
-);
-
-interface PushState {
-  running: boolean;
-  processed: number;
-  total: number;
-  rows: GmailPushRow[];
-  error: string | null;
-  stopped: boolean;
-}
-
-const IDLE_PUSH: PushState = {
-  running: false,
-  processed: 0,
-  total: 0,
-  rows: [],
-  error: null,
-  stopped: false,
-};
-
 /**
  * Google Workspace tab — deploys every employee's signature to Gmail
  * through a service account with domain-wide delegation (no per-user
  * OAuth): setup guide, key upload, allowed domains, automation toggles,
- * a connection test and "Push to everyone now" looping the bulk
- * endpoint (≤ 20 users per request) with a progress bar.
+ * a connection test and "Push to everyone now", which reviews everyone
+ * first, like the Team page.
  */
 export const GoogleWorkspaceTab: FC = () => {
   const [state, setState] = useState<GmailSettingsView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [forbidden, setForbidden] = useState(false);
   const [flash, setFlash] = useState<Flash | null>(null);
-  const [busy, setBusy] = useState<'idle' | 'saving' | 'removing' | 'testing'>('idle');
+  const [busy, setBusy] = useState<'idle' | 'saving' | 'removing' | 'testing' | 'listing'>('idle');
 
   const [keyText, setKeyText] = useState('');
   const [replacingKey, setReplacingKey] = useState(false);
@@ -277,8 +162,8 @@ export const GoogleWorkspaceTab: FC = () => {
   const [testResult, setTestResult] = useState<GmailTestResult | null>(null);
 
   const [force, setForce] = useState(false);
-  const [push, setPush] = useState<PushState>(IDLE_PUSH);
-  const stopRef = useRef(false);
+  const [removing, setRemoving] = useState(false);
+  const [pushFor, setPushFor] = useState<Target | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const adopt = (view: GmailSettingsView): void => {
@@ -301,9 +186,6 @@ export const GoogleWorkspaceTab: FC = () => {
         }
         setLoadError(errorMessage(e));
       });
-    return () => {
-      stopRef.current = true;
-    };
   }, []);
 
   if (forbidden) {
@@ -322,9 +204,7 @@ export const GoogleWorkspaceTab: FC = () => {
     return loadError ? (
       <Banner type="error" message={loadError} onDismiss={() => setLoadError(null)} />
     ) : (
-      <div className="flex justify-center p-10">
-        <Spinner size={20} />
-      </div>
+      <Loading />
     );
   }
 
@@ -370,15 +250,6 @@ export const GoogleWorkspaceTab: FC = () => {
   };
 
   const onRemove = async (): Promise<void> => {
-    if (
-      !window.confirm(
-        __(
-          'Remove the service-account key? Gmail pushes stop until a new key is uploaded. Signatures already in Gmail are not changed.',
-        ),
-      )
-    ) {
-      return;
-    }
     setBusy('removing');
     setFlash(null);
     try {
@@ -389,6 +260,7 @@ export const GoogleWorkspaceTab: FC = () => {
       setFlash({ type: 'error', message: errorMessage(e) });
     } finally {
       setBusy('idle');
+      setRemoving(false);
     }
   };
 
@@ -415,34 +287,17 @@ export const GoogleWorkspaceTab: FC = () => {
   };
 
   const onPushAll = async (): Promise<void> => {
-    stopRef.current = false;
-    let rows: GmailPushRow[] = [];
-    let offset: number | null = 0;
-    setPush({ ...IDLE_PUSH, running: true });
+    setBusy('listing');
+    setFlash(null);
     try {
-      while (offset !== null && !stopRef.current) {
-        const page: GmailPushResponse = await apiCall<GmailPushResponse>(`${ENDPOINT}/push`, {
-          method: 'POST',
-          body: { all: true, force, offset },
-        });
-        rows = [...rows, ...page.results];
-        offset = page.next_offset;
-        const processed = page.processed;
-        const total = page.total;
-        setPush((prev) => ({ ...prev, rows, processed, total }));
-      }
-      setPush((prev) => ({ ...prev, running: false, stopped: stopRef.current && offset !== null }));
+      setPushFor(await everyone());
     } catch (e) {
-      setPush((prev) => ({ ...prev, running: false, error: errorMessage(e) }));
+      setFlash({ type: 'error', message: errorMessage(e) });
+    } finally {
+      setBusy('idle');
     }
   };
 
-  const percent =
-    push.total > 0 ? Math.min(100, Math.round((push.processed / push.total) * 100)) : 0;
-  const counts = push.rows.reduce<Record<string, number>>((acc, row) => {
-    acc[row.status] = (acc[row.status] ?? 0) + 1;
-    return acc;
-  }, {});
   const lastSync = state.sync.finished_at || state.sync.started_at;
 
   return (
@@ -451,31 +306,31 @@ export const GoogleWorkspaceTab: FC = () => {
         <Banner type={flash.type} message={flash.message} onDismiss={() => setFlash(null)} />
       )}
 
-      <div className="overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]">
+      <Panel>
         <Section
           title={__('Set up Google Workspace (once)')}
           description={__(
             'A Google Workspace administrator authorises a service account once; the plugin then writes every employee’s Gmail signature itself. Nobody has to sign in with Google.',
           )}
         >
-          <ol className="list-decimal space-y-3 pl-5 text-[12.5px] text-[var(--text-secondary)]">
+          <ol className="list-decimal space-y-3 ps-5 text-[12.5px] text-[var(--text-secondary)]">
             <li>
               <span className="font-medium text-[var(--text-primary)]">
                 {__('Create a Google Cloud project')}
               </span>{' '}
               {__('(or pick an existing one).')}{' '}
-              <ExternalStep href="https://console.cloud.google.com/projectcreate">
+              <NewTabLink href="https://console.cloud.google.com/projectcreate">
                 {__('Open Google Cloud')}
-              </ExternalStep>
+              </NewTabLink>
             </li>
             <li>
               <span className="font-medium text-[var(--text-primary)]">
                 {__('Enable the Gmail API')}
               </span>{' '}
               {__('in APIs & Services → Library.')}{' '}
-              <ExternalStep href="https://console.cloud.google.com/apis/library/gmail.googleapis.com">
+              <NewTabLink href="https://console.cloud.google.com/apis/library/gmail.googleapis.com">
                 {__('Gmail API')}
-              </ExternalStep>
+              </NewTabLink>
             </li>
             <li>
               <span className="font-medium text-[var(--text-primary)]">
@@ -484,9 +339,9 @@ export const GoogleWorkspaceTab: FC = () => {
               {__(
                 'in IAM & Admin → Service accounts → Create, then Keys → Add key → JSON. Keep the downloaded file safe: it is a password.',
               )}{' '}
-              <ExternalStep href="https://console.cloud.google.com/iam-admin/serviceaccounts">
+              <NewTabLink href="https://console.cloud.google.com/iam-admin/serviceaccounts">
                 {__('Service accounts')}
-              </ExternalStep>
+              </NewTabLink>
             </li>
             <li>
               <span className="font-medium text-[var(--text-primary)]">
@@ -499,11 +354,11 @@ export const GoogleWorkspaceTab: FC = () => {
                 {__('Grant domain-wide delegation')}
               </span>{' '}
               {__(
-                'in the Google Admin console → Security → API controls → Domain-wide delegation → Add new, with this client ID and exactly this scope:',
+                'in the Google Admin console → Security → Access and data control → API controls → Domain-wide delegation → Add new, with this client ID and exactly this scope:',
               )}{' '}
-              <ExternalStep href="https://admin.google.com/ac/owl/domainwidedelegation">
+              <NewTabLink href="https://admin.google.com/ac/owl/domainwidedelegation">
                 {__('Google Admin console')}
-              </ExternalStep>
+              </NewTabLink>
               <div className="mt-2 space-y-1.5">
                 <CopyValue
                   label={__('Client ID')}
@@ -517,7 +372,7 @@ export const GoogleWorkspaceTab: FC = () => {
               <span className="font-medium text-[var(--text-primary)]">
                 {__('Add your Workspace domains, then test with an email.')}
               </span>{' '}
-              {__('Delegation can take a few minutes to start working.')}
+              {__('Google can take up to 24 hours to apply the delegation, usually much less.')}
             </li>
           </ol>
         </Section>
@@ -533,7 +388,7 @@ export const GoogleWorkspaceTab: FC = () => {
           }
         >
           {state.configured && (
-            <dl className="grid grid-cols-[120px_1fr] gap-x-3 gap-y-1 text-[12px]">
+            <dl className="grid gap-x-3 text-[12px] sm:grid-cols-[120px_1fr] sm:gap-y-1 [&>dd]:mb-1.5 sm:[&>dd]:mb-0">
               <dt className="text-[var(--text-secondary)]">{__('Service account')}</dt>
               <dd className="break-all font-mono text-[var(--text-primary)]">
                 {state.client_email}
@@ -598,8 +453,8 @@ export const GoogleWorkspaceTab: FC = () => {
                 size="sm"
                 variant="ghost"
                 disabled={busy !== 'idle'}
-                icon={busy === 'removing' ? <Spinner size={12} /> : <Trash2 size={13} />}
-                onClick={() => void onRemove()}
+                icon={<Trash2 size={13} />}
+                onClick={() => setRemoving(true)}
               >
                 {__('Remove key')}
               </Button>
@@ -628,29 +483,29 @@ export const GoogleWorkspaceTab: FC = () => {
           <Toggle
             checked={toggles.auto_push}
             onChange={(v) => setToggles((t) => ({ ...t, auto_push: v }))}
-            title={__('Push automatically when a signature changes')}
-            description={__(
+            label={__('Push automatically when a signature changes')}
+            hint={__(
               'About a minute after someone saves their primary signature, it is written to their Gmail.',
             )}
           />
           <Toggle
             checked={toggles.daily_sync}
             onChange={(v) => setToggles((t) => ({ ...t, daily_sync: v }))}
-            title={__('Daily sync')}
-            description={__(
+            label={__('Daily sync')}
+            hint={__(
               'Once a day, re-push everyone whose Gmail signature is out of date (in batches, in the background).',
             )}
           />
           <Toggle
             checked={toggles.push_aliases}
             onChange={(v) => setToggles((t) => ({ ...t, push_aliases: v }))}
-            title={__('Also update send-as aliases')}
-            description={__(
+            label={__('Also update send-as aliases')}
+            hint={__(
               'Write the same signature on every verified alias of the user that is in an allowed domain, not only on their main address.',
             )}
           />
           {state.daily_sync && lastSync && (
-            <p className="text-[11.5px] text-[var(--text-muted)]">
+            <p className="text-[12px] text-[var(--text-muted)]">
               {state.sync.running
                 ? _n(
                     'Daily sync in progress: %d user checked so far.',
@@ -667,7 +522,7 @@ export const GoogleWorkspaceTab: FC = () => {
           )}
         </Section>
 
-        <div className="flex justify-end gap-2 border-t border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-5 py-4">
+        <PanelFooter>
           <Button
             variant="primary"
             onClick={() => void onSave()}
@@ -676,17 +531,17 @@ export const GoogleWorkspaceTab: FC = () => {
           >
             {__('Save')}
           </Button>
-        </div>
-      </div>
+        </PanelFooter>
+      </Panel>
 
-      <div className="overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]">
+      <Panel>
         <Section
           title={__('Test with an email')}
           description={__(
             'Acts as this user and lists their Gmail send-as addresses. Nothing is changed in their mailbox.',
           )}
         >
-          <div className="flex gap-2">
+          <div className="flex gap-2 [&>button]:shrink-0">
             <input
               type="email"
               value={testEmail}
@@ -706,7 +561,7 @@ export const GoogleWorkspaceTab: FC = () => {
 
           {testResult && (
             <div
-              role="status"
+              role={testResult.success ? 'status' : 'alert'}
               className={cn(
                 'space-y-1.5 rounded-md border px-3 py-2.5 text-[12.5px]',
                 testResult.success
@@ -716,7 +571,7 @@ export const GoogleWorkspaceTab: FC = () => {
             >
               <p className="font-medium">{testResult.message}</p>
               {testResult.send_as && testResult.send_as.length > 0 && (
-                <ul className="list-disc pl-5 font-mono text-[11.5px]">
+                <ul className="list-disc ps-5 font-mono text-[11.5px]">
                   {testResult.send_as.map((a) => (
                     <li key={a.email}>
                       {a.email}
@@ -731,14 +586,10 @@ export const GoogleWorkspaceTab: FC = () => {
                 </p>
               ))}
               {testResult.google && (
-                <p className="text-[11.5px] opacity-80">
-                  {sprintf(__('Google said: %s'), testResult.google)}
-                </p>
+                <p className="text-[12px]">{sprintf(__('Google said: %s'), testResult.google)}</p>
               )}
               {testResult.help_url && (
-                <ExternalStep href={testResult.help_url}>
-                  {__('Open the page to fix it')}
-                </ExternalStep>
+                <NewTabLink href={testResult.help_url}>{__('Open the page to fix it')}</NewTabLink>
               )}
             </div>
           )}
@@ -747,122 +598,40 @@ export const GoogleWorkspaceTab: FC = () => {
         <Section
           title={__('Push to everyone now')}
           description={__(
-            'Writes every user’s primary signature to Gmail now. Users whose Gmail already has the current version are skipped unless you force it.',
+            'Writes everyone’s signature to their Gmail. You see first who is ready and who has something to fix.',
           )}
         >
-          <label className="flex items-center gap-2 text-[12.5px] text-[var(--text-secondary)]">
-            <input type="checkbox" checked={force} onChange={(e) => setForce(e.target.checked)} />
-            {__('Re-push even when Gmail is already up to date')}
-          </label>
-
-          <div className="flex gap-2">
-            {push.running ? (
-              <Button
-                icon={<Square size={13} />}
-                onClick={() => {
-                  stopRef.current = true;
-                }}
-              >
-                {__('Stop')}
-              </Button>
-            ) : (
-              <Button
-                variant="primary"
-                disabled={!state.configured}
-                icon={<Play size={13} />}
-                onClick={() => void onPushAll()}
-              >
-                {__('Push to everyone now')}
-              </Button>
-            )}
-          </div>
-
-          {(push.running || push.rows.length > 0 || push.error) && (
-            <div className="space-y-2">
-              <div
-                className="h-2 overflow-hidden rounded-full bg-[var(--bg-hover)]"
-                role="progressbar"
-                aria-label={__('Push progress')}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={percent}
-              >
-                <div
-                  className="h-full rounded-full bg-[var(--accent)] transition-[width]"
-                  style={{ width: `${percent}%` }}
-                />
-              </div>
-              <p className="text-[12px] text-[var(--text-secondary)]">
-                {push.running
-                  ? sprintf(__('Pushing… %1$d of %2$d users'), push.processed, push.total)
-                  : push.stopped
-                    ? sprintf(__('Stopped after %1$d of %2$d users.'), push.processed, push.total)
-                    : _n('Done: %d user processed.', 'Done: %d users processed.', push.processed)}
-              </p>
-              {Object.keys(counts).length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {Object.entries(counts).map(([status, n]) => (
-                    <span key={status} className="inline-flex items-center gap-1 text-[11.5px]">
-                      <StatusPill status={status} />
-                      <span className="text-[var(--text-secondary)]">{n}</span>
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {push.error && (
-            <Banner
-              type="error"
-              message={push.error}
-              onDismiss={() => setPush((p) => ({ ...p, error: null }))}
-            />
-          )}
-
-          {push.rows.length > 0 && (
-            <div className="max-h-96 overflow-auto rounded-md border border-[var(--border-default)]">
-              <table className="w-full text-left text-[12px]">
-                <thead className="sticky top-0 bg-[var(--bg-panel-soft)] text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
-                  <tr>
-                    <th className="px-3 py-2 font-semibold">{__('User')}</th>
-                    <th className="px-3 py-2 font-semibold">{__('Status')}</th>
-                    <th className="px-3 py-2 font-semibold">{__('Details')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {push.rows.map((row) => (
-                    <tr
-                      key={row.user_id}
-                      className="border-t border-[var(--border-subtle)] align-top"
-                    >
-                      <td className="px-3 py-2">
-                        <div className="font-medium text-[var(--text-primary)]">
-                          {row.name || `#${row.user_id}`}
-                        </div>
-                        <div className="font-mono text-[11px] text-[var(--text-muted)]">
-                          {row.email}
-                        </div>
-                      </td>
-                      <td className="px-3 py-2">
-                        <StatusPill status={row.status} />
-                      </td>
-                      <td className="px-3 py-2 text-[var(--text-secondary)]">
-                        {row.error ?? row.message}
-                        {row.google && (
-                          <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                            {sprintf(__('Google said: %s'), row.google)}
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          <Toggle
+            checked={force}
+            onChange={setForce}
+            label={__('Re-push even when Gmail is already up to date')}
+          />
+          <Button
+            variant="primary"
+            disabled={!state.configured || busy !== 'idle'}
+            icon={busy === 'listing' ? <Spinner size={12} /> : <Play size={13} />}
+            onClick={() => void onPushAll()}
+          >
+            {__('Push to everyone now')}
+          </Button>
         </Section>
-      </div>
+      </Panel>
+
+      <ConfirmDialog
+        open={removing}
+        title={__('Remove the service-account key?')}
+        confirmLabel={__('Remove key')}
+        busy={busy === 'removing'}
+        onConfirm={() => void onRemove()}
+        onCancel={() => setRemoving(false)}
+      >
+        <p>
+          {__(
+            'Nothing more is sent to Gmail until a new key is uploaded. Signatures already in Gmail are not changed.',
+          )}
+        </p>
+      </ConfirmDialog>
+      <GmailPushDialog target={pushFor} force={force} onClose={() => setPushFor(null)} />
     </div>
   );
 };

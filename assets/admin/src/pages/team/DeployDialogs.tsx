@@ -1,12 +1,17 @@
 import { useEffect, useState, type FC } from 'react';
+import { BatchButtons, BatchProgress } from '@admin/components/BatchProgress';
 import { Button } from '@admin/components/Button';
 import { Modal } from '@admin/components/Modal';
 import { apiCall, ApiError } from '@admin/api';
+import { isActive, useBatch } from '@admin/hooks/useBatch';
 import { __, _n } from '@admin/i18n';
+import { formatNumber } from '@admin/utils/format';
 import type { InvitationProgress } from '@admin/pages/settings/InvitationsTab';
-import type { GmailPushRow } from '@admin/pages/settings/GoogleWorkspaceTab';
-import { optionalPeople, useReadiness } from './readiness';
 import { ReadinessReview } from './ReadinessReview';
+import { optionalPeople, useReadiness, type Readiness } from './readiness';
+import { ResultList, type ResultRow } from './ResultList';
+import { targetBody, targetSize, type Target } from './target';
+import type { GmailPushRow } from './types';
 
 const MESSAGE_MAX = 2000;
 
@@ -14,12 +19,23 @@ function errorText(e: unknown): string {
   return e instanceof ApiError || e instanceof Error ? e.message : String(e);
 }
 
+function recipientsOf(review: Readiness | null, include: boolean): number {
+  return review ? review.ready + review.warnings + (include ? optionalPeople(review) : 0) : 0;
+}
+
+const sendLabel = (recipients: number): string =>
+  recipients > 0
+    ? _n('Send to %s person', 'Send to %s people', recipients, formatNumber(recipients))
+    : __('Send');
+
 interface InviteProps {
-  /** Users to invite; null = closed. */
-  userIds: number[] | null;
+  /** Who to invite; null = closed. Keep the same object while it is open. */
+  target: Target | null;
+  /** The message, when it was written before opening the dialog. */
+  message?: string;
   onClose: () => void;
-  /** Called with how many invitations were queued. */
-  onQueued: (count: number) => void;
+  /** Called with the queue once `people` invitations are in it. */
+  onQueued: (progress: InvitationProgress, people: number) => void;
 }
 
 /**
@@ -29,13 +45,13 @@ interface InviteProps {
  * signatures are reviewed first; people with problems are left out
  * unless the admin says otherwise.
  */
-export const InviteDialog: FC<InviteProps> = ({ userIds, onClose, onQueued }) => {
+export const InviteDialog: FC<InviteProps> = ({ target, message: given, onClose, onQueued }) => {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [include, setInclude] = useState(false);
-  const open = userIds !== null;
-  const { review, error: reviewError } = useReadiness(userIds, 'install');
+  const open = target !== null;
+  const { review, error: reviewError, checked } = useReadiness(target, 'install');
 
   useEffect(() => {
     if (open) {
@@ -46,20 +62,24 @@ export const InviteDialog: FC<InviteProps> = ({ userIds, onClose, onQueued }) =>
     }
   }, [open]);
 
-  const recipients = review
-    ? review.ready + review.warnings + (include ? optionalPeople(review) : 0)
-    : 0;
+  const recipients = recipientsOf(review, include);
 
   const send = async (): Promise<void> => {
-    if (!userIds || recipients === 0 || busy) return;
+    if (!target || recipients === 0 || busy) return;
     setBusy(true);
     setError(null);
     try {
-      const progress = await apiCall<InvitationProgress>('/admin/deploy/invitations', {
-        method: 'POST',
-        body: { user_ids: userIds, message: message.trim(), include_problems: include },
-      });
-      onQueued(progress.total);
+      onQueued(
+        await apiCall<InvitationProgress>('/admin/deploy/invitations', {
+          method: 'POST',
+          body: {
+            ...targetBody(target),
+            message: (given ?? message).trim(),
+            include_problems: include,
+          },
+        }),
+        recipients,
+      );
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -84,11 +104,7 @@ export const InviteDialog: FC<InviteProps> = ({ userIds, onClose, onQueued }) =>
             onClick={() => void send()}
             disabled={busy || recipients === 0}
           >
-            {busy
-              ? __('Sending…')
-              : recipients > 0
-                ? _n('Send to %s person', 'Send to %s people', recipients, String(recipients))
-                : __('Send')}
+            {busy ? __('Sending…') : sendLabel(recipients)}
           </Button>
         </>
       }
@@ -100,29 +116,38 @@ export const InviteDialog: FC<InviteProps> = ({ userIds, onClose, onQueued }) =>
         <ReadinessReview
           review={review}
           error={reviewError}
+          checked={checked}
+          total={target ? targetSize(target) : 0}
           include={include}
           onInclude={setInclude}
           disabled={busy}
         />
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[12px] font-medium text-[var(--text-primary)]">
-            {__('Personal message (optional)')}
-          </span>
-          <textarea
-            rows={4}
-            maxLength={MESSAGE_MAX}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            disabled={busy}
-          />
-        </label>
-        <p className="text-[12px] text-[var(--text-secondary)]">
-          {__('You can follow the sending in Settings → Invitations.')}
-        </p>
+        {given === undefined && (
+          <>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-[12px] font-medium text-[var(--text-primary)]">
+                {__('Personal message (optional)')}
+              </span>
+              <textarea
+                rows={4}
+                maxLength={MESSAGE_MAX}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                disabled={busy}
+              />
+            </label>
+            <p className="text-[12px] text-[var(--text-secondary)]">
+              {__('You can follow the sending in Settings → Invitations.')}
+            </p>
+          </>
+        )}
         {error && (
-          <div className="rounded-md border border-[var(--danger)] bg-red-50 px-3 py-2 text-[12px] text-[var(--danger)]">
+          <p
+            role="alert"
+            className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] text-red-800"
+          >
             {error}
-          </div>
+          </p>
         )}
       </div>
     </Modal>
@@ -137,11 +162,12 @@ interface GmailPushResponse {
 }
 
 interface GmailProps {
-  /** Users to push; null = closed. */
-  userIds: number[] | null;
-  /** Push even when the same HTML was already pushed (single-person action). */
+  /** Who to push; null = closed. Keep the same object while it is open. */
+  target: Target | null;
+  /** Push even when the same HTML was already pushed. */
   force?: boolean;
-  onClose: (pushedAny: boolean) => void;
+  /** `tried`: something was sent, so the list has news. */
+  onClose: (tried: boolean) => void;
 }
 
 /** Status labels of `POST /admin/deploy/gmail/push` results, translated at render time. */
@@ -162,165 +188,156 @@ const PUSH_STATUS: Record<string, () => string> = {
   error: () => __('Error'),
 };
 
+/** Google or the server refused: worth trying again. Everything else needs a fix first. */
+const FAILED = new Set(['error', 'retry']);
+const FINE = new Set(['pushed', 'up_to_date']);
+
+function pushResult(row: GmailPushRow): ResultRow {
+  return {
+    id: row.user_id,
+    name: row.name || row.email || `#${row.user_id}`,
+    status: (PUSH_STATUS[row.status] ?? (() => row.status))(),
+    message: row.error || row.message,
+    tone: FAILED.has(row.status) ? 'danger' : FINE.has(row.status) ? 'success' : 'warning',
+  };
+}
+
+const NOTHING = { rows: [] as GmailPushRow[], processed: 0, total: 0 };
+
 /**
  * Pushes the chosen people's primary signatures to Gmail
- * (`POST /admin/deploy/gmail/push`, 20 per request, repeated with
- * `next_offset`) and lists every outcome. Reviews them first: it starts
- * by itself when everything is right, and otherwise shows what isn't and
- * waits for the admin.
+ * (`POST /admin/deploy/gmail/push`, 20 per request) with progress, a way
+ * to stop, and a second try for the ones that failed. Reviews them first:
+ * for people picked by hand it starts by itself when everything is right;
+ * otherwise it shows what isn't and waits for the admin.
  */
-export const GmailPushDialog: FC<GmailProps> = ({ userIds, force = false, onClose }) => {
-  const [results, setResults] = useState<GmailPushRow[]>([]);
-  const [total, setTotal] = useState(0);
-  const [running, setRunning] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [started, setStarted] = useState(false);
+export const GmailPushDialog: FC<GmailProps> = ({ target, force = false, onClose }) => {
+  const [done, setDone] = useState(NOTHING);
   const [include, setInclude] = useState(false);
-  const open = userIds !== null;
-  const { review, error: reviewError } = useReadiness(userIds, 'gmail');
+  const { review, error: reviewError, checked } = useReadiness(target, 'gmail');
+  const batch = useBatch<GmailPushResponse>((page) =>
+    setDone((sum) => ({
+      // A person tried again replaces their first result.
+      rows: [
+        ...sum.rows.filter((r) => !page.results.some((next) => next.user_id === r.user_id)),
+        ...page.results,
+      ],
+      processed: page.processed,
+      total: page.total,
+    })),
+  );
+  const { reset, start, status } = batch;
 
   useEffect(() => {
-    setStarted(false);
     setInclude(false);
-    setResults([]);
-    setError(null);
-  }, [userIds]);
+    setDone(NOTHING);
+    reset();
+  }, [target, reset]);
 
-  const recipients = review
-    ? review.ready + review.warnings + (include ? optionalPeople(review) : 0)
-    : 0;
-  const nothingToReview = review !== null && review.people.length === 0;
+  const push = (who: Target): void => {
+    setDone((sum) => ({ ...sum, processed: 0, total: targetSize(who) }));
+    start((offset) =>
+      apiCall<GmailPushResponse>('/admin/deploy/gmail/push', {
+        method: 'POST',
+        body: { ...targetBody(who), force, offset, include_problems: include },
+      }),
+    );
+  };
 
+  const recipients = recipientsOf(review, include);
+  const allRight = target?.kind === 'people' && review !== null && review.people.length === 0;
   useEffect(() => {
-    if (nothingToReview) setStarted(true);
-  }, [nothingToReview]);
+    if (allRight) push(target);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allRight, target]);
 
-  useEffect(() => {
-    if (!userIds || !started) return;
-    let alive = true;
-    setTotal(userIds.length);
-    setRunning(true);
-
-    void (async () => {
-      try {
-        let offset: number | null = 0;
-        while (offset !== null && alive) {
-          const page: GmailPushResponse = await apiCall<GmailPushResponse>(
-            '/admin/deploy/gmail/push',
-            {
-              method: 'POST',
-              body: { user_ids: userIds, force, offset, include_problems: include },
-            },
-          );
-          if (!alive) return;
-          setResults((prev) => [...prev, ...page.results]);
-          setTotal(page.total);
-          offset = page.next_offset;
-        }
-      } catch (e) {
-        if (alive) setError(errorText(e));
-      } finally {
-        if (alive) setRunning(false);
-      }
-    })();
-
-    return () => {
-      alive = false;
-    };
-  }, [userIds, force, started, include]);
-
-  const pushed = results.filter((r) => r.status === 'pushed').length;
-  const percent = total > 0 ? Math.round((results.length / total) * 100) : 0;
+  const pushed = done.rows.filter((r) => r.status === 'pushed').length;
+  const current = done.rows.filter((r) => r.status === 'up_to_date').length;
+  const failed = done.rows.filter((r) => FAILED.has(r.status));
+  const left = done.rows.length - pushed - current - failed.length;
+  const summary = [
+    _n('%s signature pushed', '%s signatures pushed', pushed, formatNumber(pushed)),
+    current > 0
+      ? _n('%s already up to date', '%s already up to date', current, formatNumber(current))
+      : '',
+    left > 0 ? _n('%s left out', '%s left out', left, formatNumber(left)) : '',
+    failed.length > 0
+      ? _n('%s failed', '%s failed', failed.length, formatNumber(failed.length))
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const close = (): void => onClose(done.rows.length > 0);
 
   return (
     <Modal
-      open={open}
+      open={target !== null}
       title={__('Push to Gmail')}
-      onClose={running ? () => {} : () => onClose(pushed > 0)}
+      onClose={isActive(status) ? () => {} : close}
       width={560}
       footer={
-        started ? (
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => onClose(pushed > 0)}
-            disabled={running}
-          >
-            {running ? __('Pushing…') : __('Done')}
-          </Button>
-        ) : (
+        status === 'idle' ? (
           <>
-            <Button variant="ghost" size="sm" onClick={() => onClose(false)}>
+            <Button variant="ghost" size="sm" onClick={close}>
               {__('Cancel')}
             </Button>
             <Button
               variant="primary"
               size="sm"
-              onClick={() => setStarted(true)}
+              onClick={() => target && push(target)}
               disabled={recipients === 0}
             >
-              {recipients > 0
-                ? _n('Send to %s person', 'Send to %s people', recipients, String(recipients))
-                : __('Send')}
+              {sendLabel(recipients)}
             </Button>
           </>
+        ) : (
+          <BatchButtons
+            status={status}
+            onStop={batch.stop}
+            onResume={batch.resume}
+            onClose={close}
+            retry={
+              failed.length > 0
+                ? {
+                    label: _n(
+                      'Try the %s that failed again',
+                      'Try the %s that failed again',
+                      failed.length,
+                      formatNumber(failed.length),
+                    ),
+                    onRetry: () => push({ kind: 'people', ids: failed.map((r) => r.user_id) }),
+                  }
+                : null
+            }
+          />
         )
       }
     >
-      {!started && (
+      {status === 'idle' ? (
         <ReadinessReview
           review={review}
           error={reviewError}
+          checked={checked}
+          total={target ? targetSize(target) : 0}
           include={include}
           onInclude={setInclude}
         />
-      )}
-      {started && (
-        <div className="flex flex-col gap-3 text-[13px]">
-          <div
-            className="h-2 overflow-hidden rounded-full bg-[var(--bg-panel-soft)] ring-1 ring-inset ring-[var(--border-default)]"
-            role="progressbar"
-            aria-label={__('Progress')}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={percent}
+      ) : (
+        <div className="space-y-3 text-[13px]">
+          <BatchProgress
+            status={status}
+            processed={done.processed}
+            total={done.total}
+            waiting={batch.waiting}
+            error={batch.error}
+            failed={failed.length}
+            summary={summary}
           >
-            <div
-              className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-300"
-              style={{ width: `${percent}%` }}
-            />
-          </div>
-          <p className="text-[12px] text-[var(--text-secondary)]" aria-live="polite">
-            {__('%1$s of %2$s people', String(results.length), String(total))} —{' '}
-            {_n('%s signature pushed', '%s signatures pushed', pushed, String(pushed))}
-          </p>
-          {results.length > 0 && (
-            <ul className="max-h-64 divide-y divide-[var(--border-default)] overflow-auto rounded-md border border-[var(--border-default)]">
-              {results.map((r) => (
-                <li
-                  key={r.user_id}
-                  className="flex flex-wrap items-baseline gap-x-2 px-3 py-2 text-[12px]"
-                >
-                  <span className="font-medium text-[var(--text-primary)]">
-                    {r.name || r.email}
-                  </span>
-                  <span className="text-[var(--text-secondary)]">
-                    {(PUSH_STATUS[r.status] ?? (() => r.status))()}
-                  </span>
-                  {(r.error || r.message) && (
-                    <span className="basis-full text-[11.5px] text-[var(--text-muted)]">
-                      {r.error || r.message}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-          {error && (
-            <div className="rounded-md border border-[var(--danger)] bg-red-50 px-3 py-2 text-[12px] text-[var(--danger)]">
-              {error}
-            </div>
-          )}
+            {done.rows.length > 0 && (
+              <p className="text-[12.5px] text-[var(--text-secondary)]">{summary}</p>
+            )}
+          </BatchProgress>
+          {!isActive(status) && <ResultList rows={done.rows.map(pushResult)} />}
         </div>
       )}
     </Modal>

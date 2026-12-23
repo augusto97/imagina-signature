@@ -4,9 +4,10 @@ import { Button } from '@admin/components/Button';
 import { Modal } from '@admin/components/Modal';
 import { Spinner } from '@admin/components/Spinner';
 import { apiCall, ApiError } from '@admin/api';
-import { __ } from '@admin/i18n';
+import { __, _n } from '@admin/i18n';
 import { cn } from '@admin/utils/cn';
-import { Banner, Field } from '@admin/pages/settings/_shared';
+import { Banner, Field, Toggle } from '@admin/pages/settings/_shared';
+import { formatNumber } from '@admin/utils/format';
 import type { TemplateRow } from '@admin/types';
 import type { DirectoryUser, GroupRow } from '@admin/directoryTypes';
 import { MemberPicker } from './MemberPicker';
@@ -15,8 +16,8 @@ interface Props {
   /** The group to edit; null creates one. */
   group: GroupRow | null;
   onClose: () => void;
-  /** After a successful save (the parent reloads its list). */
-  onSaved: () => void;
+  /** After a successful save. `people`: how many will get the group's template. */
+  onSaved: (people: number) => void;
 }
 
 const GROUP_COLORS = [
@@ -43,6 +44,8 @@ export const GroupDialog: FC<Props> = ({ group, onClose, onSaved }) => {
   const [description, setDescription] = useState(group?.description ?? '');
   const [color, setColor] = useState(group?.color ?? GROUP_COLORS[0]!);
   const [templateId, setTemplateId] = useState<number | null>(group?.template_id ?? null);
+  // Null: not touched, so it follows whether the template changed.
+  const [giveTemplate, setGiveTemplate] = useState<boolean | null>(null);
   const [footerEnabled, setFooterEnabled] = useState(
     group?.compliance_footer_override.enabled ?? false,
   );
@@ -91,6 +94,8 @@ export const GroupDialog: FC<Props> = ({ group, onClose, onSaved }) => {
     };
   }, [group]);
 
+  const give = giveTemplate ?? templateId !== (group?.template_id ?? null);
+
   const onSave = async (): Promise<void> => {
     if (name.trim() === '' || members === null) return;
     setBusy(true);
@@ -104,17 +109,28 @@ export const GroupDialog: FC<Props> = ({ group, onClose, onSaved }) => {
     };
     try {
       const saved = group
-        ? await apiCall<GroupRow>(`/admin/groups/${group.id}`, { method: 'PATCH', body })
-        : await apiCall<GroupRow>('/admin/groups', { method: 'POST', body });
+        ? await apiCall<GroupRow & { people?: number }>(`/admin/groups/${group.id}`, {
+            method: 'PATCH',
+            body: { ...body, give_template: give },
+          })
+        : await apiCall<GroupRow & { people?: number }>('/admin/groups', { method: 'POST', body });
 
+      let people = saved.people ?? 0;
       const ids = members.map((m) => m.id).sort((a, b) => a - b);
       if (membersComplete && ids.join(',') !== initialIds.join(',')) {
         await apiCall(`/admin/groups/${saved.id}/members`, {
           method: 'PUT',
           body: { user_ids: ids },
         });
+        // Whoever joins gets it as well; whoever leaves no longer does.
+        if (templates.some((t) => t.id === templateId)) {
+          const before = new Set(initialIds);
+          const now = new Set(ids);
+          if (people > 0) people -= initialIds.filter((id) => !now.has(id)).length;
+          people += ids.filter((id) => !before.has(id)).length;
+        }
       }
-      onSaved();
+      onSaved(Math.max(0, people));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : (e as Error).message);
     } finally {
@@ -158,10 +174,7 @@ export const GroupDialog: FC<Props> = ({ group, onClose, onSaved }) => {
               autoFocus
             />
           </Field>
-          <div>
-            <span className="mb-1 block text-[12px] font-medium text-[var(--text-secondary)]">
-              {__('Colour')}
-            </span>
+          <Field label={__('Colour')}>
             <div className="flex flex-wrap items-center gap-1.5 py-1.5">
               {GROUP_COLORS.map((c) => (
                 <button
@@ -171,14 +184,14 @@ export const GroupDialog: FC<Props> = ({ group, onClose, onSaved }) => {
                   aria-pressed={color === c}
                   onClick={() => setColor(c)}
                   className={cn(
-                    'h-6 w-6 rounded-full ring-offset-2 transition-shadow',
+                    'h-6 w-6 rounded-full ring-offset-2 transition-shadow [@media(pointer:coarse)]:h-8 [@media(pointer:coarse)]:w-8',
                     color === c && 'ring-2 ring-[var(--accent)]',
                   )}
                   style={{ background: c }}
                 />
               ))}
             </div>
-          </div>
+          </Field>
         </div>
 
         <Field label={__('Description (optional)')}>
@@ -187,11 +200,16 @@ export const GroupDialog: FC<Props> = ({ group, onClose, onSaved }) => {
 
         <Field
           label={__('Assigned template (optional)')}
-          hint={__('The template this group’s members should use.')}
+          hint={__(
+            'Whoever joins the group gets a signature linked to this template, in the background. It becomes their main one if they had none finished, or if theirs came from this group’s previous template or from a group they left.',
+          )}
         >
           <select
             value={templateId ?? ''}
-            onChange={(e) => setTemplateId(e.target.value ? Number(e.target.value) : null)}
+            onChange={(e) => {
+              setTemplateId(e.target.value ? Number(e.target.value) : null);
+              setGiveTemplate(null);
+            }}
           >
             <option value="">{__('— None —')}</option>
             {templateId !== null && !templates.some((t) => t.id === templateId) && (
@@ -205,40 +223,46 @@ export const GroupDialog: FC<Props> = ({ group, onClose, onSaved }) => {
           </select>
         </Field>
 
-        <div className="space-y-2 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel-soft)] p-3">
-          <label className="flex cursor-pointer items-start gap-2 text-[12.5px]">
-            <input
-              type="checkbox"
-              checked={footerEnabled}
-              onChange={(e) => setFooterEnabled(e.target.checked)}
-              className="mt-0.5 !h-4 !w-4 !p-0"
-            />
-            <span>
-              <span className="font-medium text-[var(--text-primary)]">
-                {__('Own compliance footer')}
-              </span>
-              <span className="block text-[11.5px] text-[var(--text-secondary)]">
-                {__(
-                  'Replaces the site-wide footer for members. Leave the HTML empty to ship no footer. If a user is in several groups with their own footer, the first group alphabetically wins.',
-                )}
-              </span>
-            </span>
-          </label>
+        {group && group.member_count > 0 && templateId !== null && (
+          <Toggle
+            checked={give}
+            onChange={setGiveTemplate}
+            label={__('Also give it to the current members')}
+            hint={_n(
+              '%s person is in the group now. The signatures they already have are kept.',
+              '%s people are in the group now. The signatures they already have are kept.',
+              group.member_count,
+              formatNumber(group.member_count),
+            )}
+          />
+        )}
+
+        <div className="space-y-2">
+          <Toggle
+            checked={footerEnabled}
+            onChange={setFooterEnabled}
+            label={__('Own compliance footer')}
+            hint={__(
+              'Replaces the site-wide footer for members. Leave the HTML empty to ship no footer. If a user is in several groups with their own footer, the first group alphabetically wins.',
+            )}
+          />
           {footerEnabled && (
             <textarea
               rows={4}
               value={footerHtml}
               onChange={(e) => setFooterHtml(e.target.value)}
+              aria-label={__('HTML of the group’s footer')}
               className="font-mono text-[12px]"
               placeholder={__('Paste or write the HTML disclaimer here…')}
             />
           )}
         </div>
 
-        <div>
-          <span className="mb-1 block text-[12px] font-medium text-[var(--text-secondary)]">
-            {members === null ? __('Members') : __('Members (%s)', String(members.length))}
-          </span>
+        <Field
+          label={
+            members === null ? __('Members') : __('Members (%s)', formatNumber(members.length))
+          }
+        >
           {members === null ? (
             <div className="flex justify-center p-4">
               <Spinner size={16} />
@@ -252,7 +276,7 @@ export const GroupDialog: FC<Props> = ({ group, onClose, onSaved }) => {
               )}
             </p>
           )}
-        </div>
+        </Field>
       </div>
     </Modal>
   );

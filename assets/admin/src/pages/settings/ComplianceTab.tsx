@@ -5,7 +5,7 @@ import { Spinner } from '@admin/components/Spinner';
 import { apiCall, ApiError } from '@admin/api';
 import { __ } from '@admin/i18n';
 import type { SiteSettings } from '@admin/types';
-import { Banner, Field, Section, type Flash } from './_shared';
+import { Banner, Field, type Flash, Loading, Panel, PanelFooter, Section, Toggle } from './_shared';
 
 const TEMPLATE_GDPR = `<p>This email and any attachments are confidential and may be privileged. If you received this in error, please notify the sender and delete it. We process personal data per our <a href="https://example.com/privacy">Privacy Policy</a>.</p>`;
 
@@ -65,35 +65,26 @@ export const ComplianceTab: FC = () => {
       )}
       {error && <Banner type="error" message={error} onDismiss={() => setError(null)} />}
 
-      {enabled === null && !error && (
-        <div className="flex justify-center p-10">
-          <Spinner size={20} />
-        </div>
-      )}
+      {enabled === null && !error && <Loading />}
 
       {enabled !== null && (
-        <div className="overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]">
+        <Panel>
           <Section
             title={__('Compliance footer')}
             description={__(
               'Optional HTML appended to every signature on export. Useful for GDPR / CAN-SPAM disclaimers an admin wants enforced site-wide.',
             )}
           >
-            <Field label={__('Enable footer')}>
-              <label className="inline-flex cursor-pointer items-center gap-2 text-[12.5px]">
-                <input
-                  type="checkbox"
-                  checked={enabled}
-                  onChange={(e) => setEnabled(e.target.checked)}
-                  className="!h-4 !w-4 !p-0"
-                />
-                <span className="text-[var(--text-secondary)]">
-                  {enabled
-                    ? __('Footer is appended to every signature.')
-                    : __('Footer is currently disabled — signatures ship without it.')}
-                </span>
-              </label>
-            </Field>
+            <Toggle
+              checked={enabled}
+              onChange={setEnabled}
+              label={__('Enable footer')}
+              hint={
+                enabled
+                  ? __('Footer is appended to every signature.')
+                  : __('Footer is currently disabled — signatures ship without it.')
+              }
+            />
 
             <Field
               label={__('Footer HTML')}
@@ -112,9 +103,7 @@ export const ComplianceTab: FC = () => {
             </Field>
 
             <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
-              <span className="text-[var(--text-secondary)]">
-                {__('Quick templates:')}
-              </span>
+              <span className="text-[var(--text-secondary)]">{__('Quick templates:')}</span>
               <Button size="sm" variant="ghost" onClick={() => setHtml(TEMPLATE_GDPR)}>
                 {__('GDPR-style')}
               </Button>
@@ -126,8 +115,8 @@ export const ComplianceTab: FC = () => {
             {enabled && html && (
               <Field label={__('Preview')}>
                 <div className="rounded-md border border-[var(--border-default)] bg-[var(--bg-panel-soft)] p-3 text-[11.5px] text-[var(--text-secondary)]">
-                  <div className="mb-2 inline-flex items-center gap-1 text-[10.5px] uppercase tracking-wide text-[var(--text-muted)]">
-                    <Eye size={11} />
+                  <div className="mb-2 inline-flex items-center gap-1 text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
+                    <Eye size={11} aria-hidden />
                     {__('Rendered')}
                   </div>
                   <div
@@ -139,7 +128,7 @@ export const ComplianceTab: FC = () => {
             )}
           </Section>
 
-          <div className="flex justify-end gap-2 border-t border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-5 py-4">
+          <PanelFooter>
             <Button
               variant="primary"
               onClick={() => void onSave()}
@@ -148,8 +137,8 @@ export const ComplianceTab: FC = () => {
             >
               {__('Save footer')}
             </Button>
-          </div>
-        </div>
+          </PanelFooter>
+        </Panel>
       )}
     </div>
   );

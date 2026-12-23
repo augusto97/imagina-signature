@@ -659,6 +659,9 @@ final class SystemStatus {
 			case BackgroundWork::KIND_TEMPLATES:
 				/* translators: %s: number of signatures. */
 				return sprintf( _n( '%s signature to update with its template', '%s signatures to update with their template', $pending, 'imagina-signatures' ), $count );
+			case BackgroundWork::KIND_GROUPS:
+				/* translators: %s: number of people. */
+				return sprintf( _n( '%s person to get the template of their group', '%s people to get the template of their group', $pending, 'imagina-signatures' ), $count );
 			case BackgroundWork::KIND_GMAIL_PUSH:
 				/* translators: %s: number of signatures. */
 				return sprintf( _n( '%s signature to send to Gmail', '%s signatures to send to Gmail', $pending, 'imagina-signatures' ), $count );

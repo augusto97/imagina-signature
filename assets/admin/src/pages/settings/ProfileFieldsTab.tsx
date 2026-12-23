@@ -1,6 +1,7 @@
 import { useEffect, useState, type FC } from 'react';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { Button } from '@admin/components/Button';
+import { IconAction } from '@admin/components/IconAction';
 import { Spinner } from '@admin/components/Spinner';
 import { apiCall, ApiError } from '@admin/api';
 import { __ } from '@admin/i18n';
@@ -12,7 +13,7 @@ import {
   type ProfileFieldType,
   type ProfileFieldsConfig,
 } from '@shared/profileFields';
-import { Banner, Section, type Flash } from './_shared';
+import { Banner, type Flash, Loading, Panel, PanelFooter, Section } from './_shared';
 
 interface FieldsResponse {
   config: ProfileFieldsConfig;
@@ -104,20 +105,10 @@ export const ProfileFieldsTab: FC = () => {
         <Banner type={flash.type} message={flash.message} onDismiss={() => setFlash(null)} />
       )}
 
-      {fields === null && !flash && (
-        <div className="flex justify-center p-10">
-          <Spinner size={20} />
-        </div>
-      )}
-
-      <datalist id={DATALIST_ID}>
-        {metaKeys.map((k) => (
-          <option key={k} value={k} />
-        ))}
-      </datalist>
+      {fields === null && !flash && <Loading />}
 
       {fields !== null && (
-        <div className="overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]">
+        <Panel>
           <Section
             title={__('Field sources')}
             description={__(
@@ -156,6 +147,8 @@ export const ProfileFieldsTab: FC = () => {
                     <input
                       type="text"
                       aria-label={__('Key')}
+                      aria-invalid={keyErrors[i] ? true : undefined}
+                      aria-describedby={keyErrors[i] ? `imgsig-key-error-${i}` : undefined}
                       value={field.key}
                       placeholder={__('key')}
                       className="font-mono text-[12px]"
@@ -192,17 +185,25 @@ export const ProfileFieldsTab: FC = () => {
                         </option>
                       ))}
                     </select>
-                    <button
-                      type="button"
-                      title={__('Remove field')}
+                    <IconAction
+                      icon={<Trash2 size={14} aria-hidden />}
+                      label={
+                        field.label || field.key
+                          ? __('Remove field “%s”', field.label || field.key)
+                          : __('Remove field')
+                      }
+                      tooltip={__('Remove field')}
+                      destructive
                       onClick={() => setCustom((prev) => prev.filter((_, j) => j !== i))}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded text-[var(--text-muted)] hover:bg-red-50 hover:text-[var(--danger)]"
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                    />
                   </div>
                   {keyErrors[i] && (
-                    <p className="text-[11px] text-[var(--danger)]">{keyErrors[i]}</p>
+                    <p
+                      id={`imgsig-key-error-${i}`}
+                      className="text-[12px] font-medium text-[var(--danger)]"
+                    >
+                      {keyErrors[i]}
+                    </p>
                   )}
                   {isValidCustomFieldKey(field.key) && (
                     <SourceRow
@@ -228,7 +229,7 @@ export const ProfileFieldsTab: FC = () => {
             )}
           </Section>
 
-          <div className="flex justify-end gap-2 border-t border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-5 py-4">
+          <PanelFooter>
             <Button
               variant="primary"
               onClick={() => void onSave()}
@@ -237,9 +238,15 @@ export const ProfileFieldsTab: FC = () => {
             >
               {__('Save profile fields')}
             </Button>
-          </div>
-        </div>
+          </PanelFooter>
+        </Panel>
       )}
+
+      <datalist id={DATALIST_ID}>
+        {metaKeys.map((k) => (
+          <option key={k} value={k} />
+        ))}
+      </datalist>
     </div>
   );
 };
@@ -263,11 +270,11 @@ const SourceRow: FC<{
       <span className="min-w-0 text-[12.5px]">
         <span className="block truncate font-medium text-[var(--text-primary)]">{label}</span>
         {!compact && (
-          <code className="font-mono text-[10.5px] text-[var(--text-muted)]">{`{{${fieldKey}}}`}</code>
+          <code className="font-mono text-[11.5px] text-[var(--text-muted)]">{`{{${fieldKey}}}`}</code>
         )}
       </span>
       <select
-        aria-label={__('Source of %s', fieldKey)}
+        aria-label={__('Source of %s', compact ? fieldKey : label)}
         value={source}
         onChange={(e) => onChange({ source: e.target.value as Mapping['source'] })}
         className="!py-1.5 text-[12px]"
@@ -279,14 +286,14 @@ const SourceRow: FC<{
         <input
           type="text"
           list={DATALIST_ID}
-          aria-label={__('User meta key for %s', fieldKey)}
+          aria-label={__('User meta key for %s', compact ? fieldKey : label)}
           value={mapping?.meta_key ?? ''}
           placeholder={__('Meta key, e.g. billing_phone')}
           onChange={(e) => onChange({ meta_key: e.target.value.trim() })}
           className="!py-1.5 font-mono text-[12px]"
         />
       ) : (
-        <span className="text-[11.5px] text-[var(--text-muted)]">
+        <span className="text-[12px] text-[var(--text-muted)]">
           {__('Edited in each person’s profile.')}
         </span>
       )}

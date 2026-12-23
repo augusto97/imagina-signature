@@ -142,6 +142,10 @@ export interface AssignResult {
   updated: number;
   skipped: number;
   failed: number;
+  /** Who failed and why (1.5.0). */
+  failures?: Array<{ user_id: number; name: string; message: string }>;
+  /** Everyone the first batch resolved, to send with the next ones (1.5.0). */
+  selection?: string;
   total: number;
   /** Offset of the next chunk, or null when every user was processed. */
   next_offset: number | null;
@@ -175,6 +179,8 @@ export interface SiteSettings {
   banner_campaigns: BannerCampaign[];
   /** Company brand kit (1.2.0+; may be missing on an older server). */
   brand_kit?: BrandKit;
+  /** Deleting the plugin erases everything (1.5.0 has a switch for it). */
+  delete_data_on_uninstall?: boolean;
 }
 
 export interface BannerCampaign {

@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState, type FC } from 'react';
 import { FileSpreadsheet, Pencil, Plus, ShieldCheck, Trash2, Users } from 'lucide-react';
-import { Topbar } from '@admin/components/Topbar';
 import { Button } from '@admin/components/Button';
+import { ConfirmDialog } from '@admin/components/ConfirmDialog';
 import { EmptyState } from '@admin/components/EmptyState';
-import { Modal } from '@admin/components/Modal';
-import { Spinner } from '@admin/components/Spinner';
-import { apiCall, ApiError } from '@admin/api';
-import { __ } from '@admin/i18n';
+import { IconAction } from '@admin/components/IconAction';
+import { Page } from '@admin/components/Page';
+import { apiCall, ApiError, getConfig } from '@admin/api';
+import { __, _n } from '@admin/i18n';
 import { cn } from '@admin/utils/cn';
-import { Banner, type Flash } from '@admin/pages/settings/_shared';
+import { formatNumber } from '@admin/utils/format';
+import { Banner, Loading, type Flash } from '@admin/pages/settings/_shared';
 import type { GroupRow } from '@admin/directoryTypes';
 import { GroupDialog } from './groups/GroupDialog';
 import { ImportTab } from './groups/ImportTab';
@@ -62,41 +63,47 @@ export const GroupsPage: FC = () => {
   ];
 
   return (
-    <div className="flex h-full flex-col">
-      <Topbar
+    <>
+      <Page
         title={__('Groups')}
         description={__(
           'Organise people into departments or offices. A group can carry its own compliance footer, target banner campaigns and have a template assigned.',
         )}
         actions={
           tab === 'groups' ? (
-            <Button variant="primary" icon={<Plus size={14} />} onClick={() => setEditing('new')}>
+            <Button
+              variant="primary"
+              icon={<Plus size={14} aria-hidden />}
+              onClick={() => setEditing('new')}
+            >
               {__('New group')}
             </Button>
           ) : undefined
         }
-      />
-
-      <div className="flex-1 overflow-auto p-6">
+      >
         <div className="mx-auto max-w-4xl space-y-4">
-          <div className="flex gap-1 rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] p-1 text-[12.5px]">
+          <nav
+            aria-label={__('Groups sections')}
+            className="flex gap-1 rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] p-1 text-[12.5px]"
+          >
             {TABS.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setTab(id)}
+                aria-current={id === tab ? 'page' : undefined}
                 className={cn(
-                  'inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition-colors',
+                  'is-touch inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition-colors',
                   id === tab
-                    ? 'bg-[var(--bg-selected)] text-[var(--accent)]'
+                    ? 'bg-[var(--bg-selected)] text-[var(--accent-hover)]'
                     : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
                 )}
               >
-                <Icon size={14} />
+                <Icon size={14} aria-hidden className="shrink-0" />
                 {label}
               </button>
             ))}
-          </div>
+          </nav>
 
           {flash && (
             <Banner type={flash.type} message={flash.message} onDismiss={() => setFlash(null)} />
@@ -104,11 +111,7 @@ export const GroupsPage: FC = () => {
 
           {tab === 'import' && <ImportTab />}
 
-          {tab === 'groups' && groups === null && (
-            <div className="flex justify-center p-10">
-              <Spinner size={20} />
-            </div>
-          )}
+          {tab === 'groups' && groups === null && <Loading />}
 
           {tab === 'groups' && groups !== null && groups.length === 0 && (
             <EmptyState
@@ -120,7 +123,7 @@ export const GroupsPage: FC = () => {
               action={
                 <Button
                   variant="primary"
-                  icon={<Plus size={14} />}
+                  icon={<Plus size={14} aria-hidden />}
                   onClick={() => setEditing('new')}
                 >
                   {__('Create the first group')}
@@ -132,94 +135,115 @@ export const GroupsPage: FC = () => {
           {tab === 'groups' && groups !== null && groups.length > 0 && (
             <ul className="divide-y divide-[var(--border-default)] overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]">
               {groups.map((g) => (
-                <li key={g.id} className="flex items-center gap-3 px-5 py-3.5">
+                <li
+                  key={g.id}
+                  className="flex items-center gap-2 py-3 pe-2 ps-4 sm:gap-3 sm:pe-4 sm:ps-5"
+                >
                   <span
                     aria-hidden
                     className="h-3 w-3 shrink-0 rounded-full"
                     style={{ background: g.color }}
                   />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13.5px] font-medium text-[var(--text-primary)]">
+                  <div className="min-w-0 flex-1 ps-1">
+                    <h2 className="text-[13.5px] font-medium text-[var(--text-primary)] [overflow-wrap:anywhere]">
                       {g.name}
-                    </p>
+                    </h2>
                     {g.description && (
                       <p className="truncate text-[12px] text-[var(--text-secondary)]">
                         {g.description}
                       </p>
                     )}
+                    <p className="flex flex-wrap items-center gap-x-3 text-[12px] tabular-nums text-[var(--text-secondary)]">
+                      <a
+                        href={teamUrl(g.id)}
+                        className="py-1 text-[var(--accent)] underline underline-offset-2 hover:text-[var(--accent-hover)]"
+                      >
+                        {_n(
+                          '%s member',
+                          '%s members',
+                          g.member_count,
+                          formatNumber(g.member_count),
+                        )}
+                      </a>
+                      {g.compliance_footer_override.enabled && (
+                        <span
+                          className="inline-flex items-center gap-1"
+                          title={__('Members get this group’s compliance footer.')}
+                        >
+                          <ShieldCheck size={12} aria-hidden />
+                          {__('Own footer')}
+                        </span>
+                      )}
+                    </p>
                   </div>
-                  {g.compliance_footer_override.enabled && (
-                    <span
-                      className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-selected)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--accent)]"
-                      title={__('Members get this group’s compliance footer.')}
-                    >
-                      <ShieldCheck size={11} />
-                      {__('Own footer')}
-                    </span>
-                  )}
-                  <span className="w-24 shrink-0 text-right text-[12px] tabular-nums text-[var(--text-secondary)]">
-                    {g.member_count === 1
-                      ? __('1 member')
-                      : __('%s members', String(g.member_count))}
-                  </span>
-                  <button
-                    type="button"
+                  <IconAction
+                    icon={<Pencil size={14} aria-hidden />}
+                    label={__('Edit group “%s”', g.name)}
+                    tooltip={__('Edit group')}
                     onClick={() => setEditing(g)}
-                    title={__('Edit group')}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                  >
-                    <Pencil size={14} />
-                  </button>
-                  <button
-                    type="button"
+                  />
+                  <IconAction
+                    icon={<Trash2 size={14} aria-hidden />}
+                    label={__('Delete group “%s”', g.name)}
+                    tooltip={__('Delete group')}
+                    destructive
                     onClick={() => setDeleting(g)}
-                    title={__('Delete group')}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-red-50 hover:text-[var(--danger)]"
-                  >
-                    <Trash2 size={14} />
-                  </button>
+                  />
                 </li>
               ))}
             </ul>
           )}
         </div>
-      </div>
+      </Page>
 
       {editing !== null && (
         <GroupDialog
           group={editing === 'new' ? null : editing}
           onClose={() => setEditing(null)}
-          onSaved={() => {
-            setFlash({ type: 'success', message: __('Group saved.') });
+          onSaved={(people) => {
+            setFlash({
+              type: 'success',
+              message:
+                people > 0
+                  ? _n(
+                      'Group saved. %s person will get its template, in the background.',
+                      'Group saved. %s people will get its template, in the background.',
+                      people,
+                      formatNumber(people),
+                    )
+                  : __('Group saved.'),
+            });
             setEditing(null);
             load();
           }}
         />
       )}
 
-      <Modal
+      <ConfirmDialog
         open={deleting !== null}
-        title={__('Delete group')}
-        onClose={() => setDeleting(null)}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setDeleting(null)} disabled={busy}>
-              {__('Cancel')}
-            </Button>
-            <Button variant="danger" onClick={() => void onDelete()} disabled={busy}>
-              {__('Delete')}
-            </Button>
-          </>
-        }
+        title={__('Delete the group “%s”?', deleting?.name ?? '')}
+        confirmLabel={__('Delete group')}
+        busy={busy}
+        onConfirm={() => void onDelete()}
+        onCancel={() => setDeleting(null)}
       >
-        <p className="text-[13px] text-[var(--text-secondary)]">
-          {deleting &&
-            __(
-              'Delete “%s”? Its members keep their profiles and signatures; only the group, its footer and its campaign targeting go away.',
-              deleting.name,
-            )}
+        <p>
+          {__(
+            'Its members keep their profiles and signatures; only the group, its footer and its campaign targeting go away.',
+          )}
         </p>
-      </Modal>
-    </div>
+      </ConfirmDialog>
+    </>
   );
 };
+
+/** The Team page with only this group's people. */
+function teamUrl(group: number): string {
+  const { urls, wpAdminUrl } = getConfig();
+  const url = new URL(
+    urls.team ?? `${wpAdminUrl}admin.php?page=imagina-signatures-team`,
+    window.location.href,
+  );
+  url.searchParams.set('group', String(group));
+  return url.toString();
+}

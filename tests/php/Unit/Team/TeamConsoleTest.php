@@ -359,6 +359,56 @@ final class TeamConsoleTest extends TestCase {
 		$this->assertSame( [], $empty['items'] );
 	}
 
+	public function test_namesakes_keep_their_place_between_pages(): void {
+		$this->directory()->query( [] );
+		$this->assertSame(
+			[
+				'display_name' => 'ASC',
+				'ID'           => 'ASC',
+			],
+			$this->user_queries[0]['orderby']
+		);
+	}
+
+	public function test_select_resolves_the_same_people_as_the_filter(): void {
+		$directory = $this->directory();
+		$found     = $directory->select( [ 'state' => 'attention' ], [ 4 ] );
+
+		$this->assertSame(
+			[
+				'user_ids'       => [ 1, 3 ],
+				'total'          => 2,
+				'with_signature' => 1,
+				'address_held'   => 0,
+			],
+			$found
+		);
+		$this->assertCount( 1, $this->user_queries, 'No user details are loaded.' );
+		$listed = array_column( $directory->query( [ 'state' => 'attention' ] )['items'], 'id' );
+		$this->assertSame( [ 1, 3, 4 ], $listed );
+	}
+
+	public function test_selection_route_answers_a_reference_without_the_ids(): void {
+		$stored = null;
+		Functions\when( 'get_current_user_id' )->justReturn( 1 );
+		Functions\when( 'wp_generate_password' )->justReturn( str_repeat( 'k', 32 ) );
+		Functions\when( 'set_transient' )->alias(
+			static function ( $key, $value ) use ( &$stored ): bool {
+				$stored = $value;
+				return true;
+			}
+		);
+		$controller = new TeamConsoleController( $this->directory() );
+
+		$data = $controller->select( new \WP_REST_Request( [ 'state' => 'all', 'exclude' => [ 2 ] ] ) )->get_data();
+		$this->assertSame( [ 'selection', 'total', 'with_signature', 'address_held' ], array_keys( $data ) );
+		$this->assertSame( 3, $data['total'] );
+		$this->assertSame( '1,3,4', $stored['ids'] );
+
+		$empty = $controller->select( new \WP_REST_Request( [ 'state' => 'outdated' ] ) );
+		$this->assertInstanceOf( \WP_Error::class, $empty );
+	}
+
 	public function test_unknown_state_means_everyone(): void {
 		$this->assertSame( 4, $this->directory()->query( [ 'state' => 'bogus' ] )['total'] );
 	}
@@ -380,8 +430,10 @@ final class TeamConsoleTest extends TestCase {
 			'imgsig_use_signatures' => true,
 		];
 		$this->assertInstanceOf( \WP_Error::class, $permission() );
+		$this->assertInstanceOf( \WP_Error::class, $routes['/admin/team/selection'][0]['permission_callback']() );
 		$this->caps = [ 'imgsig_manage_team' => true ];
 		$this->assertTrue( $permission() );
+		$this->assertTrue( $routes['/admin/team/selection'][0]['permission_callback']() );
 
 		$response = $controller->index( new \WP_REST_Request( [ 'per_page' => 3 ] ) );
 		$this->assertSame( '4', $response->headers['X-WP-Total'] );

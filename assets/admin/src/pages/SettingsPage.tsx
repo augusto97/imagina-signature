@@ -1,7 +1,8 @@
 import { useState, type FC } from 'react';
 import { Cloud, Palette, FileText, Megaphone, Globe, Mail, IdCard, Send } from 'lucide-react';
-import { Topbar } from '@admin/components/Topbar';
+import { Page } from '@admin/components/Page';
 import { getConfig } from '@admin/api';
+import { useMediaQuery } from '@admin/hooks/useMediaQuery';
 import { __ } from '@admin/i18n';
 import { cn } from '@admin/utils/cn';
 import { StorageTab } from './settings/StorageTab';
@@ -57,7 +58,7 @@ const TABS: Array<{ id: Tab; label: () => string; icon: typeof Cloud; descriptio
       icon: Megaphone,
       description: () =>
         __(
-          'Promotional banners auto-injected at the bottom of every signature, with optional date scheduling and random rotation across active entries.',
+          'Promotional banners at the bottom of every signature, with optional start and end dates. When several are active, each person always gets the same one.',
         ),
     },
     {
@@ -132,6 +133,8 @@ function tabFromUrl(): Tab {
  */
 export const SettingsPage: FC = () => {
   const [tab, setTab] = useState<Tab>(tabFromUrl);
+  // Room for the list of sections beside the form; else, one select.
+  const beside = useMediaQuery('(min-width: 1024px)');
   const caps = getConfig().capabilities;
   const allowed = visibleTabs(caps.manage_team === true);
   const tabs = TABS.filter((t) => allowed.includes(t.id));
@@ -150,63 +153,92 @@ export const SettingsPage: FC = () => {
     },
   ].filter((g) => g.tabs.length > 0);
 
-  return (
-    <div className="flex h-full flex-col">
-      <Topbar title={__('Settings')} description={active.description()} />
+  /** The section goes to the address: reloading or going back keeps it. */
+  const open = (id: Tab): void => {
+    setTab(id);
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', id);
+    window.history.replaceState(window.history.state, '', url);
+  };
 
-      <div className="flex-1 overflow-auto p-6">
-        <div className="mx-auto flex max-w-5xl flex-col gap-6 lg:flex-row lg:items-start">
-          {/* Grouped navigation: a column beside the content on wide
-              screens, wrapping rows above it on narrow ones. Nine tabs
-              in one bar overflowed (and Spanish labels are longer). */}
+  return (
+    <Page title={__('Settings')} description={active.description()}>
+      <div className="mx-auto flex max-w-5xl flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
+        {beside ? (
           <nav
             aria-label={__('Settings sections')}
-            className="flex shrink-0 flex-col gap-4 rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] p-2 lg:sticky lg:top-0 lg:w-56"
+            className="sticky top-0 flex w-56 shrink-0 flex-col gap-4 rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] p-2"
           >
             {groups.map((group) => (
-              <div key={group.key} className="flex flex-col gap-1">
-                <span className="px-2 pt-1 text-[10.5px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+              <div key={group.key}>
+                <p
+                  id={`imgsig-settings-${group.key}`}
+                  className="px-2 pb-1 pt-1 text-[11.5px] font-semibold text-[var(--text-muted)]"
+                >
                   {group.title}
-                </span>
-                <div className="flex flex-wrap gap-1 lg:flex-col">
+                </p>
+                <ul aria-labelledby={`imgsig-settings-${group.key}`} className="space-y-1">
                   {group.tabs.map(({ id, label, icon: Icon }) => {
                     const isActive = id === active.id;
                     return (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => setTab(id)}
-                        aria-current={isActive ? 'page' : undefined}
-                        className={cn(
-                          'inline-flex items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[12.5px] font-medium transition-colors lg:w-full',
-                          isActive
-                            ? 'bg-[var(--bg-selected)] text-[var(--accent)]'
-                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
-                        )}
-                      >
-                        <Icon size={14} className="shrink-0" />
-                        {label()}
-                      </button>
+                      <li key={id}>
+                        <button
+                          type="button"
+                          data-tab={id}
+                          onClick={() => open(id)}
+                          aria-current={isActive ? 'page' : undefined}
+                          className={cn(
+                            'is-touch inline-flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-start text-[12.5px] font-medium transition-colors',
+                            isActive
+                              ? 'bg-[var(--bg-selected)] text-[var(--accent-hover)]'
+                              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
+                          )}
+                        >
+                          <Icon size={14} aria-hidden className="shrink-0" />
+                          {label()}
+                        </button>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
               </div>
             ))}
           </nav>
+        ) : (
+          <label className="block">
+            <span className="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]">
+              {__('Section')}
+            </span>
+            <select
+              data-settings-section=""
+              value={active.id}
+              onChange={(e) => open(e.target.value as Tab)}
+            >
+              {groups.map((group) => (
+                <optgroup key={group.key} label={group.title}>
+                  {group.tabs.map(({ id, label }) => (
+                    <option key={id} value={id}>
+                      {label()}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+        )}
 
-          <div className="min-w-0 flex-1 space-y-4">
-            {active.id === 'storage' && <StorageTab />}
-            {active.id === 'branding' && <BrandingTab />}
-            {active.id === 'compliance' && <ComplianceTab />}
-            {active.id === 'campaigns' && <CampaignsTab />}
-            {active.id === 'frontend' && <FrontendTab />}
-            {active.id === 'google' && <GoogleWorkspaceTab />}
-            {active.id === 'microsoft365' && <Microsoft365Tab />}
-            {active.id === 'profile_fields' && <ProfileFieldsTab />}
-            {active.id === 'invitations' && <InvitationsTab />}
-          </div>
+        <div className="min-w-0 flex-1 space-y-4">
+          {active.id === 'storage' && <StorageTab />}
+          {active.id === 'branding' && <BrandingTab />}
+          {active.id === 'compliance' && <ComplianceTab />}
+          {active.id === 'campaigns' && <CampaignsTab />}
+          {active.id === 'frontend' && <FrontendTab />}
+          {active.id === 'google' && <GoogleWorkspaceTab />}
+          {active.id === 'microsoft365' && <Microsoft365Tab />}
+          {active.id === 'profile_fields' && <ProfileFieldsTab />}
+          {active.id === 'invitations' && <InvitationsTab />}
         </div>
       </div>
-    </div>
+    </Page>
   );
 };

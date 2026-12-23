@@ -5,7 +5,8 @@ import { Spinner } from '@admin/components/Spinner';
 import { apiCall, ApiError } from '@admin/api';
 import { __ } from '@admin/i18n';
 import type { StorageState } from '@admin/types';
-import { Banner, Field, Section, type Flash } from './_shared';
+import { Banner, Field, type Flash, Loading, Panel, Section } from './_shared';
+import { UninstallPanel } from './UninstallPanel';
 
 interface FormState {
   driver: string;
@@ -111,14 +112,10 @@ export const StorageTab: FC = () => {
       )}
       {error && <Banner type="error" message={error} onDismiss={() => setError(null)} />}
 
-      {!form && !error && (
-        <div className="flex justify-center p-10">
-          <Spinner size={20} />
-        </div>
-      )}
+      {!form && !error && <Loading />}
 
       {form && (
-        <div className="overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]">
+        <Panel>
           <Section title={__('Backend')} description={__('Where uploaded files are stored.')}>
             <Field label={__('Driver')}>
               <select value={form.driver} onChange={(e) => update('driver', e.target.value)}>
@@ -130,9 +127,7 @@ export const StorageTab: FC = () => {
 
             {form.driver === 'url_only' && (
               <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-[12.5px] text-amber-900">
-                <strong className="block font-semibold">
-                  {__('URL-only mode')}
-                </strong>
+                <strong className="block font-semibold">{__('URL-only mode')}</strong>
                 <p className="mt-1">
                   {__(
                     'No files will be hosted by this site. Users can paste external image URLs (e.g. from a CDN you already run) but the editor will not show upload, crop, or media-picker buttons. Existing assets stored under previous drivers stay readable.',
@@ -145,7 +140,9 @@ export const StorageTab: FC = () => {
           {form.driver === 's3' && (
             <Section
               title={__('S3 configuration')}
-              description={__('Credentials are encrypted at rest with AES-256 + HKDF derived from AUTH_KEY.')}
+              description={__(
+                'Credentials are encrypted at rest with AES-256 + HKDF derived from AUTH_KEY.',
+              )}
             >
               <Field label={__('Provider')}>
                 <select value={form.provider} onChange={(e) => update('provider', e.target.value)}>
@@ -217,7 +214,9 @@ export const StorageTab: FC = () => {
                 label={__('Secret key')}
                 hint={
                   state?.has_secret_key
-                    ? __('A secret is stored. Leave blank to keep it; type a new value to replace it.')
+                    ? __(
+                        'A secret is stored. Leave blank to keep it; type a new value to replace it.',
+                      )
                     : undefined
                 }
               >
@@ -242,7 +241,7 @@ export const StorageTab: FC = () => {
             </Section>
           )}
 
-          <div className="flex items-center justify-between gap-2 border-t border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-5 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-4 py-4 sm:px-5">
             <Button
               variant="secondary"
               onClick={() => void onTest()}
@@ -263,16 +262,23 @@ export const StorageTab: FC = () => {
 
           {test && (
             <div
+              role={test.success ? 'status' : 'alert'}
               className={`flex items-start gap-2 border-t border-[var(--border-default)] px-5 py-3 text-[13px] ${
                 test.success ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'
               }`}
             >
-              {test.success ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+              {test.success ? (
+                <CheckCircle2 size={16} aria-hidden className="mt-0.5 shrink-0" />
+              ) : (
+                <AlertCircle size={16} aria-hidden className="mt-0.5 shrink-0" />
+              )}
               <span>{test.message}</span>
             </div>
           )}
-        </div>
+        </Panel>
       )}
+
+      {(form || error) && <UninstallPanel />}
     </div>
   );
 };

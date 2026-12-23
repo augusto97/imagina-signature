@@ -1,6 +1,7 @@
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import {
   Activity,
+  CircleHelp,
   FileSignature,
   LayoutTemplate,
   Settings,
@@ -73,18 +74,19 @@ interface Props {
   page: PageKey;
 }
 
+/** The online guide shipped with the plugin, in the user's language when we have it. */
+function helpUrl(config: AdminConfig): string | null {
+  if (!config.pluginUrl) return null;
+  const language = /^es(?:[_-]|$)/i.test(config.locale) ? 'es' : 'en';
+  return `${config.pluginUrl.replace(/\/+$/, '')}/docs/${language}/index.html`;
+}
+
 /**
- * Left navigation rail — replaces the wp-admin side menu while the
- * React app is mounted.
- *
  * Items hide when the current user lacks the corresponding plugin
  * capability so a non-admin author doesn't see (and 403 against)
  * the storage settings page.
  */
-export const SidebarNav: FC<Props> = ({ page }) => {
-  const config = getConfig();
-  const isPublic = config.frontendContext === 'public';
-
+function visibleItems(config: AdminConfig): NavItem[] {
   // Two filters compose: capability-gating (always) AND a public-route
   // gate that hides everything except "My Signatures" / "My profile". The capability
   // gate already hides Settings / Templates for users who lack the
@@ -92,8 +94,8 @@ export const SidebarNav: FC<Props> = ({ page }) => {
   // who happen to be visiting `/signatures/` — that route is intended
   // as the end-user signature workspace, not a back-door into the
   // admin surfaces (which still live in wp-admin where they belong).
-  const visible = NAV.filter((item) => {
-    if (isPublic && !PUBLIC_PAGES.includes(item.key)) {
+  return NAV.filter((item) => {
+    if (config.frontendContext === 'public' && !PUBLIC_PAGES.includes(item.key)) {
       return false;
     }
     // Pages a host bootstrap doesn't route yet stay hidden.
@@ -102,59 +104,85 @@ export const SidebarNav: FC<Props> = ({ page }) => {
     }
     return !item.requiresCap || config.capabilities[item.requiresCap];
   });
+}
 
+const FOOTER_LINK =
+  'flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-[12.5px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]';
+
+/** The links of the menu: pages, help and the way out. Shared by the column and the drawer. */
+export const NavLinks: FC<Props> = ({ page }) => {
+  const config = getConfig();
+  const isPublic = config.frontendContext === 'public';
   const BackIcon = isPublic ? Home : ExternalLink;
-  const backLabel = isPublic ? __('Back to home') : __('Back to WP Admin');
+  const help = helpUrl(config);
 
   return (
-    <aside className="flex w-14 shrink-0 md:w-64 flex-col border-r border-[var(--border-default)] bg-[var(--bg-sidebar)]">
-      <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-[var(--border-default)] px-3 md:px-5">
-        <span
-          aria-hidden
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-white"
-        >
-          <FileSignature size={17} strokeWidth={2} />
-        </span>
-        <span className="sr-only text-[14.5px] font-semibold md:not-sr-only tracking-tight text-[var(--text-primary)]">
-          {__('Imagina Signatures')}
-        </span>
-      </div>
-
-      <nav className="flex-1 overflow-y-auto p-2 md:p-3">
-        {visible.map((item) => {
-          const Icon = item.icon;
-          const active = item.key === page;
-          return (
-            <a
-              key={item.key}
-              href={config.urls[item.href]}
-              title={item.label()}
-              aria-current={active ? 'page' : undefined}
-              className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition-colors',
-                active
-                  ? 'bg-[var(--bg-selected)] text-[var(--accent)]'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
-              )}
-            >
-              <Icon size={17} strokeWidth={1.9} aria-hidden className="shrink-0" />
-              {/* Phones only have room for the icons. */}
-              <span className="sr-only md:not-sr-only">{item.label()}</span>
-            </a>
-          );
-        })}
+    <>
+      <nav aria-label={__('Imagina Signatures')} className="flex-1 overflow-y-auto p-3">
+        <ul>
+          {visibleItems(config).map((item) => {
+            const Icon = item.icon;
+            const active = item.key === page;
+            return (
+              <li key={item.key}>
+                <a
+                  href={config.urls[item.href]}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'flex min-h-10 items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition-colors',
+                    active
+                      ? 'bg-[var(--bg-selected)] text-[var(--accent-hover)]'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
+                  )}
+                >
+                  <Icon size={17} strokeWidth={1.9} aria-hidden className="shrink-0" />
+                  {item.label()}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
       </nav>
 
-      <div className="shrink-0 border-t border-[var(--border-default)] p-2 md:p-3">
-        <a
-          href={config.wpAdminUrl}
-          title={backLabel}
-          className="flex items-center gap-3 rounded-lg px-3 py-2 text-[12.5px] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]"
-        >
-          <BackIcon size={14} strokeWidth={1.9} aria-hidden className="shrink-0" />
-          <span className="sr-only md:not-sr-only">{backLabel}</span>
+      <div className="shrink-0 border-t border-[var(--border-default)] p-3">
+        {help && (
+          <a href={help} target="_blank" rel="noreferrer" className={FOOTER_LINK}>
+            <CircleHelp size={15} strokeWidth={1.9} aria-hidden className="shrink-0" />
+            <span>
+              {__('Help')} <span className="sr-only">{__('(opens in a new tab)')}</span>
+            </span>
+          </a>
+        )}
+        <a href={config.wpAdminUrl} className={FOOTER_LINK}>
+          <BackIcon size={15} strokeWidth={1.9} aria-hidden className="shrink-0" />
+          {isPublic ? __('Back to home') : __('Back to WP Admin')}
         </a>
       </div>
-    </aside>
+    </>
   );
 };
+
+/**
+ * Menu column on wide screens: replaces the wp-admin side menu while the
+ * React app is mounted.
+ */
+export const SidebarNav: FC<Props & { children?: ReactNode }> = ({ page, children }) => (
+  <aside
+    aria-label={__('Menu')}
+    className="flex w-60 shrink-0 flex-col border-e border-[var(--border-default)] bg-[var(--bg-sidebar)]"
+  >
+    {children}
+    <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-[var(--border-default)] px-5">
+      <span
+        aria-hidden
+        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-white"
+      >
+        <FileSignature size={17} strokeWidth={2} />
+      </span>
+      <span className="text-[14.5px] font-semibold tracking-tight text-[var(--text-primary)]">
+        {__('Imagina Signatures')}
+      </span>
+    </div>
+    <NavLinks page={page} />
+  </aside>
+);

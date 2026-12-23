@@ -17,6 +17,7 @@ use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Settings\BrandKit;
 use ImaginaSignatures\Services\RenderInputs;
 use ImaginaSignatures\Services\SignatureLinkConfig;
+use ImaginaSignatures\Settings\SystemVariables;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 use ImaginaSignatures\Team\OnBehalf;
 
@@ -191,7 +192,7 @@ final class EditorAssetEnqueuer {
 			'locale'         => get_user_locale( $user_id ),
 			// `{ msgid: msgstr }` for the user's locale ({} for English).
 			'translations'   => I18n::js_translations( get_user_locale( $user_id ) ),
-			'pluginUrl'      => esc_url_raw( plugins_url( '', IMGSIG_FILE ) ),
+			'pluginUrl'      => SystemVariables::plugin_url(),
 			'capabilities'   => [
 				'use'              => current_user_can( CapabilitiesInstaller::CAP_USE ),
 				'manage_templates' => current_user_can( CapabilitiesInstaller::CAP_MANAGE_TEMPLATES ),

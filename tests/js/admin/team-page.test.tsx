@@ -8,6 +8,8 @@ const API = 'http://localhost/wp-json/imagina-signatures/v1';
 type Call = { url: string; init: RequestInit };
 let calls: Call[] = [];
 let updating = 0;
+/** People the filter finds, on every page. */
+let total = 2;
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -30,6 +32,7 @@ function person(id: number, name: string, overrides: Partial<TeamRow> = {}): Tea
     avatar: '',
     can_use: true,
     signature_count: 1,
+    status: 'gmail_failed',
     address_hold: null,
     primary: {
       id: id * 10,
@@ -59,12 +62,12 @@ function team(): TeamResponse {
   return {
     items: [
       person(3, 'Ana Souza'),
-      person(4, 'Bruno Díaz', { primary: null }),
+      person(4, 'Bruno Díaz', { primary: null, status: 'no_signature' }),
     ],
-    total: 2,
+    total,
     page: 1,
-    per_page: 25,
-    total_pages: 1,
+    per_page: 50,
+    total_pages: Math.ceil(total / 50),
     summary: {
       users: 2,
       with_signature: 1,
@@ -76,6 +79,11 @@ function team(): TeamResponse {
       install_outdated: 0,
       not_installed: 1,
       address_held: 0,
+      attention: 2,
+      not_in_use: 0,
+      up_to_date: 0,
+      draft: 0,
+      outdated: 0,
       updating,
     },
     channels: { gmail: { configured: true, auto_push: false }, outlook: { enabled: false } },
@@ -101,6 +109,7 @@ beforeEach(() => {
   };
   calls = [];
   updating = 0;
+  total = 2;
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init: RequestInit = {}) => {
@@ -118,6 +127,9 @@ beforeEach(() => {
           total: 1,
           next_offset: null,
         });
+      }
+      if (u.endsWith('/admin/team/selection')) {
+        return json({ selection: 'sel-1', total: 1999, with_signature: 1896, address_held: 0 });
       }
       if (u.includes('/admin/team')) return json(team());
       if (u.includes('/admin/deploy/install-links/3')) {
@@ -138,15 +150,15 @@ afterEach(() => {
 });
 
 describe('Team page', () => {
-  it('lists people with their signature and channel states, and the counters', async () => {
+  it('lists people with one status each, and why they need attention', async () => {
     render(<TeamPage />);
 
     expect(await screen.findByText('Ana Souza')).toBeInTheDocument();
     expect(screen.getByText('Bruno Díaz')).toBeInTheDocument();
-    expect(screen.getByText('Linked to Corporate')).toBeInTheDocument();
-    expect(screen.getByText('No signature yet')).toBeInTheDocument();
-    expect(screen.getByText('Delegation is missing.')).toBeInTheDocument();
+    expect(screen.getByText('Gmail failed')).toBeInTheDocument();
+    expect(screen.getByText('No signature')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Without a signature/ })).toHaveTextContent('1');
+    expect(screen.getByRole('table')).toHaveAccessibleName();
     expect(screen.queryByText(/being updated/)).toBeNull();
 
     const listing = calls.find((c) => c.url.includes('/admin/team'))!;
@@ -157,13 +169,50 @@ describe('Team page', () => {
     render(<TeamPage />);
     await screen.findByText('Ana Souza');
 
-    fireEvent.change(screen.getByLabelText('State'), { target: { value: 'gmail_failed' } });
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'gmail_failed' } });
 
     await waitFor(() =>
       expect(
         calls.some((c) => c.url.includes('/admin/team') && c.url.includes('state=gmail_failed')),
       ).toBe(true),
     );
+  });
+
+  it('keeps the detail of a person one click away', async () => {
+    render(<TeamPage />);
+    const details = await screen.findByRole('button', { name: /Details.*Ana Souza/i });
+    expect(details).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Add-in off')).toBeNull();
+    fireEvent.click(details);
+    expect(details).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Add-in off')).toBeInTheDocument();
+  });
+
+  it('acts on every result of the filter through a list the server keeps', async () => {
+    total = 2000;
+    render(<TeamPage />);
+    await screen.findByText('Ana Souza');
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'attention' } });
+    await waitFor(() => expect(calls.some((c) => c.url.includes('state=attention'))).toBe(true));
+    await screen.findByText('Ana Souza');
+
+    fireEvent.click(await screen.findByLabelText('Select everyone on this page'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Select all 2,000 results' }));
+    // The button is gone; the focus is not.
+    expect(screen.getByRole('group', { name: 'Selected people' })).toHaveFocus();
+    // One of them is unticked afterwards.
+    fireEvent.click(screen.getByLabelText('Select Bruno Díaz'));
+    const bar = screen.getByRole('group', { name: 'Selected people' });
+    expect(within(bar).getByText('1,999 people selected')).toBeInTheDocument();
+    fireEvent.click(within(bar).getByRole('button', { name: /Send invitations/ }));
+
+    await screen.findByRole('dialog');
+    const selection = body(calls.find((c) => c.url.endsWith('/admin/team/selection'))!);
+    expect(selection).toEqual({ search: '', group: 0, state: 'attention', exclude: [4] });
+    await waitFor(() => expect(calls.some((c) => c.url.includes('/admin/readiness'))).toBe(true));
+    const review = body(calls.find((c) => c.url.includes('/admin/readiness'))!);
+    expect(review).toMatchObject({ selection: 'sel-1', offset: 0 });
+    expect(review).not.toHaveProperty('user_ids');
   });
 
   it('says when the server is still updating signatures', async () => {
@@ -201,7 +250,7 @@ describe('Team page', () => {
     await screen.findByText('Ana Souza');
 
     fireEvent.click(screen.getByLabelText('Select everyone on this page'));
-    const toolbar = screen.getByRole('toolbar', { name: 'Selected people' });
+    const toolbar = screen.getByRole('group', { name: 'Selected people' });
     expect(within(toolbar).getByText('2 people selected')).toBeInTheDocument();
     fireEvent.click(within(toolbar).getByRole('button', { name: /Send invitations/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Send to 1 person' }));

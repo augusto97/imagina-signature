@@ -33,8 +33,14 @@ defined( 'ABSPATH' ) || exit;
  *   outlook: { state: not_configured|never|delivered|outdated, at },
  *   install: { state: none|invited|opened|installed|outdated, invited_at,
  *              opened_at, installed_at, client, reminders },
+ *   status:  address_held|no_signature|draft|gmail_failed|outdated|waiting|
+ *            not_installed|up_to_date,
  * }
  * ```
+ *
+ * `status` (1.5.0) is the one thing to know about the person: the first
+ * problem somebody has to solve, else how far their signature got. Every
+ * person has exactly one ({@see status()}).
  *
  * "Deployed" states compare the hash a channel recorded with the
  * `html_hash` of the primary signature's stored HTML.
@@ -50,6 +56,24 @@ final class TeamRows {
 	public const STATE_INSTALL_OUTDATED = 'install_outdated';
 	public const STATE_ADDRESS_HELD     = 'address_held';
 
+	/** Somebody has to do something: {@see NEEDS_ATTENTION}. @since 1.5.0 */
+	public const STATE_ATTENTION = 'attention';
+
+	/** The primary signature is still a draft. @since 1.5.0 */
+	public const STATE_DRAFT = 'draft';
+
+	/** In use, but an older version than the current one. @since 1.5.0 */
+	public const STATE_OUTDATED = 'outdated';
+
+	/** Invited, or updating on its own. @since 1.5.0 */
+	public const STATE_WAITING = 'waiting';
+
+	/** Signature ready, no channel uses it yet (includes `waiting`). @since 1.5.0 */
+	public const STATE_NOT_IN_USE = 'not_in_use';
+
+	/** The current version is in use somewhere. @since 1.5.0 */
+	public const STATE_UP_TO_DATE = 'up_to_date';
+
 	/**
 	 * Values of the `state` filter.
 	 *
@@ -62,6 +86,27 @@ final class TeamRows {
 		self::STATE_NOT_INSTALLED,
 		self::STATE_INSTALL_OUTDATED,
 		self::STATE_ADDRESS_HELD,
+		self::STATE_ATTENTION,
+		self::STATE_DRAFT,
+		self::STATE_OUTDATED,
+		self::STATE_WAITING,
+		self::STATE_NOT_IN_USE,
+		self::STATE_UP_TO_DATE,
+	];
+
+	/**
+	 * Statuses that wait for somebody to act.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @var string[]
+	 */
+	public const NEEDS_ATTENTION = [
+		self::STATE_ADDRESS_HELD,
+		self::STATE_NO_SIGNATURE,
+		self::STATE_DRAFT,
+		self::STATE_GMAIL_FAILED,
+		self::STATE_OUTDATED,
 	];
 
 	/**
@@ -109,7 +154,7 @@ final class TeamRows {
 	 * @param Signature[]         $signatures Their signatures, updated_at DESC.
 	 * @param int                 $marked     Marked primary id (0 = none).
 	 * @param mixed               $deploy     `imgsig_deploy_status` meta value.
-	 * @param array<string, bool> $channels   `gmail` (configured), `outlook` (enabled).
+	 * @param array<string, bool> $channels   `gmail` (configured), `gmail_auto` (updates on its own, 1.5.0), `outlook` (enabled).
 	 * @param mixed               $hold       `imgsig_address_hold` meta value (1.3.2).
 	 *
 	 * @return array<string, mixed>
@@ -118,7 +163,7 @@ final class TeamRows {
 		$primary = self::primary_of( $signatures, $marked );
 		$records = self::records( $deploy );
 
-		return [
+		$row = [
 			'user_id'         => $user_id,
 			'signature_count' => count( $signatures ),
 			'address_hold'    => DeployAddress::parse( $hold ),
@@ -135,6 +180,56 @@ final class TeamRows {
 			'outlook'         => self::outlook_state( $records['outlook'] ?? null, $primary, ! empty( $channels['outlook'] ) ),
 			'install'         => self::install_state( $records['install'] ?? null, $primary ),
 		];
+
+		$row['status'] = self::status( $row, ! empty( $channels['gmail_auto'] ) );
+		return $row;
+	}
+
+	/**
+	 * The one thing to know about a person.
+	 *
+	 * Problems come first, in the order they have to be solved. Without
+	 * one, a person is up to date as soon as any channel uses the current
+	 * version: somebody with Gmail updated from here doesn't need to
+	 * install anything by hand.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param array<string, mixed> $row        {@see state()} row (without `status`).
+	 * @param bool                 $gmail_auto Gmail is updated without anybody pressing a button.
+	 *
+	 * @return string
+	 */
+	public static function status( array $row, bool $gmail_auto = false ): string {
+		if ( null !== ( $row['address_hold'] ?? null ) ) {
+			return self::STATE_ADDRESS_HELD;
+		}
+		if ( null === $row['primary'] ) {
+			return self::STATE_NO_SIGNATURE;
+		}
+		if ( Signature::STATUS_DRAFT === $row['primary']['status'] ) {
+			return self::STATE_DRAFT;
+		}
+
+		$gmail   = $row['gmail']['state'];
+		$outlook = $row['outlook']['state'];
+		$install = $row['install']['state'];
+
+		if ( 'failed' === $gmail ) {
+			return self::STATE_GMAIL_FAILED;
+		}
+		if ( 'pushed' === $gmail || 'delivered' === $outlook || 'installed' === $install ) {
+			return self::STATE_UP_TO_DATE;
+		}
+		if ( 'outdated' === $install || ( 'outdated' === $gmail && ! $gmail_auto ) ) {
+			return self::STATE_OUTDATED;
+		}
+		// The add-in fetches the new version with the next message, and
+		// automatic Gmail updates run in the background.
+		if ( 'outdated' === $outlook || 'outdated' === $gmail || in_array( $install, [ 'invited', 'opened' ], true ) ) {
+			return self::STATE_WAITING;
+		}
+		return self::STATE_NOT_INSTALLED;
 	}
 
 	/**
@@ -273,6 +368,16 @@ final class TeamRows {
 				return 'outdated' === $row['install']['state'];
 			case self::STATE_ADDRESS_HELD:
 				return null !== ( $row['address_hold'] ?? null );
+			case self::STATE_ATTENTION:
+				return in_array( $row['status'], self::NEEDS_ATTENTION, true );
+			case self::STATE_DRAFT:
+				return $has && Signature::STATUS_DRAFT === $row['primary']['status'];
+			case self::STATE_NOT_IN_USE:
+				return in_array( $row['status'], [ self::STATE_WAITING, self::STATE_NOT_INSTALLED ], true );
+			case self::STATE_OUTDATED:
+			case self::STATE_WAITING:
+			case self::STATE_UP_TO_DATE:
+				return $state === $row['status'];
 			default:
 				return true;
 		}
@@ -288,7 +393,7 @@ final class TeamRows {
 	 * @return array<string, int>
 	 */
 	public static function summarize( array $rows ): array {
-		$out = [
+		$out     = [
 			'users'             => 0,
 			'with_signature'    => 0,
 			'without_signature' => 0,
@@ -299,9 +404,18 @@ final class TeamRows {
 			'install_outdated'  => 0,
 			'not_installed'     => 0,
 			'address_held'      => 0,
+			'attention'         => 0,
+			'draft'             => 0,
+			'outdated'          => 0,
+			'not_in_use'        => 0,
+			'up_to_date'        => 0,
 		];
+		$counted = [ self::STATE_ATTENTION, self::STATE_DRAFT, self::STATE_OUTDATED, self::STATE_NOT_IN_USE, self::STATE_UP_TO_DATE ];
 		foreach ( $rows as $row ) {
 			++$out['users'];
+			foreach ( $counted as $state ) {
+				$out[ $state ] += self::matches( $row, $state ) ? 1 : 0;
+			}
 			if ( null !== ( $row['address_hold'] ?? null ) ) {
 				++$out['address_held'];
 			}

@@ -89,6 +89,11 @@ final class RenderInputs {
 	public static function fingerprint( array $inputs ): string {
 		$variables = is_array( $inputs['systemVariables'] ?? null ) ? $inputs['systemVariables'] : [];
 		ksort( $variables );
+		if ( isset( $variables['imgsig_assets_url'] ) ) {
+			// http or https depends on the request on sites whose own address
+			// is http: the same signature either way.
+			$variables['imgsig_assets_url'] = (string) preg_replace( '#^https?:#i', '', (string) $variables['imgsig_assets_url'] );
+		}
 
 		$profile_keys = [];
 		foreach ( is_array( $inputs['profileFields'] ?? null ) ? $inputs['profileFields'] : [] as $field ) {
@@ -120,6 +125,7 @@ final class RenderInputs {
 				'c' => $campaigns,
 				'f' => [ ! empty( $footer['enabled'] ), (string) ( $footer['html'] ?? '' ) ],
 				'l' => (string) ( $inputs['locale'] ?? '' ),
+				's' => SystemVariables::site_uses_https(),
 			]
 		);
 

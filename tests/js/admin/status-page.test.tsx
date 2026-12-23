@@ -128,6 +128,19 @@ describe('activity sentences', () => {
     );
   });
 
+  it('names every kind of background work', () => {
+    const failed = (task: string): string =>
+      activitySentence(entry({ action: 'background.failed', actor: null, context: { task } }));
+    expect(failed('group_templates')).toBe(
+      'Something failed while giving the template of a group to its members',
+    );
+    for (const task of ['gmail_push', 'gmail_sync', 'invitations', 'template_propagation']) {
+      expect(failed(task)).not.toBe(`Something failed while ${task}`);
+    }
+    expect(failed('html_refresh')).not.toContain('html_refresh');
+    expect(failed('maintenance')).toBe('Something failed while doing the daily maintenance');
+  });
+
   it('explains what was left out', () => {
     const pushed = entry({
       context: {

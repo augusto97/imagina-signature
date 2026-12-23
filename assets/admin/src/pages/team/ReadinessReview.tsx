@@ -1,9 +1,12 @@
-import type { FC } from 'react';
+import { useState, type FC } from 'react';
 import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
 import { Spinner } from '@admin/components/Spinner';
 import { getConfig } from '@admin/api';
+import { Button } from '@admin/components/Button';
 import { __, _n } from '@admin/i18n';
+import { formatNumber } from '@admin/utils/format';
 import {
+  commonIssues,
   optionalPeople,
   type Readiness,
   type ReadinessIssue,
@@ -89,7 +92,11 @@ const Person: FC<{ person: ReadinessPerson }> = ({ person }) => {
               {isError ? (
                 <XCircle size={14} aria-hidden className="mt-px shrink-0 text-[var(--danger)]" />
               ) : (
-                <AlertTriangle size={14} aria-hidden className="mt-px shrink-0 text-amber-600" />
+                <AlertTriangle
+                  size={14}
+                  aria-hidden
+                  className="mt-px shrink-0 text-[var(--warning)]"
+                />
               )}
               <span className="min-w-0 break-words">
                 <span className="sr-only">{isError ? __('Problem') : __('Warning')}: </span>
@@ -103,9 +110,35 @@ const Person: FC<{ person: ReadinessPerson }> = ({ person }) => {
   );
 };
 
+/** "103 · They have no signature yet." — what to solve first when there are many. */
+const Common: FC<{ people: ReadinessPerson[] }> = ({ people }) => {
+  const errors = commonIssues(people, 'error');
+  const issues = errors.length > 0 ? errors : commonIssues(people, 'warning');
+  return (
+    <ul className="space-y-1 text-[12.5px] text-[var(--text-secondary)]">
+      {issues.slice(0, 5).map((issue) => (
+        <li key={issue.message} className="flex gap-2">
+          <strong className="shrink-0 font-semibold tabular-nums text-[var(--text-primary)]">
+            {formatNumber(issue.people)}
+          </strong>
+          <span className="min-w-0">{issue.message}</span>
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+/** People listed at a time: 2,000 at once would freeze a phone. */
+const PAGE = 50;
+/** From this many people on, the problems are also counted. */
+const MANY = 10;
+
 interface Props {
   review: Readiness | null;
   error: string | null;
+  /** People reviewed so far, and in all: shown while it runs. */
+  checked: number;
+  total: number;
   /** Send to the people with problems too. */
   include: boolean;
   onInclude: (include: boolean) => void;
@@ -113,7 +146,17 @@ interface Props {
 }
 
 /** "12 ready · 3 with problems", what is wrong with each and where to fix it. */
-export const ReadinessReview: FC<Props> = ({ review, error, include, onInclude, disabled }) => {
+export const ReadinessReview: FC<Props> = ({
+  review,
+  error,
+  checked,
+  total,
+  include,
+  onInclude,
+  disabled,
+}) => {
+  const [shown, setShown] = useState(PAGE);
+
   if (error) {
     return (
       <p
@@ -131,7 +174,9 @@ export const ReadinessReview: FC<Props> = ({ review, error, include, onInclude, 
         className="flex items-center gap-2 text-[12.5px] text-[var(--text-secondary)]"
       >
         <Spinner size={13} />
-        {__('Reviewing the signatures…')}
+        {total > 100
+          ? __('Reviewing %1$s of %2$s signatures…', formatNumber(checked), formatNumber(total))
+          : __('Reviewing the signatures…')}
       </p>
     );
   }
@@ -143,18 +188,18 @@ export const ReadinessReview: FC<Props> = ({ review, error, include, onInclude, 
     .filter((p) => p.issues.length > 0);
   const parts = [
     review.ready > 0 || review.warnings === 0
-      ? _n('%s ready', '%s ready', review.ready, String(review.ready))
+      ? _n('%s ready', '%s ready', review.ready, formatNumber(review.ready))
       : '',
     review.warnings > 0
       ? _n(
           '%s ready with a warning',
           '%s ready with warnings',
           review.warnings,
-          String(review.warnings),
+          formatNumber(review.warnings),
         )
       : '',
     review.errors > 0
-      ? _n('%s with problems', '%s with problems', review.errors, String(review.errors))
+      ? _n('%s with problems', '%s with problems', review.errors, formatNumber(review.errors))
       : '',
   ].filter(Boolean);
 
@@ -165,7 +210,7 @@ export const ReadinessReview: FC<Props> = ({ review, error, include, onInclude, 
         className="flex items-center gap-2 text-[13px] font-medium text-[var(--text-primary)]"
       >
         {review.errors > 0 ? (
-          <AlertTriangle size={15} aria-hidden className="text-amber-600" />
+          <AlertTriangle size={15} aria-hidden className="text-[var(--warning)]" />
         ) : (
           <CheckCircle2 size={15} aria-hidden className="text-emerald-700" />
         )}
@@ -181,12 +226,18 @@ export const ReadinessReview: FC<Props> = ({ review, error, include, onInclude, 
             <AlertTriangle size={14} aria-hidden className="mt-px shrink-0" />
             <span className="min-w-0">
               {issue.message}{' '}
-              {_n('It affects %s person.', 'It affects %s people.', affected, String(affected))}{' '}
+              {_n(
+                'It affects %s person.',
+                'It affects %s people.',
+                affected,
+                formatNumber(affected),
+              )}{' '}
               {link && <FixLink link={link} />}
             </span>
           </p>
         );
       })}
+      {people.length > MANY && <Common people={people} />}
       {people.length > 0 && (
         <div
           role="region"
@@ -195,10 +246,17 @@ export const ReadinessReview: FC<Props> = ({ review, error, include, onInclude, 
           className="max-h-64 overflow-auto rounded-md border border-[var(--border-default)]"
         >
           <ul className="divide-y divide-[var(--border-default)]">
-            {people.map((person) => (
+            {people.slice(0, shown).map((person) => (
               <Person key={person.user_id} person={person} />
             ))}
           </ul>
+          {people.length > shown && (
+            <div className="border-t border-[var(--border-default)] p-2">
+              <Button size="sm" type="button" onClick={() => setShown((n) => n + PAGE)}>
+                {__('Show %s more', formatNumber(Math.min(PAGE, people.length - shown)))}
+              </Button>
+            </div>
+          )}
         </div>
       )}
       {review.errors > 0 && (
@@ -224,7 +282,7 @@ export const ReadinessReview: FC<Props> = ({ review, error, include, onInclude, 
               'Send it anyway to %s of them, as it is now',
               'Send it anyway to %s of them, as it is now',
               optional,
-              String(optional),
+              formatNumber(optional),
             )}
           </span>
         </label>

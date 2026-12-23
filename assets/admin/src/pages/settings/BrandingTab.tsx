@@ -11,7 +11,7 @@ import { Spinner } from '@admin/components/Spinner';
 import { apiCall, ApiError } from '@admin/api';
 import { __ } from '@admin/i18n';
 import type { SiteSettings } from '@admin/types';
-import { Banner, type Flash } from './_shared';
+import { Banner, type Flash, Loading, Panel, PanelFooter } from './_shared';
 import { CompanySection } from './brand-kit/CompanySection';
 import { PaletteSection } from './brand-kit/PaletteSection';
 import { SocialSection } from './brand-kit/SocialSection';
@@ -137,14 +137,10 @@ export const BrandingTab: FC = () => {
       )}
       {error && <Banner type="error" message={error} onDismiss={() => setError(null)} />}
 
-      {(palette === null || kit === null) && !error && (
-        <div className="flex justify-center p-10">
-          <Spinner size={20} />
-        </div>
-      )}
+      {(palette === null || kit === null) && !error && <Loading />}
 
       {palette !== null && kit !== null && (
-        <div className="overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]">
+        <Panel>
           <CompanySection
             company={kit.company}
             onChange={(patch) => patchKit('company', patch)}
@@ -166,7 +162,7 @@ export const BrandingTab: FC = () => {
             onError={(message) => setFlash({ type: 'error', message })}
           />
 
-          <div className="flex items-center justify-end gap-3 border-t border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-5 py-4">
+          <PanelFooter>
             {dirty && (
               <span className="text-[12px] text-[var(--text-muted)]">{__('Unsaved changes')}</span>
             )}
@@ -178,8 +174,8 @@ export const BrandingTab: FC = () => {
             >
               {__('Save brand kit')}
             </Button>
-          </div>
-        </div>
+          </PanelFooter>
+        </Panel>
       )}
     </div>
   );

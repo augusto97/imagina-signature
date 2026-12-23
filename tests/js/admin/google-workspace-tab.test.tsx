@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
   GoogleWorkspaceTab,
-  type GmailPushRow,
   type GmailSettingsView,
 } from '@admin/pages/settings/GoogleWorkspaceTab';
+import type { GmailPushRow } from '@admin/pages/team/types';
 
 const API = 'http://localhost/wp-json/imagina-signatures/v1';
 const SCOPE = 'https://www.googleapis.com/auth/gmail.settings.basic';
@@ -208,8 +208,22 @@ describe('GoogleWorkspaceTab', () => {
     expect(calls.find((c) => c.url.endsWith('/test'))?.body).toEqual({ email: 'ana@acme.com' });
   });
 
-  it('loops the bulk push endpoint until next_offset is null and lists the results', async () => {
+  it('reviews everyone before pushing, then sends in batches and lists what failed', async () => {
     responder = (call) => {
+      if (call.url.endsWith('/admin/team/selection')) {
+        return json({ selection: 'abc', total: 23, with_signature: 23, address_held: 0 });
+      }
+      if (call.url.endsWith('/admin/readiness')) {
+        return json({
+          people: [],
+          ready: 22,
+          warnings: 1,
+          errors: 0,
+          processed: 23,
+          total: 23,
+          next_offset: null,
+        });
+      }
       if (!call.url.endsWith('/push')) return json(CONNECTED);
       if (call.body?.offset === 0) {
         return json({
@@ -223,12 +237,7 @@ describe('GoogleWorkspaceTab', () => {
         results: [
           row(21),
           { ...row(22, 'not_drawn'), message: 'The signature is empty.' },
-          {
-            ...row(23, 'error'),
-            error: 'Gmail API not enabled.',
-            error_code: 'api_disabled',
-            google: 'SERVICE_DISABLED',
-          },
+          { ...row(23, 'error'), error: 'Gmail API not enabled.', error_code: 'api_disabled' },
         ],
         next_offset: null,
         total: 23,
@@ -240,17 +249,31 @@ describe('GoogleWorkspaceTab', () => {
     fireEvent.click(await screen.findByLabelText(/Re-push even when Gmail is already up to date/));
     fireEvent.click(screen.getByRole('button', { name: 'Push to everyone now' }));
 
-    expect(await screen.findByText('Done: 23 users processed.')).toBeInTheDocument();
+    const dialog = await screen.findByRole('dialog');
+    const send = await within(dialog).findByRole('button', { name: 'Send to 23 people' });
+    expect(calls.some((c) => c.url.endsWith('/push'))).toBe(false);
+    fireEvent.click(send);
+
+    expect(await within(dialog).findByText('Gmail API not enabled.')).toBeInTheDocument();
     const pushes = calls.filter((c) => c.url.endsWith('/push'));
     expect(pushes.map((c) => c.body)).toEqual([
-      { all: true, force: true, offset: 0 },
-      { all: true, force: true, offset: 20 },
+      { selection: 'abc', force: true, include_problems: false, offset: 0 },
+      { selection: 'abc', force: true, include_problems: false, offset: 20 },
     ]);
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
-    expect(screen.getByText('The signature is empty.')).toBeInTheDocument();
-    expect(screen.getByText('Gmail API not enabled.')).toBeInTheDocument();
-    expect(screen.getByText('Google said: SERVICE_DISABLED')).toBeInTheDocument();
-    expect(screen.getByText('User 23')).toBeInTheDocument();
+    expect(within(dialog).getByText('User 23')).toBeInTheDocument();
+  });
+
+  it('asks before it removes the key', async () => {
+    responder = () => json(CONNECTED);
+    render(<GoogleWorkspaceTab />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove key' }));
+
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Remove the service-account key?',
+    });
+    expect(calls.some((c) => c.method === 'DELETE')).toBe(false);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove key' }));
+    await waitFor(() => expect(calls.some((c) => c.method === 'DELETE')).toBe(true));
   });
 
   it('explains the missing capability on 403', async () => {

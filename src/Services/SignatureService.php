@@ -231,6 +231,24 @@ class SignatureService {
 	}
 
 	/**
+	 * Marks the signature a person uses as their main one, so that another
+	 * one created for them doesn't take its place: without a mark, the
+	 * latest finished one counts.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param int $user_id Owner.
+	 *
+	 * @return void
+	 */
+	public function keep_primary( int $user_id ): void {
+		$main = $this->primary_for_user( $user_id );
+		if ( null !== $main && $main->is_ready() && (int) get_user_meta( $user_id, self::PRIMARY_META_KEY, true ) !== $main->id ) {
+			update_user_meta( $user_id, self::PRIMARY_META_KEY, $main->id );
+		}
+	}
+
+	/**
 	 * Fires `imgsig/deploy/primary_html_changed` when `$signature` is its
 	 * owner's primary signature and has compiled HTML — the signal the
 	 * deployment channels (Gmail push, Outlook add-in cache, install

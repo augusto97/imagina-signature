@@ -250,6 +250,29 @@ final class SignatureHtmlTest extends TestCase {
 		$this->assertSame( $signature->html_hash, $this->service->current_primary( self::OWNER )->html_hash );
 	}
 
+	public function test_the_same_signature_is_drawn_from_a_browser_and_from_the_command_line(): void {
+		$icons  = [ 'id' => 's', 'type' => 'social_icons', 'items' => [ [ 'network' => 'linkedin', 'url' => 'https://linkedin.com/in/ana' ] ] ];
+		$scheme = 'https';
+		Functions\when( 'plugins_url' )->alias(
+			static function ( $path = '' ) use ( &$scheme ): string {
+				return $scheme . '://acme.test/wp-content/plugins/imagina-signatures' . ( '' === $path ? '' : '/' . $path );
+			}
+		);
+
+		foreach ( [ 'https', 'http' ] as $address ) {
+			$this->options['home'] = $address . '://acme.test';
+			$scheme                = 'https';
+			$signature             = $this->create( [ $icons ] );
+			$scheme                = 'http'; // `php wp-cron.php` has no request.
+			$html                  = (string) $signature->html_cache;
+
+			$this->assertStringContainsString( 'src="https://acme.test/', $html );
+			$this->assertSame( 0, $this->writes( function () use ( $signature, $html ): void { // phpcs:ignore PEAR.Functions.FunctionCallSignature
+				$this->assertSame( $html, $this->service->current( $signature )->html_cache );
+			} ) );
+		}
+	}
+
 	public function test_a_design_saved_while_drawing_wins(): void {
 		$signature = $this->create( [ self::text( '<p>{{wp_display_name}} one</p>' ) ] );
 		$this->user->display_name = 'Ana Lima';

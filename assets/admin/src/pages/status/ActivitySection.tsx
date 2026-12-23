@@ -58,10 +58,8 @@ export const ActivitySection: FC<Props> = ({ reload }) => {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-end gap-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] p-3">
-        <label className="flex min-w-[14rem] flex-1 flex-col gap-1">
-          <span className="text-[11.5px] font-medium text-[var(--text-secondary)]">
-            {__('What')}
-          </span>
+        <label className="flex min-w-[min(14rem,100%)] flex-1 flex-col gap-1">
+          <span className="text-[12px] font-medium text-[var(--text-secondary)]">{__('What')}</span>
           <select value={kind} onChange={(e) => filter(() => setKind(e.target.value))}>
             {activityKinds().map((option) => (
               <option key={option.value} value={option.value}>
@@ -84,13 +82,17 @@ export const ActivitySection: FC<Props> = ({ reload }) => {
 
       <div className="overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)]">
         {entries.length > 0 ? (
-          <ul aria-busy={loading} className="divide-y divide-[var(--border-default)]">
+          <ul
+            aria-busy={loading}
+            aria-label={__('Recent activity')}
+            className="divide-y divide-[var(--border-default)]"
+          >
             {entries.map((entry) => {
               const note = activityNote(entry);
               return (
                 <li
                   key={entry.id}
-                  className="flex flex-col gap-x-4 gap-y-0.5 px-5 py-3 sm:flex-row sm:items-baseline"
+                  className="flex flex-col gap-x-4 gap-y-0.5 px-4 py-3 sm:flex-row sm:items-baseline sm:px-5"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="break-words text-[13px] text-[var(--text-primary)]">
@@ -112,7 +114,10 @@ export const ActivitySection: FC<Props> = ({ reload }) => {
             })}
           </ul>
         ) : (
-          <p className="px-5 py-10 text-center text-[13px] text-[var(--text-secondary)]">
+          <p
+            role="status"
+            className="px-5 py-10 text-center text-[13px] text-[var(--text-secondary)]"
+          >
             {loading ? (
               <Spinner />
             ) : kind || person ? (

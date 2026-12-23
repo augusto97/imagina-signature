@@ -19,10 +19,12 @@ use ImaginaSignatures\Deployment\Gmail\GmailPusher;
 use ImaginaSignatures\Deployment\Gmail\GmailScheduler;
 use ImaginaSignatures\Deployment\Gmail\GmailSettings;
 use ImaginaSignatures\Deployment\Gmail\GmailUserDirectory;
+use ImaginaSignatures\Deployment\Gmail\PushResult;
 use ImaginaSignatures\Exceptions\ImaginaSignaturesException;
 use ImaginaSignatures\Hooks\Actions;
 use ImaginaSignatures\Services\SignatureService;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
+use ImaginaSignatures\Team\TeamSelection;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -35,7 +37,7 @@ defined( 'ABSPATH' ) || exit;
  *  - `DELETE settings` — forget the service account.
  *  - `POST   test`     — `{email}` → impersonate and list send-as addresses,
  *                        with a diagnosis on failure.
- *  - `POST   push`     — `{user_ids?: int[], all?: bool, force?: bool, offset?: int}`
+ *  - `POST   push`     — `{user_ids?: int[], selection?: string, all?: bool, force?: bool, offset?: int}`
  *                        → ≤ 20 users per call: `{results, next_offset|null, total, processed}`.
  *  - `GET    status`   — `?user_ids=1,2,3` → each user's `gmail` deployment record.
  *
@@ -186,14 +188,16 @@ final class GmailDeployController extends BaseController {
 					'callback'            => [ $this, 'push' ],
 					'permission_callback' => $permission,
 					'args'                => [
-						'user_ids'         => [
+						'user_ids'           => [
 							'type'  => 'array',
 							'items' => [ 'type' => 'integer' ],
 						],
-						'all'              => [ 'type' => 'boolean' ],
-						'force'            => [ 'type' => 'boolean' ],
-						'include_problems' => [ 'type' => 'boolean' ],
-						'offset'           => [
+						'all'                => [ 'type' => 'boolean' ],
+						// "Select all results" in the team console (1.5.0).
+						TeamSelection::PARAM => TeamSelection::route_arg(),
+						'force'              => [ 'type' => 'boolean' ],
+						'include_problems'   => [ 'type' => 'boolean' ],
+						'offset'             => [
 							'type'    => 'integer',
 							'minimum' => 0,
 						],
@@ -446,7 +450,11 @@ final class GmailDeployController extends BaseController {
 
 		$include_problems = rest_sanitize_boolean( $request->get_param( 'include_problems' ) ?? false );
 
-		$ids = $this->read_user_ids( $request->get_param( 'user_ids' ), self::MAX_PUSH_IDS );
+		$selected = TeamSelection::from_request( $request );
+		if ( is_wp_error( $selected ) ) {
+			return $selected;
+		}
+		$ids = $selected ?? $this->read_user_ids( $request->get_param( 'user_ids' ), self::MAX_PUSH_IDS );
 
 		if ( ! empty( $ids ) ) {
 			$total = count( $ids );
@@ -468,7 +476,17 @@ final class GmailDeployController extends BaseController {
 			if ( ! empty( $results ) && microtime( true ) >= $deadline ) {
 				break;
 			}
-			$results[] = $this->pusher->push_user( $user_id, $force, $include_problems )->to_array();
+			try {
+				$results[] = $this->pusher->push_user( $user_id, $force, $include_problems )->to_array();
+			} catch ( \Throwable $e ) {
+				// One person's broken data must not stop everyone after them.
+				error_log( '[imagina-signatures] pushing user ' . $user_id . ' to Gmail: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- the admin only sees a generic message.
+				$failed        = new PushResult( $user_id, PushResult::ERROR, __( 'Something went wrong on the server. Try this person again.', 'imagina-signatures' ) );
+				$user          = get_userdata( $user_id );
+				$failed->name  = $user ? (string) $user->display_name : '';
+				$failed->email = $user ? (string) $user->user_email : '';
+				$results[]     = $failed->to_array();
+			}
 		}
 
 		$next      = $offset + count( $results );

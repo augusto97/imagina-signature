@@ -9,9 +9,9 @@ import type { CheckStatus, StatusCheck, StatusResponse } from './types';
 /** Icon, colour and spoken name of each status. */
 const LOOK: Record<CheckStatus, { icon: typeof Info; tone: string; name: () => string }> = {
   error: { icon: XCircle, tone: 'text-[var(--danger)]', name: () => __('Problem') },
-  warning: { icon: AlertTriangle, tone: 'text-amber-700', name: () => __('Worth a look') },
+  warning: { icon: AlertTriangle, tone: 'text-[var(--warning)]', name: () => __('Worth a look') },
   info: { icon: Info, tone: 'text-[var(--accent)]', name: () => __('Information') },
-  ok: { icon: CheckCircle2, tone: 'text-emerald-700', name: () => __('Working') },
+  ok: { icon: CheckCircle2, tone: 'text-[var(--success)]', name: () => __('Working') },
 };
 
 interface CheckProps {
@@ -44,7 +44,7 @@ const Check: FC<CheckProps> = ({ check, cron, busy, onRun }) => {
         )}
         {check.technical && (
           <details className="text-[12px] text-[var(--text-secondary)]">
-            <summary className="cursor-pointer underline-offset-2 hover:underline">
+            <summary className="is-touch cursor-pointer py-0.5 underline-offset-2 hover:underline">
               {__('Technical detail')}
             </summary>
             <pre className="mt-1.5 max-w-3xl whitespace-pre-wrap break-words rounded-md bg-[var(--bg-hover)] px-3 py-2 font-mono text-[11.5px] text-[var(--text-primary)]">
@@ -55,7 +55,7 @@ const Check: FC<CheckProps> = ({ check, cron, busy, onRun }) => {
         {check.action?.url && (
           <a
             href={check.action.url}
-            className="inline-block pt-0.5 text-[13px] font-medium text-[var(--accent)] underline"
+            className="is-touch inline-flex items-center py-0.5 text-[13px] font-medium text-[var(--accent)] underline"
           >
             {check.action.label}
           </a>
@@ -89,7 +89,7 @@ export const StatusSection: FC<Props> = ({ data, busy, onRun }) => {
       <p
         role="status"
         className={cn(
-          'flex items-center gap-2 border-b border-[var(--border-default)] px-5 py-3 text-[13.5px] font-medium',
+          'flex items-center gap-2 border-b border-[var(--border-default)] px-4 py-3 text-[13.5px] sm:px-5 font-medium',
           problems.length > 0 ? 'bg-amber-50 text-amber-900' : 'bg-emerald-50 text-emerald-900',
         )}
       >
@@ -113,7 +113,7 @@ export const StatusSection: FC<Props> = ({ data, busy, onRun }) => {
         open={problems.length === 0}
         className={problems.length > 0 ? 'border-t border-[var(--border-default)]' : undefined}
       >
-        <summary className="cursor-pointer px-5 py-3 text-[13px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]">
+        <summary className="cursor-pointer px-4 py-3 sm:px-5 text-[13px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]">
           {_n('%s more check', '%s more checks', rest.length, String(rest.length))}
         </summary>
         <ul className={cn(list, 'border-t border-[var(--border-default)]')}>
