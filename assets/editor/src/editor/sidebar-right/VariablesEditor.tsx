@@ -99,7 +99,7 @@ export const VariablesEditor: FC = () => {
         <SystemVariableGroup
           title={__('Your profile')}
           hint={__(
-            'Filled from your profile. A value set there replaces the example in this signature.',
+            'Filled from your profile. A value set there is used instead of the one in this signature.',
           )}
           action={
             config.profileUrl ? (

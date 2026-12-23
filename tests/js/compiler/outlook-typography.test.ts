@@ -83,9 +83,15 @@ describe('normalizeLineHeights', () => {
     expect(normalizeLineHeights('<td style="font-size:10px;line-height:150%">x</td>')).toContain(
       'line-height:150%',
     );
-    expect(normalizeLineHeights('<td style="font-size:0;line-height:0">x</td>')).toContain(
-      'mso-line-height-rule:exactly;line-height:0',
+    // An exact height of 0 would make Word clip the icon in the cell.
+    expect(normalizeLineHeights('<td style="font-size:0;line-height:0">x</td>')).toBe(
+      '<td style="font-size:0;line-height:0">x</td>',
     );
+    expect(
+      normalizeLineHeights(
+        '<td style="font-size:0;mso-line-height-rule:exactly;line-height:0px">x</td>',
+      ),
+    ).not.toContain('mso-line-height-rule');
     expect(
       normalizeLineHeights('<td style="font-size:10px;line-height:2 !important">x</td>'),
     ).toContain('line-height:20px !important');
@@ -202,7 +208,9 @@ describe('lang / dir', () => {
     const doc = new DOMParser().parseFromString(result.html, 'text/html');
     expect(doc.documentElement.getAttribute('lang')).toBe('es-CO');
     expect(doc.documentElement.getAttribute('dir')).toBe('ltr');
-    expect(result.fragment).toMatch(/^<table[^>]* dir="ltr" lang="es-CO"/);
+    expect(result.fragment).toMatch(
+      /^<!--\[if mso\]>.*?<!\[endif\]--><table[^>]* dir="ltr" lang="es-CO"/,
+    );
     expect(result.lang).toBe('es-CO');
     expect(result.dir).toBe('ltr');
   });
@@ -324,6 +332,6 @@ describe('image inventory', () => {
     ]);
     expect(result.html).not.toContain('imgsig-block');
     expect(result.width).toBe(600);
-    expect(result.fluid).toBe(false);
+    expect(result.fluid).toBe(true);
   });
 });

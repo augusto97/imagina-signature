@@ -198,7 +198,8 @@
         "width": 1,
         "style": "solid",
         "color": "#e2e8f0"
-      }
+      },
+      "stack_on_mobile": true
     }
   ]
 }

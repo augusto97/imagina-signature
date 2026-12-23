@@ -13,15 +13,19 @@ import {
   safeColor,
   type StyleDeclarations,
 } from '@/core/compiler/css';
+import { ltrText } from '@/core/compiler/direction';
+import { iconAltStyle } from '@/core/compiler/icon-alt';
 import { blockLabel, checkContrast, markerAttr, report } from '@/core/compiler/issues';
+import { WRAP_CELL_STYLE, wrapRow } from '@/core/compiler/wrap-row';
 import type { CompileContext } from '../registry';
 import {
   CONTACT_ICON,
   contactHref,
   displayValue,
+  isLocalWhatsapp,
   itemPrefix,
   normalizeContactRow,
-  resolveItemValue,
+  shippedItem,
   typeLabel,
   type ContactItem,
 } from './normalize';
@@ -44,6 +48,7 @@ interface Parts {
   separator: string;
   showIcons: boolean;
   rowGap: number;
+  dir: CompileContext['dir'];
   /** Inline style of a text cell, plus extra declarations. */
   textStyle: (extra?: StyleDeclarations) => string;
   /** Prefix + (linked) value. */
@@ -57,10 +62,13 @@ interface Parts {
  *
  * - `stacked`: one table row per item — a fixed-width icon cell and a
  *   text cell, both `valign="middle"`.
- * - `inline`: a single line. With icons it is a single-row table
- *   (icon / text / separator cells, which Outlook aligns reliably);
- *   without icons it is one text cell whose items only wrap at the
- *   separators.
+ * - `inline`: a single line that wraps between items where it does not
+ *   fit (a phone). With icons every item is a small table (icon / text /
+ *   separator cells, which Outlook aligns reliably) in a `wrapRow()`;
+ *   without icons it is one text cell of inline-block items.
+ *
+ * A value longer than the line (a 70-character address) breaks inside:
+ * the shell sets `word-break:break-word`, which every cell inherits.
  *
  * A full-width wrapper cell carries the block padding and alignment.
  * Links are derived from each value (see `contactHref`) with the
@@ -77,13 +85,29 @@ export function compileContactRow(block: ContactRowBlock, ctx: CompileContext): 
 
   // Items whose value resolves to nothing (an employee without a mobile
   // number, a brand-kit field left blank) are left out, icon included.
-  const items: Prepared[] = c.items
-    .filter((item) => resolveItemValue(item.value, ctx.variables).trim() !== '')
-    .map((item) => ({
+  const items: Prepared[] = [];
+  for (const stored of c.items) {
+    const item = shippedItem(stored, ctx.variables);
+    if (item === null) continue;
+    if (isLocalWhatsapp(item, ctx.variables)) {
+      report(
+        ctx,
+        'warning',
+        __(
+          '%s block: the WhatsApp number %s has no country code, so its link may not open the chat. Write it like +34 600 000 000.',
+          blockLabel(block.type),
+          displayValue(item, ctx.variables).trim(),
+        ),
+        block,
+        'whatsapp-country-code',
+      );
+    }
+    items.push({
       item,
       href: contactHref(item, ctx.variables),
       prefix: itemPrefix(item, c.label_mode),
-    }));
+    });
+  }
   if (items.length === 0) return '';
 
   let showIcons = c.show_icons;
@@ -110,6 +134,7 @@ export function compileContactRow(block: ContactRowBlock, ctx: CompileContext): 
     'text-decoration': 'none',
     width: `${c.icon_size}px`,
     height: `${c.icon_size}px`,
+    ...iconAltStyle(c.icon_size, color),
   });
   const iconWidth = c.icon_size + CONTACT_ICON_GAP;
 
@@ -119,6 +144,7 @@ export function compileContactRow(block: ContactRowBlock, ctx: CompileContext): 
     separator: c.separator,
     showIcons,
     rowGap: c.row_gap,
+    dir: ctx.dir,
     textStyle: (extra = {}) =>
       inlineStyle({
         'font-family': fontStack(c.style.font_family ?? ctx.canvas.font_family),
@@ -130,9 +156,12 @@ export function compileContactRow(block: ContactRowBlock, ctx: CompileContext): 
       }),
     valueHtml: ({ item, href, prefix }) => {
       const value = escapeHtml(displayValue(item, ctx.variables));
+      const ltr = isLtrValue(item);
       const linked = href
-        ? `<a${marker} href="${attr(href)}" style="${linkStyle}">${value}</a>`
-        : value;
+        ? `<a${marker} href="${attr(href)}"${ltr && ctx.dir === 'rtl' ? ' dir="ltr"' : ''} style="${linkStyle}">${value}</a>`
+        : ltr
+          ? ltrText(value, ctx.dir)
+          : value;
       if (prefix === '') return linked;
       return `<span style="font-weight:bold">${escapeHtml(prefix)}</span>&nbsp;${linked}`;
     },
@@ -155,14 +184,24 @@ export function compileContactRow(block: ContactRowBlock, ctx: CompileContext): 
     },
   };
 
+  const wraps = c.layout === 'inline' && showIcons;
   const inner =
-    c.layout === 'inline' ? (showIcons ? inlineTable(parts) : inlineText(parts)) : stacked(parts);
+    c.layout === 'inline' ? (showIcons ? inlineItems(parts) : inlineText(parts)) : stacked(parts);
 
-  const wrapperStyle = inlineStyle({ padding: paddingCss(block.padding), 'text-align': align });
+  const wrapperStyle = inlineStyle({
+    padding: paddingCss(block.padding),
+    'text-align': align,
+    ...(wraps ? WRAP_CELL_STYLE : {}),
+  });
   return (
     `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;width:100%">` +
     `<tr><td align="${align}" style="${wrapperStyle}">${inner}</td></tr></table>`
   );
+}
+
+/** Item types whose value reads left to right in any language. */
+function isLtrValue(item: ContactItem): boolean {
+  return item.type !== 'address' && item.type !== 'custom';
 }
 
 function table(align: Align, rows: string): string {
@@ -191,31 +230,40 @@ export function separatorHtml(separator: string): string {
   return trailing ? `${core} ` : core;
 }
 
+/**
+ * Items as inline-block spans, each with the separator that follows it:
+ * an item only moves to the next line as a whole, and only breaks
+ * inside when it is longer than the line.
+ */
 function inlineText(p: Parts): string {
-  const items = p.items.map(
-    (item) => `<span style="white-space:nowrap">${p.valueHtml(item)}</span>`,
-  );
-  return table(
-    p.align,
-    `<tr><td style="${p.textStyle()}">${items.join(separatorHtml(p.separator))}</td></tr>`,
-  );
+  const separator = separatorHtml(p.separator);
+  const core = separator.replace(/ $/, '');
+  const space = core === separator ? '' : ' ';
+  const items = p.items.map((item, i) => {
+    const last = i === p.items.length - 1;
+    return `<span style="display:inline-block">${p.valueHtml(item)}${last ? '' : core}</span>`;
+  });
+  return table(p.align, `<tr><td style="${p.textStyle()}">${items.join(space)}</td></tr>`);
 }
 
-function inlineTable(p: Parts): string {
+/** Icon items side by side; the separator is the last cell of its item. */
+function inlineItems(p: Parts): string {
   const sep = p.separator.trim();
-  const cells: string[] = [];
-  p.items.forEach((item, i) => {
-    if (i > 0) {
-      cells.push(
-        sep === ''
-          ? `<td width="12" style="width:12px;font-size:0;line-height:0">&nbsp;</td>`
-          : `<td valign="middle" style="${p.textStyle({ padding: '0 8px' })}">${escapeHtml(sep)}</td>`,
-      );
-    }
-    cells.push(p.iconCell(item.item, 0));
-    cells.push(
-      `<td valign="middle" style="${p.textStyle({ 'white-space': 'nowrap' })}">${p.valueHtml(item)}</td>`,
-    );
-  });
-  return table(p.align, `<tr>${cells.join('')}</tr>`);
+  return wrapRow(
+    p.items.map((item, i) => {
+      const last = i === p.items.length - 1;
+      const separator =
+        last || sep === ''
+          ? ''
+          : `<td valign="middle" style="${p.textStyle({ padding: '0 8px' })}">${escapeHtml(sep)}</td>`;
+      return {
+        html:
+          `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse"><tr>` +
+          `${p.iconCell(item.item, 0)}<td valign="middle" style="${p.textStyle()}">${p.valueHtml(item)}</td>${separator}` +
+          `</tr></table>`,
+        gap: !last && sep === '' ? 12 : 0,
+      };
+    }),
+    p.dir,
+  );
 }

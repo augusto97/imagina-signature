@@ -137,8 +137,9 @@ export function detailLabel(key: string): string {
   }
 }
 
-/** Short, translated hint under a signature field (format help). */
-export function detailPlaceholder(key: string): string {
+/** Placeholder of a field: the template's example, or a hint about the format. */
+export function detailPlaceholder(key: string, example = ''): string {
+  if (example !== '') return __('e.g. %s', example);
   switch (key) {
     case 'phone':
     case 'mobile':
@@ -251,8 +252,8 @@ export function detailFields(
 
 /**
  * The signature variables to store from the form: `base` (the
- * template's examples / the signature's current variables) with every
- * editable field applied. Signature fields are stored as typed; a
+ * template's non-profile variables / the signature's current ones) with
+ * every editable field applied. Signature fields are stored as typed; a
  * profile / brand-kit field only when filled in — a blank override
  * would hide the value the brand kit gets later.
  */

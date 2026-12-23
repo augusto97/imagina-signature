@@ -94,6 +94,18 @@ describe('canvas: Show data / Show fields', () => {
     expect(useSchemaStore.getState().hasUserEdited).toBe(false);
   });
 
+  it('keeps a block of blank fields visible, faded, with an explanation', () => {
+    seed([heading('h', '{{job_title}}')]);
+    renderCanvas();
+    // `job_title` is a profile field nobody filled in.
+    const faded = screen.getByText('{{job_title}}').closest('[data-imgsig-left-out]');
+    expect(faded).not.toBeNull();
+    expect(faded).toHaveAttribute(
+      'title',
+      'Left out of the signature while these fields are blank.',
+    );
+  });
+
   it('renders an image whose URL token resolves to empty without crashing', () => {
     const img: ImageBlock = {
       id: 'logo',

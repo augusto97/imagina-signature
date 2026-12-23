@@ -20,6 +20,9 @@ export const PLUGIN_URL = 'https://northwind.example.com/wp-content/plugins/imag
 /** `imgsig_assets_url` on the mock site. */
 export const ASSETS_URL = `${PLUGIN_URL}/assets`;
 
+/** Profile picture of the mock employee. */
+export const PHOTO_URL = 'https://northwind.example.com/wp-content/uploads/lucia.jpg';
+
 export const MOCK_SYSTEM_VARIABLES: Record<string, string> = {
   wp_display_name: 'Lucía Fernández',
   wp_email: 'lucia.fernandez@northwind.es',
@@ -42,6 +45,8 @@ export const MOCK_SYSTEM_VARIABLES: Record<string, string> = {
   company_github: 'https://github.com/northwind',
   company_whatsapp: 'https://wa.me/34600000100',
   imgsig_assets_url: ASSETS_URL,
+  // The profile picture: a template's sample portrait never ships.
+  photo_url: PHOTO_URL,
 };
 
 /** Where the mock site serves the hosted QR / vCard files. */

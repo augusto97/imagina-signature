@@ -1,9 +1,17 @@
 import type { ImageBlock } from '@/core/schema/blocks';
+import { cleanBlankText } from '@/core/compiler/blank-fields';
 import { horizontalPadding, paddingCss } from '@/core/compiler/css';
 import { checkAlt, clampToAvailable, markerAttr } from '@/core/compiler/issues';
 import type { CompileContext } from '../registry';
 import { resolveImage, scaledHeight } from './model';
-import { alignedBlockTable, dimensionAttrs, imageStyle, withOutlookFallback } from './markup';
+import {
+  alignedBlockTable,
+  dimensionAttrs,
+  hasNoPicture,
+  imageStyle,
+  pictureLink,
+  withOutlookFallback,
+} from './markup';
 
 /**
  * Image block → email HTML.
@@ -14,10 +22,15 @@ import { alignedBlockTable, dimensionAttrs, imageStyle, withOutlookFallback } fr
  *    padding and border), with a warning when it had to shrink;
  *  - aligned by the wrapping cell (`align` + `text-align`) plus a
  *    margin on the block-level `<img>`;
- *  - optional link, border and radius; Outlook static-GIF fallback.
+ *  - optional link, border and radius; Outlook static-GIF fallback;
+ *  - left out (spacing included) without a picture, or when its link
+ *    leads nowhere — see `pictureLink()`.
  */
 export function compileImage(block: ImageBlock, ctx: CompileContext): string {
   const image = resolveImage(block);
+  if (hasNoPicture(block, image.src, ctx)) return '';
+  const link = pictureLink(block, image.link, image.src, ctx);
+  if (link === null) return '';
   checkAlt(ctx, block, image.alt);
 
   const borderWidth = image.border?.width ?? 0;
@@ -48,10 +61,10 @@ export function compileImage(block: ImageBlock, ctx: CompileContext): string {
   const inner = withOutlookFallback(
     image.src,
     image.staticFallback || undefined,
-    image.alt,
+    cleanBlankText(image.alt, ctx.variables),
     dimensionAttrs(width, height),
     style,
-    image.link || undefined,
+    link || undefined,
     markerAttr(block),
   );
 

@@ -148,7 +148,7 @@
               "columns": [
                 {
                   "id": "col-10",
-                  "width": 46,
+                  "width": 48,
                   "children": [
                     {
                       "id": "b-9",
@@ -207,6 +207,7 @@
                 }
               ],
               "gap": 8,
+              "stack_on_mobile": true,
               "box": {
                 "padding": {
                   "top": 12,
@@ -220,7 +221,8 @@
           "valign": "top"
         }
       ],
-      "gap": 18
+      "gap": 18,
+      "stack_on_mobile": true
     }
   ]
 }

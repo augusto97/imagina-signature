@@ -167,7 +167,8 @@
                   "valign": "middle"
                 }
               ],
-              "gap": 18
+              "gap": 18,
+              "stack_on_mobile": true
             }
           ],
           "box": {

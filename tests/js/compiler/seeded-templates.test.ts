@@ -54,7 +54,7 @@ describe('shipped templates compile cleanly', () => {
     // mis-wired container (a column compiled and another dropped)
     // shows up here.
     const html = compileSignature(appliedTemplate('real-estate-agent')).html;
-    expect(html).toContain('templates/avatar-3.png'); // column 1: photo
+    expect(html).toContain('uploads/lucia.jpg'); // column 1: photo
     expect(html).toContain('Lucía Fernández'); // column 2: name
     expect(html).toContain('lucia.fernandez@northwind.es'); // column 2: contact
     expect(html).toContain('templates/qr-sample.png'); // column 3: hosted QR

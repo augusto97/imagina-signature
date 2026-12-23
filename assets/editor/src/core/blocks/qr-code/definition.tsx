@@ -18,6 +18,7 @@ import {
   paddingCss,
   safeColor,
 } from '@/core/compiler/css';
+import { cleanBlankText, isBlankUrl } from '@/core/compiler/blank-fields';
 import { contentHash } from '@/core/compiler/hash';
 import { clampToAvailable, markerAttr, report } from '@/core/compiler/issues';
 import { replaceVariables, resolvedVariables } from '@/core/compiler/variables';
@@ -458,7 +459,9 @@ const Properties: FC<{
 };
 
 function compile(block: QrCodeBlock, ctx: CompileContext): string {
-  if (!block.data) return '';
+  // A code for a blank variable would open nothing: decided on what the
+  // recipient would scan, not on the raw token.
+  if (isBlankUrl(block.data ?? '', ctx.variables)) return '';
 
   if (!block.image_url) {
     report(
@@ -491,9 +494,10 @@ function compile(block: QrCodeBlock, ctx: CompileContext): string {
   const padding = paddingCss(block.padding);
   const available = ctx.availableWidth - horizontalPadding(block.padding);
   const size = clampToAvailable(ctx, block, intPx(block.size, 16, 1000, 120), available);
-  const alt = attr(block.caption || __('QR code'));
-  const captionHtml = block.caption
-    ? `<div style="margin-top:4px;font-size:11px;color:#475569">${escapeHtml(block.caption)}</div>`
+  const caption = cleanBlankText(block.caption ?? '', ctx.variables);
+  const alt = attr(caption || __('QR code'));
+  const captionHtml = caption
+    ? `<div style="margin-top:4px;font-size:11px;color:#475569">${escapeHtml(caption)}</div>`
     : '';
 
   // A shrink-to-fit table keeps the caption centred under the QR; the

@@ -56,9 +56,13 @@ describe('container v2: N columns', () => {
 
     const geo = containerGeometry(row, avail);
     expect(geo.map((g) => g.outer)).toEqual(px);
+    // A fixed-layout row shares out by percentage what the gaps leave.
+    const shared = avail - gap * (widths.length - 1);
     geo.forEach((g, i) => {
       const consumed = (i > 0 ? gap / 2 : 0) + (i < widths.length - 1 ? gap / 2 : 0);
-      expect(g.inner).toBe(Math.floor(g.outer - consumed));
+      expect(g.inner).toBe(
+        Math.floor(Math.min(g.outer - consumed, (shared * widths[i]!) / 100)),
+      );
     });
   });
 
@@ -151,34 +155,79 @@ describe('container v2: stack_on_mobile (hybrid)', () => {
       stack_on_mobile: true,
     });
 
-  it('emits inline-block columns capped at their pixel width', () => {
+  /** Column divs (the 1 px spacers between them have no table inside). */
+  const columnDivs = (doc: Document): Element[] =>
+    Array.from(doc.querySelectorAll('div')).filter((d) => d.querySelector('table'));
+
+  it('emits inline-block columns: side by side at their px width, full width once stacked', () => {
     const doc = parse(compile([stacked()]).html);
-    const divs = Array.from(doc.querySelectorAll('div'));
+    const divs = columnDivs(doc);
     expect(divs).toHaveLength(3);
-    const maxWidths = divs.map((d) => /max-width:(\d+)px/.exec(d.getAttribute('style') ?? '')?.[1]);
-    expect(maxWidths).toEqual(['150', '300', '150']);
+    // 600 - 2 spacers - 2 px of slack = 596, each gap carried by the
+    // column before it.
+    expect(divs.map((d) => /min-width:(\d+)px/.exec(d.getAttribute('style') ?? '')?.[1])).toEqual([
+      '157',
+      '298',
+      '141',
+    ]);
     for (const div of divs) {
       const style = div.getAttribute('style')!;
       expect(style).toContain('display:inline-block');
       expect(style).toContain('vertical-align:top');
-      expect(style).toContain('width:100%');
+      expect(style).toContain('max-width:100%');
+      // ≤ 0 (→ min-width) from 598 px up, enormous (→ max-width) below.
+      expect(style).toMatch(/;width:\d+px;width:calc\(598000px - 100000%\)$/);
     }
     expect(doc.body.textContent).toContain('Alpha');
     expect(doc.body.textContent).toContain('Gamma');
   });
 
+  it('caps a column wider than a phone with max-width instead', () => {
+    const row = container('row', [[text('a')], [text('b')]], { widths: [30, 70], gap: 16 });
+    row.stack_on_mobile = true;
+    const [narrow, wide] = columnDivs(parse(compile([row]).html));
+    expect(narrow!.getAttribute('style')).toContain('min-width:');
+    expect(wide!.getAttribute('style')).toBe(
+      'display:inline-block;vertical-align:top;width:100%;max-width:410px',
+    );
+  });
+
+  it('separates stacked columns with a spacer that Outlook never sees', () => {
+    const { html } = compile([stacked()]);
+    const spacers = html.match(/<!--\[if !mso\]><!--><div style="[^"]*">&nbsp;<\/div><!--<!\[endif\]-->/g);
+    expect(spacers).toHaveLength(2);
+    expect(spacers![0]).toContain('min-width:1px;max-width:100%;height:8px');
+  });
+
+  it('keeps the gap on both sides of a painted column', () => {
+    const row = stacked();
+    row.columns[1]!.box = { background_color: '#eeeeee' };
+    const cells = columnDivs(parse(compile([row]).html)).map((d) =>
+      d.querySelector('td')!.getAttribute('style'),
+    );
+    expect(cells[0]).toContain('padding-right:8px');
+    expect(cells[1]).toContain('padding-left:8px;padding-right:8px');
+    expect(cells[2]).toContain('padding-left:8px');
+  });
+
+  it('does not stack a single column', () => {
+    const row = container('row', [[text('a')]], { widths: [100], gap: 0 });
+    row.stack_on_mobile = true;
+    expect(parse(compile([row]).html).querySelectorAll('div')).toHaveLength(0);
+  });
+
   it('keeps the Outlook ghost table in conditional comments, through the minifier', () => {
     const { html } = compile([stacked()]);
     expect(html).toContain(
-      '<!--[if mso]><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td width="150" valign="top"><![endif]-->',
+      '<!--[if mso]><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td width="157" valign="top"><![endif]-->',
     );
-    expect(html).toContain('<!--[if mso]></td><td width="300" valign="top"><![endif]-->');
-    expect(html).toContain('<!--[if mso]></td><td width="150" valign="top"><![endif]-->');
+    expect(html).toContain('<!--[if mso]></td><td width="298" valign="top"><![endif]-->');
+    expect(html).toContain('<!--[if mso]></td><td width="141" valign="top"><![endif]-->');
     expect(html).toContain('<!--[if mso]></td></tr></table><![endif]-->');
     // Re-minifying is a no-op for the conditionals.
     expect(minifyHtml(html)).toBe(html);
     // Openers and closers are balanced.
-    expect(html.match(/<!--\[if mso\]>/g)?.length).toBe(html.match(/<!\[endif\]-->/g)?.length);
+    expect(html.match(/<!--\[if !?mso\]>/g)?.length).toBe(html.match(/<!\[endif\]-->/g)?.length);
   });
 
   it('makes the shell fluid (max-width) with a fixed-width ghost table for Outlook', () => {
@@ -189,9 +238,10 @@ describe('container v2: stack_on_mobile (hybrid)', () => {
     expect(shell.getAttribute('style')).toContain('max-width:600px');
     expect(fragment.startsWith('<!--[if mso]><table')).toBe(true);
 
-    // Without stacking the shell stays fixed-width.
-    const plain = parse(compile([container('r', [[text('a')], [text('b')]])]).html);
-    expect(plain.querySelector('body > table')!.getAttribute('style')).toContain('width:600px');
+    // Every signature: a phone never has to scroll sideways.
+    const plain = parse(compile([text('a')]).html).querySelector('body > table')!;
+    expect(plain.getAttribute('style')).toContain('width:100%;max-width:600px');
+    expect(plain.getAttribute('style')).toContain('word-break:break-word');
   });
 });
 

@@ -73,8 +73,8 @@ function compile(blocks: Block[]) {
 describe('signature fragment', () => {
   it('is only the shell table — no doctype, head, title or mso settings', () => {
     const { fragment, html } = compile(sample());
-    expect(fragment.startsWith('<table')).toBe(true);
-    expect(fragment.endsWith('</table>')).toBe(true);
+    expect(fragment.startsWith('<!--[if mso]><table')).toBe(true);
+    expect(fragment.endsWith('</td></tr></table><![endif]-->')).toBe(true);
     expect(fragment).not.toMatch(
       /<!DOCTYPE|<html|<head|<title|<body|PixelsPerInch|OfficeDocumentSettings/i,
     );
@@ -84,7 +84,7 @@ describe('signature fragment', () => {
 
   it('keeps the canvas background and the Outlook button conditionals', () => {
     const { fragment } = compile(sample());
-    expect(fragment).toMatch(/^<table[^>]*bgcolor="#ffffff"/);
+    expect(fragment).toMatch(/^<!--\[if mso\]>.*?<!\[endif\]--><table[^>]*bgcolor="#ffffff"/);
     expect(fragment).toContain('<!--[if mso]>');
     expect(fragment).toContain('<!--<![endif]-->');
   });

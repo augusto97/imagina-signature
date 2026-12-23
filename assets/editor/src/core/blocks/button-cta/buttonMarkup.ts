@@ -1,6 +1,7 @@
 import type { ButtonPreset } from '@/core/schema/blocks';
 import type { Padding, TextAlign, TextStyle } from '@/core/schema/styles';
 import type { CompileContext } from '@/core/blocks/registry';
+import { cleanBlankText, isBlankUrl } from '@/core/compiler/blank-fields';
 import {
   attr,
   bgcolorAttr,
@@ -14,6 +15,7 @@ import {
 } from '@/core/compiler/css';
 import { markerAttr, report, type BlockRef } from '@/core/compiler/issues';
 import { __ } from '@/i18n/helpers';
+import { reportMissingLink } from '../image/markup';
 import { alignedRow, alignMargin, blockAlign, tableAlignAttr } from '../text/blockLayout';
 import {
   BUTTON_TYPOGRAPHY,
@@ -224,8 +226,17 @@ function labelDeclarations(spec: ButtonSpec, color: string): Record<string, stri
 /**
  * Compiles a button to email HTML. `block` names the owning block (URL
  * diagnostics marker + issues).
+ *
+ * A button that leads nowhere (no address, `#`, a blank
+ * `{{calendar_url}}`) or whose label is a blank variable is left out.
  */
-export function compileButton(spec: ButtonSpec, block: BlockRef, ctx: CompileContext): string {
+export function compileButton(raw: ButtonSpec, block: BlockRef, ctx: CompileContext): string {
+  if (isBlankUrl(raw.href, ctx.variables)) {
+    reportMissingLink(block, ctx);
+    return '';
+  }
+  const spec = { ...raw, label: cleanBlankText(raw.label, ctx.variables) };
+  if (spec.label === '' && raw.label !== '') return '';
   const marker = markerAttr(block);
   const safeLabel = escapeHtml(spec.label);
   const safeHref = attr(spec.href);
@@ -302,7 +313,8 @@ export function compileButton(spec: ButtonSpec, block: BlockRef, ctx: CompileCon
       spec.borderWidth > 0 && spec.borderColor
         ? `${spec.borderWidth}px solid ${spec.borderColor}`
         : undefined,
-    'text-align': spec.fullWidth ? 'center' : undefined,
+    // Also for a label that wraps on a phone inside a right-aligned row.
+    'text-align': 'center',
   });
   const linkStyle = inlineStyle({
     display: 'inline-block',

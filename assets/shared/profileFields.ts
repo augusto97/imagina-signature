@@ -11,8 +11,9 @@
 
 /**
  * Canonical profile keys, in display order. They are also the
- * signature-variable keys the shipped templates use (with example
- * values), which is why a non-empty profile value wins over the
+ * signature-variable keys the shipped templates use with example
+ * values, which only previews show: applying or assigning a template
+ * never copies them. A non-empty profile value wins over the
  * signature's own variable — see `resolvedVariables()`.
  */
 export const PROFILE_KEYS = [

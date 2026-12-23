@@ -45,6 +45,28 @@ export interface CompileContext {
    * compile functions never need to read it. Absent → no markers.
    */
   markBlocks?: boolean;
+  /**
+   * Pixel width the block gets on a phone ({@link NARROW_VIEWPORT}).
+   * Containers and boxes narrow it the way they narrow
+   * `availableWidth`; rows that would not fit in it are compiled so
+   * that they can wrap. Read it through {@link narrowWidth}.
+   */
+  narrowWidth?: number;
+  /** Writing direction of the signature (absent → `ltr`). */
+  dir?: 'ltr' | 'rtl';
+  /**
+   * Template previews only: keep the plugin's sample photos
+   * ({@link isSamplePhoto}), which are never part of a real export.
+   */
+  samples?: boolean;
+}
+
+/** Width a signature really has on a phone: 360 px minus the client's margins. */
+export const NARROW_VIEWPORT = 320;
+
+/** Width the block has on a phone — see {@link CompileContext.narrowWidth}. */
+export function narrowWidth(ctx: Pick<CompileContext, 'availableWidth' | 'narrowWidth'>): number {
+  return Math.min(ctx.availableWidth, ctx.narrowWidth ?? NARROW_VIEWPORT);
 }
 
 /**
