@@ -73,6 +73,9 @@ const Person: FC<{ person: ReadinessPerson }> = ({ person }) => {
     <li className="px-3 py-2.5">
       <p className="text-[12.5px] font-medium text-[var(--text-primary)]">
         {person.name || person.email}
+        {person.name && person.email && (
+          <span className="font-normal text-[var(--text-secondary)]"> · {person.email}</span>
+        )}
       </p>
       <ul className="mt-1 space-y-1">
         {person.issues.map((issue, index) => {

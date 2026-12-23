@@ -131,6 +131,8 @@ export const TeamPage: FC = () => {
 
   const [recompile, setRecompile] = useState<RecompileProgress | null>(null);
   const abort = useRef<AbortController | null>(null);
+  const toolbar = useRef<HTMLDivElement>(null);
+  const selectAll = useRef<HTMLInputElement>(null);
 
   const refresh = useCallback(() => setReload((n) => n + 1), []);
 
@@ -164,6 +166,8 @@ export const TeamPage: FC = () => {
         if (!alive) return;
         setData(res);
         setLoadError(null);
+        // The toolbar is about to go: don't lose the keyboard's place.
+        if (toolbar.current?.contains(document.activeElement)) selectAll.current?.focus();
         setSelected(new Set());
       })
       .catch((e) => alive && setLoadError(errorText(e)))
@@ -524,6 +528,7 @@ export const TeamPage: FC = () => {
 
           {selected.size > 0 && (
             <div
+              ref={toolbar}
               role="toolbar"
               aria-label={__('Selected people')}
               className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--accent)] bg-[var(--bg-selected)] px-4 py-2.5"
@@ -570,7 +575,14 @@ export const TeamPage: FC = () => {
                   {__('Approve addresses')}
                 </Button>
               )}
-              <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  selectAll.current?.focus();
+                  setSelected(new Set());
+                }}
+              >
                 {__('Clear selection')}
               </Button>
             </div>
@@ -614,6 +626,7 @@ export const TeamPage: FC = () => {
                   <tr className="border-b border-[var(--border-default)] bg-[var(--bg-panel-soft)] text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
                     <th scope="col" className="w-10 px-3 py-2.5">
                       <input
+                        ref={selectAll}
                         type="checkbox"
                         checked={allOnPage}
                         onChange={toggleAll}
