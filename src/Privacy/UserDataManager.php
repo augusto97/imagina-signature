@@ -13,6 +13,7 @@ use ImaginaSignatures\Models\Asset;
 use ImaginaSignatures\Repositories\AssetRepository;
 use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Security\Encryption;
+use ImaginaSignatures\Services\ActivityLog;
 use ImaginaSignatures\Storage\Drivers\MediaLibraryDriver;
 use ImaginaSignatures\Storage\Drivers\S3Driver;
 use ImaginaSignatures\Storage\StorageManager;
@@ -283,6 +284,10 @@ final class UserDataManager {
 		}
 
 		delete_user_meta( $user_id, UploadPolicy::TOKEN_META_KEY );
+
+		if ( ActivityLog::anonymize_user( $user_id ) > 0 ) {
+			$response['items_removed'] = true;
+		}
 
 		return $response;
 	}

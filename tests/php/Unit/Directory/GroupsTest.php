@@ -115,7 +115,7 @@ final class GroupsTest extends TestCase {
 	public function test_delete(): void {
 		$id                    = $this->add_term( 'Temp' );
 		$this->relationships[5] = [ $id ];
-		Actions\expectDone( 'imgsig/group/deleted' )->once()->with( $id );
+		Actions\expectDone( 'imgsig/group/deleted' )->once()->with( $id, 'Temp' );
 
 		$this->assertTrue( Groups::delete( $id ) );
 		$this->assertNull( Groups::get( $id ) );

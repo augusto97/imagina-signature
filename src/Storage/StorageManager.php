@@ -302,6 +302,9 @@ class StorageManager {
 			 */
 			do_action( Actions::STORAGE_DRIVER_CHANGED, $previous_id, $driver_id );
 		}
+
+		/** This action is documented in src/Hooks/Actions.php. */
+		do_action( Actions::STORAGE_CONFIG_SAVED, $driver_id, $previous_id );
 	}
 
 	/**

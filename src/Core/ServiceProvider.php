@@ -26,6 +26,7 @@ use ImaginaSignatures\Api\Controllers\TeamSignaturesController;
 use ImaginaSignatures\Api\Controllers\TemplatesController;
 use ImaginaSignatures\Api\Controllers\UploadController;
 use ImaginaSignatures\Api\Middleware\RateLimiter;
+use ImaginaSignatures\Deployment\Gmail\GmailScheduler;
 use ImaginaSignatures\Deployment\Gmail\GmailServiceProvider;
 use ImaginaSignatures\Deployment\Gmail\GmailSettings;
 use ImaginaSignatures\Deployment\OutlookSignatureService;
@@ -40,6 +41,7 @@ use ImaginaSignatures\Repositories\SignatureRepository;
 use ImaginaSignatures\Repositories\TemplateRepository;
 use ImaginaSignatures\Security\Encryption;
 use ImaginaSignatures\Security\RateLimitStore;
+use ImaginaSignatures\Services\ActivityRecorder;
 use ImaginaSignatures\Services\HtmlSanitizer;
 use ImaginaSignatures\Services\JsonSchemaValidator;
 use ImaginaSignatures\Services\SchemaSanitizer;
@@ -183,6 +185,23 @@ final class ServiceProvider {
 			StaleHtmlMarker::class,
 			static function ( Container $c ): StaleHtmlMarker {
 				return new StaleHtmlMarker( $c->make( SignatureRepository::class ) );
+			}
+		);
+		// Activity log, queued work, system status (1.4.0).
+		$container->singleton(
+			ActivityRecorder::class,
+			static function ( Container $c ): ActivityRecorder {
+				return new ActivityRecorder( $c->make( SignatureRepository::class ), $c->make( TemplateRepository::class ) );
+			}
+		);
+		$container->singleton(
+			BackgroundWork::class,
+			static function ( Container $c ): BackgroundWork {
+				return new BackgroundWork(
+					$c->make( InvitationQueue::class ),
+					$c->make( GmailScheduler::class ),
+					$c->make( TemplatePropagator::class )
+				);
 			}
 		);
 		$container->singleton(

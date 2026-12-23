@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace ImaginaSignatures\Services;
 
 use ImaginaSignatures\Exceptions\ValidationException;
+use ImaginaSignatures\Hooks\Actions;
 use ImaginaSignatures\Models\Template;
 use ImaginaSignatures\Repositories\TemplateRepository;
 use ImaginaSignatures\Setup\DefaultTemplatesSeeder;
@@ -165,7 +166,21 @@ final class TemplateService {
 		}
 
 		$updated = $this->repo->update( $template_id, $prepared );
-		return $updated ?? $existing;
+		if ( null === $updated ) {
+			return $existing;
+		}
+
+		/**
+		 * Fires after a template was saved.
+		 *
+		 * @since 1.4.0
+		 *
+		 * @param Template $updated  The template as saved.
+		 * @param Template $previous The template before.
+		 */
+		do_action( Actions::TEMPLATE_UPDATED, $updated, $existing );
+
+		return $updated;
 	}
 
 	/**
@@ -207,7 +222,7 @@ final class TemplateService {
 
 		$this->repo->delete( $template_id );
 
-		do_action( 'imgsig/template/deleted', $template_id );
+		do_action( 'imgsig/template/deleted', $template_id, $existing );
 	}
 
 	/**

@@ -70,11 +70,107 @@ final class ActivityLog {
 	}
 
 	/**
+	 * Adds an entry, or updates the last one when the same person did the
+	 * same thing to the same object a moment ago — an autosave every
+	 * second and a half, a push sent in batches of twenty.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param string               $action  Action.
+	 * @param array<string, mixed> $args    As in {@see record()}.
+	 * @param int                  $window  How long ago counts as "the same" (seconds).
+	 * @param callable|null        $merge   `function ( array $stored, array $new ): array` returning the merged
+	 *                                      context; null keeps the stored entry as it is.
+	 *
+	 * @return void
+	 */
+	public static function record_merged( string $action, array $args, int $window, ?callable $merge = null ): void {
+		global $wpdb;
+
+		$args['actor_id'] = (int) ( $args['actor_id'] ?? get_current_user_id() );
+
+		$suppress = $wpdb->suppress_errors( true );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- plugin table.
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT id, subject_id, context FROM {$wpdb->prefix}imgsig_activity
+				WHERE actor_id = %d AND action = %s AND object_id = %d AND created_at >= %s
+				ORDER BY id DESC LIMIT 1",
+				$args['actor_id'],
+				substr( $action, 0, 60 ),
+				(int) ( $args['object_id'] ?? 0 ),
+				gmdate( 'Y-m-d H:i:s', time() - $window )
+			),
+			ARRAY_A
+		);
+		if ( ! is_array( $row ) ) {
+			$wpdb->suppress_errors( $suppress );
+			self::record( $action, $args );
+			return;
+		}
+
+		if ( null !== $merge ) {
+			$stored  = json_decode( (string) $row['context'], true );
+			$context = wp_json_encode( $merge( is_array( $stored ) ? $stored : [], (array) ( $args['context'] ?? [] ) ) );
+			$wpdb->update(
+				$wpdb->prefix . 'imgsig_activity',
+				[
+					'context'    => is_string( $context ) && strlen( $context ) <= self::MAX_CONTEXT ? $context : $row['context'],
+					// About several people now: about nobody in particular.
+					'subject_id' => (int) ( $args['subject_id'] ?? 0 ) === (int) $row['subject_id'] ? (int) $row['subject_id'] : 0,
+				],
+				[ 'id' => (int) $row['id'] ],
+				[ '%s', '%d' ],
+				[ '%d' ]
+			);
+		}
+		// phpcs:enable
+		$wpdb->suppress_errors( $suppress );
+	}
+
+	/**
+	 * Removes an erased person from the log. What they did stays, without
+	 * saying who; entries about them keep neither their id nor details.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param int $user_id Erased user.
+	 *
+	 * @return int Entries changed.
+	 */
+	public static function anonymize_user( int $user_id ): int {
+		global $wpdb;
+
+		if ( $user_id <= 0 ) {
+			return 0;
+		}
+		$table   = $wpdb->prefix . 'imgsig_activity';
+		$changed = 0;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- plugin table.
+		$changed += (int) $wpdb->query(
+			$wpdb->prepare( "UPDATE {$table} SET subject_id = 0, context = %s WHERE subject_id = %d", '{"subject_erased":true}', $user_id )
+		);
+		// The context is always a JSON object: add the mark in place.
+		$changed += (int) $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$table} SET actor_id = 0, context = IF( context LIKE %s, CONCAT( %s, SUBSTRING( context, 2 ) ), %s ) WHERE actor_id = %d",
+				'{"%',
+				'{"actor_erased":true,',
+				'{"actor_erased":true}',
+				$user_id
+			)
+		);
+		// phpcs:enable
+		return $changed;
+	}
+
+	/**
 	 * Entries, newest first.
 	 *
 	 * @since 1.4.0
 	 *
-	 * @param array<string, mixed> $args `action` (prefix), `actor_id`, `subject_id`, `page`, `per_page` (≤ 100).
+	 * @param array<string, mixed> $args `action` (prefix), `actor_id`, `subject_id`, `person_id` (either of the two),
+	 *                                   `page`, `per_page` (≤ 100).
 	 *
 	 * @return array{items: array<int, array<string, mixed>>, total: int}
 	 */
@@ -93,6 +189,11 @@ final class ActivityLog {
 				$where[]  = $column . ' = %d';
 				$values[] = (int) $args[ $column ];
 			}
+		}
+		if ( ! empty( $args['person_id'] ) ) {
+			$where[]  = '(actor_id = %d OR subject_id = %d)';
+			$values[] = (int) $args['person_id'];
+			$values[] = (int) $args['person_id'];
 		}
 		$sql_where = implode( ' AND ', $where );
 		$per_page  = max( 1, min( 100, (int) ( $args['per_page'] ?? 50 ) ) );

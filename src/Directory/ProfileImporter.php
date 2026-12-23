@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace ImaginaSignatures\Directory;
 
+use ImaginaSignatures\Hooks\Actions;
 use ImaginaSignatures\Setup\CapabilitiesInstaller;
 
 defined( 'ABSPATH' ) || exit;
@@ -294,6 +295,11 @@ final class ProfileImporter {
 					Groups::add_member( $user_id, $group_id );
 				}
 			}
+		}
+
+		if ( ! $dry_run ) {
+			/** This action is documented in src/Hooks/Actions.php. */
+			do_action( Actions::PROFILES_IMPORTED, $result );
 		}
 
 		return $result;
