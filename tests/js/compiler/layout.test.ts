@@ -67,7 +67,8 @@ describe('container pixel widths', () => {
   it('splits the available width into outer px widths and inner widths', () => {
     expect(geo(25, 16, 600)).toEqual([
       { outer: 150, inner: 142 },
-      { outer: 450, inner: 442 },
+      // 75% of the 584 px the two gap halves leave.
+      { outer: 450, inner: 438 },
     ]);
     expect(geo(33, 0, 601).map((g) => g.outer)).toEqual([198, 403]);
   });
@@ -125,10 +126,10 @@ describe('container pixel widths', () => {
     };
     const { html } = compile([container([avatar], [banner], 20, 20)]);
     const doc = parse(html);
-    // left: 120 outer - 10 = 110 inner; right: 480 - 10 = 470 inner.
+    // left: 120 outer - 10 = 110 inner; right: 80% of what the gaps leave.
     expect(doc.querySelector('img[alt="Me"]')!.getAttribute('width')).toBe('110');
     expect(doc.querySelector('img[alt="Me"]')!.getAttribute('height')).toBe('110');
-    expect(doc.querySelector('img[alt="Promo"]')!.getAttribute('width')).toBe('470');
+    expect(doc.querySelector('img[alt="Promo"]')!.getAttribute('width')).toBe('464');
   });
 
   it('caps a top-level banner to the canvas width', () => {

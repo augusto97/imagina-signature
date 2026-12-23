@@ -1,11 +1,10 @@
 import type {
+  BannerBlock,
   Block,
-  ButtonCtaBlock,
   ContactRowBlock,
-  ContainerBlock,
+  ImageBlock,
   QrCodeBlock,
   SocialIconsBlock,
-  VCardBlock,
 } from '@/core/schema/blocks';
 import type { SignatureSchema } from '@/core/schema/signature';
 import { childLists } from '@/core/schema/tree';
@@ -13,11 +12,14 @@ import { __ } from '@/i18n/helpers';
 import {
   contactHref,
   normalizeContactRow,
+  shippedItem,
   type ContactType,
 } from '@/core/blocks/contact-row/normalize';
 import { iconTitle } from '@/core/blocks/social-icons/iconSet';
 import { normalizeSocialIcons, socialHref } from '@/core/blocks/social-icons/normalize';
+import { cleanBlankFields, cleanBlankText, isBlankUrl } from './blank-fields';
 import { sanitizeEmailHtml } from './sanitize';
+import { replaceVariables, substituteVariables } from './variables';
 
 /**
  * Plain-text rendition of a signature, generated from the SCHEMA (not
@@ -31,62 +33,78 @@ import { sanitizeEmailHtml } from './sanitize';
  * - Social icons → "LinkedIn: https://…" per network.
  * - Buttons, linked images / banners, QR codes (URL payloads) and
  *   vCards → "label: URL".
- * - Variables are substituted with their raw (unescaped) values.
+ * - Variables are filled in FIRST, following the blank-field rule
+ *   (`blank-fields.ts`), so every "is there anything to say?" check
+ *   sees the text the recipient would: no "Phone: " without a number.
  */
 export function schemaToPlainText(
   schema: SignatureSchema,
   variables: Record<string, string>,
   extraLines: string[] = [],
 ): string {
-  const lines = [...blockLines(schema.blocks), ...extraLines];
-  const text = lines
+  return [...blockLines(schema.blocks, variables), ...extraLines]
     .join('\n')
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
-  return substitutePlain(text, variables);
 }
 
-function blockLines(blocks: Block[]): string[] {
+type Variables = Record<string, string>;
+
+function blockLines(blocks: Block[], vars: Variables): string[] {
   const out: string[] = [];
   for (const block of blocks) {
     if (block.visible === false) continue;
-    out.push(...linesFor(block));
+    out.push(...linesFor(block, vars));
   }
   return out;
 }
 
-function linesFor(block: Block): string[] {
+function linesFor(block: Block, vars: Variables): string[] {
   switch (block.type) {
     case 'heading':
     case 'disclaimer':
-      return nonEmpty(String(block.content ?? '').split(/\r?\n/));
+      return nonEmpty(plain(block.content, vars).split(/\r?\n/));
     case 'text':
-      return nonEmpty(htmlToPlainText(block.content).split('\n'));
+      return nonEmpty(richText(block.content, vars).split('\n'));
     case 'contact_row':
-      return contactLines(block);
+      return contactLines(block, vars);
     case 'social_icons':
-      return socialLines(block);
+      return socialLines(block, vars);
     case 'button_cta':
-      return buttonLines(block);
+      return linkLines(block.label, block.href, vars);
     case 'image':
-      return block.link ? [labelled(block.alt || __('Link'), block.link)] : [];
     case 'banner':
-      return block.link ? [labelled(block.alt || __('Link'), block.link)] : [];
+      return pictureLines(block, vars);
     case 'qr_code':
-      return qrLines(block);
+      return qrLines(block, vars);
     case 'vcard':
-      return vcardLines(block);
+      return linkLines(block.label || __('Save my contact'), block.vcf_url ?? '', vars);
     case 'divider':
       return [''];
     case 'container':
-      return containerLines(block);
+      return childLists(block).flatMap((children) => blockLines(children, vars));
     default:
       return [];
   }
 }
 
-function contactLines(block: ContactRowBlock): string[] {
+/** A stored string as it reads: blank fields cleaned, variables filled in. */
+function plain(value: unknown, vars: Variables): string {
+  return resolve(cleanBlankText(String(value ?? ''), vars), vars);
+}
+
+function resolve(value: string, vars: Variables): string {
+  return replaceVariables(value, vars).text;
+}
+
+/** Rich text as it reads, links resolved before they are spelled out. */
+function richText(html: unknown, vars: Variables): string {
+  const { text } = cleanBlankFields(sanitizeEmailHtml(String(html ?? '')), vars, 'html');
+  return htmlToPlainText(substituteVariables(text, vars).html);
+}
+
+function contactLines(block: ContactRowBlock, vars: Variables): string[] {
   // v1 rows and v2 items alike — the block's normaliser converts v1.
   const kindLabel: Record<ContactType, string> = {
     email: __('Email'),
@@ -99,48 +117,56 @@ function contactLines(block: ContactRowBlock): string[] {
     custom: '',
   };
   const contact = normalizeContactRow(block);
-  return contact.items
-    .map((item) => {
-      // An address reads better without its Maps search URL.
-      const href = item.type === 'address' ? '' : contactHref(item);
-      const value = linkText(item.value, href);
-      if (!value) return '';
-      const custom = contact.label_mode === 'custom' ? (item.label ?? '').trim() : '';
-      if (custom) return `${custom}: ${value}`;
-      // Values like "Reception: +1 555…" already carry their own prefix.
-      if (/:\s/.test(item.value)) return value;
-      const prefix = kindLabel[item.type];
-      return prefix ? `${prefix}: ${value}` : value;
-    })
-    .filter(Boolean);
+  const lines: string[] = [];
+  for (const stored of contact.items) {
+    const item = shippedItem(stored, vars);
+    if (!item) continue;
+    const text = resolve(item.value, vars).trim();
+    // An address reads better without its Maps search URL, a number
+    // without the digits it dials.
+    const href = SELF_EXPLANATORY.has(item.type) ? '' : resolve(contactHref(item, vars), vars);
+    const value = linkText(text, href);
+    if (value === '') continue;
+    // "mail:" (a label written with its colon) must not read "mail::".
+    const custom =
+      contact.label_mode === 'custom' ? plain(item.label, vars).trim().replace(/\s*:$/, '') : '';
+    // Values like "Reception: +1 555…" already carry their own prefix.
+    const prefix = custom || (/:\s/.test(text) ? '' : kindLabel[item.type]);
+    lines.push(prefix ? `${prefix}: ${value}` : value);
+  }
+  return lines;
 }
 
-function socialLines(block: SocialIconsBlock): string[] {
-  return normalizeSocialIcons(block)
-    .items.map((item) => ({ item, href: socialHref(item.network, item.url) }))
-    .filter(({ href }) => href !== '')
-    .map(({ item, href }) => `${iconTitle(item.network)}: ${href.replace(/^mailto:/i, '')}`);
+const SELF_EXPLANATORY: ReadonlySet<ContactType> = new Set(['address', 'phone', 'mobile']);
+
+function socialLines(block: SocialIconsBlock, vars: Variables): string[] {
+  const lines: string[] = [];
+  for (const item of normalizeSocialIcons(block).items) {
+    const href = socialHref(item.network, item.url);
+    if (isBlankUrl(href, vars)) continue;
+    lines.push(`${iconTitle(item.network)}: ${resolve(href, vars).replace(/^mailto:/i, '')}`);
+  }
+  return lines;
 }
 
-function buttonLines(block: ButtonCtaBlock): string[] {
-  if (!block.href || /^https?:\/\/?$/.test(block.href.trim())) return nonEmpty([block.label]);
-  return [labelled(block.label || __('Link'), block.href)];
+/** "label: URL" of a button or card — nothing when either is missing, as in the HTML. */
+function linkLines(label: string, url: string, vars: Variables): string[] {
+  if (isBlankUrl(url, vars)) return [];
+  const text = plain(label || __('Link'), vars).trim();
+  return text === '' ? [] : [labelled(text, resolve(url, vars))];
 }
 
-function qrLines(block: QrCodeBlock): string[] {
+/** A linked picture reads as its description and link; others say nothing. */
+function pictureLines(block: ImageBlock | BannerBlock, vars: Variables): string[] {
+  const link = block.link ?? '';
+  if (isBlankUrl(link, vars) || resolve(block.src ?? '', vars).trim() === '') return [];
+  return [labelled(plain(block.alt, vars).trim() || __('Link'), resolve(link, vars))];
+}
+
+function qrLines(block: QrCodeBlock, vars: Variables): string[] {
   const data = String(block.data ?? '').trim();
-  if (!/^https?:\/\//i.test(data)) return [];
-  return [labelled(block.caption || __('QR code'), data)];
-}
-
-function vcardLines(block: VCardBlock): string[] {
-  if (!block.vcf_url) return [];
-  return [labelled(block.label || __('Save my contact'), block.vcf_url)];
-}
-
-/** Columns read left to right, each column top to bottom. */
-function containerLines(block: ContainerBlock): string[] {
-  return childLists(block).flatMap((children) => blockLines(children));
+  if (isBlankUrl(data, vars) || !/^https?:\/\//i.test(resolve(data, vars))) return [];
+  return [labelled(plain(block.caption, vars).trim() || __('QR code'), resolve(data, vars))];
 }
 
 /** "Label: url" — or just the URL when the label adds nothing. */
@@ -156,6 +182,8 @@ function linkText(label: string, href: string): string {
   const l = label.trim();
   const h = href.trim();
   if (!h || h === '#') return l;
+  // A printed number needs no second copy of the digits it dials.
+  if (/^tel:/i.test(h) && l.replace(/[^0-9]/g, '').length >= 5) return l;
   const address = h.replace(/^(?:mailto|tel):/i, '').split('?')[0] ?? '';
   if (/^(?:mailto|tel):/i.test(h)) {
     if (!l) return address;
@@ -234,13 +262,8 @@ function nonEmpty(lines: string[]): string[] {
   return lines.map((l) => l.trim()).filter((l) => l.length > 0);
 }
 
-function substitutePlain(text: string, variables: Record<string, string>): string {
-  return text.replace(/\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g, (match, name: string) =>
-    Object.prototype.hasOwnProperty.call(variables, name) ? (variables[name] ?? '') : match,
-  );
-}
-
-/** Plain-text version of admin-provided footer HTML. */
-export function footerHtmlToText(html: string): string {
-  return htmlToPlainText(html);
+/** Plain-text version of the admin's footer HTML, its blank fields cleaned. */
+export function footerHtmlToText(html: string, variables: Record<string, string> = {}): string {
+  const { text } = cleanBlankFields(html, variables, 'html');
+  return htmlToPlainText(substituteVariables(text, variables).html);
 }

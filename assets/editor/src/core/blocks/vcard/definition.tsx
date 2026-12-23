@@ -148,7 +148,7 @@ const Properties: FC<{
     blockId: block.id,
     hash,
     upToDate,
-    canSync: vcardHasDetails(block),
+    canSync: vcardHasDetails(resolveVCardFields(block, variables)),
     upload: () => uploadVCardFile(block, variables),
     hashOf: (latest) => (latest.type === 'vcard' ? vcardContentHash(latest) : null),
   });
@@ -298,7 +298,9 @@ function escapeVCard(value: string): string {
 }
 
 function compile(block: VCardBlock, ctx: CompileContext): string {
-  if (!vcardHasDetails(block)) {
+  // Decided on the resolved details: a card whose variables are all blank
+  // has nothing to save. `{{unknown}}` tokens count as details.
+  if (!vcardHasDetails(resolveVCardFields(block, ctx.variables))) {
     report(
       ctx,
       'warning',

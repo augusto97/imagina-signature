@@ -117,9 +117,15 @@ const TABLE_ATTRS = 'role="presentation" cellpadding="0" cellspacing="0" border=
  * desktop ignores radius → square corners there). A fixed-width box
  * aligned right sits in a full-width wrapper cell instead of carrying
  * `align="right"` itself, which would float it next to the following
- * blocks.
+ * blocks. `shrinks` lets a fixed-width box that is wider than a phone
+ * get narrower there.
  */
-export function wrapInBox(inner: string, box: BoxStyle, layout: BoxLayout): string {
+export function wrapInBox(
+  inner: string,
+  box: BoxStyle,
+  layout: BoxLayout,
+  shrinks = false,
+): string {
   if (isBoxEmpty(box)) return inner;
   const align = boxAlign(box);
   const width = layout.fixedWidth;
@@ -127,6 +133,7 @@ export function wrapInBox(inner: string, box: BoxStyle, layout: BoxLayout): stri
     'border-collapse': 'separate',
     'border-spacing': 0,
     width: width ? `${width}px` : '100%',
+    'max-width': width && shrinks ? '100%' : undefined,
     margin: width && align === 'center' ? '0 auto' : undefined,
     'mso-table-lspace': '0pt',
     'mso-table-rspace': '0pt',

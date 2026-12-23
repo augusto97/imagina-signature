@@ -14,7 +14,8 @@ import {
 
 /**
  * Canvas renderer — same structure as `compileContactRow()` (stacked
- * rows or a single line, hosted PNG icons in fixed-width cells). Text
+ * rows or a line that wraps between items, hosted PNG icons in
+ * fixed-width cells). Text
  * without a `font_family` inherits the canvas font, as in the export.
  */
 export const ContactRowBlock: FC<{ block: ContactRowBlockType }> = ({ block }) => {
@@ -82,7 +83,7 @@ export const ContactRowBlock: FC<{ block: ContactRowBlockType }> = ({ block }) =
           {items.map((item, i) => (
             <Fragment key={item.id}>
               {i > 0 && <InlineSeparator separator={c.separator} />}
-              <span style={{ whiteSpace: 'nowrap' }}>{value(item)}</span>
+              <span style={{ display: 'inline-block' }}>{value(item)}</span>
             </Fragment>
           ))}
         </td>
@@ -92,22 +93,43 @@ export const ContactRowBlock: FC<{ block: ContactRowBlockType }> = ({ block }) =
     const sep = c.separator.trim();
     body = (
       <tr>
-        {items.map((item, i) => (
-          <Fragment key={item.id}>
-            {i > 0 &&
-              (sep === '' ? (
-                <td width={12} style={{ width: 12 }} />
-              ) : (
-                <td valign="middle" style={{ ...text, padding: '0 8px' }}>
-                  {sep}
-                </td>
-              ))}
-            {icon(item, 0)}
-            <td valign="middle" style={{ ...text, whiteSpace: 'nowrap' }}>
-              {value(item)}
-            </td>
-          </Fragment>
-        ))}
+        <td align={align} style={{ fontSize: 0, lineHeight: 0, textAlign: align }}>
+          {items.map((item, i) => {
+            const last = i === items.length - 1;
+            return (
+              <div
+                key={item.id}
+                style={{
+                  display: 'inline-block',
+                  verticalAlign: 'middle',
+                  paddingRight: sep === '' && !last ? 12 : undefined,
+                }}
+              >
+                <table
+                  role="presentation"
+                  cellPadding={0}
+                  cellSpacing={0}
+                  border={0}
+                  style={{ borderCollapse: 'collapse' }}
+                >
+                  <tbody>
+                    <tr>
+                      {icon(item, 0)}
+                      <td valign="middle" style={text}>
+                        {value(item)}
+                      </td>
+                      {sep !== '' && !last && (
+                        <td valign="middle" style={{ ...text, padding: '0 8px' }}>
+                          {sep}
+                        </td>
+                      )}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            );
+          })}
+        </td>
       </tr>
     );
   } else {
