@@ -17,6 +17,7 @@ import {
 } from '@/core/blocks/contact-row/normalize';
 import { iconTitle } from '@/core/blocks/social-icons/iconSet';
 import { normalizeSocialIcons, socialHref } from '@/core/blocks/social-icons/normalize';
+import { resolveVCardFields, vcardHasDetails } from '@/core/blocks/vcard/definition';
 import { cleanBlankFields, cleanBlankText, isBlankUrl } from './blank-fields';
 import { sanitizeEmailHtml } from './sanitize';
 import { replaceVariables, substituteVariables } from './variables';
@@ -79,6 +80,8 @@ function linesFor(block: Block, vars: Variables): string[] {
     case 'qr_code':
       return qrLines(block, vars);
     case 'vcard':
+      // Left out of the HTML, too.
+      if (!vcardHasDetails(resolveVCardFields(block, vars))) return [];
       return linkLines(block.label || __('Save my contact'), block.vcf_url ?? '', vars);
     case 'divider':
       return [''];

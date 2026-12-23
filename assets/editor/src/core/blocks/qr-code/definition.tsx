@@ -80,10 +80,13 @@ export function qrContentHash(
   block: Pick<QrCodeBlock, 'data' | 'size' | 'color' | 'background_color'>,
   variables: Record<string, string> = editorVariables(),
 ): string {
+  const data = qrData(block, variables);
   return contentHash(
     [
-      'qr-v1',
-      qrData(block, variables),
+      // Images of plain ASCII data are the same as before the encoding fix.
+      // eslint-disable-next-line no-control-regex
+      /^[\x00-\x7f]*$/.test(data) ? 'qr-v1' : 'qr-v2',
+      data,
       intPx(block.size, 16, 1000, 120),
       safeColor(block.color, '#000000'),
       safeColor(block.background_color, '#ffffff'),
@@ -104,6 +107,9 @@ export function renderQrCanvas(
   const data = block.data ? qrData(block, variables) : '';
   if (!data || typeof document === 'undefined') return null;
   try {
+    // The library's own encoder drops the high byte of every character:
+    // "Peña" or "日本" would scan as something else.
+    qrcode.stringToBytes = (text: string) => Array.from(new TextEncoder().encode(text));
     const qr = qrcode(0, 'M');
     qr.addData(data);
     qr.make();
