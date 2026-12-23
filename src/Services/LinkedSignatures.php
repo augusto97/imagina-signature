@@ -96,15 +96,15 @@ class LinkedSignatures {
 			return $signature;
 		}
 
-		if ( 0 === $signature->template_revision && $this->was_customised_before_tracking( $signature, $source ) ) {
-			$this->signatures->set_template_revision( $signature->id, $source['template']->revision, true );
-			$signature->link_mode         = Signature::LINK_DETACHED;
-			$signature->template_revision = $source['template']->revision;
-			return $signature;
-		}
-
 		for ( $attempt = 0; $attempt < 3; $attempt++ ) {
-			$updated = $this->refresh( $signature, $source['schema'], $source['template']->revision );
+			$design = $this->design_to_follow( $signature, $source );
+			if ( null === $design ) {
+				$this->signatures->set_template_revision( $signature->id, $source['template']->revision, true );
+				$signature->link_mode         = Signature::LINK_DETACHED;
+				$signature->template_revision = $source['template']->revision;
+				return $signature;
+			}
+			$updated = $this->refresh( $signature, $design, $source['schema'], $source['template']->revision );
 			if ( null !== $updated ) {
 				return $updated;
 			}
@@ -136,31 +136,37 @@ class LinkedSignatures {
 	}
 
 	/**
+	 * The stored schema a signature is rebuilt from, or null when it must
+	 * keep its design instead.
+	 *
 	 * Signatures linked before 1.4.0 don't say which template version they
-	 * were built from, nor whether their owner redesigned them. Compared
-	 * with the version the template had at the time of the upgrade
-	 * (revision 1): different means it is the owner's work, which must not
-	 * be replaced. Only where employees may change the design.
+	 * were built from, nor whether their owner redesigned them. Where
+	 * employees may change the design, they are compared with the version
+	 * the template had before the upgrade (revision 1): other texts are
+	 * carried over; anything else is the owner's work, which must not be
+	 * replaced.
 	 *
 	 * @param Signature                                               $signature Signature.
 	 * @param array{template: Template, schema: array<string, mixed>} $source    Its template.
 	 *
-	 * @return bool
+	 * @return array<string, mixed>|null
 	 */
-	private function was_customised_before_tracking( Signature $signature, array $source ): bool {
-		if ( TemplateLink::MODE_FREE !== TemplateLink::employee_mode( $source['schema'] ) ) {
-			return false;
+	private function design_to_follow( Signature $signature, array $source ): ?array {
+		$design = json_decode( $signature->json_content, true );
+		$design = is_array( $design ) ? $design : [];
+		if ( $signature->template_revision > 0 || [] === $design || TemplateLink::MODE_FREE !== TemplateLink::employee_mode( $source['schema'] ) ) {
+			return $design;
 		}
+
 		$base = $source['schema'];
 		if ( $source['template']->revision > 1 ) {
 			$row  = null !== $this->revisions ? $this->revisions->find_by_number( RevisionRepository::TYPE_TEMPLATE, $source['template']->id, 1 ) : null;
 			$base = null !== $row ? json_decode( (string) $row['json_content'], true ) : null;
 			if ( ! is_array( $base ) ) {
-				return true; // Can't tell: keep what the owner has.
+				return null; // Can't tell: keep what the owner has.
 			}
 		}
-		$design = json_decode( $signature->json_content, true );
-		return is_array( $design ) && self::is_customised( $base, $design );
+		return self::is_customised( $base, $design ) ? null : TemplateLink::with_text_changes( $base, $design );
 	}
 
 	/**
@@ -206,17 +212,16 @@ class LinkedSignatures {
 	 * Rebuilds and stores one signature.
 	 *
 	 * @param Signature            $signature Linked signature.
+	 * @param array<string, mixed> $design    Schema with what is the owner's (variables, texts, meta).
 	 * @param array<string, mixed> $template  Current template schema.
 	 * @param int                  $revision  Its revision.
 	 *
 	 * @return Signature|null Null when the row changed meanwhile.
 	 */
-	private function refresh( Signature $signature, array $template, int $revision ): ?Signature {
-		$current = json_decode( $signature->json_content, true );
-		$current = is_array( $current ) ? $current : [];
-		$next    = TemplateLink::refresh( $template, $current, gmdate( 'Y-m-d\TH:i:s\Z' ) );
+	private function refresh( Signature $signature, array $design, array $template, int $revision ): ?Signature {
+		$next = TemplateLink::refresh( $template, $design, gmdate( 'Y-m-d\TH:i:s\Z' ) );
 
-		if ( TemplateLink::equivalent( $next, $current, true ) ) {
+		if ( TemplateLink::equivalent( $next, json_decode( $signature->json_content, true ), true ) ) {
 			// Same design already (only its number was behind).
 			$this->signatures->set_template_revision( $signature->id, $revision );
 			$signature->template_revision = $revision;

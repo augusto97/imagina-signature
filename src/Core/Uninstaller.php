@@ -101,6 +101,7 @@ final class Uninstaller {
 		'imgsig_delete_data_on_uninstall',
 		'imgsig_upgrade_lock',
 		'imgsig_template_hashes',
+		'imgsig_template_previous',
 	];
 
 	/**

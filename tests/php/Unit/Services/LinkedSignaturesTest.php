@@ -254,6 +254,45 @@ final class LinkedSignaturesTest extends TestCase {
 		$this->assertArrayHasKey( 'photo', $this->blocks() );
 	}
 
+	/**
+	 * Texts changed before the upgrade weren't recorded as the owner's.
+	 */
+	public function test_texts_written_before_the_upgrade_survive_every_later_update(): void {
+		$this->linked_to( 'free', 0 );
+		$this->first_version = $this->template;
+		$design              = json_decode( $this->row['json_content'], true );
+		$write               = static function ( array $blocks ) use ( &$write ): array {
+			foreach ( $blocks as $i => $block ) {
+				if ( 'bio' === ( $block['id'] ?? '' ) ) {
+					$blocks[ $i ]['content'] = '<p>Written by me</p>';
+				}
+				foreach ( [ 'children' ] as $key ) {
+					if ( isset( $block[ $key ] ) ) {
+						$blocks[ $i ][ $key ] = $write( $block[ $key ] );
+					}
+				}
+			}
+			return $blocks;
+		};
+		unset( $design['overrides'] );
+		$design['blocks']          = $write( $design['blocks'] );
+		$this->row['json_content'] = (string) json_encode( $design );
+
+		foreach ( [ 480, 500 ] as $width ) {
+			$this->change_template(
+				static function ( array $t ) use ( $width ): array {
+					$t['canvas']['width'] = $width;
+					return $t;
+				}
+			);
+			[ $linked ] = $this->services();
+			$current    = $linked->ensure_current( Signature::from_row( $this->row ) );
+			$this->assertTrue( $current->is_linked() );
+			$this->assertSame( $width, json_decode( $current->json_content, true )['canvas']['width'] );
+			$this->assertSame( '<p>Written by me</p>', $this->blocks()['bio']['content'] );
+		}
+	}
+
 	public function test_untouched_signatures_from_before_the_upgrade_follow_the_next_update(): void {
 		$this->linked_to( 'free', 0 );
 		$this->first_version = $this->template;
