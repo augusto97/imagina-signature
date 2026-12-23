@@ -121,7 +121,7 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-:where(#imagina-admin-root) [tabindex='-1']:focus {
+:where(#imagina-admin-root) [tabindex='-1']:not(a, button):focus {
   outline: none;
 }
 

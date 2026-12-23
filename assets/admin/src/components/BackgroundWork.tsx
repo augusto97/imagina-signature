@@ -5,6 +5,7 @@ import { Spinner } from './Spinner';
 import { getConfig } from '@admin/api';
 import { startBackgroundWork, type WorkOverview } from '@admin/services/backgroundWork';
 import { __, _n } from '@admin/i18n';
+import { formatNumber } from '@admin/utils/format';
 
 const HIDE_KEY = 'imgsig-cron-notice-hidden';
 const HIDE_DAYS = 7;
@@ -54,20 +55,24 @@ export const BackgroundWork: FC = () => {
   };
 
   return (
-    <div className="shrink-0 border-b border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-4 py-2.5 text-[12.5px] text-[var(--text-secondary)] min-[900px]:px-7">
+    <>
+      {/* Floats: it comes and goes by itself and mustn't move the page. */}
       {working && pending > 0 && (
-        <p role="status" className="flex items-center gap-2">
+        <p
+          role="status"
+          className="is-notice pointer-events-none fixed bottom-4 end-4 z-30 ms-4 flex items-center gap-2 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-panel)] px-4 py-2 text-[12.5px] text-[var(--text-secondary)] shadow-[var(--shadow-md)]"
+        >
           <Spinner size={12} />
           {_n(
             'Finishing pending work: %s item left. Keep this page open.',
             'Finishing pending work: %s items left. Keep this page open.',
             pending,
-            String(pending),
+            formatNumber(pending),
           )}
         </p>
       )}
       {showCron && (
-        <div className="flex items-start gap-3">
+        <div className="flex shrink-0 items-start gap-3 border-b border-[var(--border-default)] bg-[var(--bg-panel-soft)] px-4 py-2.5 text-[12.5px] text-[var(--text-secondary)] min-[900px]:px-7">
           <details className="min-w-0 flex-1">
             <summary className="cursor-pointer">
               {__(
@@ -105,6 +110,6 @@ export const BackgroundWork: FC = () => {
           </button>
         </div>
       )}
-    </div>
+    </>
   );
 };
