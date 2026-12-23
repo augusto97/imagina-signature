@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FC } from 'react';
+import { useEffect, useMemo, useRef, useState, type FC } from 'react';
 import {
   IdCard,
   LayoutTemplate,
@@ -6,236 +6,240 @@ import {
   Mail,
   MailCheck,
   Pencil,
-  Search,
+  RotateCw,
   Send,
   Users,
 } from 'lucide-react';
-import { Topbar } from '@admin/components/Topbar';
+import type { MenuAction } from '@admin/components/ActionMenu';
+import { AssignTemplateDialog } from '@admin/components/AssignTemplateDialog';
 import { Button } from '@admin/components/Button';
 import { EmptyState } from '@admin/components/EmptyState';
+import { announce } from '@admin/utils/announce';
 import { Modal } from '@admin/components/Modal';
-import { Spinner } from '@admin/components/Spinner';
+import { Notice } from '@admin/components/Notice';
+import { Page } from '@admin/components/Page';
 import { ProfileForm } from '@admin/components/ProfileForm';
-import { AssignTemplateDialog } from '@admin/components/AssignTemplateDialog';
-import { apiCall, ApiError, getConfig } from '@admin/api';
+import { Spinner } from '@admin/components/Spinner';
+import { apiCall, getConfig } from '@admin/api';
+import { useNotice } from '@admin/hooks/useNotice';
 import { __, _n } from '@admin/i18n';
 import { cn } from '@admin/utils/cn';
-import { Banner, type Flash } from '@admin/pages/settings/_shared';
+import { formatNumber } from '@admin/utils/format';
 import type { GroupRow } from '@admin/directoryTypes';
-import {
-  counters,
-  editorUrl,
-  gmailPill,
-  gmailTargets,
-  installPill,
-  invitationTargets,
-  linkLabel,
-  outlookPill,
-  stateFilters,
-  type Tone,
-} from './team/model';
-import { StatePill } from './team/StatePill';
-import { RowMenu, type RowMenuItem } from './team/RowMenu';
+import { copyText } from './settings/microsoft365/browser';
+import { ApproveDialog, type ApproveRequest } from './team/ApproveDialog';
 import { GmailPushDialog, InviteDialog } from './team/DeployDialogs';
-import type { TeamResponse, TeamRow, TeamStateFilter } from './team/types';
+import { adviceFor, editorUrl, type BulkAction } from './team/model';
+import { PeopleList } from './team/PeopleList';
+import { ResultsBar } from './team/ResultsBar';
+import * as pick from './team/selection';
+import { TeamFilters } from './team/TeamFilters';
+import { TeamSummary } from './team/TeamSummary';
+import type { Target } from './team/target';
+import type { TeamRow, TeamSelectionResponse, TeamStateFilter } from './team/types';
+import { filterFromUrl, PER_PAGE, useTeam, type TeamFilter } from './team/useTeam';
 
-const PER_PAGE = 25;
 const SEARCH_DEBOUNCE_MS = 300;
 
-const COUNTER_TONES: Record<Tone, string> = {
-  success: 'text-emerald-700',
-  warning: 'text-amber-700',
-  danger: 'text-red-700',
-  info: 'text-[var(--text-primary)]',
-  muted: 'text-[var(--text-muted)]',
-};
-
 function errorText(e: unknown): string {
-  return e instanceof ApiError || e instanceof Error ? e.message : String(e);
-}
-
-async function copyText(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Fall through to the prompt.
-  }
-  window.prompt(__('Copy the link:'), text);
-  return false;
+  return e instanceof Error ? e.message : String(e);
 }
 
 /** `?profile=<id>` — the editor's "edit profile" link when editing on someone's behalf. */
 function profileFromUrl(): number | null {
-  try {
-    const id = Number(new URLSearchParams(window.location.search).get('profile'));
-    return Number.isInteger(id) && id > 0 ? id : null;
-  } catch {
-    return null;
-  }
+  const id = Number(new URLSearchParams(window.location.search).get('profile'));
+  return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-/** `?state=gmail_failed` opens the list with that filter (links from other pages). */
-function stateFromUrl(): TeamStateFilter {
-  const wanted = new URLSearchParams(window.location.search).get('state');
-  return stateFilters().find((f) => f.value === wanted)?.value ?? 'all';
-}
+/** The dialog that is open and who it is for. */
+type Open =
+  | { action: 'assign' | 'invite'; target: Target }
+  | { action: 'gmail'; target: Target; force: boolean };
 
 /**
- * Team console (`imgsig_manage_team`, 1.3.0): everyone who can use
- * signatures with their primary signature and where it is deployed
- * (Gmail, Outlook add-in, install link) — one `GET /admin/team` call per
- * page, with counters for the whole scope. Row and bulk actions: assign a template, send install
- * invitations, push to Gmail, copy an install link, edit the profile,
- * and edit the signature on the person's behalf.
+ * Team console (`imgsig_manage_team`): everyone who can use signatures,
+ * each with one status, and the actions that solve it — for one person,
+ * for the ones ticked, or for every result of a filter at once.
  */
 export const TeamPage: FC = () => {
   const config = getConfig();
-  const [search, setSearch] = useState('');
-  const [query, setQuery] = useState('');
-  const [group, setGroup] = useState(0);
-  const [stateFilter, setStateFilter] = useState<TeamStateFilter>(stateFromUrl);
+  const [filter, setFilter] = useState<TeamFilter>(filterFromUrl);
+  const [search, setSearch] = useState(filter.search);
   const [page, setPage] = useState(1);
-  const [reload, setReload] = useState(0);
-
-  const [data, setData] = useState<TeamResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const { data, loading, error, refresh } = useTeam(filter, page);
   const [groups, setGroups] = useState<GroupRow[]>([]);
-  const [selected, setSelected] = useState<Set<number>>(new Set());
-  const [flash, setFlash] = useState<Flash | null>(null);
+  const [selection, setSelection] = useState<pick.Selection>(pick.NOBODY);
+  const [preparing, setPreparing] = useState(false);
+  const { notice, show, fail, dismiss } = useNotice();
 
-  const [assignFor, setAssignFor] = useState<number[] | null>(null);
-  const [inviteFor, setInviteFor] = useState<number[] | null>(null);
-  const [gmailFor, setGmailFor] = useState<{ ids: number[]; force: boolean } | null>(null);
+  const [open, setOpen] = useState<Open | null>(null);
+  const [approve, setApprove] = useState<ApproveRequest | null>(null);
+  const [link, setLink] = useState<{ name: string; url: string } | null>(null);
   const [profileFor, setProfileFor] = useState<{ id: number; name: string } | null>(() => {
     const id = profileFromUrl();
     return id ? { id, name: '' } : null;
   });
-
-  const toolbar = useRef<HTMLDivElement>(null);
-  const selectAll = useRef<HTMLInputElement>(null);
-
-  const refresh = useCallback(() => setReload((n) => n + 1), []);
-
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      setQuery(search.trim());
-      setPage(1);
-    }, SEARCH_DEBOUNCE_MS);
-    return () => window.clearTimeout(t);
-  }, [search]);
-
-  useEffect(() => {
-    apiCall<GroupRow[]>('/admin/groups')
-      .then((rows) => setGroups(Array.isArray(rows) ? rows : []))
-      .catch(() => setGroups([]));
-  }, []);
-
-  useEffect(() => {
-    let alive = true;
-    setLoading(true);
-    const params = new URLSearchParams({
-      page: String(page),
-      per_page: String(PER_PAGE),
-      state: stateFilter,
-    });
-    if (query) params.set('search', query);
-    if (group > 0) params.set('group', String(group));
-
-    apiCall<TeamResponse>(`/admin/team?${params.toString()}`)
-      .then((res) => {
-        if (!alive) return;
-        setData(res);
-        setLoadError(null);
-        // The toolbar is about to go: don't lose the keyboard's place.
-        if (toolbar.current?.contains(document.activeElement)) selectAll.current?.focus();
-        setSelected(new Set());
-      })
-      .catch((e) => alive && setLoadError(errorText(e)))
-      .finally(() => alive && setLoading(false));
-    return () => {
-      alive = false;
-    };
-  }, [query, group, stateFilter, page, reload]);
+  const results = useRef<HTMLElement>(null);
 
   const rows = useMemo(() => data?.items ?? [], [data]);
+  const total = data?.total ?? 0;
   const channels = data?.channels ?? {
     gmail: { configured: false, auto_push: false },
     outlook: { enabled: false },
   };
-  const updating = data?.summary.updating ?? 0;
 
-  const applyFilter = (next: TeamStateFilter): void => {
-    setStateFilter(next);
+  /** Another filter is another list: nothing stays ticked out of sight. */
+  const applyFilter = (change: Partial<TeamFilter>): void => {
+    setFilter((now) => ({ ...now, ...change }));
     setPage(1);
+    setSelection(pick.NOBODY);
+  };
+
+  useEffect(() => {
+    const next = search.trim();
+    if (next === filter.search) return undefined;
+    const timer = window.setTimeout(() => applyFilter({ search: next }), SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
+
+  useEffect(() => {
+    apiCall<GroupRow[]>('/admin/groups')
+      .then((list) => setGroups(Array.isArray(list) ? list : []))
+      .catch(() => setGroups([]));
+  }, []);
+
+  // New rows: keep what is ticked up to date, and say how many there are.
+  useEffect(() => {
+    if (!data) return;
+    setSelection((now) => pick.refreshPeople(now, data.items));
+    // The last page can disappear once its people are solved.
+    if (data.items.length === 0 && data.total > 0 && page > 1) {
+      setPage(Math.max(1, data.total_pages));
+      return;
+    }
+    announce(rangeText(data.total, data.page, data.items.length));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
+
+  const goTo = (next: number): void => {
+    setPage(next);
+    results.current?.scrollIntoView?.({ block: 'start' });
+    results.current?.focus({ preventScroll: true });
+  };
+
+  /** Once an action finishes, its people are done with. */
+  const finish = (): void => {
+    setSelection(pick.NOBODY);
+    refresh();
+    // The button that opened the dialog may be gone with the selection.
+    window.setTimeout(() => {
+      if (document.activeElement !== document.body) return;
+      (results.current ?? document.getElementById('imgsig-main'))?.focus({ preventScroll: true });
+    });
+  };
+
+  const run = (action: Exclude<BulkAction, 'approve'>, target: Target, force = false): void =>
+    setOpen(action === 'gmail' ? { action, target, force } : { action, target });
+
+  const approvePeople = (people: TeamRow[]): void => {
+    const held = people.filter((row) => row.address_hold);
+    if (held.length === 0) return;
+    setApprove({
+      target: { kind: 'people', ids: held.map((row) => row.id) },
+      count: held.length,
+      examples: held.map((row) => ({ id: row.id, name: row.display_name, email: row.email })),
+    });
+  };
+
+  /** Everyone the filter finds, minus `except`: the server makes and keeps the list. */
+  const runForAll = async (action: BulkAction, except: ReadonlySet<number>): Promise<void> => {
+    setPreparing(true);
+    try {
+      const found = await apiCall<TeamSelectionResponse>('/admin/team/selection', {
+        method: 'POST',
+        body: { ...filter, exclude: [...except] },
+      });
+      const target: Target = {
+        kind: 'selection',
+        selection: found.selection,
+        total: found.total,
+      };
+      if (action !== 'approve') {
+        run(action, target);
+      } else if (found.address_held > 0) {
+        setApprove({
+          target,
+          count: found.address_held,
+          examples: rows
+            .filter((row) => row.address_hold && !except.has(row.id))
+            .map((row) => ({ id: row.id, name: row.display_name, email: row.email })),
+        });
+      } else {
+        show({ message: __('Nobody among them has an address to approve.') });
+      }
+    } catch (e) {
+      fail(errorText(e));
+    } finally {
+      setPreparing(false);
+    }
+  };
+
+  const runBulk = (action: BulkAction): void => {
+    if (selection.mode === 'all') {
+      void runForAll(action, selection.except);
+      return;
+    }
+    const people = [...selection.people.values()];
+    if (action === 'approve') {
+      approvePeople(people);
+      return;
+    }
+    // Nothing to send to somebody without a signature.
+    const able = action === 'assign' ? people : people.filter((row) => row.primary !== null);
+    if (able.length === 0) {
+      fail(__('Nobody among them has a signature yet. Assign them a template first.'));
+      return;
+    }
+    run(action, { kind: 'people', ids: able.map((row) => row.id) });
+  };
+
+  const bulkActions = (): BulkAction[] => {
+    const someHeld =
+      selection.mode === 'all'
+        ? ['all', 'attention', 'address_held'].includes(filter.state) &&
+          (data?.summary.address_held ?? 0) > 0
+        : [...selection.people.values()].some((row) => row.address_hold);
+    return [
+      'assign',
+      'invite',
+      ...(channels.gmail.configured ? (['gmail'] as const) : []),
+      ...(someHeld ? (['approve'] as const) : []),
+    ];
   };
 
   const copyInstallLink = async (row: TeamRow): Promise<void> => {
     try {
-      const link = await apiCall<{ url: string }>(`/admin/deploy/install-links/${row.id}`);
-      const copied = await copyText(link.url);
-      if (copied) {
-        setFlash({
-          type: 'success',
-          message: __('Install link of %s copied to the clipboard.', row.display_name),
-        });
+      const { url } = await apiCall<{ url: string }>(`/admin/deploy/install-links/${row.id}`);
+      if (await copyText(url)) {
+        show({ message: __('Install link of %s copied to the clipboard.', row.display_name) });
+      } else {
+        setLink({ name: row.display_name, url });
       }
     } catch (e) {
-      setFlash({ type: 'error', message: errorText(e) });
+      fail(errorText(e));
     }
   };
 
-  const toggle = (id: number): void => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
-  const allOnPage = rows.length > 0 && rows.every((r) => selected.has(r.id));
-  const toggleAll = (): void => setSelected(allOnPage ? new Set() : new Set(rows.map((r) => r.id)));
-
-  const approveAddresses = async (people: TeamRow[]): Promise<void> => {
-    const held = people.filter((r) => r.address_hold);
-    if (held.length === 0) return;
-    const list = held
-      .slice(0, 10)
-      .map((r) => `${r.display_name}: ${r.email}`)
-      .join('\n');
-    if (
-      !window.confirm(
-        `${__('Send their signature to these mailboxes from now on?')}\n\n${list}${held.length > 10 ? '\n…' : ''}`,
-      )
-    )
-      return;
-    try {
-      const { approved } = await apiCall<{ approved: number }>('/admin/team/approve-address', {
-        method: 'POST',
-        body: { user_ids: held.map((r) => r.id) },
-      });
-      setFlash({
-        type: 'success',
-        message: _n('%s address approved.', '%s addresses approved.', approved, String(approved)),
-      });
-      refresh();
-    } catch (e) {
-      setFlash({ type: 'error', message: errorText(e) });
-    }
-  };
-
-  const rowItems = (row: TeamRow): RowMenuItem[] => {
-    const items: RowMenuItem[] = [];
+  const rowActions = (row: TeamRow): MenuAction[] => {
+    const one: Target = { kind: 'people', ids: [row.id] };
+    const items: MenuAction[] = [];
     if (row.address_hold) {
       items.push({
         key: 'approve',
         label: __('Approve this address'),
         icon: <MailCheck size={14} aria-hidden />,
-        onSelect: () => void approveAddresses([row]),
+        onSelect: () => approvePeople([row]),
       });
     }
     const edit = editorUrl(config.urls.editor, row);
@@ -258,14 +262,14 @@ export const TeamPage: FC = () => {
         key: 'assign',
         label: __('Assign a template'),
         icon: <LayoutTemplate size={14} aria-hidden />,
-        onSelect: () => setAssignFor([row.id]),
+        onSelect: () => run('assign', one),
       },
       {
         key: 'invite',
         label: __('Send install invitation'),
         icon: <Send size={14} aria-hidden />,
         disabled: row.primary === null,
-        onSelect: () => setInviteFor([row.id]),
+        onSelect: () => run('invite', one),
       },
       {
         key: 'link',
@@ -280,475 +284,277 @@ export const TeamPage: FC = () => {
         label: __('Push to Gmail'),
         icon: <Mail size={14} aria-hidden />,
         disabled: row.primary === null,
-        onSelect: () => setGmailFor({ ids: [row.id], force: true }),
+        onSelect: () => run('gmail', one, true),
       });
     }
     return items;
   };
 
-  const bulkHeld = rows.filter((r) => selected.has(r.id) && r.address_hold);
-  const bulkGmail = gmailTargets(rows, selected);
-  const bulkInvite = invitationTargets(rows, selected);
+  const nobody = data?.summary.users === 0 && !filter.search && filter.group === 0;
+  const updating = data?.summary.updating ?? 0;
+  const advice = total > 0 ? adviceFor(filter.state) : null;
+  const selected = pick.selectedCount(selection, total);
+  const adviceAction =
+    advice?.action && (advice.action !== 'gmail' || channels.gmail.configured)
+      ? advice.action
+      : null;
 
   return (
-    <div className="flex h-full flex-col">
-      <Topbar
+    <>
+      <Page
         title={__('Team')}
-        description={__(
-          'Everyone who can use signatures: their primary signature and where it is deployed.',
-        )}
-      />
-
-      <div className="flex-1 overflow-auto p-6">
-        <div className="mx-auto max-w-[90rem] space-y-4">
-          {flash && (
-            <Banner type={flash.type} message={flash.message} onDismiss={() => setFlash(null)} />
+        description={__('Everyone who can use signatures, and whether theirs is in their email.')}
+      >
+        <div
+          className={cn(
+            'mx-auto max-w-[80rem] space-y-4',
+            selected > 0 && 'pb-20 min-[900px]:pb-0',
           )}
-
+        >
           {updating > 0 && (
             <p role="status" className="text-[12.5px] text-[var(--text-secondary)]">
               {_n(
                 '%s signature is being updated with the latest changes.',
                 '%s signatures are being updated with the latest changes.',
                 updating,
-                String(updating),
+                formatNumber(updating),
               )}
             </p>
           )}
 
-          {data && (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-              {counters(data.summary, channels).map((c) => {
-                const active = c.filter !== null && c.filter === stateFilter && c.filter !== 'all';
-                const body = (
-                  <>
-                    <span className="block text-[11.5px] font-medium text-[var(--text-secondary)]">
-                      {c.label}
-                    </span>
-                    <span
-                      className={cn(
-                        'mt-1 block text-[18px] font-semibold tabular-nums',
-                        COUNTER_TONES[c.tone],
-                      )}
-                    >
-                      {c.value}
-                    </span>
-                  </>
-                );
-                const cardClass = cn(
-                  'rounded-lg border bg-[var(--bg-panel)] px-4 py-3 text-left shadow-[var(--shadow-xs)]',
-                  active
-                    ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]'
-                    : 'border-[var(--border-default)]',
-                );
-                // The admin root's button reset (an id selector) beats
-                // utility classes on <button>, so the card is an inner div.
-                return c.filter !== null ? (
-                  <button
-                    key={c.key}
-                    type="button"
-                    className="group block w-full text-left"
-                    onClick={() => applyFilter(c.filter ?? 'all')}
-                    aria-pressed={active}
-                  >
-                    <div
-                      className={cn(
-                        cardClass,
-                        'h-full transition-colors group-hover:bg-[var(--bg-hover)]',
-                      )}
-                    >
-                      {body}
-                    </div>
-                  </button>
-                ) : (
-                  <div key={c.key} className={cardClass}>
-                    {body}
-                  </div>
-                );
-              })}
-            </div>
+          {data && !nobody && (
+            <TeamSummary
+              summary={data.summary}
+              channels={channels}
+              state={filter.state}
+              onState={(state: TeamStateFilter) => applyFilter({ state })}
+            />
           )}
 
-          {data && data.summary.address_held > 0 && (
+          {!nobody && (
+            <TeamFilters
+              search={search}
+              onSearch={setSearch}
+              group={filter.group}
+              groups={groups}
+              onGroup={(group) => applyFilter({ group })}
+              state={filter.state}
+              onState={(state) => applyFilter({ state })}
+            />
+          )}
+
+          {error && (
             <div
-              role="status"
-              className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-[12.5px] text-amber-900"
+              role="alert"
+              className="flex flex-wrap items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-800"
             >
-              <p className="min-w-0 flex-1">
-                <strong className="font-semibold">
-                  {_n(
-                    '%s email address to approve.',
-                    '%s email addresses to approve.',
-                    data.summary.address_held,
-                    String(data.summary.address_held),
-                  )}
-                </strong>{' '}
-                {__(
-                  'These people set their own address. Nothing is sent to Gmail or Outlook until you confirm it is really theirs.',
-                )}
-              </p>
-              {stateFilter !== 'address_held' && (
-                <Button size="sm" onClick={() => applyFilter('address_held')}>
-                  {__('Review')}
-                </Button>
-              )}
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-end gap-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] p-3">
-            <label className="flex min-w-[14rem] flex-1 flex-col gap-1">
-              <span className="text-[11.5px] font-medium text-[var(--text-secondary)]">
-                {__('Search')}
-              </span>
-              <span className="relative">
-                <Search
-                  size={14}
-                  aria-hidden
-                  className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
-                />
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder={__('Name or email')}
-                  className="!pl-8"
-                />
-              </span>
-            </label>
-            <label className="flex min-w-[12rem] flex-col gap-1">
-              <span className="text-[11.5px] font-medium text-[var(--text-secondary)]">
-                {__('Group')}
-              </span>
-              <select
-                value={group}
-                onChange={(e) => {
-                  setGroup(Number(e.target.value));
-                  setPage(1);
-                }}
-              >
-                <option value={0}>{__('All groups')}</option>
-                {groups.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex min-w-[14rem] flex-col gap-1">
-              <span className="text-[11.5px] font-medium text-[var(--text-secondary)]">
-                {__('State')}
-              </span>
-              <select
-                value={stateFilter}
-                onChange={(e) => applyFilter(e.target.value as TeamStateFilter)}
-              >
-                {stateFilters().map((f) => (
-                  <option key={f.value} value={f.value}>
-                    {f.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          {selected.size > 0 && (
-            <div
-              ref={toolbar}
-              role="toolbar"
-              aria-label={__('Selected people')}
-              className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--accent)] bg-[var(--bg-selected)] px-4 py-2.5"
-            >
-              <span className="mr-auto text-[13px] font-medium text-[var(--text-primary)]">
-                {_n(
-                  '%s person selected',
-                  '%s people selected',
-                  selected.size,
-                  String(selected.size),
-                )}
-              </span>
-              <Button
-                size="sm"
-                icon={<LayoutTemplate size={13} />}
-                onClick={() => setAssignFor([...selected])}
-              >
-                {__('Assign a template')}
-              </Button>
-              <Button
-                size="sm"
-                icon={<Send size={13} />}
-                onClick={() => setInviteFor(bulkInvite)}
-                disabled={bulkInvite.length === 0}
-              >
-                {__('Send invitations')}
-              </Button>
-              {channels.gmail.configured && (
-                <Button
-                  size="sm"
-                  icon={<Mail size={13} />}
-                  onClick={() => setGmailFor({ ids: bulkGmail, force: false })}
-                  disabled={bulkGmail.length === 0}
-                >
-                  {__('Push to Gmail')}
-                </Button>
-              )}
-              {bulkHeld.length > 0 && (
-                <Button
-                  size="sm"
-                  icon={<MailCheck size={13} />}
-                  onClick={() => void approveAddresses(bulkHeld)}
-                >
-                  {__('Approve addresses')}
-                </Button>
-              )}
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  selectAll.current?.focus();
-                  setSelected(new Set());
-                }}
-              >
-                {__('Clear selection')}
+              <span className="min-w-0 flex-1">{__('The list couldn’t be loaded: %s', error)}</span>
+              <Button size="sm" icon={<RotateCw size={13} aria-hidden />} onClick={refresh}>
+                {__('Try again')}
               </Button>
             </div>
-          )}
-
-          {loadError && (
-            <Banner type="error" message={loadError} onDismiss={() => setLoadError(null)} />
           )}
 
           {!data && loading && (
-            <div className="flex justify-center p-10">
+            <div className="flex min-h-[24rem] justify-center p-10">
               <Spinner size={20} />
             </div>
           )}
 
-          {data && rows.length === 0 && (
-            <EmptyState
-              icon={<Users size={28} />}
-              title={
-                data.summary.users === 0 && !query && group === 0
-                  ? __('Nobody can use signatures yet')
-                  : __('Nobody matches')
-              }
-              description={
-                data.summary.users === 0 && !query && group === 0
-                  ? __('Give a role the “Use signatures” capability to see people here.')
-                  : __('Try another search, group or state.')
-              }
-            />
-          )}
-
-          {data && rows.length > 0 && (
-            <div
-              className={cn(
-                'overflow-x-auto rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-xs)]',
-                loading && 'opacity-60',
-              )}
+          {/* The same element with and without results: it can keep the focus. */}
+          {data && (
+            <section
+              ref={results}
+              tabIndex={-1}
+              aria-label={__('People')}
+              aria-busy={loading}
+              className="scroll-mt-4 space-y-2"
             >
-              <table className="w-full min-w-[56rem] border-collapse text-left text-[12.5px]">
-                <thead>
-                  <tr className="border-b border-[var(--border-default)] bg-[var(--bg-panel-soft)] text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
-                    <th scope="col" className="w-10 px-3 py-2.5">
-                      <input
-                        ref={selectAll}
-                        type="checkbox"
-                        checked={allOnPage}
-                        onChange={toggleAll}
-                        aria-label={__('Select everyone on this page')}
-                        className="!h-4 !w-4 !p-0"
-                      />
-                    </th>
-                    <th scope="col" className="px-3 py-2.5 font-semibold">
-                      {__('Person')}
-                    </th>
-                    <th scope="col" className="px-3 py-2.5 font-semibold">
-                      {__('Primary signature')}
-                    </th>
-                    <th scope="col" className="px-3 py-2.5 font-semibold">
-                      {__('Gmail')}
-                    </th>
-                    <th scope="col" className="px-3 py-2.5 font-semibold">
-                      {__('Outlook add-in')}
-                    </th>
-                    <th scope="col" className="px-3 py-2.5 font-semibold">
-                      {__('Install link')}
-                    </th>
-                    <th scope="col" className="w-12 px-3 py-2.5">
-                      <span className="sr-only">{__('Actions')}</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--border-default)]">
-                  {rows.map((row) => (
-                    <tr
-                      key={row.id}
-                      className={cn(selected.has(row.id) && 'bg-[var(--bg-selected)]')}
+              {total === 0 ? (
+                <EmptyState
+                  icon={<Users size={28} />}
+                  title={nobody ? __('Nobody can use signatures yet') : __('Nobody matches')}
+                  description={
+                    nobody
+                      ? __('Give a role the “Use signatures” capability to see people here.')
+                      : filter.state === 'all'
+                        ? __('Try another name, email or group.')
+                        : __('Nobody is in this situation with these filters.')
+                  }
+                  action={
+                    !nobody && (
+                      <Button
+                        onClick={() => {
+                          setSearch('');
+                          applyFilter({ search: '', group: 0, state: 'all' });
+                        }}
+                      >
+                        {__('Show everyone')}
+                      </Button>
+                    )
+                  }
+                />
+              ) : (
+                <>
+                  {advice && (
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] px-4 py-3 text-[13px] text-[var(--text-primary)]">
+                      <p className="min-w-0 flex-1 basis-64">{advice.text}</p>
+                      {adviceAction && (
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          disabled={preparing || loading}
+                          icon={preparing ? <Spinner size={12} /> : undefined}
+                          onClick={() => void runForAll(adviceAction, new Set())}
+                        >
+                          {advice.label(total)}
+                        </Button>
+                      )}
+                    </div>
+                  )}
+
+                  <ResultsBar
+                    range={rangeText(total, data.page, rows.length)}
+                    total={total}
+                    selected={selected}
+                    all={selection.mode === 'all'}
+                    offerAll={
+                      selection.mode === 'some' &&
+                      total > rows.length &&
+                      pick.pageState(selection, rows) === 'all'
+                    }
+                    actions={bulkActions()}
+                    busy={preparing}
+                    onSelectAll={() => {
+                      setSelection({ mode: 'all', except: new Set() });
+                      announce(__('All %s results selected', formatNumber(total)));
+                    }}
+                    onClear={() => {
+                      setSelection(pick.NOBODY);
+                      results.current
+                        ?.querySelector<HTMLInputElement>('[data-select-page]')
+                        ?.focus({ preventScroll: true });
+                    }}
+                    onAction={runBulk}
+                  />
+
+                  <div className={cn('transition-opacity', loading && 'opacity-60')}>
+                    <PeopleList
+                      rows={rows}
+                      selection={selection}
+                      onToggle={(row) => setSelection((now) => pick.toggle(now, row))}
+                      onTogglePage={(on) => setSelection((now) => pick.setMany(now, rows, on))}
+                      actions={rowActions}
+                      onApprove={(row) => approvePeople([row])}
+                    />
+                  </div>
+
+                  {data.total_pages > 1 && (
+                    <nav
+                      aria-label={__('Pages')}
+                      className="flex items-center justify-between gap-2 pt-2 text-[13px] text-[var(--text-secondary)] min-[900px]:justify-end min-[900px]:gap-3"
                     >
-                      <td className="px-3 py-3 align-top">
-                        <input
-                          type="checkbox"
-                          checked={selected.has(row.id)}
-                          onChange={() => toggle(row.id)}
-                          aria-label={__('Select %s', row.display_name)}
-                          className="!h-4 !w-4 !p-0"
-                        />
-                      </td>
-                      <td className="px-3 py-3 align-top">
-                        <div className="flex min-w-[13rem] items-start gap-2.5">
-                          {row.avatar ? (
-                            <img
-                              src={row.avatar}
-                              alt=""
-                              width={32}
-                              height={32}
-                              className="h-8 w-8 shrink-0 rounded-full"
-                            />
-                          ) : (
-                            <span
-                              aria-hidden
-                              className="h-8 w-8 shrink-0 rounded-full bg-slate-200"
-                            />
-                          )}
-                          <div className="min-w-0">
-                            <p className="truncate font-medium text-[var(--text-primary)]">
-                              {row.display_name}
-                            </p>
-                            <p className="truncate text-[11.5px] text-[var(--text-secondary)]">
-                              {row.email}
-                            </p>
-                            {row.address_hold && (
-                              <p className="mt-1 text-[11.5px] text-amber-800">
-                                {row.address_hold.from
-                                  ? __('Changed from %s — to approve', row.address_hold.from)
-                                  : __('Signed up with this address — to approve')}
-                              </p>
-                            )}
-                            {row.groups.length > 0 && (
-                              <p className="mt-1 flex flex-wrap gap-1">
-                                {row.groups.map((g) => (
-                                  <span
-                                    key={g.id}
-                                    className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-panel-soft)] px-1.5 py-0.5 text-[10.5px] text-[var(--text-secondary)] ring-1 ring-inset ring-[var(--border-default)]"
-                                  >
-                                    <span
-                                      aria-hidden
-                                      className="h-2 w-2 rounded-full"
-                                      style={{ background: g.color }}
-                                    />
-                                    {g.name}
-                                  </span>
-                                ))}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-3 py-3 align-top">
-                        {row.primary ? (
-                          <div className="min-w-[11rem]">
-                            <p className="font-medium text-[var(--text-primary)]">
-                              {row.primary.name || __('Untitled')}
-                            </p>
-                            <p className="text-[11.5px] text-[var(--text-secondary)]">
-                              {linkLabel(row.primary)}
-                            </p>
-                            {row.signature_count > 1 && (
-                              <p className="text-[10.5px] text-[var(--text-muted)]">
-                                {__('%s signatures in total', String(row.signature_count))}
-                              </p>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-[12px] text-[var(--text-muted)]">
-                            {__('No signature yet')}
-                          </span>
+                      <Button
+                        size="sm"
+                        onClick={() => goTo(page - 1)}
+                        disabled={page <= 1 || loading}
+                      >
+                        {__('Previous')}
+                      </Button>
+                      <span className="tabular-nums">
+                        {__(
+                          'Page %1$s of %2$s',
+                          formatNumber(data.page),
+                          formatNumber(data.total_pages),
                         )}
-                      </td>
-                      <td className="px-3 py-3 align-top">
-                        <StatePill pill={gmailPill(row)} />
-                      </td>
-                      <td className="px-3 py-3 align-top">
-                        <StatePill pill={outlookPill(row)} />
-                      </td>
-                      <td className="px-3 py-3 align-top">
-                        <StatePill pill={installPill(row)} />
-                      </td>
-                      <td className="px-3 py-3 align-top">
-                        <RowMenu
-                          label={__('Actions for %s', row.display_name)}
-                          items={rowItems(row)}
-                        />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {data && data.total_pages > 1 && (
-            <nav
-              aria-label={__('Pages')}
-              className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[var(--text-secondary)]"
-            >
-              <span>{_n('%s person', '%s people', data.total, String(data.total))}</span>
-              <span className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page <= 1 || loading}
-                >
-                  {__('Previous')}
-                </Button>
-                <span>{__('Page %1$s of %2$s', String(data.page), String(data.total_pages))}</span>
-                <Button
-                  size="sm"
-                  onClick={() => setPage((p) => Math.min(data.total_pages, p + 1))}
-                  disabled={page >= data.total_pages || loading}
-                >
-                  {__('Next')}
-                </Button>
-              </span>
-            </nav>
+                      </span>
+                      <Button
+                        size="sm"
+                        onClick={() => goTo(page + 1)}
+                        disabled={page >= data.total_pages || loading}
+                      >
+                        {__('Next')}
+                      </Button>
+                    </nav>
+                  )}
+                </>
+              )}
+            </section>
           )}
         </div>
-      </div>
+      </Page>
 
       <AssignTemplateDialog
-        open={assignFor !== null}
+        open={open?.action === 'assign'}
         template={null}
-        userIds={assignFor ?? []}
-        onClose={() => setAssignFor(null)}
-        onDone={refresh}
+        target={open?.target ?? { kind: 'people', ids: [] }}
+        onClose={(changed) => {
+          setOpen(null);
+          if (changed) finish();
+        }}
       />
 
       <InviteDialog
-        userIds={inviteFor}
-        onClose={() => setInviteFor(null)}
-        onQueued={(count) => {
-          setInviteFor(null);
-          setFlash({
-            type: 'success',
+        target={open?.action === 'invite' ? open.target : null}
+        onClose={() => setOpen(null)}
+        onQueued={(_, queued) => {
+          setOpen(null);
+          show({
             message: _n(
               '%s invitation queued. It is sent in the background.',
               '%s invitations queued. They are sent in batches in the background.',
-              count,
-              String(count),
+              queued,
+              formatNumber(queued),
             ),
           });
-          refresh();
+          finish();
         }}
       />
 
       <GmailPushDialog
-        userIds={gmailFor?.ids ?? null}
-        force={gmailFor?.force ?? false}
-        onClose={(pushedAny) => {
-          setGmailFor(null);
-          if (pushedAny) refresh();
+        target={open?.action === 'gmail' ? open.target : null}
+        force={open?.action === 'gmail' && open.force}
+        onClose={(tried) => {
+          setOpen(null);
+          if (tried) finish();
         }}
       />
+
+      <ApproveDialog
+        request={approve}
+        onClose={() => setApprove(null)}
+        onDone={(approved) => {
+          setApprove(null);
+          show({
+            message: _n(
+              '%s address approved.',
+              '%s addresses approved.',
+              approved,
+              formatNumber(approved),
+            ),
+          });
+          finish();
+        }}
+      />
+
+      <Modal
+        open={link !== null}
+        title={__('Install link of %s', link?.name ?? '')}
+        onClose={() => setLink(null)}
+      >
+        <label className="block text-[12.5px] text-[var(--text-secondary)]">
+          <span className="mb-1.5 block">
+            {__('The browser didn’t let us copy it. Select it and copy it by hand:')}
+          </span>
+          <input
+            type="text"
+            readOnly
+            value={link?.url ?? ''}
+            data-autofocus=""
+            onFocus={(e) => e.currentTarget.select()}
+          />
+        </label>
+      </Modal>
 
       <Modal
         open={profileFor !== null}
@@ -761,8 +567,7 @@ export const TeamPage: FC = () => {
             endpoint={`/admin/users/${profileFor.id}/profile`}
             onSaved={(payload) => {
               const changed = (payload.saved?.changed.length ?? 0) > 0;
-              setFlash({
-                type: 'success',
+              show({
                 message: changed
                   ? __('Profile saved. Their signatures show the new details.')
                   : __('Profile saved.'),
@@ -772,6 +577,21 @@ export const TeamPage: FC = () => {
           />
         )}
       </Modal>
-    </div>
+
+      <Notice notice={notice} onDismiss={dismiss} />
+    </>
   );
 };
+
+/** "1–50 of 2,003 people". */
+function rangeText(total: number, page: number, shown: number): string {
+  if (shown === 0) return __('Nobody matches');
+  if (total === shown) return _n('%s person', '%s people', total, formatNumber(total));
+  const from = (page - 1) * PER_PAGE + 1;
+  return __(
+    '%1$s–%2$s of %3$s people',
+    formatNumber(from),
+    formatNumber(from + shown - 1),
+    formatNumber(total),
+  );
+}

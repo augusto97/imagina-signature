@@ -9,11 +9,28 @@ export type InstallState = 'none' | 'invited' | 'opened' | 'installed' | 'outdat
 /** `state` filter of `GET /admin/team`. */
 export type TeamStateFilter =
   | 'all'
+  | 'attention'
+  | 'address_held'
   | 'no_signature'
+  | 'draft'
   | 'gmail_failed'
+  | 'outdated'
+  | 'not_in_use'
+  | 'waiting'
+  | 'up_to_date'
   | 'not_installed'
-  | 'install_outdated'
-  | 'address_held';
+  | 'install_outdated';
+
+/** The one status of a person (1.5.0): the first thing that applies, worst first. */
+export type TeamStatus =
+  | 'address_held'
+  | 'no_signature'
+  | 'draft'
+  | 'gmail_failed'
+  | 'outdated'
+  | 'waiting'
+  | 'not_installed'
+  | 'up_to_date';
 
 export interface TeamPrimary {
   id: number;
@@ -37,6 +54,7 @@ export interface TeamRow {
   avatar: string;
   can_use: boolean;
   signature_count: number;
+  status: TeamStatus;
   /** The person set this address themselves; nothing is deployed to it until approved (1.3.2). */
   address_hold: { from: string; to: string; at: string } | null;
   primary: TeamPrimary | null;
@@ -64,6 +82,13 @@ export interface TeamSummary {
   not_installed: number;
   /** People whose address awaits approval (1.3.2). */
   address_held: number;
+  /** One of these three for everyone (1.5.0); they add up to `users`. */
+  attention: number;
+  not_in_use: number;
+  up_to_date: number;
+  /** Reasons to need attention, with the four above. */
+  draft: number;
+  outdated: number;
   /** Signatures (of anyone) the server is about to draw again. */
   updating: number;
 }
@@ -82,4 +107,26 @@ export interface TeamResponse {
   total_pages: number;
   summary: TeamSummary;
   channels: TeamChannels;
+}
+
+/** `POST /admin/team/selection` (1.5.0): everyone a filter found, kept by the server. */
+export interface TeamSelectionResponse {
+  selection: string;
+  total: number;
+  with_signature: number;
+  address_held: number;
+}
+
+/** One row of `POST /admin/deploy/gmail/push` → `results`. */
+export interface GmailPushRow {
+  user_id: number;
+  status: string;
+  email: string;
+  name: string;
+  message: string;
+  error?: string;
+  error_code?: string;
+  google?: string;
+  help_url?: string;
+  send_as?: string[];
 }

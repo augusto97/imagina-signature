@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
-  counters,
+  adviceFor,
+  attentionBreakdown,
   editorUrl,
   gmailPill,
-  gmailTargets,
   installPill,
-  invitationTargets,
   linkLabel,
   outlookPill,
+  statCards,
   stateFilters,
+  statusPill,
+  timeAgo,
 } from '@admin/pages/team/model';
 import type { TeamRow, TeamSummary } from '@admin/pages/team/types';
 
@@ -22,6 +24,7 @@ function row(overrides: Partial<TeamRow> = {}): TeamRow {
     avatar: '',
     can_use: true,
     signature_count: 1,
+    status: 'up_to_date',
     address_hold: null,
     primary: {
       id: 70,
@@ -58,6 +61,11 @@ const summary: TeamSummary = {
   install_outdated: 1,
   not_installed: 5,
   address_held: 0,
+  attention: 3,
+  not_in_use: 5,
+  up_to_date: 2,
+  draft: 0,
+  outdated: 1,
   updating: 4,
 };
 
@@ -79,7 +87,7 @@ describe('team console row model', () => {
     ).toMatchObject({ tone: 'success', label: 'Pushed' });
     expect(
       gmailPill(row({ gmail: { state: 'failed', at: null, message: 'Delegation is missing.' } })),
-    ).toEqual({ tone: 'danger', label: 'Failed', detail: 'Delegation is missing.' });
+    ).toMatchObject({ tone: 'danger', label: 'Failed', detail: 'Delegation is missing.' });
     expect(
       gmailPill(row({ gmail: { state: 'outdated', at: null, message: 'Has a problem' } })).detail,
     ).toBe('Has a problem');
@@ -124,54 +132,80 @@ describe('team console row model', () => {
     expect(installPill(row({ install: { ...install, state: 'outdated' } })).tone).toBe('warning');
   });
 
-  it('builds the counter cards, with filters only where they help', () => {
-    const cards = counters(summary, {
-      gmail: { configured: true, auto_push: false },
-      outlook: { enabled: false },
-    });
-    const byKey = Object.fromEntries(cards.map((c) => [c.key, c]));
-
-    expect(byKey.users).toMatchObject({ value: '10', filter: 'all' });
-    expect(byKey.without).toMatchObject({ value: '2', filter: 'no_signature', tone: 'warning' });
-    expect(byKey.gmail).toMatchObject({ value: '5 of 8', filter: 'gmail_failed', tone: 'danger' });
-    expect(byKey.outlook).toMatchObject({ value: 'Off', filter: null, tone: 'muted' });
-    expect(byKey.installed).toMatchObject({ value: '2 of 8', filter: 'not_installed' });
-
-    const disconnected = counters(summary, {
-      gmail: { configured: false, auto_push: false },
-      outlook: { enabled: true },
-    });
-    expect(disconnected.find((c) => c.key === 'gmail')).toMatchObject({
-      value: 'Not connected',
-      filter: null,
-    });
+  it('gives each person one status, with the reason', () => {
+    const install = row().install;
+    expect(
+      statusPill(
+        row({
+          status: 'address_held',
+          address_hold: { from: 'ana@acme.test', to: 'x@acme.test', at: '' },
+        }),
+      ),
+    ).toMatchObject({ tone: 'warning', detail: 'Changed from ana@acme.test' });
+    expect(
+      statusPill(
+        row({
+          status: 'gmail_failed',
+          gmail: { state: 'failed', at: null, message: 'No mailbox' },
+        }),
+      ),
+    ).toMatchObject({ tone: 'danger', label: 'Gmail failed', detail: 'No mailbox' });
+    expect(
+      statusPill(row({ status: 'outdated', install: { ...install, state: 'outdated' } })).detail,
+    ).toBe('Installed before the latest change');
+    expect(
+      statusPill(
+        row({
+          gmail: { state: 'pushed', at: null, message: '' },
+          install: { ...install, state: 'installed' },
+        }),
+      ).detail,
+    ).toBe('Gmail · Installed by hand');
+    expect(statusPill(row({ status: 'not_installed' })).tone).toBe('muted');
   });
 
-  it('offers every state filter once', () => {
-    const values = stateFilters().map((f) => f.value);
+  it('never shows a raw timestamp', () => {
+    const now = Math.floor(Date.now() / 1000);
+    expect(timeAgo(String(now - 3 * 86400))).toBe('3 days ago');
+    expect(timeAgo('')).toBe('');
+    expect(
+      installPill(
+        row({
+          install: { ...row().install, state: 'installed', installed_at: String(now - 7200) },
+        }),
+      ).detail,
+    ).toBe('2 hours ago');
+  });
+
+  it('sums everyone up in cards and says why they need attention', () => {
+    expect(statCards(summary).map((c) => [c.filter, c.value])).toEqual([
+      ['all', '10'],
+      ['attention', '3'],
+      ['not_in_use', '5'],
+      ['up_to_date', '2'],
+    ]);
+    expect(statCards({ ...summary, attention: 0 })[1]?.tone).toBe('muted');
+    // Only the reasons there are, and they add up.
+    expect(attentionBreakdown(summary).map((r) => [r.filter, r.count])).toEqual([
+      ['no_signature', 2],
+      ['gmail_failed', 1],
+      ['outdated', 1],
+    ]);
+  });
+
+  it('offers every status filter once', () => {
+    const values = stateFilters().flatMap(({ options }) => options.map((o) => o.value));
     expect(values[0]).toBe('all');
     expect(new Set(values).size).toBe(values.length);
-    expect(values).toEqual(
-      expect.arrayContaining([
-        'no_signature',
-        'gmail_failed',
-        'not_installed',
-        'install_outdated',
-      ]),
-    );
+    expect(values).toHaveLength(12);
   });
 
-  it('only targets people a bulk action makes sense for', () => {
-    const rows = [
-      row({ id: 1 }),
-      row({ id: 2, primary: null }),
-      row({ id: 3 }),
-      row({ id: 4 }),
-    ];
-    const selected = new Set([1, 2, 3]);
-
-    expect(gmailTargets(rows, selected)).toEqual([1, 3]);
-    expect(invitationTargets(rows, selected)).toEqual([1, 3]);
+  it('proposes the action that solves a filter', () => {
+    expect(adviceFor('no_signature')).toMatchObject({ action: 'assign' });
+    expect(adviceFor('gmail_failed')?.label(1)).toBe('Try again with 1 person');
+    expect(adviceFor('address_held')?.label(1200)).toBe('Approve 1,200 addresses');
+    expect(adviceFor('draft')?.action).toBeNull();
+    expect(adviceFor('all')).toBeNull();
   });
 
   it('links to the editor for the primary signature', () => {

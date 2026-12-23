@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { apiCall } from '@admin/api';
+import { runBatches } from '@admin/utils/batch';
+import { targetBody, type Target } from './target';
 
 export interface ReadinessIssue {
   code: string;
@@ -63,49 +65,72 @@ export function optionalPeople(review: Readiness): number {
 }
 
 /**
- * Reviews `userIds` before a deployment (100 per request).
- * `review` is null while it runs or after an error.
+ * Reviews the people of `target` before a deployment, 100 per request.
+ * `review` is null while it runs or after an error; `checked` says how
+ * many it has seen.
  */
 export function useReadiness(
-  userIds: number[] | null,
+  target: Target | null,
   channel: 'gmail' | 'install',
-): { review: Readiness | null; error: string | null } {
+): { review: Readiness | null; error: string | null; checked: number } {
   const [review, setReview] = useState<Readiness | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [checked, setChecked] = useState(0);
 
   useEffect(() => {
     setReview(null);
     setError(null);
-    if (!userIds) return undefined;
+    setChecked(0);
+    if (!target) return undefined;
     let alive = true;
+    const sum: Readiness = { people: [], ready: 0, warnings: 0, errors: 0 };
 
-    void (async () => {
-      const sum: Readiness = { people: [], ready: 0, warnings: 0, errors: 0 };
-      try {
-        let offset: number | null = 0;
-        while (offset !== null) {
-          const page: ReadinessPage = await apiCall<ReadinessPage>('/admin/readiness', {
-            method: 'POST',
-            body: { user_ids: userIds, channel, offset },
-          });
-          if (!alive) return;
-          sum.people.push(...page.people);
-          sum.ready += page.ready;
-          sum.warnings += page.warnings;
-          sum.errors += page.errors;
-          offset = page.next_offset;
-        }
-        sum.people.sort((a, b) => Number(hasErrors(b)) - Number(hasErrors(a)));
-        setReview(sum);
-      } catch (e) {
-        if (alive) setError(e instanceof Error ? e.message : String(e));
+    void runBatches<ReadinessPage>({
+      shouldStop: () => !alive,
+      request: (offset) =>
+        apiCall<ReadinessPage>('/admin/readiness', {
+          method: 'POST',
+          body: { ...targetBody(target), channel, offset },
+        }),
+      onPage: (page) => {
+        sum.people.push(...page.people);
+        sum.ready += page.ready;
+        sum.warnings += page.warnings;
+        sum.errors += page.errors;
+        if (alive) setChecked((n) => n + page.processed);
+      },
+    }).then((end) => {
+      if (!alive) return;
+      if (end.error) {
+        setError(end.error.message);
+        return;
       }
-    })();
+      sum.people.sort((a, b) => Number(hasErrors(b)) - Number(hasErrors(a)));
+      setReview(sum);
+    });
 
     return () => {
       alive = false;
     };
-  }, [userIds, channel]);
+  }, [target, channel]);
 
-  return { review, error };
+  return { review, error, checked };
+}
+
+/** The most common problems and how many people have each, most first. */
+export function commonIssues(
+  people: ReadinessPerson[],
+  level: ReadinessIssue['level'],
+): Array<{ message: string; people: number }> {
+  const count = new Map<string, number>();
+  for (const person of people) {
+    for (const message of new Set(
+      person.issues.filter((i) => i.level === level).map((i) => i.message),
+    )) {
+      count.set(message, (count.get(message) ?? 0) + 1);
+    }
+  }
+  return Array.from(count, ([message, n]) => ({ message, people: n })).sort(
+    (a, b) => b.people - a.people,
+  );
 }
