@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- Written by scripts/docs/build.mjs from scripts/docs/pages/. Don't edit this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Put the signature in everyone’s Gmail · Help Imagina Signatures</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/help.css">
+<link rel="alternate" hreflang="es" href="../es/gmail.html">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="open" type="button" popovertarget="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg><span>Menu</span></button>
+<a class="brand" href="index.html"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"/><path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/><path d="M8 18h1"/></svg></span><span class="name">Imagina Signatures <span>Help</span></span></a>
+<a class="lang" href="../es/gmail.html" hreflang="es" lang="es"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>Español</a>
+</header>
+<div class="page">
+<nav id="menu" class="menu" popover aria-label="Help pages">
+<button class="close" type="button" popovertarget="menu" popovertargetaction="hide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Close the menu</span></button>
+<p id="menu-employees">My signature</p>
+<ul aria-labelledby="menu-employees">
+<li><a href="install.html">Install my signature</a></li>
+<li><a href="details.html">Change my details</a></li>
+<li><a href="create.html">Create a signature</a></li>
+<li><a href="editor.html">Use the editor</a></li>
+<li><a href="problems.html">Fix a problem</a></li>
+</ul>
+<p id="menu-admins">Company signatures</p>
+<ul aria-labelledby="menu-admins">
+<li><a href="start.html">Where to start</a></li>
+<li><a href="design.html">Brand and design</a></li>
+<li><a href="people.html">People and groups</a></li>
+<li><a href="assign.html">Assign the signature</a></li>
+<li><a href="gmail.html" aria-current="page">In Gmail, for everyone</a></li>
+<li><a href="outlook.html">In Outlook, for everyone</a></li>
+<li><a href="invite.html">With a personal link</a></li>
+<li><a href="banners.html">Banners and campaigns</a></li>
+<li><a href="changes.html">Change the design</a></li>
+<li><a href="joining.html">Someone joins</a></li>
+<li><a href="leaving.html">Someone leaves</a></li>
+<li><a href="status.html">Activity and status</a></li>
+<li><a href="recover.html">Get something back</a></li>
+<li><a href="storage.html">Images and storage</a></li>
+<li><a href="faq.html">Frequent questions</a></li>
+</ul>
+</nav>
+<main id="main" tabindex="-1">
+<p class="for">Company signatures</p>
+<h1>Put the signature in everyone’s Gmail</h1>
+<p class="lead">You authorise it once in Google. From then on, the plugin writes the signature into each person’s Gmail.</p>
+<nav class="toc" aria-labelledby="toc"><p id="toc">On this page</p><ul><li><a href="#need">What you need</a></li><li><a href="#key">1. Create the key in Google Cloud</a></li><li><a href="#authorise">2. Give permission in the Admin console</a></li><li><a href="#test">3. Test it</a></li><li><a href="#send">4. Send the signatures</a></li><li><a href="#automatic">5. Keep it up to date by itself</a></li><li><a href="#limits">Good to know</a></li><li><a href="#errors">If something fails</a></li></ul></nav>
+<h2 id="need">What you need</h2>
+<ul><li>Google Workspace, the paid Gmail with your company’s domain. It isn’t possible with @gmail.com accounts: use <a href="invite.html">the personal link</a>.</li>
+<li>To sign in to Google as a <strong>super admin</strong>. If you aren’t one, do this page together with whoever is.</li>
+<li>Each person to have a signature: <a href="assign.html">Give everyone the same signature</a>.</li>
+<li>Half an hour, the first time only.</li></ul>
+<div class="box note"><p><strong>Good to know:</strong> Google’s screens change now and then. The names on this page are those of December 2026.</p></div>
+<h2 id="key">1. Create the key in Google Cloud</h2>
+<p>The key is a file that lets the plugin talk to your Google.</p>
+<ol class="steps"><li>In the plugin, open <b class="ui">Settings</b>&nbsp;→ <b class="ui">Google Workspace</b>. Keep it open: it links to every Google screen you need.</li>
+<li>Press <b class="ui">Open Google Cloud</b> and create a project. Call it what you like, for example <strong>Signatures</strong>.</li>
+<li>Press <b class="ui">Gmail API</b> and, on Google’s page, <b>Enable</b>.</li>
+<li>Press <b class="ui">Service accounts</b> and, in Google, <b>Create service account</b>. Give it a name and finish. Don’t give it any role: it doesn’t need one.</li>
+<li>Click the account you just created&nbsp;→ <b>Keys</b>&nbsp;→ <b>Add key</b>&nbsp;→ <b>Create new key</b>&nbsp;→ <b>JSON</b>&nbsp;→ <b>Create</b>. A file is downloaded.</li>
+<li>Back in the plugin, press <b class="ui">Upload JSON file</b>, choose that file and save.</li></ol>
+<figure><a data-zoom="Tap the image to see it larger" href="../assets/en/gmail.webp"><img src="../assets/en/gmail.webp" width="1160" height="854" alt="Google Workspace settings: the six steps, with the client ID and the scope to copy"></a></figure>
+<div class="box warning"><p><strong>Careful:</strong> That file is like a password. Once the plugin says it’s connected, delete it from your computer.</p></div>
+<details><summary>Google won’t let me create the key</summary>
+<p>If you see <strong>Service account key creation is disabled</strong> or something similar, your organisation blocks it. That’s usual in accounts created since May 2024. To unblock it:</p>
+<ol class="steps"><li>In Google Cloud, choose your <strong>organisation</strong> at the top, not the project. You need the <strong>Organization Policy Administrator</strong> role; a super admin can give it to you in IAM.</li>
+<li>Open <b>Organization policies</b> and search for <code>iam.disableServiceAccountKeyCreation</code>.</li>
+<li>Press <b>Manage policy</b>, choose to override the parent’s policy and turn enforcement off. Press <b>Set policy</b>.</li>
+<li>Wait a few minutes, create the key and turn the rule back on. The key keeps working.</li></ol>
+</details>
+<h2 id="authorise">2. Give permission in the Admin console</h2>
+<ol class="steps"><li>Open <a class="out" href="https://admin.google.com" target="_blank" rel="noopener">admin.google.com</a> as a super admin.</li>
+<li>Go to <b>Security</b>&nbsp;→ <b>Access and data control</b>&nbsp;→ <b>API controls</b>&nbsp;→ <b>Manage Domain Wide Delegation</b>.</li>
+<li>Press <b>Add new</b>.</li>
+<li>In the plugin, copy the <b class="ui">Client ID</b> and paste it into Google. Do the same with the <b class="ui">Scope</b>: it goes in the box for OAuth scopes.</li>
+<li>Press <b>Authorize</b>.</li></ol>
+<p>That permission only covers Gmail’s settings, which is where the signature lives. <strong>It doesn’t allow reading or sending email.</strong></p>
+<h2 id="test">3. Test it</h2>
+<ol class="steps"><li>In <b class="ui">Allowed domains</b>, enter your company’s and save. If you have several, enter them all, separated by commas.</li>
+<li>In <b class="ui">Test with an email</b>, enter yours and press <b class="ui">Test</b>.</li></ol>
+<p>If it says connected, you’re set. If it says Google doesn’t allow it, wait: the permission usually takes a few minutes and sometimes up to 24 hours.</p>
+<h2 id="send">4. Send the signatures</h2>
+<p>Start with yourself. If you like the result, send it to everyone.</p>
+<ol class="steps"><li>Open <b class="ui">Team</b>, tick the people and press <b class="ui">Push to Gmail</b>.</li>
+<li><p>Read the review. Anyone with a problem is left out, with a link to fix it.</p>
+<figure><a data-zoom="Tap the image to see it larger" href="../assets/en/gmail-review.webp"><img src="../assets/en/gmail-review.webp" width="840" height="513" alt="Review before sending: five ready, one with a warning and one with a problem"></a></figure></li>
+<li>Press the send button.</li></ol>
+<div class="box result"><p><strong>Done:</strong> each person sees their signature when they reload Gmail. In <b class="ui">Team</b>, their state becomes <b class="ui">Pushed</b>.</p></div>
+<div class="box warning"><p><strong>Careful:</strong> It replaces whatever signature that address had in Gmail.</p></div>
+<h2 id="automatic">5. Keep it up to date by itself</h2>
+<p>In <b class="ui">Settings</b>&nbsp;→ <b class="ui">Google Workspace</b>, tick these two boxes and save:</p>
+<ul><li><b class="ui">Push automatically when a signature changes</b>: a minute after each change.</li>
+<li><b class="ui">Daily sync</b>: once a day, for anything left behind.</li></ul>
+<h2 id="limits">Good to know</h2>
+<ul><li><strong>It shows on phones too.</strong> The Gmail app uses this signature, unless the person has created a mobile one.</li>
+<li><strong>People can change it in their own Gmail.</strong> Google offers no way to prevent it, and the plugin doesn’t find out. To put it back, use <b class="ui">Push to everyone now</b> with <b class="ui">Re-push even when Gmail is already up to date</b> ticked.</li>
+<li><strong>Aliases.</strong> If someone writes from several addresses, tick <b class="ui">Also update send-as aliases</b>.</li>
+<li><strong>To stop.</strong> Press <b class="ui">Remove key</b>. Signatures already in Gmail stay as they are.</li></ul>
+<h2 id="errors">If something fails</h2>
+<p>In <b class="ui">Team</b>, the reason appears next to each person. The usual ones:</p>
+<table><thead><tr><th scope="col">Message</th><th scope="col">What to do</th></tr></thead>
+<tbody><tr><th scope="row">Not a user of the Google Workspace</th><td data-label="What to do">The WordPress email isn’t that person’s main address in Google. Correct it; an alias won’t do.</td></tr>
+<tr><th scope="row">Domain-wide delegation is missing</th><td data-label="What to do">Repeat step 2. Check that you copied the whole scope.</td></tr>
+<tr><th scope="row">The Gmail API is not enabled</th><td data-label="What to do">Repeat point 3 of step 1 and wait a few minutes.</td></tr>
+<tr><th scope="row">No Gmail service</th><td data-label="What to do">That person has no Gmail licence in Google Workspace.</td></tr>
+<tr><th scope="row">Too long</th><td data-label="What to do">Gmail accepts 10,000 characters. Remove blocks from the template.</td></tr></tbody></table>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" rel="prev" href="assign.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Previous</small>Assign the signature</span></a><a class="next" rel="next" href="outlook.html"><span><small>Next</small>In Outlook, for everyone</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+</main>
+</div>
+<footer class="foot"><p>This help comes inside the plugin: it loads nothing from outside and sends no data to anyone.</p></footer>
+</body>
+</html>

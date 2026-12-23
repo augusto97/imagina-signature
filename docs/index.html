@@ -1,42 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<!-- Written by scripts/docs/build.mjs from scripts/docs/pages/. Don't edit this file. -->
+<html lang="es">
 <head>
-<meta charset="utf-8" />
-<title>Imagina Signatures — Documentation</title>
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.6; color: #111; max-width: 720px; margin: 40px auto; padding: 0 20px; }
-  h1 { border-bottom: 2px solid #1d4ed8; padding-bottom: 8px; }
-  h2 { margin-top: 32px; }
-  a { color: #1d4ed8; }
-  ul li { margin-bottom: 4px; }
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Imagina Signatures · Ayuda / Help</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/help.css">
+<script>
+(function () {
+  var wanted = (navigator.languages || [navigator.language || '']).map(function (tag) { return tag.slice(0, 2).toLowerCase(); });
+  var known = wanted.filter(function (tag) { return tag === 'es' || tag === 'en'; })[0];
+  var close = ['ca', 'gl', 'eu', 'pt'].indexOf(wanted[0]) >= 0 ? 'es' : 'en';
+  location.replace((known || close) + '/index.html');
+})();
+</script>
 </head>
 <body>
-<h1>Imagina Signatures</h1>
-<p>Visual email signature editor for WordPress. This documentation hub points to the per-topic guides; each page below has a pure-HTML version under <code>docs/</code> for offline use.</p>
-
-<h2>Getting started</h2>
-<ul>
-  <li><a href="installation.html">Installation</a></li>
-  <li><a href="editor-guide.html">Editor guide</a></li>
-</ul>
-
-<h2>Storage backends</h2>
-<ul>
-  <li><a href="storage/media-library.html">Media Library (default)</a></li>
-  <li><a href="storage/cloudflare-r2.html">Cloudflare R2</a></li>
-  <li><a href="storage/bunny.html">Bunny Storage</a></li>
-  <li><a href="storage/amazon-s3.html">Amazon S3</a></li>
-</ul>
-
-<h2>Installing your signature</h2>
-<ul>
-  <li><a href="installing-signature/gmail.html">Gmail</a></li>
-  <li><a href="installing-signature/outlook.html">Outlook</a></li>
-  <li><a href="installing-signature/apple-mail.html">Apple Mail</a></li>
-</ul>
-
-<p><em>Each per-topic page is a stub — full content lands as part of the public release.</em></p>
+<main id="main" class="choose">
+<h1><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"/><path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/><path d="M8 18h1"/></svg></span>Imagina Signatures</h1>
+<ul class="cards"><li><a href="es/index.html" hreflang="es"><strong>Ayuda en español</strong></a></li><li lang="en"><a href="en/index.html" hreflang="en"><strong>Help in English</strong></a></li></ul>
+</main>
 </body>
 </html>

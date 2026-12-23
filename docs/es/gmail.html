@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- Written by scripts/docs/build.mjs from scripts/docs/pages/. Don't edit this file. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Pon la firma en el Gmail de todos · Ayuda Imagina Signatures</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/help.css">
+<link rel="alternate" hreflang="en" href="../en/gmail.html">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+<button class="open" type="button" popovertarget="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg><span>Menú</span></button>
+<a class="brand" href="index.html"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"/><path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/><path d="M8 18h1"/></svg></span><span class="name">Imagina Signatures <span>Ayuda</span></span></a>
+<a class="lang" href="../en/gmail.html" hreflang="en" lang="en"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>English</a>
+</header>
+<div class="page">
+<nav id="menu" class="menu" popover aria-label="Páginas de la ayuda">
+<button class="close" type="button" popovertarget="menu" popovertargetaction="hide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Cerrar el menú</span></button>
+<p id="menu-employees">Mi firma</p>
+<ul aria-labelledby="menu-employees">
+<li><a href="install.html">Instalar mi firma</a></li>
+<li><a href="details.html">Cambiar mis datos</a></li>
+<li><a href="create.html">Crear una firma</a></li>
+<li><a href="editor.html">Usar el editor</a></li>
+<li><a href="problems.html">Resolver problemas</a></li>
+</ul>
+<p id="menu-admins">Las firmas de la empresa</p>
+<ul aria-labelledby="menu-admins">
+<li><a href="start.html">Por dónde empezar</a></li>
+<li><a href="design.html">Marca y diseño</a></li>
+<li><a href="people.html">Personas y grupos</a></li>
+<li><a href="assign.html">Asignar la firma</a></li>
+<li><a href="gmail.html" aria-current="page">En Gmail, para todos</a></li>
+<li><a href="outlook.html">En Outlook, para todos</a></li>
+<li><a href="invite.html">Con un enlace personal</a></li>
+<li><a href="banners.html">Banners y campañas</a></li>
+<li><a href="changes.html">Cambiar el diseño</a></li>
+<li><a href="joining.html">Entra alguien nuevo</a></li>
+<li><a href="leaving.html">Alguien se va</a></li>
+<li><a href="status.html">Actividad y estado</a></li>
+<li><a href="recover.html">Recuperar algo</a></li>
+<li><a href="storage.html">Imágenes y almacenamiento</a></li>
+<li><a href="faq.html">Preguntas frecuentes</a></li>
+</ul>
+</nav>
+<main id="main" tabindex="-1">
+<p class="for">Las firmas de la empresa</p>
+<h1>Pon la firma en el Gmail de todos</h1>
+<p class="lead">Lo autorizas una vez en Google. Después, el plugin escribe la firma en el Gmail de cada persona.</p>
+<nav class="toc" aria-labelledby="toc"><p id="toc">En esta página</p><ul><li><a href="#need">Qué necesitas</a></li><li><a href="#key">1. Crea la clave en Google Cloud</a></li><li><a href="#authorise">2. Da permiso en la consola de administración</a></li><li><a href="#test">3. Haz una prueba</a></li><li><a href="#send">4. Envía las firmas</a></li><li><a href="#automatic">5. Que se actualice sola</a></li><li><a href="#limits">Qué debes saber</a></li><li><a href="#errors">Si algo falla</a></li></ul></nav>
+<h2 id="need">Qué necesitas</h2>
+<ul><li>Google Workspace, el Gmail de pago con el dominio de tu empresa. Con cuentas @gmail.com no se puede: usa <a href="invite.html">el enlace personal</a>.</li>
+<li>Entrar en Google como <strong>superadministrador</strong>. Si no lo eres, haz esta página con quien lo sea.</li>
+<li>Que cada persona tenga su firma: <a href="assign.html">Da la misma firma a todos</a>.</li>
+<li>Media hora, solo la primera vez.</li></ul>
+<div class="box note"><p><strong>Ten en cuenta:</strong> Las pantallas de Google cambian de vez en cuando. Los nombres de esta página son los de diciembre de 2026.</p></div>
+<h2 id="key">1. Crea la clave en Google Cloud</h2>
+<p>La clave es un archivo que permite al plugin hablar con tu Google.</p>
+<ol class="steps"><li>En el plugin, abre <b class="ui">Ajustes</b>&nbsp;→ <b class="ui">Google Workspace</b>. Déjalo abierto: ahí están los enlaces a cada pantalla de Google.</li>
+<li>Pulsa <b class="ui">Abrir Google Cloud</b> y crea un proyecto. Llámalo como quieras, por ejemplo <strong>Firmas</strong>.</li>
+<li>Pulsa <b class="ui">Gmail API</b> y, en la página de Google, <b>Habilitar</b>.</li>
+<li>Pulsa <b class="ui">Cuentas de servicio</b> y, en Google, <b>Crear cuenta de servicio</b>. Ponle un nombre y termina. No le des ningún permiso: no lo necesita.</li>
+<li>Haz clic en la cuenta que acabas de crear&nbsp;→ <b>Claves</b>&nbsp;→ <b>Agregar clave</b>&nbsp;→ <b>Crear clave nueva</b>&nbsp;→ <b>JSON</b>&nbsp;→ <b>Crear</b>. Se descarga un archivo.</li>
+<li>Vuelve al plugin, pulsa <b class="ui">Subir archivo JSON</b>, elige ese archivo y guarda.</li></ol>
+<figure><a data-zoom="Toca la imagen para verla más grande" href="../assets/es/gmail.webp"><img src="../assets/es/gmail.webp" width="1160" height="854" alt="Ajustes de Google Workspace: los seis pasos, el ID de cliente y el ámbito para copiar"></a></figure>
+<div class="box warning"><p><strong>Atención:</strong> Ese archivo es como una contraseña. Cuando el plugin diga que está conectado, bórralo de tu computadora.</p></div>
+<details><summary>Google no me deja crear la clave</summary>
+<p>Si ves <strong>Service account key creation is disabled</strong> o un mensaje parecido, tu organización lo tiene bloqueado. Es lo habitual en las cuentas creadas desde mayo de 2024. Se desbloquea así:</p>
+<ol class="steps"><li>En Google Cloud, elige arriba tu <strong>organización</strong>, no el proyecto. Necesitas el rol <strong>Administrador de políticas de la organización</strong>; un superadministrador se lo puede dar en IAM.</li>
+<li>Abre <b>Políticas de la organización</b> y busca <code>iam.disableServiceAccountKeyCreation</code>.</li>
+<li>Pulsa <b>Administrar política</b>, elige anular la de nivel superior y desactiva la regla. Guarda.</li>
+<li>Espera unos minutos, crea la clave y vuelve a activar la regla. La clave seguirá funcionando.</li></ol>
+</details>
+<h2 id="authorise">2. Da permiso en la consola de administración</h2>
+<ol class="steps"><li>Abre <a class="out" href="https://admin.google.com" target="_blank" rel="noopener">admin.google.com</a> como superadministrador.</li>
+<li>Ve a <b>Seguridad</b>&nbsp;→ <b>Control de acceso y datos</b>&nbsp;→ <b>Controles de API</b>&nbsp;→ <b>Administrar la delegación de todo el dominio</b>.</li>
+<li>Pulsa <b>Añadir</b>.</li>
+<li>En el plugin, copia el <b class="ui">ID de cliente</b> y pégalo en Google. Haz lo mismo con el <b class="ui">Ámbito</b>: va en la casilla de permisos de OAuth.</li>
+<li>Pulsa <b>Autorizar</b>.</li></ol>
+<p>Ese permiso solo sirve para los ajustes de Gmail, donde está la firma. <strong>No permite leer correos ni enviarlos.</strong></p>
+<h2 id="test">3. Haz una prueba</h2>
+<ol class="steps"><li>En <b class="ui">Dominios permitidos</b>, escribe el de tu empresa y guarda. Si tienes varios, ponlos todos, separados por comas.</li>
+<li>En <b class="ui">Probar con un correo</b>, escribe el tuyo y pulsa <b class="ui">Probar</b>.</li></ol>
+<p>Si dice que está conectado, ya está. Si dice que Google no lo permite, espera: el permiso suele tardar unos minutos y, a veces, hasta 24 horas.</p>
+<h2 id="send">4. Envía las firmas</h2>
+<p>Empieza por ti. Si te gusta cómo queda, envíalas a todos.</p>
+<ol class="steps"><li>Abre <b class="ui">Equipo</b>, marca a las personas y pulsa <b class="ui">Enviar a Gmail</b>.</li>
+<li><p>Lee la revisión. A quien tiene un problema se le deja fuera, con el enlace para arreglarlo.</p>
+<figure><a data-zoom="Toca la imagen para verla más grande" href="../assets/es/gmail-review.webp"><img src="../assets/es/gmail-review.webp" width="840" height="513" alt="Revisión antes de enviar: cinco listas, una con un aviso y una con un problema"></a></figure></li>
+<li>Pulsa el botón de enviar.</li></ol>
+<div class="box result"><p><strong>Listo:</strong> cada persona ve su firma al recargar Gmail. En <b class="ui">Equipo</b>, su estado pasa a <b class="ui">Enviada</b>.</p></div>
+<div class="box warning"><p><strong>Atención:</strong> Se reemplaza la firma que esa dirección tuviera en Gmail.</p></div>
+<h2 id="automatic">5. Que se actualice sola</h2>
+<p>En <b class="ui">Ajustes</b>&nbsp;→ <b class="ui">Google Workspace</b>, marca estas dos casillas y guarda:</p>
+<ul><li><b class="ui">Enviar automáticamente cuando cambie una firma</b>: un minuto después de cada cambio.</li>
+<li><b class="ui">Sincronización diaria</b>: una vez al día, para lo que se haya quedado atrás.</li></ul>
+<h2 id="limits">Qué debes saber</h2>
+<ul><li><strong>En el teléfono también sale.</strong> La app de Gmail usa esta firma, salvo que la persona haya creado una firma para móviles.</li>
+<li><strong>Cada uno puede cambiarla en su Gmail.</strong> Google no deja impedirlo, y el plugin no se entera. Para volver a ponerla, usa <b class="ui">Enviar a todos ahora</b> con la casilla <b class="ui">Volver a enviar aunque Gmail ya esté al día</b>.</li>
+<li><strong>Los alias.</strong> Si alguien escribe desde varias direcciones, marca <b class="ui">Actualizar también los alias de envío</b>.</li>
+<li><strong>Para dejarlo.</strong> Pulsa <b class="ui">Quitar clave</b>. Las firmas que ya están en Gmail se quedan como están.</li></ul>
+<h2 id="errors">Si algo falla</h2>
+<p>En <b class="ui">Equipo</b>, el motivo aparece junto a cada persona. Los más comunes:</p>
+<table><thead><tr><th scope="col">Mensaje</th><th scope="col">Qué hacer</th></tr></thead>
+<tbody><tr><th scope="row">No es un usuario del Google Workspace</th><td data-label="Qué hacer">El correo de WordPress no es el principal de esa persona en Google. Corrígelo; no vale un alias.</td></tr>
+<tr><th scope="row">No tiene la delegación</th><td data-label="Qué hacer">Repite el paso 2. Revisa que copiaste el ámbito completo.</td></tr>
+<tr><th scope="row">La API de Gmail no está habilitada</th><td data-label="Qué hacer">Repite el punto 3 del paso 1 y espera unos minutos.</td></tr>
+<tr><th scope="row">No tiene el servicio de Gmail</th><td data-label="Qué hacer">Esa persona no tiene licencia de Gmail en Google Workspace.</td></tr>
+<tr><th scope="row">Demasiado larga</th><td data-label="Qué hacer">Gmail admite 10 000 caracteres. Quita bloques de la plantilla.</td></tr></tbody></table>
+<nav class="pager" aria-label="Página anterior y siguiente"><a class="prev" rel="prev" href="assign.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Anterior</small>Asignar la firma</span></a><a class="next" rel="next" href="outlook.html"><span><small>Siguiente</small>En Outlook, para todos</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+</main>
+</div>
+<footer class="foot"><p>Esta ayuda viene dentro del plugin: no carga nada de fuera ni envía datos a nadie.</p></footer>
+</body>
+</html>

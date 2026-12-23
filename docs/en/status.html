@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- Written by scripts/docs/build.mjs from scripts/docs/pages/. Don't edit this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Check that everything works · Help Imagina Signatures</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/help.css">
+<link rel="alternate" hreflang="es" href="../es/status.html">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="open" type="button" popovertarget="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg><span>Menu</span></button>
+<a class="brand" href="index.html"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"/><path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/><path d="M8 18h1"/></svg></span><span class="name">Imagina Signatures <span>Help</span></span></a>
+<a class="lang" href="../es/status.html" hreflang="es" lang="es"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>Español</a>
+</header>
+<div class="page">
+<nav id="menu" class="menu" popover aria-label="Help pages">
+<button class="close" type="button" popovertarget="menu" popovertargetaction="hide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="sr">Close the menu</span></button>
+<p id="menu-employees">My signature</p>
+<ul aria-labelledby="menu-employees">
+<li><a href="install.html">Install my signature</a></li>
+<li><a href="details.html">Change my details</a></li>
+<li><a href="create.html">Create a signature</a></li>
+<li><a href="editor.html">Use the editor</a></li>
+<li><a href="problems.html">Fix a problem</a></li>
+</ul>
+<p id="menu-admins">Company signatures</p>
+<ul aria-labelledby="menu-admins">
+<li><a href="start.html">Where to start</a></li>
+<li><a href="design.html">Brand and design</a></li>
+<li><a href="people.html">People and groups</a></li>
+<li><a href="assign.html">Assign the signature</a></li>
+<li><a href="gmail.html">In Gmail, for everyone</a></li>
+<li><a href="outlook.html">In Outlook, for everyone</a></li>
+<li><a href="invite.html">With a personal link</a></li>
+<li><a href="banners.html">Banners and campaigns</a></li>
+<li><a href="changes.html">Change the design</a></li>
+<li><a href="joining.html">Someone joins</a></li>
+<li><a href="leaving.html">Someone leaves</a></li>
+<li><a href="status.html" aria-current="page">Activity and status</a></li>
+<li><a href="recover.html">Get something back</a></li>
+<li><a href="storage.html">Images and storage</a></li>
+<li><a href="faq.html">Frequent questions</a></li>
+</ul>
+</nav>
+<main id="main" tabindex="-1">
+<p class="for">Company signatures</p>
+<h1>Check that everything works</h1>
+<p class="lead">One page tells you if something is failing and how to fix it. Open it when someone says their signature hasn’t arrived.</p>
+<p>Open <b class="ui">Activity &amp; status</b>.</p>
+<figure><a data-zoom="Tap the image to see it larger" href="../assets/en/status.webp"><img src="../assets/en/status.webp" width="1160" height="904" alt="Activity and status page with a warning about sending to Gmail and the list of recent changes"></a></figure>
+<ul><li>If it says <b class="ui">Everything is working</b>, there’s nothing to do.</li>
+<li>If there’s a warning, it says what’s going on and takes you to the page to fix it. When you have, press <b class="ui">Check again</b>.</li>
+<li><b class="ui">Technical detail</b> is for whoever helps you with the website, or for your host.</li></ul>
+<h2 id="cron">The scheduled tasks warning</h2>
+<p>Sending to Gmail, sending reminders and updating signatures are jobs done in the background. WordPress does them when someone visits the website; with few visits, they run late.</p>
+<p>The warning gives you a line to copy. In your hosting panel, look for <strong>Cron jobs</strong> or <strong>Scheduled tasks</strong>, add one every 5 minutes and paste it. If you get stuck, send it to your host: they get asked all the time.</p>
+<h2 id="activity">Who changed what</h2>
+<p><b class="ui">Recent activity</b> goes back 180 days: who changed the template, who sent the signatures, who approved an address. You can search by person.</p>
+<h2 id="people">How each person is doing</h2>
+<p>That’s in <b class="ui">Team</b>. The <b class="ui">State</b> filter shows only people who need something: no signature, a failed push or an outdated one.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" rel="prev" href="leaving.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Previous</small>Someone leaves</span></a><a class="next" rel="next" href="recover.html"><span><small>Next</small>Get something back</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+</main>
+</div>
+<footer class="foot"><p>This help comes inside the plugin: it loads nothing from outside and sends no data to anyone.</p></footer>
+</body>
+</html>
